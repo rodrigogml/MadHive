@@ -1,0 +1,23 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "gui-icons",
+  "version": "0.1",
+  "title": "Iconografia gráfica",
+  "cards": [
+    {
+      "id": "gui.iconography",
+      "title": "Ícones de ação e informação",
+      "intent": "Estabelecer uma convenção visual e acessível para os ícones usados na interface.",
+      "question": "Qual família de ícones será usada e como cada ação ou informação será identificada?",
+      "probes": [
+        "Qual nome acessível será associado a cada ação apresentada apenas por um ícone?",
+        "Quais símbolos são decorativos?"
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica a família adotada, o significado dos símbolos e as regras de rotulagem acessível para os usos previstos.",
+        "insufficient": "“Usar ícones modernos.” A preferência estética deixa em aberto a origem, o significado e a rotulagem dos símbolos."
+      }
+    }
+  ]
+}

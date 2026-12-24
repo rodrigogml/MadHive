@@ -1,0 +1,134 @@
+{
+  "contractVersion": "0.2",
+  "kind": "repertoire",
+  "specialist": "mh-sdd-discovery-briefing",
+  "work": "discovery-briefing",
+  "version": "0.2",
+  "artifactType": "discovery.briefing",
+  "schemaVersion": "0.1",
+  "defaults": {
+    "coverage": "required",
+    "priority": "normal",
+    "sources": [
+      "owner",
+      "approved-document"
+    ]
+  },
+  "bindings": [
+    {
+      "module": "product",
+      "moduleVersion": "0.2",
+      "targets": {
+        "product.purpose": {
+          "path": "/topics/purpose",
+          "priority": "high"
+        },
+        "product.actors": {
+          "path": "/topics/actors"
+        },
+        "product.priorities": {
+          "path": "/topics/priorities",
+          "priority": "high",
+          "sources": [
+            "owner"
+          ]
+        },
+        "product.outlook": {
+          "path": "/topics/outlook",
+          "priority": "low"
+        }
+      }
+    },
+    {
+      "module": "operation",
+      "moduleVersion": "0.2",
+      "targets": {
+        "operation.channels": {
+          "path": "/topics/channels",
+          "priority": "high"
+        },
+        "operation.constraints": {
+          "path": "/topics/constraints"
+        }
+      }
+    },
+    {
+      "module": "human-access",
+      "moduleVersion": "0.2",
+      "forEach": "/contexts",
+      "when": {
+        "at": "/contexts/{context}/humanAccess/applies",
+        "label": "Existe acesso direto de pessoas."
+      },
+      "clarify": "Alguma pessoa terá acesso direto por este canal?",
+      "targets": {
+        "access.multiple-users": {
+          "path": "/contexts/{context}/humanAccess/decisions/multipleUsers",
+          "priority": "high"
+        },
+        "access.authentication": {
+          "path": "/contexts/{context}/humanAccess/decisions/authenticationRequired",
+          "reviewIf": "O ambiente muda de exposição, por exemplo, de acesso local restrito para acesso externo."
+        }
+      }
+    },
+    {
+      "module": "human-text",
+      "moduleVersion": "0.2",
+      "forEach": "/contexts",
+      "when": {
+        "at": "/contexts/{context}/humanText/applies",
+        "label": "Há texto destinado a pessoas."
+      },
+      "clarify": "Este canal apresenta ou envia textos para pessoas?",
+      "targets": {
+        "language.locales": {
+          "path": "/contexts/{context}/humanText/decisions/languages"
+        },
+        "language.multilingual": {
+          "path": "/contexts/{context}/humanText/decisions/multilingual"
+        },
+        "language.rtl": {
+          "path": "/contexts/{context}/humanText/decisions/rtl"
+        }
+      }
+    },
+    {
+      "module": "machine-access",
+      "moduleVersion": "0.2",
+      "forEach": "/contexts",
+      "when": {
+        "at": "/contexts/{context}/machineAccess/applies",
+        "label": "Há comunicação entre sistemas."
+      },
+      "clarify": "Há comunicação com outro sistema neste contexto?",
+      "targets": {
+        "machine.authentication": {
+          "path": "/contexts/{context}/machineAccess/decisions/authenticationRequired"
+        }
+      }
+    },
+    {
+      "module": "engineering",
+      "moduleVersion": "0.2",
+      "targets": {
+        "engineering.context": {
+          "path": "/topics/technicalContext"
+        },
+        "engineering.quality": {
+          "path": "/topics/quality"
+        },
+        "engineering.reuse": {
+          "path": "/topics/reuse"
+        }
+      }
+    }
+  ],
+  "reviewOnChange": {
+    "access.multiple-users": [
+      "product.actors",
+      "operation.constraints",
+      "access.authentication"
+    ]
+  }
+}

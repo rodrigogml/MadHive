@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MadHive · Cobertura da descoberta de produto",
+  "description": "Proposta 0.1. Cada tópico fica explícito, inclusive quando a entrevista está incompleta.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "project", "scope", "coverage", "topics", "contexts"],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "project": { "$ref": "#/$defs/text" },
+    "scope": { "$ref": "#/$defs/text" },
+    "coverage": { "enum": ["partial", "complete"] },
+    "topics": {
+      "type": "object",
+      "required": [
+        "purpose", "actors", "channels", "priorities", "constraints",
+        "technicalContext", "quality", "outlook", "reuse"
+      ],
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+      "additionalProperties": { "$ref": "#/$defs/textDecision" },
+      "properties": {
+        "purpose": { "$ref": "#/$defs/essential" },
+        "actors": { "$ref": "#/$defs/essential" },
+        "channels": { "$ref": "#/$defs/essential" },
+        "priorities": { "$ref": "#/$defs/essential" },
+        "constraints": { "$ref": "#/$defs/textDecision" },
+        "technicalContext": { "$ref": "#/$defs/textDecision" },
+        "quality": { "$ref": "#/$defs/textDecision" },
+        "outlook": { "$ref": "#/$defs/textDecision" },
+        "reuse": { "$ref": "#/$defs/textDecision" }
+      }
+    },
+    "contexts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+      "additionalProperties": { "$ref": "#/$defs/context" }
+    }
+  },
+  "if": { "properties": { "coverage": { "const": "complete" } } },
+  "then": {
+    "properties": {
+      "topics": { "$ref": "#/$defs/resolved" },
+      "contexts": {
+        "additionalProperties": {
+          "additionalProperties": {
+            "properties": { "decisions": { "$ref": "#/$defs/resolved" } }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "decision": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["status", "value", "source"],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "const": "confirmed" },
+            "value": true,
+            "source": { "$ref": "#/$defs/text" }
+          }
+        },
+        {
+          "required": ["status", "question"],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "const": "pending" },
+            "question": { "$ref": "#/$defs/text" },
+            "hypothesis": { "$ref": "#/$defs/text" },
+            "source": { "$ref": "#/$defs/text" }
+          },
+          "dependentRequired": { "hypothesis": ["source"] }
+        },
+        {
+          "required": ["status", "reason"],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "const": "not_applicable" },
+            "reason": { "$ref": "#/$defs/text" }
+          }
+        }
+      ]
+    },
+    "textDecision": {
+      "$ref": "#/$defs/decision",
+      "properties": { "value": { "$ref": "#/$defs/text" } }
+    },
+    "essential": {
+      "$ref": "#/$defs/textDecision",
+      "properties": { "status": { "enum": ["confirmed", "pending"] } }
+    },
+    "booleanDecision": {
+      "$ref": "#/$defs/decision",
+      "properties": { "value": { "type": "boolean" } }
+    },
+    "resolved": {
+      "additionalProperties": {
+        "properties": { "status": { "enum": ["confirmed", "not_applicable"] } }
+      }
+    },
+    "conditionalGroup": {
+      "type": "object",
+      "required": ["applies", "basis", "decisions"],
+      "additionalProperties": false,
+      "properties": {
+        "applies": { "type": ["boolean", "null"] },
+        "basis": { "$ref": "#/$defs/text" },
+        "decisions": { "type": "object" }
+      },
+      "if": { "properties": { "applies": { "const": true } } },
+      "then": {
+        "properties": {
+          "decisions": {
+            "additionalProperties": { "properties": { "status": { "enum": ["confirmed", "pending"] } } }
+          }
+        }
+      },
+      "else": {
+        "if": { "properties": { "applies": { "const": false } } },
+        "then": {
+          "properties": {
+            "decisions": {
+              "additionalProperties": { "properties": { "status": { "const": "not_applicable" } } }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "decisions": {
+              "additionalProperties": { "properties": { "status": { "const": "pending" } } }
+            }
+          }
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["humanText", "humanAccess", "machineAccess"],
+      "properties": {
+        "humanText": {
+          "description": "Texto dirigido a pessoas, inclusive em relatórios e notificações.",
+          "$ref": "#/$defs/conditionalGroup",
+          "properties": {
+            "decisions": {
+              "required": ["languages", "multilingual", "rtl"],
+              "additionalProperties": false,
+              "if": {
+                "properties": {
+                  "languages": { "required": ["value"], "properties": { "value": { "minItems": 2 } } }
+                }
+              },
+              "then": {
+                "properties": {
+                  "multilingual": { "properties": { "value": { "const": true } } }
+                }
+              },
+              "properties": {
+                "languages": {
+                  "description": "Idiomas previstos para esta entrega, identificados por etiquetas como pt-BR.",
+                  "$ref": "#/$defs/decision",
+                  "properties": {
+                    "value": {
+                      "type": "array", "minItems": 1, "uniqueItems": true,
+                      "items": { "type": "string", "pattern": "^[a-z]{2,8}(-[a-zA-Z0-9]{1,8})*$" }
+                    }
+                  }
+                },
+                "multilingual": {
+                  "description": "Exige suporte a mais de um idioma, mesmo quando apenas um é entregue inicialmente.",
+                  "$ref": "#/$defs/booleanDecision"
+                },
+                "rtl": { "$ref": "#/$defs/booleanDecision" }
+              }
+            }
+          }
+        },
+        "humanAccess": {
+          "description": "Acesso ao produto por pessoas. A quantidade de usuários não determina a autenticação.",
+          "$ref": "#/$defs/conditionalGroup",
+          "properties": {
+            "decisions": {
+              "required": ["multipleUsers", "authenticationRequired"],
+              "additionalProperties": false,
+              "properties": {
+                "multipleUsers": { "$ref": "#/$defs/booleanDecision" },
+                "authenticationRequired": {
+                  "description": "O produto exige identidade autenticada neste contexto, com verificação própria ou delegada.",
+                  "$ref": "#/$defs/booleanDecision"
+                }
+              }
+            }
+          }
+        },
+        "machineAccess": {
+          "description": "Comunicação entre sistemas ou serviços, independentemente do acesso humano.",
+          "$ref": "#/$defs/conditionalGroup",
+          "properties": {
+            "decisions": {
+              "required": ["authenticationRequired"],
+              "additionalProperties": false,
+              "properties": {
+                "authenticationRequired": { "$ref": "#/$defs/booleanDecision" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

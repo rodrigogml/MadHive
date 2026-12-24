@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MadHive · Módulos, repertórios e extensões 0.2",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/module" },
+    { "$ref": "#/$defs/repertoire" },
+    { "$ref": "#/$defs/extension" }
+  ],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*([.-][a-z0-9]+)*$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "text": { "type": "string", "pattern": "\\S" },
+    "path": {
+      "type": "string",
+      "pattern": "^/([a-zA-Z][a-zA-Z0-9_-]*|\\{context\\})(/([a-zA-Z][a-zA-Z0-9_-]*|\\{context\\}))*$"
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "intent", "question", "sufficiency"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "intent": { "$ref": "#/$defs/text" },
+        "question": { "$ref": "#/$defs/text" },
+        "probes": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "choices": {
+          "type": "array", "minItems": 2, "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "label"],
+            "properties": {
+              "value": { "type": ["string", "number", "boolean"] },
+              "label": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "sufficiency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sufficient", "insufficient"],
+          "properties": {
+            "sufficient": { "$ref": "#/$defs/text" },
+            "insufficient": { "$ref": "#/$defs/text" }
+          }
+        },
+        "recommendation": { "$ref": "#/$defs/text" }
+      }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "kind", "id", "version", "title", "cards"],
+      "properties": {
+        "contractVersion": { "const": "0.2" },
+        "kind": { "const": "module" },
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "$ref": "#/$defs/version" },
+        "title": { "$ref": "#/$defs/text" },
+        "cards": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/card" } }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["at", "label"],
+          "properties": {
+            "at": { "$ref": "#/$defs/path" },
+            "label": { "$ref": "#/$defs/text" }
+          }
+        },
+        { "required": ["all"], "properties": { "all": { "$ref": "#/$defs/terms" } } },
+        { "required": ["any"], "properties": { "any": { "$ref": "#/$defs/terms" } } },
+        { "required": ["not"], "properties": { "not": { "$ref": "#/$defs/condition" } } }
+      ],
+      "unevaluatedProperties": false
+    },
+    "terms": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/condition" } },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "coverage": { "enum": ["required", "optional"] },
+        "priority": { "enum": ["high", "normal", "low"] },
+        "sources": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "enum": ["owner", "approved-document", "observation"] }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "$ref": "#/$defs/policy",
+      "required": ["path"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "reviewIf": { "$ref": "#/$defs/text" }
+      },
+      "unevaluatedProperties": false
+    },
+    "bindings": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["module", "moduleVersion", "targets"],
+        "dependentRequired": { "when": ["clarify"], "clarify": ["when"] },
+        "properties": {
+          "module": { "$ref": "#/$defs/id" },
+          "moduleVersion": { "$ref": "#/$defs/version" },
+          "forEach": { "type": "string", "pattern": "^(/[a-zA-Z][a-zA-Z0-9_-]*)+$" },
+          "when": { "$ref": "#/$defs/condition" },
+          "clarify": { "$ref": "#/$defs/text" },
+          "targets": {
+            "type": "object", "minProperties": 1,
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "$ref": "#/$defs/target" }
+          }
+        }
+      }
+    },
+    "work": {
+      "type": "object",
+      "required": ["contractVersion", "specialist", "work", "version", "bindings"],
+      "properties": {
+        "contractVersion": { "const": "0.2" },
+        "specialist": { "$ref": "#/$defs/id" },
+        "work": { "$ref": "#/$defs/id" },
+        "version": { "$ref": "#/$defs/version" },
+        "bindings": { "$ref": "#/$defs/bindings" },
+        "reviewOnChange": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "repertoire": {
+      "type": "object",
+      "$ref": "#/$defs/work",
+      "required": ["kind", "artifactType", "schemaVersion", "defaults"],
+      "properties": {
+        "kind": { "const": "repertoire" },
+        "artifactType": { "$ref": "#/$defs/id" },
+        "schemaVersion": { "$ref": "#/$defs/version" },
+        "defaults": {
+          "$ref": "#/$defs/policy",
+          "required": ["coverage", "priority", "sources"],
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "extension": {
+      "type": "object",
+      "$ref": "#/$defs/work",
+      "required": ["kind", "id", "extendsVersion"],
+      "properties": {
+        "kind": { "const": "extension" },
+        "id": { "$ref": "#/$defs/id" },
+        "extendsVersion": { "$ref": "#/$defs/version" },
+        "modules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/module" } }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

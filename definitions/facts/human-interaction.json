@@ -1,0 +1,179 @@
+{
+  "kind": "fact-catalog",
+  "contractVersion": "0.1",
+  "id": "human-interaction",
+  "version": "0.1",
+  "status": "draft",
+  "normalizations": {
+    "interaction-kinds": {
+      "card": "operation.channels",
+      "scope": "context",
+      "type": "set",
+      "allowed": [
+        "desktop-gui",
+        "web-gui",
+        "other-gui",
+        "terminal",
+        "other"
+      ],
+      "meaning": "Modalidades de interação confirmadas para o contexto. Exigir um inventário completo para concluir pela ausência de uma modalidade."
+    }
+  },
+  "facts": {
+    "direct-use": {
+      "meaning": "Há operação direta por uma pessoa.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "discovery-briefing",
+      "source": {
+        "path": "/contexts/{context}/humanAccess/applies"
+      }
+    },
+    "human-text": {
+      "meaning": "O canal apresenta ou envia textos para pessoas.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "discovery-briefing",
+      "source": {
+        "path": "/contexts/{context}/humanText/applies"
+      }
+    },
+    "gui": {
+      "meaning": "Há uma interface gráfica.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "discovery-briefing",
+      "source": {
+        "normalized": "interaction-kinds",
+        "includesAny": [
+          "desktop-gui",
+          "web-gui",
+          "other-gui"
+        ]
+      }
+    },
+    "desktop": {
+      "meaning": "Há um aplicativo gráfico desktop.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "discovery-briefing",
+      "source": {
+        "normalized": "interaction-kinds",
+        "includesAny": [
+          "desktop-gui"
+        ]
+      }
+    },
+    "web": {
+      "meaning": "Há uma interface gráfica web.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "discovery-briefing",
+      "source": {
+        "normalized": "interaction-kinds",
+        "includesAny": [
+          "web-gui"
+        ]
+      }
+    },
+    "terminal": {
+      "meaning": "O canal oferece interação por terminal.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "discovery-briefing",
+      "source": {
+        "normalized": "interaction-kinds",
+        "includesAny": [
+          "terminal"
+        ]
+      }
+    },
+    "numeric-io": {
+      "meaning": "Há entrada ou saída de números para pessoas.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "specification",
+      "source": {
+        "clarify": "A pessoa informa ou recebe valores numéricos neste canal?"
+      }
+    },
+    "manual-entry": {
+      "meaning": "A pessoa informa dados manualmente.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "specification",
+      "source": {
+        "clarify": "A pessoa digita ou preenche dados neste canal?"
+      }
+    },
+    "form": {
+      "meaning": "A interação inclui um formulário para entrada de dados.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "interface-design",
+      "source": {
+        "clarify": "A entrada de dados será organizada em formulário?"
+      }
+    },
+    "icons": {
+      "meaning": "O canal usa ou prevê ícones gráficos.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "interaction-standards",
+      "source": {
+        "clarify": "Há previsão de ícones na interface?"
+      }
+    },
+    "graphic-logo": {
+      "meaning": "O canal usa ou prevê logotipo gráfico.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "interaction-standards",
+      "source": {
+        "clarify": "O produto exibirá um logotipo gráfico neste canal?"
+      }
+    },
+    "header": {
+      "meaning": "Os menus incluem um cabeçalho.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "interface-design",
+      "source": {
+        "clarify": "Os menus terão cabeçalho?"
+      }
+    },
+    "text-mark": {
+      "meaning": "O cabeçalho inclui uma marca desenhada em caracteres.",
+      "scope": "context",
+      "type": "boolean",
+      "owner": "interaction-standards",
+      "source": {
+        "clarify": "O cabeçalho terá uma marca desenhada com caracteres?"
+      }
+    },
+    "personalization": {
+      "meaning": "A pessoa pode alterar a aparência nesta superfície por controles da aplicação.",
+      "scope": "surface",
+      "type": "boolean",
+      "owner": "discovery-briefing",
+      "source": {
+        "answer": "appearance.personalization",
+        "in": [
+          true
+        ]
+      }
+    },
+    "theme-switch": {
+      "meaning": "A pessoa pode alternar entre os temas claro e escuro nesta superfície.",
+      "scope": "surface",
+      "type": "boolean",
+      "owner": "interaction-standards",
+      "source": {
+        "answer": "appearance.themes",
+        "in": [
+          "light-dark"
+        ]
+      }
+    }
+  }
+}

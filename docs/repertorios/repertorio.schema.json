@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MadHive · Contrato de repertórios 0.1 (proposta)",
+  "description": "Três formatos de documento para declarar módulos, compor um trabalho e acrescentar decisões locais.",
+  "type": "object",
+  "required": ["contractVersion", "kind"],
+  "properties": {
+    "contractVersion": { "const": "0.1" },
+    "kind": { "enum": ["catalog", "repertoire", "extension"] }
+  },
+  "oneOf": [
+    {
+      "required": ["modules"],
+      "properties": {
+        "kind": { "const": "catalog" },
+        "modules": { "$ref": "#/$defs/modules" }
+      }
+    },
+    {
+      "required": ["work", "version", "artifactType", "schemaVersion", "bindings"],
+      "properties": {
+        "kind": { "const": "repertoire" },
+        "work": { "$ref": "#/$defs/id" },
+        "version": { "$ref": "#/$defs/version" },
+        "artifactType": { "$ref": "#/$defs/id" },
+        "schemaVersion": { "$ref": "#/$defs/version" },
+        "bindings": { "$ref": "#/$defs/bindings" },
+        "reviewOnChange": { "$ref": "#/$defs/impact" }
+      }
+    },
+    {
+      "required": ["id", "version", "work", "extendsVersion", "bindings"],
+      "properties": {
+        "kind": { "const": "extension" },
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "$ref": "#/$defs/version" },
+        "work": { "$ref": "#/$defs/id" },
+        "extendsVersion": { "$ref": "#/$defs/version" },
+        "modules": { "$ref": "#/$defs/modules" },
+        "bindings": { "$ref": "#/$defs/bindings" },
+        "reviewOnChange": { "$ref": "#/$defs/impact" }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*([.-][a-z0-9]+)*$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "path": {
+      "description": "Subconjunto de JSON Pointer. Cada segmento nomeia um campo. A chave de iteração ocupa um segmento inteiro.",
+      "type": "string",
+      "pattern": "^/([a-zA-Z][a-zA-Z0-9_-]*|\\{context\\})(/([a-zA-Z][a-zA-Z0-9_-]*|\\{context\\}))*$"
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "intent", "question"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "intent": { "$ref": "#/$defs/text" },
+        "question": { "$ref": "#/$defs/text" },
+        "probes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "title", "cards"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "version": { "$ref": "#/$defs/version" },
+          "title": { "$ref": "#/$defs/text" },
+          "cards": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/card" }
+          }
+        }
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["module", "moduleVersion", "targets"],
+        "dependentRequired": { "appliesAt": ["clarify"], "clarify": ["appliesAt"] },
+        "properties": {
+          "module": { "$ref": "#/$defs/id" },
+          "moduleVersion": { "$ref": "#/$defs/version" },
+          "forEach": {
+            "description": "Coleção de objetos nomeados por chave estável.",
+            "type": "string",
+            "pattern": "^(/[a-zA-Z][a-zA-Z0-9_-]*)+$"
+          },
+          "appliesAt": { "$ref": "#/$defs/path" },
+          "clarify": { "$ref": "#/$defs/text" },
+          "targets": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "$ref": "#/$defs/path" }
+          }
+        }
+      }
+    },
+    "impact": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "$ref": "#/$defs/id" }
+      }
+    }
+  }
+}

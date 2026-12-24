@@ -1,0 +1,24 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "numeric-format",
+  "version": "0.1",
+  "title": "Formatação numérica",
+  "cards": [
+    {
+      "id": "ui.number-format",
+      "title": "Entrada e exibição de números",
+      "intent": "Definir como as pessoas informam e leem quantidades, valores monetários e percentuais em cada localidade.",
+      "question": "Que formatos numéricos serão aceitos na entrada e usados na apresentação dos valores?",
+      "probes": [
+        "Como interpretar separadores decimais e de milhares quando a entrada for ambígua?",
+        "Como exibir unidades, símbolos e casas decimais?"
+      ],
+      "sufficiency": {
+        "sufficient": "Exemplos por localidade distinguem entradas aceitas e rejeitadas e mostram a exibição esperada para cada tipo de número aplicável.",
+        "insufficient": "“Usar duas casas decimais.” Ficam indefinidos os separadores e os formatos de entrada aceitos."
+      },
+      "recommendation": "Preserve o valor e a regra de arredondamento definidos pelo domínio ao aplicar o formato de apresentação."
+    }
+  ]
+}

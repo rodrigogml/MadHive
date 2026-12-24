@@ -1,0 +1,22 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "desktop-platforms",
+  "version": "0.1",
+  "title": "Plataformas de desktop",
+  "cards": [
+    {
+      "id": "desktop.platforms",
+      "title": "Sistemas operacionais de desktop",
+      "intent": "Identificar os sistemas operacionais exigidos para a aplicação gráfica instalada.",
+      "question": "Em quais sistemas operacionais a versão desktop precisa funcionar nesta entrega?",
+      "probes": [
+        "Há versões ou arquiteturas obrigatórias no ambiente de destino?"
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica as plataformas exigidas na entrega e eventuais restrições de compatibilidade conhecidas.",
+        "insufficient": "“É para computadores.” O tipo de dispositivo ainda permite vários sistemas operacionais."
+      }
+    }
+  ]
+}

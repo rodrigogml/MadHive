@@ -1,0 +1,26 @@
+{
+  "kind": "knowledge",
+  "contractVersion": "0.1",
+  "version": "0.1",
+  "dimensions": [
+    { "id": "human-interaction", "version": "0.1" }
+  ],
+  "modules": {
+    "operation": "0.2",
+    "human-access": "0.2",
+    "human-text": "0.2",
+    "ui-coverage": "0.1",
+    "numeric-format": "0.1",
+    "input-recovery": "0.1",
+    "desktop-platforms": "0.1",
+    "gui-icons": "0.1",
+    "gui-branding": "0.1",
+    "desktop-form": "0.1",
+    "terminal-modes": "0.1",
+    "terminal-text": "0.1",
+    "tui-navigation": "0.1",
+    "tui-header": "0.1",
+    "tui-branding": "0.1",
+    "cli": "0.1"
+  }
+}

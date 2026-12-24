@@ -1,0 +1,27 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "terminal-modes",
+  "version": "0.1",
+  "title": "Modalidades do terminal",
+  "cards": [
+    {
+      "id": "terminal.modes",
+      "title": "Modo de uso do terminal",
+      "intent": "Identificar quais modalidades de utilização do terminal fazem parte da entrega.",
+      "question": "No terminal, a pessoa deve navegar por menus, fornecer argumentos em um comando ou poder fazer as duas coisas?",
+      "choices": [
+        { "value": "menus", "label": "Somente menus interativos" },
+        { "value": "commands", "label": "Somente comandos com argumentos" },
+        { "value": "both", "label": "Menus e comandos" }
+      ],
+      "probes": [
+        "Alguma operação precisa ser executada em uma única chamada sem interação adicional?"
+      ],
+      "sufficiency": {
+        "sufficient": "Determina explicitamente se a entrega inclui apenas menus, apenas comandos ou ambas as modalidades.",
+        "insufficient": "“Vai rodar no console Linux.” A plataforma e o canal ainda permitem mais de uma modalidade de uso."
+      }
+    }
+  ]
+}

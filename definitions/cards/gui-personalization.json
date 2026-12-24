@@ -1,0 +1,29 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "gui-personalization",
+  "version": "0.1",
+  "title": "Personalização da aparência",
+  "cards": [
+    {
+      "id": "appearance.personalization",
+      "title": "Controle da aparência",
+      "intent": "Distinguir a aparência definida pela equipe dos ajustes que a própria pessoa poderá fazer nesta superfície.",
+      "question": "Quem usa o produto poderá personalizar a aparência nesta interface?",
+      "choices": [
+        {
+          "value": true,
+          "label": "Sim, permitir ajustes"
+        },
+        {
+          "value": false,
+          "label": "Não, aparência fixa"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Confirma ou dispensa controles próprios de aparência para esta superfície.",
+        "insufficient": "“Terá um tema escuro” pode descrever uma aparência fixa."
+      }
+    }
+  ]
+}

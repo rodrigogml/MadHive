@@ -1,0 +1,23 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "desktop-form",
+  "version": "0.1",
+  "title": "Formulários de desktop",
+  "cards": [
+    {
+      "id": "desktop.form",
+      "title": "Campos, ações e foco na janela",
+      "intent": "Descrever o percurso de preenchimento, execução e correção de uma operação na janela.",
+      "question": "Como a pessoa percorre os campos, executa a ação e identifica o resultado na janela?",
+      "probes": [
+        "Qual campo recebe foco ao abrir a janela e após uma falha?",
+        "Como a pessoa localiza e corrige a entrada inválida usando o teclado?"
+      ],
+      "sufficiency": {
+        "sufficient": "Especifica os campos, a ordem de foco, o acionamento e a localização de resultados e erros, incluindo a retomada após correção.",
+        "insufficient": "Um desenho apenas da janela vazia deixa sem definição a navegação, o resultado e a recuperação de falhas."
+      }
+    }
+  ]
+}

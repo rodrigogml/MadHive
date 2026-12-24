@@ -1,0 +1,23 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "input-recovery",
+  "version": "0.1",
+  "title": "Recuperação de entradas inválidas",
+  "cards": [
+    {
+      "id": "ui.recovery",
+      "title": "Correção após erro",
+      "intent": "Estabelecer o que permanece válido e como retomar a operação após uma entrada inválida.",
+      "question": "Quando uma entrada falha, o que a pessoa pode corrigir ou reaproveitar?",
+      "probes": [
+        "O que acontece com resultados anteriores e com as demais entradas válidas?",
+        "Em quais situações é necessário iniciar outra operação?"
+      ],
+      "sufficiency": {
+        "sufficient": "Descreve um cenário de erro com o estado das entradas e dos resultados, o que fica bloqueado e como prosseguir em cada modo de uso.",
+        "insufficient": "“Mostrar uma mensagem de erro.” A mensagem não esclarece quais dados continuam válidos nem como retomar a operação."
+      }
+    }
+  ]
+}

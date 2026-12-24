@@ -1,0 +1,22 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "tui-branding",
+  "version": "0.1",
+  "title": "Marca textual no terminal",
+  "cards": [
+    {
+      "id": "tui.ascii-mark",
+      "title": "Marca em ASCII",
+      "intent": "Estabelecer a representação da marca em caracteres e sua alternativa compacta para o terminal.",
+      "question": "Qual representação da marca em ASCII será usada e qual versão curta poderá substituí-la?",
+      "probes": [
+        "A partir de qual largura a marca completa deixa de caber no cabeçalho?"
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica a composição de caracteres autorizada, a alternativa compacta e as condições de uso de cada uma.",
+        "insufficient": "Um logotipo gráfico isolado não especifica a composição em caracteres nem sua representação compacta."
+      }
+    }
+  ]
+}

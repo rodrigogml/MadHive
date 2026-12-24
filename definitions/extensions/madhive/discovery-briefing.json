@@ -1,0 +1,48 @@
+{
+  "contractVersion": "0.2",
+  "kind": "extension",
+  "id": "madhive.briefing",
+  "version": "0.2",
+  "specialist": "mh-sdd-discovery-briefing",
+  "work": "discovery-briefing",
+  "extendsVersion": "0.2",
+  "modules": [
+    {
+      "contractVersion": "0.2",
+      "kind": "module",
+      "id": "madhive.coordination",
+      "version": "0.2",
+      "title": "Coordenação do MadHive",
+      "cards": [
+        {
+          "id": "operation.authority",
+          "title": "Autonomia do Favo",
+          "intent": "Delimitar a autonomia do Favo para encaminhar demandas e disparar workflows.",
+          "question": "Quais encaminhamentos o Favo pode disparar sem uma nova autorização?",
+          "probes": [
+            "Em quais casos o fundador precisa confirmar o encaminhamento?"
+          ],
+          "sufficiency": {
+            "sufficient": "Distingue quais encaminhamentos podem ser automáticos e quais exigem autorização do fundador.",
+            "insufficient": "“Favo coordena tudo.” O cargo por si só não estabelece autorização para cada disparo."
+          },
+          "recommendation": "Preserve a separação entre encaminhar uma tarefa e executá-la ou aprová-la."
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "module": "madhive.coordination",
+      "moduleVersion": "0.2",
+      "targets": {
+        "operation.authority": {
+          "path": "/topics/coordinationAuthority",
+          "sources": [
+            "owner"
+          ]
+        }
+      }
+    }
+  ]
+}

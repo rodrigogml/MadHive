@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "0.1",
+  "project": "Importação noturna de pedidos",
+  "scope": "Exemplo fictício de um script agendado que consulta uma API e grava dados para processamento automático.",
+  "coverage": "complete",
+  "topics": {
+    "purpose": {
+      "status": "confirmed",
+      "value": "Trazer pedidos da última janela concluída para o processamento diário.",
+      "source": "Cenário de exemplo."
+    },
+    "actors": {
+      "status": "confirmed",
+      "value": "O agendador inicia a importação. O serviço de pedidos recebe os dados.",
+      "source": "Cenário de exemplo."
+    },
+    "channels": {
+      "status": "confirmed",
+      "value": "Execução automática com entrada por API e saída para outro serviço.",
+      "source": "Cenário de exemplo."
+    },
+    "priorities": {
+      "status": "confirmed",
+      "value": "Uma repetição da importação deve preservar pedidos já recebidos sem duplicá-los.",
+      "source": "Cenário de exemplo."
+    },
+    "constraints": {
+      "status": "confirmed",
+      "value": "Executar na janela noturna sem interação humana.",
+      "source": "Cenário de exemplo."
+    },
+    "technicalContext": {
+      "status": "confirmed",
+      "value": "A API de origem exige autenticação do serviço.",
+      "source": "Contrato fictício da integração."
+    },
+    "quality": {
+      "status": "confirmed",
+      "value": "Permitir retomada após interrupção e conferência automática dos totais.",
+      "source": "Cenário de exemplo."
+    },
+    "outlook": {
+      "status": "not_applicable",
+      "reason": "Importador temporário com retirada prevista ao final da migração."
+    },
+    "reuse": {
+      "status": "confirmed",
+      "value": "Verificar se há um conector interno compatível com a API de origem.",
+      "source": "Cenário de exemplo."
+    }
+  },
+  "contexts": {
+    "agendador": {
+      "humanText": {
+        "applies": false,
+        "basis": "Entradas e saídas destinadas exclusivamente a sistemas.",
+        "decisions": {
+          "languages": { "status": "not_applicable", "reason": "Não produz textos para pessoas." },
+          "multilingual": { "status": "not_applicable", "reason": "Não há mensagens a traduzir." },
+          "rtl": { "status": "not_applicable", "reason": "Não há texto exibido nem leiaute." }
+        }
+      },
+      "humanAccess": {
+        "applies": false,
+        "basis": "O agendador é o único chamador.",
+        "decisions": {
+          "multipleUsers": { "status": "not_applicable", "reason": "Não há sessões de usuários." },
+          "authenticationRequired": { "status": "not_applicable", "reason": "Não há acesso humano ao script." }
+        }
+      },
+      "machineAccess": {
+        "applies": true,
+        "basis": "O script consome uma API de pedidos.",
+        "decisions": {
+          "authenticationRequired": {
+            "status": "confirmed",
+            "value": true,
+            "source": "Contrato fictício da integração."
+          }
+        }
+      }
+    }
+  }
+}

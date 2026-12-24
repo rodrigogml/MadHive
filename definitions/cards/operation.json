@@ -1,0 +1,33 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "operation",
+  "version": "0.2",
+  "title": "Operação e limites",
+  "cards": [
+    {
+      "id": "operation.channels",
+      "title": "Canais",
+      "intent": "Delimitar superfícies, ambientes e contextos que podem ter respostas diferentes.",
+      "question": "Quais canais e ambientes serão usados para operar o produto?",
+      "probes": [
+        "Há diferenças entre o portal público e o console administrativo?",
+        "Quais dispositivos, condições de conexão e funcionalidades precisam ser atendidos em cada canal?"
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica as superfícies e os ambientes em uso. Se as condições de acesso divergirem, separa os contextos.",
+        "insufficient": "“É um sistema”, sem especificar como será usado."
+      }
+    },
+    {
+      "id": "operation.constraints",
+      "title": "Restrições",
+      "intent": "Registrar limites de negócio, prazo, orçamento e operação que condicionam a entrega.",
+      "question": "Quais limites e condições de operação precisam ser preservados?",
+      "sufficiency": {
+        "sufficient": "Delimita ao menos uma restrição e onde ela vale ou justifica a dispensa.",
+        "insufficient": "Uma preferência ainda sem confirmação de obrigatoriedade."
+      }
+    }
+  ]
+}

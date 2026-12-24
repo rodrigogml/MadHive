@@ -1,0 +1,81 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "appearance-options",
+  "version": "0.1",
+  "title": "Opções de aparência",
+  "cards": [
+    {
+      "id": "appearance.themes",
+      "title": "Temas disponíveis",
+      "intent": "Delimitar os temas que a interface oferece.",
+      "question": "Quais temas estarão disponíveis?",
+      "choices": [
+        {
+          "value": "light-dark",
+          "label": "Claro e escuro"
+        },
+        {
+          "value": "light",
+          "label": "Só claro"
+        },
+        {
+          "value": "dark",
+          "label": "Só escuro"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica o conjunto de temas disponíveis.",
+        "insufficient": "Um exemplo de tela clara deixa em aberto a existência de outros temas."
+      }
+    },
+    {
+      "id": "appearance.text-size",
+      "title": "Tamanho do texto",
+      "intent": "Definir os ajustes de texto oferecidos pela aplicação em relação à escala do ambiente.",
+      "question": "Quais tamanhos de texto a pessoa poderá escolher?",
+      "choices": [
+        {
+          "value": "standard",
+          "label": "100%, 125% e 150%"
+        },
+        {
+          "value": "extended",
+          "label": "100%, 125%, 150% e 200%"
+        },
+        {
+          "value": "system",
+          "label": "Seguir o ambiente, sem controle próprio"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Define as opções e a referência de tamanho. A escala inicial de 100% respeita a configuração do ambiente.",
+        "insufficient": "“Usar uma fonte grande” não define o controle disponível."
+      }
+    },
+    {
+      "id": "appearance.spacing",
+      "title": "Espaçamento",
+      "intent": "Definir quais densidades de layout são oferecidas e qual abre primeiro.",
+      "question": "Quais opções de espaçamento estarão disponíveis?",
+      "choices": [
+        {
+          "value": "comfortable-first",
+          "label": "Confortável e compacto, início confortável"
+        },
+        {
+          "value": "compact-first",
+          "label": "Confortável e compacto, início compacto"
+        },
+        {
+          "value": "comfortable",
+          "label": "Confortável, sem seletor"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Informa as opções de densidade e a opção inicial.",
+        "insufficient": "“Ter um layout moderno” deixa a escolha em aberto."
+      }
+    }
+  ]
+}

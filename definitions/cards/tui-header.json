@@ -1,0 +1,22 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "tui-header",
+  "version": "0.1",
+  "title": "Cabeçalhos de terminal",
+  "cards": [
+    {
+      "id": "tui.header",
+      "title": "Conteúdo do cabeçalho",
+      "intent": "Preservar a identificação e o contexto da tela ao variar a largura do terminal.",
+      "question": "Que título e informações devem permanecer no cabeçalho quando o terminal fica estreito?",
+      "probes": [
+        "Na menor largura prevista, o que pode ser abreviado ou ocultado?"
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica o título, os itens essenciais e a adaptação do cabeçalho à largura mínima prevista.",
+        "insufficient": "“Mostrar o nome completo no topo.” Fica indefinido o comportamento quando o texto ultrapassa a largura disponível."
+      }
+    }
+  ]
+}

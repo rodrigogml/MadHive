@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MadHive · Árvore de conhecimento 0.1",
+  "description": "Valida o índice corporativo e cada dimensão. Os cartões seguem o contrato de módulos do repertório.",
+  "oneOf": [
+    { "$ref": "#/$defs/knowledge" },
+    { "$ref": "#/$defs/dimension" }
+  ],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*([.-][a-z0-9]+)*$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "text": { "type": "string", "pattern": "\\S" },
+    "knowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "contractVersion", "version", "dimensions", "modules"],
+      "properties": {
+        "kind": { "const": "knowledge" },
+        "contractVersion": { "const": "0.1" },
+        "version": { "$ref": "#/$defs/version" },
+        "dimensions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "version": { "$ref": "#/$defs/version" }
+            }
+          }
+        },
+        "modules": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/version" }
+        }
+      }
+    },
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "contractVersion", "id", "version", "title", "children"],
+      "properties": {
+        "kind": { "const": "dimension" },
+        "contractVersion": { "const": "0.1" },
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "$ref": "#/$defs/version" },
+        "title": { "$ref": "#/$defs/text" },
+        "facts": {
+          "description": "Fatos de contexto identificados pelo nome. Os valores pertencem a cada projeto.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        },
+        "children": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/productCard" },
+              { "$ref": "#/$defs/node" }
+            ]
+          }
+        }
+      }
+    },
+    "productCard": {
+      "description": "Uma decisão para todo o produto. Aparece diretamente na raiz da dimensão.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["card", "scope"],
+      "properties": {
+        "card": { "$ref": "#/$defs/id" },
+        "scope": { "const": "product" }
+      }
+    },
+    "node": {
+      "oneOf": [
+        { "$ref": "#/$defs/group" },
+        { "$ref": "#/$defs/cardRef" }
+      ]
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group", "title", "children"],
+      "properties": {
+        "group": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "surface": {
+          "description": "Distingue respostas por superfície abaixo deste grupo no contexto atual.",
+          "$ref": "#/$defs/id"
+        },
+        "when": { "$ref": "#/$defs/condition" },
+        "children": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/node" }
+        }
+      }
+    },
+    "cardRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["card"],
+      "properties": {
+        "card": { "$ref": "#/$defs/id" },
+        "when": { "$ref": "#/$defs/condition" }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["fact"],
+          "properties": { "fact": { "$ref": "#/$defs/id" } }
+        },
+        {
+          "required": ["answer", "in"],
+          "properties": {
+            "answer": { "$ref": "#/$defs/id" },
+            "in": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": { "type": ["string", "number", "boolean"] }
+            }
+          }
+        },
+        { "required": ["all"], "properties": { "all": { "$ref": "#/$defs/terms" } } },
+        { "required": ["any"], "properties": { "any": { "$ref": "#/$defs/terms" } } },
+        { "required": ["not"], "properties": { "not": { "$ref": "#/$defs/condition" } } }
+      ],
+      "unevaluatedProperties": false
+    },
+    "terms": {
+      "type": "array", "minItems": 2, "uniqueItems": true,
+      "items": { "$ref": "#/$defs/condition" }
+    }
+  }
+}

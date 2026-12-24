@@ -1,0 +1,146 @@
+{
+  "version": "0.1",
+  "work": "discovery-briefing",
+  "artifactType": "discovery.briefing",
+  "schemaVersion": "0.1",
+  "schema": "descoberta.schema.json",
+  "sections": [
+    {
+      "id": "product",
+      "title": "Visão e escopo",
+      "cards": [
+        {
+          "id": "product.purpose",
+          "title": "Propósito",
+          "question": "O que estamos criando, para quem e qual problema queremos resolver?",
+          "target": "/topics/purpose"
+        },
+        {
+          "id": "product.actors",
+          "title": "Atores e responsabilidades",
+          "question": "Quem participa do processo e o que cabe a cada pessoa ou sistema?",
+          "target": "/topics/actors"
+        },
+        {
+          "id": "product.priorities",
+          "title": "Primeira entrega",
+          "question": "Qual resultado precisa ser alcançado para considerar a primeira entrega útil?",
+          "target": "/topics/priorities"
+        },
+        {
+          "id": "product.outlook",
+          "title": "Evolução",
+          "question": "Que mudanças relevantes você prevê para o produto?",
+          "target": "/topics/outlook"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Acesso humano",
+      "appliesAt": "/contexts/{context}/humanAccess/applies",
+      "cards": [
+        {
+          "id": "access.multiple-users",
+          "title": "Público da primeira versão",
+          "question": "Mais de uma pessoa poderá usar este canal?",
+          "target": "/contexts/{context}/humanAccess/decisions/multipleUsers",
+          "reviewOnChange": ["product.actors", "operation.constraints", "access.authentication"]
+        },
+        {
+          "id": "access.authentication",
+          "title": "Autenticação humana",
+          "question": "Para entrar por este canal, é preciso comprovar a identidade da pessoa?",
+          "target": "/contexts/{context}/humanAccess/decisions/authenticationRequired"
+        }
+      ]
+    },
+    {
+      "id": "language",
+      "title": "Idiomas e direção",
+      "appliesAt": "/contexts/{context}/humanText/applies",
+      "cards": [
+        {
+          "id": "language.locales",
+          "title": "Idiomas da entrega",
+          "question": "Quais idiomas estarão disponíveis neste canal na primeira versão?",
+          "target": "/contexts/{context}/humanText/decisions/languages"
+        },
+        {
+          "id": "language.multilingual",
+          "title": "Suporte a traduções",
+          "question": "O produto já precisa estar preparado para outros idiomas?",
+          "target": "/contexts/{context}/humanText/decisions/multilingual"
+        },
+        {
+          "id": "language.rtl",
+          "title": "Direção de escrita",
+          "question": "É necessário oferecer leitura e disposição da direita para a esquerda?",
+          "target": "/contexts/{context}/humanText/decisions/rtl"
+        }
+      ]
+    },
+    {
+      "id": "machine",
+      "title": "Integrações",
+      "appliesAt": "/contexts/{context}/machineAccess/applies",
+      "cards": [
+        {
+          "id": "machine.authentication",
+          "title": "Autenticação técnica",
+          "question": "Esta integração precisa identificar o serviço que faz a chamada?",
+          "target": "/contexts/{context}/machineAccess/decisions/authenticationRequired"
+        }
+      ]
+    },
+    {
+      "id": "operation",
+      "title": "Operação e limites",
+      "cards": [
+        {
+          "id": "operation.channels",
+          "title": "Canais",
+          "question": "Quais canais e ambientes serão usados para operar o produto?",
+          "target": "/topics/channels"
+        },
+        {
+          "id": "operation.constraints",
+          "title": "Restrições",
+          "question": "Quais limites e condições de operação precisam ser preservados?",
+          "target": "/topics/constraints"
+        },
+        {
+          "id": "operation.authority",
+          "title": "Autonomia do Favo",
+          "question": "Quais encaminhamentos o Favo pode disparar sem uma nova autorização?",
+          "target": "/topics/coordinationAuthority",
+          "projectExtension": "MadHive"
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "title": "Tecnologia e reúso",
+      "cards": [
+        {
+          "id": "engineering.context",
+          "title": "Contexto técnico",
+          "question": "Quais tecnologias, integrações ou padrões já são obrigatórios?",
+          "target": "/topics/technicalContext"
+        },
+        {
+          "id": "engineering.quality",
+          "title": "Qualidade",
+          "question": "Quais comportamentos e padrões de qualidade precisam ser demonstrados?",
+          "target": "/topics/quality"
+        },
+        {
+          "id": "engineering.reuse",
+          "title": "Produtos internos",
+          "question": "Que necessidade pode ser atendida por uma solução da empresa ou gerar um produto reutilizável?",
+          "target": "/topics/reuse"
+        }
+      ]
+    }
+  ]
+}

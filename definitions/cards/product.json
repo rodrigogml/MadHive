@@ -1,0 +1,55 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "product",
+  "version": "0.2",
+  "title": "Visão e escopo",
+  "cards": [
+    {
+      "id": "product.purpose",
+      "title": "Propósito",
+      "intent": "Explicar o problema, o beneficiário e o resultado esperado.",
+      "question": "O que estamos criando, para quem e qual problema queremos resolver?",
+      "probes": [
+        "Como essa pessoa resolve o problema hoje?"
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica beneficiário, problema e mudança esperada.",
+        "insufficient": "Uma lista de tecnologias sem descrever o problema."
+      }
+    },
+    {
+      "id": "product.actors",
+      "title": "Atores e responsabilidades",
+      "intent": "Identificar quem usa, quem decide e quais sistemas participam.",
+      "question": "Quem participa do processo e o que cabe a cada pessoa ou sistema?",
+      "sufficiency": {
+        "sufficient": "Identifica quem opera, quem decide e os sistemas que interagem com o produto.",
+        "insufficient": "Uma lista de cargos sem atribuições."
+      }
+    },
+    {
+      "id": "product.priorities",
+      "title": "Primeira entrega",
+      "intent": "Delimitar o resultado mínimo e o que pode ficar para outra entrega.",
+      "question": "Qual resultado precisa ser alcançado para considerar a primeira entrega útil?",
+      "probes": [
+        "Se o prazo encurtar, o que pode ficar de fora?"
+      ],
+      "sufficiency": {
+        "sufficient": "Distingue o resultado mínimo verificável das entregas que podem esperar.",
+        "insufficient": "“Tudo é prioridade.”"
+      }
+    },
+    {
+      "id": "product.outlook",
+      "title": "Evolução",
+      "intent": "Identificar mudanças previsíveis que precisam ser consideradas agora.",
+      "question": "Que mudanças relevantes você prevê para o produto?",
+      "sufficiency": {
+        "sufficient": "Identifica mudanças previsíveis e o horizonte relevante ou justifica a dispensa.",
+        "insufficient": "Uma previsão genérica de crescimento sem indicar o que muda."
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "0.1",
+  "project": "MadHive",
+  "scope": "Primeira versão da interface de coordenação e sua relação com a operação da software house.",
+  "coverage": "partial",
+  "topics": {
+    "purpose": {
+      "status": "confirmed",
+      "value": "Organizar uma software house gerenciada por IAs, capaz de desenvolver produtos novos, assumir sistemas existentes e evoluir a própria empresa.",
+      "source": "Fundador, apresentação do MadHive e definição da primeira missão."
+    },
+    "actors": {
+      "status": "confirmed",
+      "value": "Somente o fundador conversa diretamente com Favo, Diretor de Operações. Favo coordena os especialistas e processos. As equipes produzem e avaliam as entregas.",
+      "source": "Fundador, atribuições de Favo e resposta sobre o público da primeira versão."
+    },
+    "channels": {
+      "status": "confirmed",
+      "value": "Interface web própria do MadHive em ambiente local restrito.",
+      "source": "Fundador, respostas sobre canal e acesso."
+    },
+    "priorities": {
+      "status": "pending",
+      "question": "Qual demanda o Favo deve conseguir conduzir do início ao fim para você considerar a primeira versão utilizável?",
+      "hypothesis": "Coordenar a definição de um projeto novo a partir da conversa inicial.",
+      "source": "Hipótese de piloto em docs/favo.md."
+    },
+    "constraints": {
+      "status": "confirmed",
+      "value": "Favo só coordena. Não recebe acesso a arquivos, código ou ferramentas de execução, não produz artefatos nem avalia trabalhos. O acesso sem login está limitado ao uso local restrito pelo fundador.",
+      "source": "Fundador, limite de competência do chefe e resposta sobre acesso."
+    },
+    "technicalContext": {
+      "status": "confirmed",
+      "value": "BigHeads mantém os especialistas. The Last Fool orquestra workflows e processos. A empresa revisa e migra os especialistas de tlf- para mh- conforme a demanda.",
+      "source": "Fundador, responsabilidades dos projetos e estratégia de migração."
+    },
+    "quality": {
+      "status": "confirmed",
+      "value": "Preservar a entrevista adaptável com cobertura explícita dos assuntos aplicáveis. Uniformizar artefatos, aproveitar a base compartilhada e manter consistência visual.",
+      "source": "Fundador, objetivos da descoberta e do planejamento."
+    },
+    "outlook": {
+      "status": "confirmed",
+      "value": "Atender sistemas de gestão, aplicativos, sites, APIs e automações. Evoluir a equipe e os processos a partir das necessidades do MadHive e de outros projetos.",
+      "source": "Fundador, escopo inicial de serviços e evolução da empresa."
+    },
+    "reuse": {
+      "status": "confirmed",
+      "value": "A empresa poderá transformar necessidades de um sistema em produtos internos reutilizáveis, incluindo componentes, bibliotecas e ferramentas, com especialistas próprios.",
+      "source": "Fundador, estratégia de produtos internos."
+    },
+    "coordinationAuthority": {
+      "status": "pending",
+      "question": "Quais encaminhamentos o Favo poderá disparar automaticamente e quais precisarão da sua autorização?"
+    }
+  },
+  "contexts": {
+    "web-local": {
+      "humanText": {
+        "applies": true,
+        "basis": "O fundador conversará com Favo em uma interface web própria.",
+        "decisions": {
+          "languages": {
+            "status": "pending",
+            "question": "Quais idiomas estarão disponíveis na primeira versão da interface?"
+          },
+          "multilingual": {
+            "status": "pending",
+            "question": "A primeira versão já deve estar preparada para oferecer outros idiomas?"
+          },
+          "rtl": {
+            "status": "pending",
+            "question": "A interface precisa oferecer leitura e disposição da direita para a esquerda nesta versão?"
+          }
+        }
+      },
+      "humanAccess": {
+        "applies": true,
+        "basis": "Existe acesso direto de uma pessoa à interface de coordenação.",
+        "decisions": {
+          "multipleUsers": {
+            "status": "confirmed",
+            "value": false,
+            "source": "Fundador, resposta sobre acesso direto ao Favo na primeira versão. Somente ele usará a interface."
+          },
+          "authenticationRequired": {
+            "status": "confirmed",
+            "value": false,
+            "source": "Fundador, acesso sem login em ambiente local restrito. Reabrir a decisão se mudar o público ou a exposição."
+          }
+        }
+      },
+      "machineAccess": {
+        "applies": true,
+        "basis": "A operação prevista inclui chamadas aos executores do BigHeads e do The Last Fool.",
+        "decisions": {
+          "authenticationRequired": {
+            "status": "pending",
+            "question": "Quais integrações exigem identidade própria para chamadas entre sistemas?"
+          }
+        }
+      }
+    }
+  }
+}

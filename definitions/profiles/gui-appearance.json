@@ -1,0 +1,37 @@
+{
+  "kind": "answer-profile",
+  "contractVersion": "0.1",
+  "id": "gui-appearance",
+  "version": "0.1",
+  "status": "draft",
+  "title": "Aparência configurável",
+  "owner": "interaction-standards",
+  "scope": "surface",
+  "catalog": {
+    "id": "human-interaction",
+    "version": "0.1"
+  },
+  "surfaces": [
+    "desktop",
+    "web"
+  ],
+  "requires": [
+    "direct-use",
+    "gui",
+    "personalization"
+  ],
+  "defaults": {
+    "appearance.themes": "light-dark",
+    "appearance.initial-theme": "system",
+    "appearance.text-size": "standard",
+    "appearance.spacing": "comfortable-first"
+  },
+  "variants": [
+    {
+      "surface": "web",
+      "values": {
+        "appearance.text-size": "extended"
+      }
+    }
+  ]
+}

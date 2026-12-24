@@ -1,0 +1,37 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "cli",
+  "version": "0.1",
+  "title": "Linha de comando",
+  "cards": [
+    {
+      "id": "cli.arguments",
+      "title": "Argumentos da chamada",
+      "intent": "Especificar como fornecer os dados necessários a cada operação pela linha de comando.",
+      "question": "Como executar a operação em uma chamada e o que acontece se faltar um argumento ou se o valor for inválido?",
+      "probes": [
+        "Quais argumentos são obrigatórios e quais admitem valores padrão?",
+        "O comando pode solicitar dados adicionais quando a entrada está incompleta?"
+      ],
+      "sufficiency": {
+        "sufficient": "Define a sintaxe, as entradas aceitas e o tratamento de argumentos ausentes ou inválidos, com exemplos de chamadas.",
+        "insufficient": "Uma chamada bem-sucedida isolada não estabelece quais argumentos podem ser omitidos ou como corrigir uma chamada inválida."
+      }
+    },
+    {
+      "id": "cli.output",
+      "title": "Resultado e diagnóstico",
+      "intent": "Estabelecer como identificar sucesso e falha na saída de uma chamada.",
+      "question": "Como o comando comunica o resultado, os diagnósticos e o código de saída em cada situação?",
+      "probes": [
+        "O que é enviado à saída padrão e à saída de erro?",
+        "Se outro programa consumir o resultado, qual contrato especifica o formato esperado?"
+      ],
+      "sufficiency": {
+        "sufficient": "Distingue resultado e diagnóstico por destino e código de saída, com exemplos de sucesso e falha e referência ao contrato de integração quando aplicável.",
+        "insufficient": "“Imprimir uma mensagem.” Faltam o destino da mensagem e o código que permite distinguir sucesso de falha."
+      }
+    }
+  ]
+}

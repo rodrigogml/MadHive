@@ -1,0 +1,71 @@
+{
+  "kind": "simulation",
+  "project": "calculadora-de-descontos",
+  "revision": 1,
+  "knowledgeVersion": "0.1",
+  "baseProjection": "calculadora.contextos.json",
+  "catalog": {"id": "human-interaction", "version": "0.1"},
+  "additionalModules": {"gui-personalization": "0.1", "appearance-options": "0.1", "appearance-initial-theme": "0.1"},
+  "branch": {
+    "group": "appearance",
+    "title": "Aparência",
+    "when": {"all": [{"fact": "direct-use"}, {"fact": "gui"}]},
+    "children": [
+      {"card": "appearance.personalization"},
+      {
+        "group": "appearance-options",
+        "title": "Preferências",
+        "when": {"fact": "personalization"},
+        "children": [
+          {"card": "appearance.themes"},
+          {"card": "appearance.initial-theme", "when": {"fact": "theme-switch"}},
+          {"card": "appearance.text-size"},
+          {"card": "appearance.spacing"}
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "channels": {
+      "card": "operation.channels",
+      "source": "owner",
+      "statement": "A entrega terá uma janela gráfica desktop e um terminal Linux com menus. São os únicos canais."
+    },
+    "capability": {
+      "card": "appearance.personalization",
+      "source": "owner",
+      "statement": "Sim, quero que a pessoa ajuste a aparência no desktop."
+    },
+    "adoption": {
+      "source": "owner",
+      "statement": "Use o padrão do MadHive, mas abra no tema claro. Quero manter a opção de mudar para o escuro."
+    }
+  },
+  "contexts": {
+    "desktop": {
+      "normalized": {"interaction-kinds": {"values": ["desktop-gui"], "complete": true, "evidence": "channels"}},
+      "derived": {"gui": true, "desktop": true, "web": false, "terminal": false},
+      "surfaces": {
+        "desktop": {
+          "answers": {"appearance.personalization": {"value": true, "evidence": "capability"}},
+          "adoption": {
+            "profile": {"id": "gui-appearance", "version": "0.1"},
+            "evidence": "adoption",
+            "accepted": {
+              "appearance.themes": {"value": "light-dark", "origin": "profile"},
+              "appearance.initial-theme": {"value": "light", "origin": "project", "proposed": "system"},
+              "appearance.text-size": {"value": "standard", "origin": "profile"},
+              "appearance.spacing": {"value": "comfortable-first", "origin": "profile"}
+            }
+          },
+          "derived": {"personalization": true, "theme-switch": true}
+        }
+      }
+    },
+    "console-linux": {
+      "normalized": {"interaction-kinds": {"values": ["terminal"], "complete": true, "evidence": "channels"}},
+      "derived": {"gui": false, "desktop": false, "web": false, "terminal": true},
+      "skipped": {"branch": "appearance", "reason": {"fact": "gui", "value": false}}
+    }
+  }
+}

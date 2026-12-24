@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "0.1",
+  "surfaces": {
+    "console": {
+      "usedByPeople": true,
+      "access": {
+        "multipleUsers": {
+          "status": "confirmed",
+          "value": false,
+          "source": "Exemplo fictício. O procedimento de operação restringe o console a uma única pessoa."
+        },
+        "authenticationRequired": {
+          "status": "confirmed",
+          "value": true,
+          "source": "Exemplo fictício. O console valida a sessão corporativa do operador antes de liberar o acesso."
+        }
+      }
+    }
+  }
+}

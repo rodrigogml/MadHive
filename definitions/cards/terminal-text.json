@@ -1,0 +1,24 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "terminal-text",
+  "version": "0.1",
+  "title": "Texto no terminal",
+  "cards": [
+    {
+      "id": "terminal.characters",
+      "title": "Caracteres e uso de cores",
+      "intent": "Definir como manter a leitura das mensagens nos idiomas e ambientes de terminal previstos.",
+      "question": "Quais caracteres o terminal precisa exibir e como distinguir as mensagens quando as cores estiverem desativadas?",
+      "probes": [
+        "Há terminais restritos a ASCII ou sem suporte a caracteres exigidos pelos idiomas da entrega?",
+        "Que indicação textual diferencia avisos, falhas e resultados?"
+      ],
+      "sufficiency": {
+        "sufficient": "Define os caracteres suportados, explicita a compatibilidade com os idiomas e exemplifica as mensagens sem cor.",
+        "insufficient": "“Erros em vermelho.” A distinção desaparece em terminais sem cores e o suporte aos caracteres permanece desconhecido."
+      },
+      "recommendation": "Encaminhe para decisão qualquer incompatibilidade entre os idiomas exigidos e as limitações do terminal."
+    }
+  ]
+}

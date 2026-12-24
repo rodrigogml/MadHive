@@ -1,0 +1,43 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "engineering",
+  "version": "0.2",
+  "title": "Tecnologia e reúso",
+  "cards": [
+    {
+      "id": "engineering.context",
+      "title": "Contexto técnico",
+      "intent": "Separar requisitos técnicos já impostos de escolhas que cabem ao planejamento.",
+      "question": "Quais tecnologias, integrações ou padrões já são obrigatórios?",
+      "sufficiency": {
+        "sufficient": "Distingue tecnologia existente, decisão mandatória e preferência em avaliação.",
+        "insufficient": "Uma sugestão de ferramenta tratada como obrigação."
+      }
+    },
+    {
+      "id": "engineering.quality",
+      "title": "Qualidade",
+      "intent": "Registrar resultados de qualidade relevantes e como reconhecê-los.",
+      "question": "Quais comportamentos e padrões de qualidade precisam ser demonstrados?",
+      "sufficiency": {
+        "sufficient": "Relaciona uma expectativa de qualidade ao comportamento que a demonstraria.",
+        "insufficient": "“Deve ter qualidade.”"
+      }
+    },
+    {
+      "id": "engineering.reuse",
+      "title": "Produtos internos",
+      "intent": "Capturar a necessidade compartilhável e quem se beneficiaria de sua reutilização.",
+      "question": "Que necessidade pode ser atendida por uma solução da empresa ou gerar um produto reutilizável?",
+      "probes": [
+        "Já existe um produto interno que atende a essa necessidade?"
+      ],
+      "sufficiency": {
+        "sufficient": "Registra uma necessidade potencialmente compartilhável e seu consumidor de origem ou justifica a dispensa.",
+        "insufficient": "Nomear uma biblioteca sem explicar a necessidade."
+      },
+      "recommendation": "Consulte o catálogo de produtos internos antes de propor uma nova solução. A escolha técnica cabe ao planejamento."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "machine-access",
+  "version": "0.2",
+  "title": "Integrações",
+  "cards": [
+    {
+      "id": "machine.authentication",
+      "title": "Autenticação técnica",
+      "intent": "Identificar se os sistemas envolvidos precisam comprovar a própria identidade.",
+      "question": "Esta integração precisa identificar o serviço que faz a chamada?",
+      "choices": [
+        {
+          "value": true,
+          "label": "Exige identidade técnica"
+        },
+        {
+          "value": false,
+          "label": "Dispensa identidade técnica"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Determina se cada serviço precisa comprovar a própria identidade. Se as respostas divergirem, separa as integrações.",
+        "insufficient": "“O usuário entra com senha.” Isso não esclarece como a API identifica o serviço."
+      }
+    }
+  ]
+}

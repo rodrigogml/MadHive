@@ -1,0 +1,36 @@
+{
+  "knowledgeVersion": "0.1",
+  "dimension": "human-interaction",
+  "contexts": {
+    "desktop": {
+      "facts": {
+        "direct-use": true,
+        "human-text": true,
+        "numeric-io": true,
+        "manual-entry": true,
+        "gui": true,
+        "desktop": true,
+        "form": true,
+        "icons": true,
+        "graphic-logo": false,
+        "terminal": false
+      },
+      "answers": {}
+    },
+    "console-linux": {
+      "facts": {
+        "direct-use": true,
+        "human-text": true,
+        "numeric-io": true,
+        "manual-entry": true,
+        "gui": false,
+        "terminal": true,
+        "header": true,
+        "text-mark": false
+      },
+      "answers": {
+        "terminal.modes": "menus"
+      }
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MadHive · Proposta de fatos e perfis de respostas 0.1",
+  "oneOf": [{"$ref": "#/$defs/catalog"},{"$ref": "#/$defs/profile"}],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9]*([.-][a-z0-9]+)*$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "text": {"type": "string", "pattern": "\\S"},
+    "value": {"oneOf": [{"$ref": "#/$defs/text"},{"type": "boolean"},{"type": "number"}]},
+    "ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "scope": {"enum": ["product", "context", "surface"]},
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "contractVersion", "id", "version", "status", "normalizations", "facts"],
+      "properties": {
+        "kind": {"const": "fact-catalog"},
+        "contractVersion": {"const": "0.1"},
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/version"},
+        "status": {"const": "draft"},
+        "normalizations": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {"$ref": "#/$defs/normalization"}
+        },
+        "facts": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {"$ref": "#/$defs/fact"}
+        }
+      }
+    },
+    "normalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["card", "scope", "type", "allowed", "meaning"],
+      "properties": {
+        "card": {"$ref": "#/$defs/id"},
+        "scope": {"$ref": "#/$defs/scope"},
+        "type": {"const": "set"},
+        "allowed": {"$ref": "#/$defs/ids"},
+        "meaning": {"$ref": "#/$defs/text"}
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meaning", "scope", "type", "owner", "source"],
+      "properties": {
+        "meaning": {"$ref": "#/$defs/text"},
+        "scope": {"$ref": "#/$defs/scope"},
+        "type": {"const": "boolean"},
+        "owner": {"$ref": "#/$defs/id"},
+        "source": {"$ref": "#/$defs/source"}
+      }
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^/([a-zA-Z][a-zA-Z0-9_-]*|\\{context\\})(/([a-zA-Z][a-zA-Z0-9_-]*|\\{context\\}))*$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["normalized", "includesAny"],
+          "properties": {"normalized": {"$ref": "#/$defs/id"}, "includesAny": {"$ref": "#/$defs/ids"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["answer", "in"],
+          "properties": {
+            "answer": {"$ref": "#/$defs/id"},
+            "in": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/value"}}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["clarify"],
+          "properties": {"clarify": {"$ref": "#/$defs/text"}}
+        }
+      ]
+    },
+    "values": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/value"}
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "contractVersion",
+        "id",
+        "version",
+        "status",
+        "title",
+        "owner",
+        "scope",
+        "catalog",
+        "surfaces",
+        "requires",
+        "defaults"
+      ],
+      "properties": {
+        "kind": {"const": "answer-profile"},
+        "contractVersion": {"const": "0.1"},
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/version"},
+        "status": {"const": "draft"},
+        "title": {"$ref": "#/$defs/text"},
+        "owner": {"$ref": "#/$defs/id"},
+        "scope": {"const": "surface"},
+        "catalog": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {"id": {"$ref": "#/$defs/id"}, "version": {"$ref": "#/$defs/version"}}
+        },
+        "surfaces": {"$ref": "#/$defs/ids"},
+        "requires": {"$ref": "#/$defs/ids"},
+        "defaults": {"$ref": "#/$defs/values"},
+        "variants": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/variant"}}
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surface", "values"],
+      "properties": {"surface": {"$ref": "#/$defs/id"}, "values": {"$ref": "#/$defs/values"}}
+    }
+  }
+}

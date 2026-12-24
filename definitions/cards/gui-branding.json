@@ -1,0 +1,23 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "gui-branding",
+  "version": "0.1",
+  "title": "Marca gráfica",
+  "cards": [
+    {
+      "id": "gui.logo",
+      "title": "Uso do logotipo",
+      "intent": "Identificar as versões autorizadas do logotipo e as restrições de aplicação em cada superfície gráfica.",
+      "question": "Quais arquivos e variantes do logotipo podem ser usados e em quais situações?",
+      "probes": [
+        "Quais formatos, tamanhos mínimos e fundos são permitidos?",
+        "Onde estão os arquivos oficiais e o guia de aplicação?"
+      ],
+      "sufficiency": {
+        "sufficient": "Registra a origem dos ativos autorizados, formatos, usos previstos e restrições de cada variante.",
+        "insufficient": "“Colocar o logotipo no topo.” A posição não identifica o arquivo autorizado nem suas condições de uso."
+      }
+    }
+  ]
+}

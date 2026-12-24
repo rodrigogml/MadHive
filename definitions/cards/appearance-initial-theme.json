@@ -1,0 +1,33 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "appearance-initial-theme",
+  "version": "0.1",
+  "title": "Tema inicial",
+  "cards": [
+    {
+      "id": "appearance.initial-theme",
+      "title": "Tema inicial",
+      "intent": "Escolher como iniciar a interface quando há dois temas e ainda não há escolha da pessoa.",
+      "question": "Qual tema deve aparecer no primeiro uso?",
+      "choices": [
+        {
+          "value": "system",
+          "label": "Seguir o sistema"
+        },
+        {
+          "value": "light",
+          "label": "Claro"
+        },
+        {
+          "value": "dark",
+          "label": "Escuro"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica a regra inicial. Ao seguir o sistema, usar o tema claro se o ambiente não indicar preferência.",
+        "insufficient": "Uma lista de temas disponíveis deixa a regra inicial em aberto."
+      }
+    }
+  ]
+}

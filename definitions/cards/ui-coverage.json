@@ -1,0 +1,23 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "ui-coverage",
+  "version": "0.1",
+  "title": "Cobertura funcional por superfície",
+  "cards": [
+    {
+      "id": "ui.coverage",
+      "title": "Operações disponíveis",
+      "intent": "Delimitar o que cada ator poderá realizar nesta superfície e nesta entrega.",
+      "question": "Quais operações estarão disponíveis para cada pessoa nesta superfície?",
+      "probes": [
+        "Quais etapas precisam ser concluídas em outro canal?",
+        "Que operações ficarão para uma entrega posterior?"
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica os atores, as operações cobertas, as exclusões e os adiamentos relevantes para a superfície.",
+        "insufficient": "“Teremos uma versão móvel.” O canal está identificado, mas as operações disponíveis permanecem em aberto."
+      }
+    }
+  ]
+}

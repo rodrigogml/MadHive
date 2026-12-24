@@ -1,0 +1,23 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "tui-navigation",
+  "version": "0.1",
+  "title": "Navegação em menus de terminal",
+  "cards": [
+    {
+      "id": "tui.navigation",
+      "title": "Navegação e foco pelo teclado",
+      "intent": "Definir a navegação, o foco e a recuperação de falhas na interface textual interativa.",
+      "question": "Como a pessoa seleciona uma opção, avança, corrige uma entrada, volta e sai pelo teclado?",
+      "probes": [
+        "Como identificar o item ativo sem depender de cores?",
+        "Para onde volta o foco depois de uma entrada inválida ou de um cancelamento?"
+      ],
+      "sufficiency": {
+        "sufficient": "Especifica as teclas e transições de foco para seleção, confirmação, correção, retorno e saída.",
+        "insufficient": "“Usar as setas.” Faltam as ações de confirmação, correção, retorno e saída."
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "human-text",
+  "version": "0.2",
+  "title": "Idiomas e direção",
+  "cards": [
+    {
+      "id": "language.locales",
+      "title": "Idiomas da entrega",
+      "intent": "Identificar os idiomas efetivamente oferecidos ao público nesta entrega.",
+      "question": "Quais idiomas este canal precisa oferecer na entrega em análise?",
+      "sufficiency": {
+        "sufficient": "Identifica os idiomas desta entrega e as variantes regionais relevantes.",
+        "insufficient": "O idioma em que a entrevista está sendo conduzida."
+      }
+    },
+    {
+      "id": "language.multilingual",
+      "title": "Suporte a traduções",
+      "intent": "Distinguir os idiomas entregues agora da necessidade de suportar outros idiomas.",
+      "question": "O produto já precisa estar preparado para outros idiomas?",
+      "probes": [
+        "Mesmo com um só idioma inicial, será preciso acrescentar traduções depois?"
+      ],
+      "choices": [
+        {
+          "value": true,
+          "label": "Deve suportar outros idiomas"
+        },
+        {
+          "value": false,
+          "label": "Somente o idioma definido"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Esclarece se o produto precisa suportar mais de um idioma, inclusive em versões futuras.",
+        "insufficient": "“A primeira entrega será em português.” Ainda falta definir a preparação para outras línguas."
+      }
+    },
+    {
+      "id": "language.rtl",
+      "title": "Direção de escrita",
+      "intent": "Determinar se o conteúdo ou a interface precisa atender à leitura da direita para a esquerda.",
+      "question": "É necessário oferecer leitura e disposição da direita para a esquerda?",
+      "probes": [
+        "Essa necessidade se estende a relatórios e mensagens?"
+      ],
+      "choices": [
+        {
+          "value": true,
+          "label": "Requer RTL"
+        },
+        {
+          "value": false,
+          "label": "Dispensa RTL"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Há uma decisão explícita sobre suporte à leitura da direita para a esquerda no contexto em análise.",
+        "insufficient": "“Será multilíngue.” A quantidade de idiomas não define a direção."
+      },
+      "recommendation": "Investigue relatórios e notificações, mesmo quando não houver tela interativa."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "contractVersion": "0.1",
+  "kind": "repertoire",
+  "work": "adopt-sdd",
+  "version": "0.1",
+  "artifactType": "adoption.access",
+  "schemaVersion": "0.1",
+  "bindings": [
+    {
+      "module": "human-access",
+      "moduleVersion": "0.1",
+      "forEach": "/surfaces",
+      "appliesAt": "/surfaces/{context}/usedByPeople",
+      "clarify": "Há evidência de uso direto desta superfície por pessoas?",
+      "targets": {
+        "access.multiple-users": "/surfaces/{context}/access/multipleUsers",
+        "access.authentication": "/surfaces/{context}/access/authenticationRequired"
+      }
+    }
+  ],
+  "reviewOnChange": {
+    "access.multiple-users": [
+      "access.authentication"
+    ]
+  }
+}

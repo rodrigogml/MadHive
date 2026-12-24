@@ -1,0 +1,163 @@
+{
+  "contractVersion": "0.1",
+  "kind": "catalog",
+  "modules": [
+    {
+      "id": "product",
+      "version": "0.1",
+      "title": "Visão e escopo",
+      "cards": [
+        {
+          "id": "product.purpose",
+          "title": "Propósito",
+          "intent": "Explicar o problema, o beneficiário e o resultado esperado.",
+          "question": "O que estamos criando, para quem e qual problema queremos resolver?",
+          "probes": [
+            "Como essa pessoa resolve o problema hoje?"
+          ]
+        },
+        {
+          "id": "product.actors",
+          "title": "Atores e responsabilidades",
+          "intent": "Identificar quem usa, quem decide e quais sistemas participam.",
+          "question": "Quem participa do processo e o que cabe a cada pessoa ou sistema?"
+        },
+        {
+          "id": "product.priorities",
+          "title": "Primeira entrega",
+          "intent": "Delimitar o resultado mínimo e o que pode ficar para outra entrega.",
+          "question": "Qual resultado precisa ser alcançado para considerar a primeira entrega útil?",
+          "probes": [
+            "Se o prazo encurtar, o que pode ficar de fora?"
+          ]
+        },
+        {
+          "id": "product.outlook",
+          "title": "Evolução",
+          "intent": "Identificar mudanças previsíveis que precisam ser consideradas agora.",
+          "question": "Que mudanças relevantes você prevê para o produto?"
+        }
+      ]
+    },
+    {
+      "id": "operation",
+      "version": "0.1",
+      "title": "Operação e limites",
+      "cards": [
+        {
+          "id": "operation.channels",
+          "title": "Canais",
+          "intent": "Delimitar superfícies, ambientes e contextos que podem ter respostas diferentes.",
+          "question": "Quais canais e ambientes serão usados para operar o produto?",
+          "probes": [
+            "Há diferenças entre o portal público e o console administrativo?",
+            "Quais dispositivos, condições de conexão e funcionalidades precisam ser atendidos em cada canal?"
+          ]
+        },
+        {
+          "id": "operation.constraints",
+          "title": "Restrições",
+          "intent": "Registrar limites de negócio, prazo, orçamento e operação que condicionam a entrega.",
+          "question": "Quais limites e condições de operação precisam ser preservados?"
+        }
+      ]
+    },
+    {
+      "id": "human-access",
+      "version": "0.1",
+      "title": "Acesso humano",
+      "cards": [
+        {
+          "id": "access.multiple-users",
+          "title": "Uso individual ou por várias pessoas",
+          "intent": "Distinguir uso individual de acesso por várias pessoas no mesmo canal.",
+          "question": "Mais de uma pessoa poderá usar este canal?",
+          "probes": [
+            "Há outras pessoas autorizadas, mesmo que usem o canal em horários diferentes?"
+          ]
+        },
+        {
+          "id": "access.authentication",
+          "title": "Autenticação humana",
+          "intent": "Determinar se o acesso exige identidade verificada, inclusive por outro serviço.",
+          "question": "Para entrar por este canal, é preciso comprovar a identidade da pessoa?",
+          "probes": [
+            "Uma sessão anterior ou um serviço externo já identifica a pessoa?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "human-text",
+      "version": "0.1",
+      "title": "Idiomas e direção",
+      "cards": [
+        {
+          "id": "language.locales",
+          "title": "Idiomas da entrega",
+          "intent": "Identificar os idiomas efetivamente oferecidos ao público nesta entrega.",
+          "question": "Quais idiomas este canal precisa oferecer na entrega em análise?"
+        },
+        {
+          "id": "language.multilingual",
+          "title": "Suporte a traduções",
+          "intent": "Distinguir os idiomas entregues agora da necessidade de suportar outros idiomas.",
+          "question": "O produto já precisa estar preparado para outros idiomas?",
+          "probes": [
+            "Mesmo com um só idioma inicial, será preciso acrescentar traduções depois?"
+          ]
+        },
+        {
+          "id": "language.rtl",
+          "title": "Direção de escrita",
+          "intent": "Determinar se o conteúdo ou a interface precisa atender à leitura da direita para a esquerda.",
+          "question": "É necessário oferecer leitura e disposição da direita para a esquerda?",
+          "probes": [
+            "Essa necessidade se estende a relatórios e mensagens?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "machine-access",
+      "version": "0.1",
+      "title": "Integrações",
+      "cards": [
+        {
+          "id": "machine.authentication",
+          "title": "Autenticação técnica",
+          "intent": "Identificar se os sistemas envolvidos precisam comprovar a própria identidade.",
+          "question": "Esta integração precisa identificar o serviço que faz a chamada?"
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "version": "0.1",
+      "title": "Tecnologia e reúso",
+      "cards": [
+        {
+          "id": "engineering.context",
+          "title": "Contexto técnico",
+          "intent": "Separar requisitos técnicos já impostos de escolhas que cabem ao planejamento.",
+          "question": "Quais tecnologias, integrações ou padrões já são obrigatórios?"
+        },
+        {
+          "id": "engineering.quality",
+          "title": "Qualidade",
+          "intent": "Registrar resultados de qualidade relevantes e como reconhecê-los.",
+          "question": "Quais comportamentos e padrões de qualidade precisam ser demonstrados?"
+        },
+        {
+          "id": "engineering.reuse",
+          "title": "Produtos internos",
+          "intent": "Capturar a necessidade compartilhável e quem se beneficiaria de sua reutilização.",
+          "question": "Que necessidade pode ser atendida por uma solução da empresa ou gerar um produto reutilizável?",
+          "probes": [
+            "Já existe um produto interno que atende a essa necessidade?"
+          ]
+        }
+      ]
+    }
+  ]
+}

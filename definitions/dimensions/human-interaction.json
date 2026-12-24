@@ -1,0 +1,113 @@
+{
+  "kind": "dimension",
+  "contractVersion": "0.1",
+  "id": "human-interaction",
+  "version": "0.1",
+  "title": "Interação humana",
+  "facts": {
+    "direct-use": "Há operação direta por uma pessoa.",
+    "human-text": "O canal apresenta ou envia textos para pessoas.",
+    "numeric-io": "Há entrada ou saída de números para pessoas.",
+    "manual-entry": "A pessoa informa dados manualmente.",
+    "gui": "Há uma interface gráfica.",
+    "desktop": "Há um aplicativo gráfico desktop.",
+    "form": "A interação inclui um formulário para entrada de dados.",
+    "icons": "O canal usa ou prevê ícones gráficos.",
+    "graphic-logo": "O canal usa ou prevê logotipo gráfico.",
+    "terminal": "O canal oferece interação por terminal.",
+    "header": "Os menus incluem um cabeçalho.",
+    "text-mark": "O cabeçalho inclui uma marca desenhada em caracteres."
+  },
+  "children": [
+    { "card": "operation.channels", "scope": "product" },
+    {
+      "group": "access",
+      "title": "Acesso humano",
+      "when": { "fact": "direct-use" },
+      "children": [
+        { "card": "access.multiple-users" },
+        { "card": "access.authentication" }
+      ]
+    },
+    {
+      "group": "language",
+      "title": "Texto e idiomas",
+      "when": { "fact": "human-text" },
+      "children": [
+        { "card": "language.locales" },
+        { "card": "language.multilingual" },
+        { "card": "language.rtl" }
+      ]
+    },
+    { "card": "ui.number-format", "when": { "fact": "numeric-io" } },
+    {
+      "group": "ui",
+      "title": "Operação direta",
+      "when": { "fact": "direct-use" },
+      "children": [
+        {
+          "group": "gui",
+          "title": "Interface gráfica",
+          "when": { "fact": "gui" },
+          "children": [
+            { "card": "gui.iconography", "when": { "fact": "icons" } },
+            { "card": "gui.logo", "when": { "fact": "graphic-logo" } },
+            {
+              "group": "desktop",
+              "title": "Desktop",
+              "surface": "desktop",
+              "when": { "fact": "desktop" },
+              "children": [
+                { "card": "desktop.platforms" },
+                { "card": "ui.coverage" },
+                { "card": "ui.recovery", "when": { "fact": "manual-entry" } },
+                { "card": "desktop.form", "when": { "fact": "form" } }
+              ]
+            }
+          ]
+        },
+        {
+          "group": "terminal",
+          "title": "Terminal",
+          "when": { "fact": "terminal" },
+          "children": [
+            { "card": "terminal.modes" },
+            { "card": "terminal.characters", "when": { "fact": "human-text" } },
+            {
+              "group": "tui",
+              "title": "Menus interativos (TUI)",
+              "surface": "tui",
+              "when": { "answer": "terminal.modes", "in": ["menus", "both"] },
+              "children": [
+                { "card": "ui.coverage" },
+                { "card": "ui.recovery", "when": { "fact": "manual-entry" } },
+                { "card": "tui.navigation" },
+                {
+                  "group": "tui-header",
+                  "title": "Cabeçalho",
+                  "when": { "fact": "header" },
+                  "children": [
+                    { "card": "tui.header" },
+                    { "card": "tui.ascii-mark", "when": { "fact": "text-mark" } }
+                  ]
+                }
+              ]
+            },
+            {
+              "group": "cli",
+              "title": "Comandos e argumentos (CLI)",
+              "surface": "cli",
+              "when": { "answer": "terminal.modes", "in": ["commands", "both"] },
+              "children": [
+                { "card": "ui.coverage" },
+                { "card": "ui.recovery", "when": { "fact": "manual-entry" } },
+                { "card": "cli.arguments" },
+                { "card": "cli.output" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "contractVersion": "0.1",
+  "kind": "repertoire",
+  "work": "discovery-briefing",
+  "version": "0.1",
+  "artifactType": "discovery.briefing",
+  "schemaVersion": "0.1",
+  "bindings": [
+    {
+      "module": "product",
+      "moduleVersion": "0.1",
+      "targets": {
+        "product.purpose": "/topics/purpose",
+        "product.actors": "/topics/actors",
+        "product.priorities": "/topics/priorities",
+        "product.outlook": "/topics/outlook"
+      }
+    },
+    {
+      "module": "operation",
+      "moduleVersion": "0.1",
+      "targets": {
+        "operation.channels": "/topics/channels",
+        "operation.constraints": "/topics/constraints"
+      }
+    },
+    {
+      "module": "human-access",
+      "moduleVersion": "0.1",
+      "forEach": "/contexts",
+      "appliesAt": "/contexts/{context}/humanAccess/applies",
+      "clarify": "Alguma pessoa terá acesso direto por este canal?",
+      "targets": {
+        "access.multiple-users": "/contexts/{context}/humanAccess/decisions/multipleUsers",
+        "access.authentication": "/contexts/{context}/humanAccess/decisions/authenticationRequired"
+      }
+    },
+    {
+      "module": "human-text",
+      "moduleVersion": "0.1",
+      "forEach": "/contexts",
+      "appliesAt": "/contexts/{context}/humanText/applies",
+      "clarify": "Este canal apresenta ou envia textos para pessoas?",
+      "targets": {
+        "language.locales": "/contexts/{context}/humanText/decisions/languages",
+        "language.multilingual": "/contexts/{context}/humanText/decisions/multilingual",
+        "language.rtl": "/contexts/{context}/humanText/decisions/rtl"
+      }
+    },
+    {
+      "module": "machine-access",
+      "moduleVersion": "0.1",
+      "forEach": "/contexts",
+      "appliesAt": "/contexts/{context}/machineAccess/applies",
+      "clarify": "Há comunicação com outro sistema neste contexto?",
+      "targets": {
+        "machine.authentication": "/contexts/{context}/machineAccess/decisions/authenticationRequired"
+      }
+    },
+    {
+      "module": "engineering",
+      "moduleVersion": "0.1",
+      "targets": {
+        "engineering.context": "/topics/technicalContext",
+        "engineering.quality": "/topics/quality",
+        "engineering.reuse": "/topics/reuse"
+      }
+    }
+  ],
+  "reviewOnChange": {
+    "access.multiple-users": [
+      "product.actors",
+      "operation.constraints",
+      "access.authentication"
+    ]
+  }
+}

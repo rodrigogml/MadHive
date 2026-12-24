@@ -1,0 +1,56 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "human-access",
+  "version": "0.2",
+  "title": "Acesso humano",
+  "cards": [
+    {
+      "id": "access.multiple-users",
+      "title": "Uso individual ou por várias pessoas",
+      "intent": "Distinguir uso individual de acesso por várias pessoas no mesmo canal.",
+      "question": "Mais de uma pessoa poderá usar este canal?",
+      "probes": [
+        "Há outras pessoas autorizadas, mesmo que usem o canal em horários diferentes?"
+      ],
+      "choices": [
+        {
+          "value": true,
+          "label": "Várias pessoas"
+        },
+        {
+          "value": false,
+          "label": "Uma pessoa"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica se mais de uma pessoa está autorizada a usar o mesmo canal, mesmo em horários distintos.",
+        "insufficient": "“Só um por vez” descreve concorrência, mas pode haver vários usuários."
+      }
+    },
+    {
+      "id": "access.authentication",
+      "title": "Autenticação humana",
+      "intent": "Determinar se o acesso exige identidade verificada, inclusive por outro serviço.",
+      "question": "Para entrar por este canal, é preciso comprovar a identidade da pessoa?",
+      "probes": [
+        "Uma sessão anterior ou um serviço externo já identifica a pessoa?"
+      ],
+      "choices": [
+        {
+          "value": true,
+          "label": "Exige identificação"
+        },
+        {
+          "value": false,
+          "label": "Dispensa identificação"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": "Esclarece se há verificação de identidade, própria ou delegada, no canal e ambiente em análise.",
+        "insufficient": "“Não há tela de login.” Uma sessão corporativa anterior ainda pode ser obrigatória."
+      },
+      "recommendation": "Antes de concluir que o acesso é livre, verifique se outro serviço já identificou a pessoa."
+    }
+  ]
+}
