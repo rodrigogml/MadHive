@@ -1,9 +1,11 @@
 # Primeira especificação do Discovery da MadHive
 
 > [!NOTE]
-> O [registro do MadHive](madhive.json) é um rascunho de entrevista. O [JSON Schema 0.1](descoberta.schema.json) é uma proposta para experimentar a cobertura de decisões. O [script agendado](exemplo-script.json) é um caso fictício de comparação. Estes arquivos não representam um briefing aprovado nem um pacote já instalado no BigHeads.
+> O [registro do MadHive](../../mh-docs/discovery/madhive.json) é um rascunho de entrevista. O [JSON Schema 0.1](descoberta.schema.json) é uma proposta para experimentar a cobertura de decisões. O [script agendado](../../mh-docs/discovery/exemplo-script.json) é um caso fictício de comparação. Estes arquivos não representam um briefing aprovado nem um pacote já instalado no BigHeads.
 
 ## Onde começar
+
+O [Discovery do MadHive](revisao.md) já conduz revisões sobre a calculadora. O piloto parte de um Briefing existente. A criação de um documento vazio, a aprovação de revisões e o encaminhamento para a Constituição são etapas futuras.
 
 Para um projeto novo, o primeiro trabalho do SDD é `discovery-briefing`, do especialista `tlf-sdd-1-discovery-briefing`. O roteiro recomenda seguir com a constituição do projeto, a especificação das funcionalidades, a resolução de ambiguidades e o planejamento. O desenho de interface entra quando pertinente. A adoção de um sistema existente tem uma entrada própria, descrita na [análise inicial](../analise-inicial.md).
 
@@ -19,8 +21,8 @@ Nos grupos condicionais, `{context}` identifica o contexto em análise e `applie
 
 ## Responsabilidades na primeira migração
 
-- **Favo, Diretor de Operações**, encaminha a demanda e mantém a conversa vinculada a ela. O [limite de sua atuação](../favo.md) também vale aqui.
-- **Especialista de descoberta** identifica o contexto, seleciona os assuntos aplicáveis, entrevista o fundador, registra decisões e apresenta o briefing para aprovação. A identidade proposta para o pacote é `mh-sdd-discovery-briefing`. O trabalho pode preservar o ID `discovery-briefing`.
+- **Favo, Diretor de Operações**, encaminha a demanda quando acionado. A [conversa do projeto](../ide-de-projeto.md) permite iniciar e continuar a entrevista diretamente com o Discovery. O [limite de atuação do Favo](../favo.md) também vale aqui.
+- **Especialista de descoberta** identifica o contexto, esclarece lacunas e propõe decisões ao responsável pelo produto. O [pacote local](../../specialists/sdd/mh-sdd-discovery-briefing/specialist.md) usa `mh-sdd-discovery-briefing` e conserva o trabalho `discovery-briefing`.
 - **Validador** verifica a estrutura e as regras de cobertura. A revisão do conteúdo, das fontes e de possíveis contradições cabe aos especialistas responsáveis. Se a descrição disser que existe uma interface e o registro negar texto para pessoas, a divergência precisa ser esclarecida.
 - **Responsável pelo produto** confirma as inferências, resolve decisões de negócio e aprova a versão apresentada. Uma entrevista registrada pode continuar parcial.
 
@@ -31,7 +33,7 @@ A divisão inicial separa a condução da conversa da validação automática. U
 1. Ler as decisões existentes e identificar o produto, a entrega e os contextos de uso. Em um projeto com portal público e console administrativo, registrar os dois contextos se as respostas divergirem.
 2. Cobrir visão, atores, canais, prioridades, restrições, contexto técnico, qualidade e evolução. Acrescentar a possibilidade de reúso e registrar tópicos específicos do domínio que surgirem durante a entrevista.
 3. Determinar a aplicabilidade de cada grupo com evidência. Se a condição for desconhecida, esclarecer primeiro o contexto. Se for falsa, justificar a dispensa sem perguntar os detalhes ao usuário.
-4. Fazer uma pergunta por vez, priorizando decisões que alteram os próximos tópicos. Por exemplo, descobrir o canal pode resolver a aplicabilidade do idioma, mas não determina quais idiomas oferecer.
+4. Priorizar decisões que alteram os próximos tópicos. Quando as respostas revelarem um padrão conhecido, aproveitar [templates de entrevista](../repertorios/fatos-e-templates.md) para apresentar em uma única pergunta funcionalidades que façam sentido juntas. Registrar separadamente o que o usuário definiu e esclarecer apenas o que permanecer ambíguo.
 5. Aproveitar respostas espontâneas. Uma hipótese permanece pendente até confirmação. Se terminar a rodada, preservar as perguntas abertas para a retomada. O roteiro atual trabalha com até sete perguntas na entrevista adaptada e dez na completa.
 6. Validar o registro, apresentar uma síntese legível e solicitar o aceite da versão. Se uma decisão mudar, reabrir as dependentes e sinalizar as especificações e planos afetados.
 
@@ -74,7 +76,7 @@ O piloto usa JSON Schema Draft 2020-12 para o conteúdo do artefato. O contrato 
 | Interface e padrões | Composição com controles reais, direção de leitura e exceções por canal. | Quais elementos espelham e quais preservam a direção original? |
 | Implementação e auditoria | Evidências ligadas ao requisito, à versão e ao cenário. | O componente e a tela integrada foram verificados nas direções previstas? |
 
-Cada especialista deve modelar o conteúdo que lhe cabe e referenciar as decisões anteriores por identificador e versão. O padrão comum proposto inclui versão do contrato, escopo, origem e situação das decisões. O piloto cobre apenas a descoberta.
+Cada especialista documenta o conteúdo que lhe cabe e pode referenciar decisões anteriores por identificadores e revisões do próprio produto. Os vínculos com o repertório ficam no MadHive, conforme a [diretriz de autonomia documental](../artefatos.md). O piloto cobre apenas a descoberta.
 
 ## Como conferir o piloto
 
@@ -86,11 +88,11 @@ from pathlib import Path
 import json
 from jsonschema import Draft202012Validator
 
-base = Path("docs/discovery")
-schema = json.loads((base / "descoberta.schema.json").read_text(encoding="utf-8"))
+base = Path("mh-docs/discovery")
+schema = json.loads(Path("docs/discovery/descoberta.schema.json").read_text(encoding="utf-8"))
 Draft202012Validator.check_schema(schema)
 validator = Draft202012Validator(schema)
-for name in ("madhive.json", "exemplo-script.json"):
+for name in ("madhive.json", "exemplo-calculadora.json", "exemplo-script.json"):
     validator.validate(json.loads((base / name).read_text(encoding="utf-8")))
     print(name, "OK")
 '@ | python -B -
@@ -98,8 +100,8 @@ for name in ("madhive.json", "exemplo-script.json"):
 
 Para testar as regras em memória, remova o tópico RTL de uma interface, troque um valor booleano por texto ou marque como completa uma entrevista com pendências. Cada caso deve falhar. Um sistema com login dispensado deve aceitar `false` como decisão confirmada e recusar a dispensa do tópico quando há acesso humano.
 
-## Referências para migrar o pacote
+## Origem do pacote
 
 No BigHeads, consultar `catalog/TLF/tlf-sdd-1-discovery-briefing/`, em especial `references/discovery-guide.md`, `references/discovery-briefing.md`, `references/briefing-template.md` e `output-schema.json`. O especialista de padrões de interação já usa catálogo versionado e conferência de cobertura em `catalog/TLF/tlf-sdd-interaction-standards/catalog/` e `scripts/standards.py` do mesmo pacote.
 
-A migração deve compatibilizar o destino atual `docs-tlf/discovery/` com `docs/discovery/` do MadHive, revisar os consumidores do briefing e verificar o contrato no executor. O pacote atual remove seções inteiras sem aplicação no Markdown. O registro estruturado proposto preserva os motivos mesmo quando a síntese omitir essas seções.
+O pacote TLF conclui a entrega ao salvar Markdown em `docs-tlf/discovery/`. O curador MH conclui a entrevista com uma proposta ou uma explicação. O registro estruturado do produto preserva o motivo de uma dispensa, mesmo quando a síntese omite o assunto.

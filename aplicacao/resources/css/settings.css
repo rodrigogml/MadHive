@@ -1,0 +1,68 @@
+/* Contratos visuais compartilhados pelas janelas de configuração. */
+.settings-window {
+  --panel-gap: clamp(var(--space-4), 3cqi, var(--space-8));
+  --panel-inset: clamp(var(--space-4), 2.5cqi, var(--space-6));
+}
+.settings-window .icon-frame {
+  display: grid; place-items: center; flex: none;
+  width: calc(var(--frame-size) * var(--icon-unit)); aspect-ratio: 1;
+  border-radius: calc(12 * var(--icon-unit)); color: var(--primary);
+}
+.settings-window .settings-content {
+  position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0;
+}
+.settings-window .settings-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+}
+.settings-window .settings-page {
+  padding: var(--panel-gap);
+  display: grid; gap: var(--panel-gap); grid-template-columns: minmax(0, 1fr);
+}
+.settings-window .settings-card {
+  position: relative;
+  min-width: 0; padding: var(--panel-inset); border: 1px solid var(--line);
+  background: var(--paper); border-radius: var(--radius-lg);
+}
+.settings-window h2 { font-size: var(--font-size-lg); font-weight: 640; letter-spacing: -.025em; line-height: 1.35 }
+.settings-window .description { margin: var(--space-1) 0 0; color: var(--muted); line-height: 1.55 }
+.settings-window .field { display: grid; gap: var(--space-1-5); min-width: 0; color: var(--sub); font-weight: 550 }
+.settings-window .field small { font-weight: 400; color: var(--muted); font-size: var(--font-size-xs) }
+.settings-window :is(input, select) {
+  min-width: 0; width: 100%; min-height: calc(40 * var(--size-unit)); display: block; color: var(--text);
+  border: 1px solid var(--edge); background: var(--field); border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3); font-weight: 400;
+}
+.settings-window :is(input, select):focus {
+  outline: none; border-color: var(--focus-border); box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.settings-window .action {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
+  padding: var(--space-2) var(--space-3); min-height: var(--control-md); font-weight: 570;
+  border: 1px solid var(--edge); background: var(--paper); color: var(--text);
+  text-decoration: none; border-radius: var(--radius-md); line-height: 1.4; text-align: center;
+}
+.settings-window .action:hover:not(:disabled) { background: var(--hover) }
+.settings-window .action.primary { background: var(--primary); color: var(--on-primary); border-color: transparent }
+.settings-window .action.primary:hover:not(:disabled) { background: var(--primary-hover) }
+.settings-window .action.quiet { background: transparent; border-color: transparent; color: var(--sub) }
+.settings-window .action.danger { color: var(--red) }
+.settings-window .action.danger:hover:not(:disabled) { background: var(--error-bg) }
+.settings-window :is(.settings-actions, .action-row, .confirm footer) {
+  display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; justify-content: flex-end;
+}
+.settings-window .settings-actions {
+  padding: var(--space-3) var(--panel-inset); border-top: 1px solid var(--line); background: var(--surface);
+}
+.settings-window .settings-actions .hint { margin-inline-end: auto; font-size: var(--font-size-xs); color: var(--muted) }
+.settings-window .confirm { padding: var(--space-5) }
+.settings-window .confirm strong { overflow-wrap: anywhere }
+@media (pointer: coarse) {
+  .settings-window :is(.action, input, select) { min-height: 44px }
+  .settings-window :is(input, select) { font-size: max(16px, var(--font-size-md)) }
+}
+@container stage (max-width: 34rem) {
+  .settings-window { --panel-gap: var(--space-3); --panel-inset: var(--space-3-5) }
+  .settings-window h2 { font-size: var(--font-size-md) }
+  .settings-window .settings-actions { padding: var(--space-2) var(--space-3) }
+  .settings-window .action { padding-inline: var(--space-2-5) }
+}

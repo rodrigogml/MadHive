@@ -124,6 +124,12 @@
       }
     }
   ],
+  "suggestions": {
+    "desktop-language": {
+      "path": "/contexts/desktop/humanText/decisions/languages",
+      "value": ["pt-BR"]
+    }
+  },
   "reviewOnChange": {
     "access.multiple-users": [
       "product.actors",

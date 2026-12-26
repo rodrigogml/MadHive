@@ -1,0 +1,157 @@
+{
+  "schemaVersion": "0.1",
+  "project": "Calculadora de descontos",
+  "scope": "Simulação de uma primeira entrega para o balcão de uma loja, com janela desktop e menus no terminal Linux.",
+  "coverage": "complete",
+  "topics": {
+    "purpose": {
+      "status": "confirmed",
+      "value": "Evitar erros de cálculo manual no balcão. Informar preço em reais e desconto percentual para obter o preço final.",
+      "source": "Responsável pela loja no cenário simulado, resposta 1."
+    },
+    "actors": {
+      "status": "confirmed",
+      "value": "Três vendedores operam a calculadora em turnos. A dona da loja decide o escopo e aprova a entrega.",
+      "source": "Responsável pela loja no cenário simulado, respostas 1 e 3."
+    },
+    "channels": {
+      "status": "confirmed",
+      "value": "Janela gráfica no Windows 11 e terminal Linux com menus interativos. Ambos permitem digitar preço e percentual, calcular, corrigir e repetir sem reiniciar. O terminal não recebe argumentos de cálculo por linha de comando.",
+      "source": "Responsável pela loja no cenário simulado, respostas 1, 2 e 6."
+    },
+    "priorities": {
+      "status": "confirmed",
+      "value": "Entregar as duas versões com cálculo percentual e correção. Se houver corte, retirar os ícones antes de sacrificar uma das interfaces. O desconto em valor fixo fica para avaliação posterior.",
+      "source": "Responsável pela loja no cenário simulado, respostas 1, 4 e 9."
+    },
+    "constraints": {
+      "status": "confirmed",
+      "value": "Usar localmente, sem internet, histórico de cálculos ou intercâmbio de dados com outros sistemas. Não foram fixados prazo, orçamento ou equipe.",
+      "source": "Responsável pela loja no cenário simulado, resposta 4."
+    },
+    "technicalContext": {
+      "status": "confirmed",
+      "value": "Produto novo para Windows 11 e terminal Linux. Sem tecnologia de implementação imposta, sistemas legados ou integrações. O terminal usará UTF-8.",
+      "source": "Responsável pela loja no cenário simulado, respostas 2, 4, 6 e 8."
+    },
+    "quality": {
+      "status": "confirmed",
+      "value": "Em ambas as versões, R$ 100,00 com 10% resulta em R$ 90,00. Trocar o percentual por “abc” retira o resultado anterior e preserva o preço. Corrigir para 20% produz R$ 80,00. Os preços usam vírgula decimal.",
+      "source": "Responsável pela loja no cenário simulado, respostas 5, 8 e 9."
+    },
+    "outlook": {
+      "status": "confirmed",
+      "value": "Nos próximos seis meses, considerar desconto por valor fixo. A primeira entrega cobre apenas percentual.",
+      "source": "Responsável pela loja no cenário simulado, resposta 9."
+    },
+    "reuse": {
+      "status": "confirmed",
+      "value": "O desktop e o terminal precisam da mesma regra de desconto percentual e de resultados equivalentes. A forma técnica de reúso será definida no planejamento.",
+      "source": "Responsável pela loja no cenário simulado, resposta 9."
+    }
+  },
+  "contexts": {
+    "desktop": {
+      "humanAccess": {
+        "applies": true,
+        "basis": "Os três vendedores utilizam a janela gráfica diretamente no balcão.",
+        "decisions": {
+          "multipleUsers": {
+            "status": "confirmed",
+            "value": true,
+            "source": "Responsável pela loja no cenário simulado, resposta 3."
+          },
+          "authenticationRequired": {
+            "status": "confirmed",
+            "value": false,
+            "source": "Responsável pela loja no cenário simulado, resposta 3."
+          }
+        }
+      },
+      "humanText": {
+        "applies": true,
+        "basis": "O formulário e os resultados exibem textos aos vendedores.",
+        "decisions": {
+          "languages": {
+            "status": "confirmed",
+            "value": [
+              "pt-BR"
+            ],
+            "source": "Responsável pela loja no cenário simulado, resposta 5."
+          },
+          "multilingual": {
+            "status": "confirmed",
+            "value": false,
+            "source": "Responsável pela loja no cenário simulado, resposta 5."
+          },
+          "rtl": {
+            "status": "confirmed",
+            "value": false,
+            "source": "Responsável pela loja no cenário simulado, resposta 5."
+          }
+        }
+      },
+      "machineAccess": {
+        "applies": false,
+        "basis": "A responsável descartou a troca de dados com outros sistemas nas duas versões.",
+        "decisions": {
+          "authenticationRequired": {
+            "status": "not_applicable",
+            "reason": "Sem comunicação entre sistemas neste canal, não há identidade técnica a autenticar."
+          }
+        }
+      }
+    },
+    "console-linux": {
+      "humanAccess": {
+        "applies": true,
+        "basis": "Os três vendedores utilizam o terminal Linux diretamente no balcão.",
+        "decisions": {
+          "multipleUsers": {
+            "status": "confirmed",
+            "value": true,
+            "source": "Responsável pela loja no cenário simulado, resposta 3."
+          },
+          "authenticationRequired": {
+            "status": "confirmed",
+            "value": false,
+            "source": "Responsável pela loja no cenário simulado, resposta 3."
+          }
+        }
+      },
+      "humanText": {
+        "applies": true,
+        "basis": "Menus, cabeçalho e mensagens de erro são dirigidos aos vendedores.",
+        "decisions": {
+          "languages": {
+            "status": "confirmed",
+            "value": [
+              "pt-BR"
+            ],
+            "source": "Responsável pela loja no cenário simulado, resposta 5."
+          },
+          "multilingual": {
+            "status": "confirmed",
+            "value": false,
+            "source": "Responsável pela loja no cenário simulado, resposta 5."
+          },
+          "rtl": {
+            "status": "confirmed",
+            "value": false,
+            "source": "Responsável pela loja no cenário simulado, resposta 5."
+          }
+        }
+      },
+      "machineAccess": {
+        "applies": false,
+        "basis": "A responsável descartou a troca de dados com outros sistemas nas duas versões.",
+        "decisions": {
+          "authenticationRequired": {
+            "status": "not_applicable",
+            "reason": "Sem comunicação entre sistemas neste canal, não há identidade técnica a autenticar."
+          }
+        }
+      }
+    }
+  }
+}

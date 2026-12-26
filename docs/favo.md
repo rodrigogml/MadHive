@@ -3,11 +3,11 @@
 > [!NOTE]
 > O nome **Favo**, o cargo **Diretor de Operações** e a atuação exclusiva em coordenação foram definidos pelo fundador. A identidade técnica, o trabalho inicial e as regras de autonomia são propostas. O pacote ainda não foi instalado.
 
-O **Favo** é o especialista com quem o usuário conversa para mobilizar a equipe. Conhece a hierarquia, sabe quais trabalhos cada equipe oferece e decide quando acionar um especialista, iniciar um processo ou retomar uma demanda. Coordena tanto os projetos atendidos pela empresa quanto as demandas de [produtos internos](produtos-internos.md).
+O **Favo** é o destinatário padrão de uma nova conversa livre de projeto. Conhece a hierarquia, sabe quais trabalhos cada equipe oferece e decide quando acionar um especialista, iniciar um processo ou retomar uma demanda. Coordena tanto os projetos atendidos pela empresa quanto as demandas de [produtos internos](produtos-internos.md).
 
-Sua responsabilidade continua depois do primeiro encaminhamento. Se a equipe pede uma decisão, ele traz a pergunta ao usuário e devolve a resposta à execução certa. Se há um bloqueio, informa quem o registrou e qual providência está disponível. O usuário pode continuar a mesma conversa sem conhecer os nomes dos especialistas nem os IDs dos workflows.
+O fundador pode escolher outro especialista desde a primeira mensagem. Quando o Favo passa a condução ao Discovery, o especialista assume a entrevista na mesma conversa. Ao [revisar um cartão](ide-de-projeto.md#revisar-um-cartão), o fundador prepara uma mensagem para o curador do documento. Ao enviá-la, fala diretamente com o curador, inclusive em uma conversa que já tinha com o Favo.
 
-Na primeira versão, somente o fundador conversa com o Favo, pela interface web do MadHive. O acesso sem login foi definido para um ambiente local restrito. Uma mudança de público ou de exposição exige rever essa decisão. As [decisões de descoberta](discovery/madhive.json) registram o escopo de cada resposta.
+Na primeira versão, o fundador é o único usuário e o único interlocutor direto previsto para o Favo. O [login do MadHive](../aplicacao/docs/index.md#conta-e-login) também se aplica ao piloto simulado. As [decisões de descoberta](../mh-docs/discovery/madhive.json) registram o escopo de cada resposta.
 
 ## Um trabalho para começar
 
@@ -15,21 +15,22 @@ Na primeira versão, somente o fundador conversa com o Favo, pela interface web 
 | --- | --- |
 | Pacote proposto no MadHive | `mh-favo`, em `specialists/operations/mh-favo/` |
 | Trabalho | `coordinate-request` — decidir o próximo encaminhamento da demanda |
-| Quando chamar | Pedido do usuário, resposta a uma pergunta pendente, mudança de estado ou retorno de um especialista |
+| Quando chamar | Pedido dirigido ao Favo ou necessidade de uma decisão de coordenação, como escolher a equipe responsável por uma demanda sem destino definido |
 | O que recebe | Mensagem, demanda e projeto identificados, decisões vigentes, opções autorizadas e últimos eventos relevantes |
 | O que devolve | Uma comunicação de coordenação e, quando necessário, uma única solicitação de ação vinculada à demanda |
 
-Uma conversa pode acionar várias chamadas desse mesmo trabalho. A cada retorno, o MadHive recupera o estado atualizado e o Favo escolhe o próximo passo. Se o TLF estiver conduzindo um workflow, as transições internas seguem a definição do processo. O Favo volta a participar quando a equipe precisa de orientação, quando recebe um resultado ou quando o usuário pergunta pelo andamento.
+O MadHive resolve destinos conhecidos sem consultar um modelo adicional. O retorno de um trabalho pode aparecer diretamente no histórico. Se o TLF estiver conduzindo um workflow, as transições internas seguem a definição do processo. O Favo volta quando o usuário o chama ou a equipe precisa de orientação.
 
 ## Quem decide e quem executa
 
 ```mermaid
 flowchart TD
-    U["Usuário"] <-->|Conversa| R["Favo"]
-    R <-->|Solicitações e recibos| M["MadHive · controle de autorizações"]
+    U["Usuário"] <-->|Conversa do projeto| M["MadHive · destino e autorizações"]
+    M <-->|Coordenação quando solicitada| R["Favo"]
+    M <-->|Mensagem direta ou revisão| E["Especialistas de execução e auditoria"]
     M <-->|Trabalho avulso| B["Executor compatível com a origem do pacote"]
     M <-->|Processo| T["The Last Fool"]
-    T <-->|Atividades do workflow| E["Especialistas de execução e auditoria"]
+    T <-->|Atividades do workflow| E
     B <-->|Chamada individual| E
 ```
 
@@ -68,16 +69,16 @@ Uma nova equipe pode entrar pelo cadastro sem reescrever as instruções do Favo
 
 > Favo, organize com a equipe o briefing do MadHive. Use a análise inicial, aproveite o que já decidimos e me traga as questões em aberto.
 
-A descoberta do MadHive é o primeiro caso da [migração por demanda](#migração-por-demanda). A [especificação da entrevista](discovery/README.md) parte do trabalho `discovery-briefing` de `tlf-sdd-1-discovery-briefing`. O MadHive fornece ao especialista a [análise inicial](analise-inicial.md) e as decisões vigentes. O Favo repassa as perguntas, preserva as respostas e encaminha o pedido de aprovação da versão preparada.
+A descoberta do MadHive é o primeiro caso da [migração por demanda](#migração-por-demanda). A [especificação da entrevista](discovery/README.md) parte do trabalho `discovery-briefing` de `tlf-sdd-1-discovery-briefing`. O MadHive fornece ao especialista a [análise inicial](analise-inicial.md) e as decisões vigentes. Após o encaminhamento, o Discovery conduz a conversa diretamente com o fundador.
 
 | Evento | Comportamento esperado |
 | --- | --- |
 | Entrevista autorizada, chamada ainda sem recibo | O Favo informa que solicitou a entrevista. Ainda não há confirmação de início. |
-| Especialista devolve `needs_creator` | O usuário recebe a pergunta do especialista na conversa com o Favo. |
-| Usuário responde | O MadHive vincula a resposta à pergunta original. O Favo encaminha a retomada com a mesma equipe. |
-| Briefing apresentado para aprovação | A interface mostra a versão preparada pelo especialista. O Favo aguarda a decisão do usuário. |
+| Especialista devolve `needs_creator` | O usuário vê a pergunta com a autoria do especialista na conversa do projeto. |
+| Usuário responde à pergunta | O MadHive vincula a resposta à pergunta original e retoma o trabalho diretamente com o especialista. |
+| Briefing apresentado para aprovação | A interface mostra a versão preparada pelo especialista e vincula a decisão do usuário à versão em análise. |
 
-O trabalho atual usa `docs-tlf/discovery/`. A proposta do MadHive mantém a documentação do projeto em `docs/discovery/`. A mudança de destino também precisa ser tratada pelos especialistas que leem o briefing.
+O pacote de origem usa `docs-tlf/discovery/`. No MadHive, os especialistas que produzem ou consultam o Briefing usam `mh-docs/discovery/` na raiz do projeto.
 
 ### 2. Organizar o primeiro serviço
 

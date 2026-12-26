@@ -5,6 +5,8 @@
 
 ## Caso de trabalho
 
+Na [simulação completa do Briefing](exemplos/calculadora.simulacao.md), acompanhe as dez perguntas, os fatos que abrem e dispensam ramos e o uso dos templates de aparência e terminal. O [documento do produto](exemplos/calculadora.briefing-completo.md) apresenta o resultado da conversa.
+
 Uma pessoa informa preço e percentual de desconto e recebe o preço final. O cálculo é local, sem histórico ou integração. Comparamos uma janela desktop com um console Linux. No exemplo principal, o desktop usa ícones de ação e dispensa logotipo. O console usa menus e um cabeçalho textual simples. Essas escolhas são hipóteses do exercício.
 
 Há uma única especificação do cálculo. A árvore de interação aponta para as regras de preço, percentual, arredondamento e resultado dessa especificação. Cada canal registra quais operações oferece e como a pessoa as realiza. A cobertura pode divergir entre os canais.
@@ -118,7 +120,7 @@ Suponha que o responsável pelo produto confirme que um percentual inválido dev
 | Interface Design | Na janela, associa o erro ao campo e devolve o foco. Na TUI, conserva o preço e repete a entrada do percentual. Na CLI, informa a falha e termina sem emitir um preço válido. |
 | Implementação e revisão | Implementam e verificam o mesmo exemplo de aceite em cada superfície. A auditoria de padrões confere as evidências por canal. |
 
-O Favo encaminha as perguntas e respostas aos trabalhos responsáveis. O MadHive resolve a aplicabilidade e guarda a origem das decisões. O responsável pelo produto confirma as decisões de negócio.
+O Discovery conversa diretamente com o responsável pelo produto, que confirma as decisões de negócio. O MadHive resolve a aplicabilidade e guarda a origem das decisões. O Favo participa quando há uma demanda de coordenação.
 
 ## Casos de conferência
 

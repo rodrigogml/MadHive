@@ -151,6 +151,20 @@
         "kind": { "const": "repertoire" },
         "artifactType": { "$ref": "#/$defs/id" },
         "schemaVersion": { "$ref": "#/$defs/version" },
+        "suggestions": {
+          "description": "Coleções que o especialista pode consultar se a decisão indicada estiver no recorte com o valor informado.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "value"],
+            "properties": {
+              "path": { "$ref": "#/$defs/path" },
+              "value": { "type": ["string", "boolean", "array", "number"] }
+            }
+          }
+        },
         "defaults": {
           "$ref": "#/$defs/policy",
           "required": ["coverage", "priority", "sources"],

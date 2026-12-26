@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="738" height="332" viewBox="0 0 738 332" font-family="Inter, Segoe UI, sans-serif" font-size="16">
+  <title>Seis propostas para alternar janelas no MadHive</title>
+  <desc>Cada ícone aparece ampliado à esquerda e com 22 pixels à direita, sobre a cor da barra inferior.</desc>
+  <defs>
+    <symbol id="janela-1" viewBox="0 0 24 24"><path d="M2 14V4.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2"/><rect x="6" y="8" width="16" height="13.5" rx="2"/><path d="M6 12h16"/></symbol>
+    <symbol id="janela-2" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M6 8h12M2.5 6.5h-.25A1.25 1.25 0 0 0 1 7.75v8.5a1.25 1.25 0 0 0 1.25 1.25h.25M21.5 6.5h.25A1.25 1.25 0 0 1 23 7.75v8.5a1.25 1.25 0 0 1-1.25 1.25h-.25"/></symbol>
+    <symbol id="janela-3" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="18" rx="1.6"/><rect x="14" y="3" width="8" height="7" rx="1.6"/><rect x="14" y="14" width="8" height="7" rx="1.6"/></symbol>
+    <symbol id="janela-4" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2.5"/><path d="M2 7h20M6.5 14h11m-8-3-3 3 3 3m5-6 3 3-3 3"/></symbol>
+    <symbol id="janela-5" viewBox="0 0 24 24"><rect x="2" y="3" width="9" height="8" rx="1.6"/><rect x="13" y="13" width="9" height="8" rx="1.6"/><path d="M15 4h2a3 3 0 0 1 3 3v2m-2.25-2.25L20 9l2.25-2.25M9 20H7a3 3 0 0 1-3-3v-2m-2.25 2.25L4 15l2.25 2.25"/></symbol>
+    <symbol id="janela-6" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5-10-5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+  </defs>
+  <rect width="738" height="332" rx="16" fill="#e9edf2"/>
+  <g transform="translate(12 12)">
+    <rect width="230" height="148" rx="12" fill="#111317"/>
+    <text x="20" y="32" font-weight="700" fill="#ffc13c">01</text>
+    <text x="52" y="32" font-weight="600" fill="white">Sobrepostas</text>
+    <path d="M20 47h190" stroke="#30343c"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#janela-1" x="44" y="70" width="52" height="52"/>
+      <use href="#janela-1" x="149" y="85" width="22" height="22"/>
+    </g>
+  </g>
+  <g transform="translate(254 12)">
+    <rect width="230" height="148" rx="12" fill="#111317"/>
+    <text x="20" y="32" font-weight="700" fill="#ffc13c">02</text>
+    <text x="52" y="32" font-weight="600" fill="white">Carrossel</text>
+    <path d="M20 47h190" stroke="#30343c"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#janela-2" x="44" y="70" width="52" height="52"/>
+      <use href="#janela-2" x="149" y="85" width="22" height="22"/>
+    </g>
+  </g>
+  <g transform="translate(496 12)">
+    <rect width="230" height="148" rx="12" fill="#111317"/>
+    <text x="20" y="32" font-weight="700" fill="#ffc13c">03</text>
+    <text x="52" y="32" font-weight="600" fill="white">Mosaico</text>
+    <path d="M20 47h190" stroke="#30343c"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#janela-3" x="44" y="70" width="52" height="52"/>
+      <use href="#janela-3" x="149" y="85" width="22" height="22"/>
+    </g>
+  </g>
+  <g transform="translate(12 172)">
+    <rect width="230" height="148" rx="12" fill="#111317"/>
+    <text x="20" y="32" font-weight="700" fill="#ffc13c">04</text>
+    <text x="52" y="32" font-weight="600" fill="white">Setas na janela</text>
+    <path d="M20 47h190" stroke="#30343c"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#janela-4" x="44" y="70" width="52" height="52"/>
+      <use href="#janela-4" x="149" y="85" width="22" height="22"/>
+    </g>
+  </g>
+  <g transform="translate(254 172)">
+    <rect width="230" height="148" rx="12" fill="#111317"/>
+    <text x="20" y="32" font-weight="700" fill="#ffc13c">05</text>
+    <text x="52" y="32" font-weight="600" fill="white">Troca direta</text>
+    <path d="M20 47h190" stroke="#30343c"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#janela-5" x="44" y="70" width="52" height="52"/>
+      <use href="#janela-5" x="149" y="85" width="22" height="22"/>
+    </g>
+  </g>
+  <g transform="translate(496 172)">
+    <rect width="230" height="148" rx="12" fill="#111317"/>
+    <text x="20" y="32" font-weight="700" fill="#ffc13c">06</text>
+    <text x="52" y="32" font-weight="600" fill="white">Camadas</text>
+    <path d="M20 47h190" stroke="#30343c"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#janela-6" x="44" y="70" width="52" height="52"/>
+      <use href="#janela-6" x="149" y="85" width="22" height="22"/>
+    </g>
+  </g>
+</svg>

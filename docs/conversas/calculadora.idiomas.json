@@ -1,0 +1,96 @@
+[
+  {
+    "contractVersion": "0.1",
+    "kind": "message",
+    "conversationId": "c15",
+    "messageId": "m51",
+    "revision": 2,
+    "authorId": "mh-sdd-discovery-briefing",
+    "blocks": [
+      {
+        "id": "origem", "type": "reference", "version": 1,
+        "artifactType": "discovery.briefing", "artifactRevision": 4, "contextId": "desktop"
+      },
+      {
+        "id": "idiomas", "type": "choice", "version": 1,
+        "groupId": "estreia",
+        "prompt": "Quais idiomas entram na estreia?",
+        "name": "idiomasIniciais", "multiple": true,
+        "options": [
+          { "value": "pt-BR", "label": "Português (Brasil)" },
+          { "value": "en", "label": "Inglês" },
+          { "value": "es", "label": "Espanhol" },
+          { "value": "ar", "label": "Árabe" }
+        ]
+      },
+      {
+        "id": "numeros", "type": "html-form", "version": 1,
+        "groupId": "estreia",
+        "prompt": "Como exibir preços e percentuais?",
+        "fallback": "Você pode manter o formato brasileiro, acompanhar o idioma selecionado ou seguir a região do sistema.",
+        "html": "<form><label>Formato <select name='formato'><option value='brasileiro'>Brasileiro</option><option value='idioma'>Do idioma selecionado</option><option value='sistema'>Da região do sistema</option></select></label></form>",
+        "behavior": { "answerFields": ["formato"] }
+      },
+      {
+        "id": "direcao", "type": "choice", "version": 1,
+        "groupId": "escrita",
+        "prompt": "A janela já deve estar preparada para escrita da direita para a esquerda?",
+        "name": "rtl",
+        "options": [
+          { "value": "sim", "label": "Preparar nesta entrega" },
+          { "value": "depois", "label": "Avaliar em outra entrega" }
+        ]
+      }
+    ]
+  },
+  {
+    "contractVersion": "0.1",
+    "kind": "reply",
+    "clientMessageId": "envio-91",
+    "replyTo": { "conversationId": "c15", "messageId": "m51", "revision": 2, "groupId": "estreia" },
+    "answers": [
+      { "blockId": "idiomas", "values": { "idiomasIniciais": ["pt-BR"] } },
+      { "blockId": "numeros", "values": { "formato": "brasileiro" } }
+    ],
+    "comment": "Quero preparar as traduções agora. O terminal continua igual."
+  },
+  {
+    "contractVersion": "0.1",
+    "kind": "delivery",
+    "specialistId": "mh-sdd-discovery-briefing",
+    "input": {
+      "replyTo": { "conversationId": "c15", "messageId": "m51", "revision": 2, "groupId": "estreia" },
+      "references": [
+        { "artifactType": "discovery.briefing", "artifactRevision": 4, "contextId": "desktop" }
+      ],
+      "questions": [
+        { "blockId": "idiomas", "prompt": "Quais idiomas entram na estreia?", "values": { "idiomasIniciais": ["pt-BR"] } },
+        { "blockId": "numeros", "prompt": "Como exibir preços e percentuais?", "values": { "formato": "brasileiro" } }
+      ],
+      "comment": "Quero preparar as traduções agora. O terminal continua igual."
+    }
+  },
+  {
+    "contractVersion": "0.1",
+    "kind": "reply",
+    "clientMessageId": "envio-92",
+    "replyTo": { "conversationId": "c15", "messageId": "m51", "revision": 2, "groupId": "escrita" },
+    "answers": [],
+    "comment": "Antes de decidir, quero entender o impacto nos campos numéricos."
+  },
+  {
+    "contractVersion": "0.1",
+    "kind": "delivery",
+    "specialistId": "mh-sdd-discovery-briefing",
+    "input": {
+      "replyTo": { "conversationId": "c15", "messageId": "m51", "revision": 2, "groupId": "escrita" },
+      "references": [
+        { "artifactType": "discovery.briefing", "artifactRevision": 4, "contextId": "desktop" }
+      ],
+      "questions": [
+        { "blockId": "direcao", "prompt": "A janela já deve estar preparada para escrita da direita para a esquerda?" }
+      ],
+      "comment": "Antes de decidir, quero entender o impacto nos campos numéricos."
+    }
+  }
+]

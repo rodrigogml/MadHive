@@ -7,16 +7,18 @@ Uma empresa nos pede uma consulta de pedidos pelo número. Podemos criar o produ
 
 **A proposta é organizar o MadHive em torno das demandas de cada produto.** O produto preserva decisões e histórico. Cada demanda identifica a mudança solicitada, os responsáveis, as execuções do The Last Fool (TLF) e as evidências que justificam o aceite.
 
+Antes de iniciar um processo, o responsável verifica [se a intenção exige uma nova demanda](intencoes.md#quando-abrir-uma-demanda) ou pode ser atendida na própria conversa ou em um trabalho já aberto.
+
 ## Responsabilidades
 
 | Quem | Responsabilidade | Exemplo |
 | --- | --- | --- |
-| MadHive | Definir serviços, tipos de produto, critérios de seleção da equipe, prioridades e regras de aceite. Acompanhar a carteira de projetos. | Determinar que a consulta envolve uma tela e uma API, com verificação de ambas. |
-| BigHeads | Manter os especialistas de IA e os contratos dos trabalhos que sabem executar. | O mesmo especialista pode criar e revisar documentação OpenAPI em trabalhos distintos. |
+| MadHive | Definir serviços, tipos de produto, critérios de seleção da equipe, prioridades e regras de aceite. Manter os especialistas adaptados e acompanhar a carteira de projetos. | Determinar que a consulta envolve uma tela e uma API, com verificação de ambas. |
+| BigHeads | Manter o catálogo de origem dos especialistas e os contratos dos trabalhos que sabem executar. | O mesmo especialista pode criar e revisar documentação OpenAPI em trabalhos distintos. |
 | The Last Fool | Cadastrar projetos, executar workflows, validar dados, aplicar transições, guardar decisões e permitir retomadas. | Entregar ao executor a tarefa indicada pelo revisor e autorizada pelo criador. |
 | Projeto do produto | Manter fontes, documentação, testes e demais entregáveis sob as regras daquele projeto. | Preservar o contrato da consulta e os testes de regressão na versão entregue. |
 
-[Favo, Diretor de Operações da MadHive](favo.md), conduz a conversa e decide a quem encaminhar cada demanda. O MadHive controla as autorizações e efetua os disparos. A equipe responsável produz e avalia as entregas.
+[Favo, Diretor de Operações da MadHive](favo.md), é o contato inicial para coordenação. A [IDE de projeto](ide-de-projeto.md) também permite falar diretamente com os especialistas. O MadHive controla as autorizações e efetua os disparos. A equipe responsável produz e avalia as entregas.
 
 ## Como compor a equipe
 
@@ -77,7 +79,7 @@ O TLF foi analisado na árvore local baseada em `d534427`, com alterações aind
 - **Processos.** O TLF aceita modelos globais e workflows locais de projeto. Para manter os processos da empresa no MadHive, podemos versionar as definições aqui e validá-las e cadastrá-las no TLF pela CLI ou API. A instalação atual não descobre automaticamente uma pasta de workflows do MadHive.
 - **Histórico.** Uma demanda pode envolver várias instâncias. Guardar os identificadores de projeto e instância e as revisões do workflow, do catálogo e do produto. O TLF fixa o workflow na instância e revalida os especialistas instalados a cada chamada.
 - **Execução.** Começar com uma escrita por vez no mesmo diretório de trabalho. O TLF protege cada instância individualmente e permite instâncias concorrentes. Para o piloto local, a CLI dispensa a exposição do portal, que ainda opera sem autenticação administrativa.
-- **Documentação.** Os especialistas SDD usam caminhos sob `docs-tlf/` no produto. Antes de aplicá-los onde a convenção exige `docs/`, definir como compatibilizar os contratos e a curadoria dos arquivos.
+- **Documentação.** Os especialistas SDD usam caminhos sob `docs-tlf/` no produto. Ao adaptá-los ao MadHive, ajustar os contratos de leitura e escrita para que os artefatos do produto fiquem em subpastas de `mh-docs/`.
 
 ### Referências nos repositórios
 

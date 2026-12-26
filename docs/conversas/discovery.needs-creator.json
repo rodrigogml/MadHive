@@ -1,0 +1,25 @@
+{
+  "result": {
+    "status": "needs_creator",
+    "message_to_creator": {
+      "version": 1,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "O texto da calculadora vai acompanhar o tamanho definido no sistema. Você poderá alternar entre os dois espaçamentos."
+        },
+        {
+          "type": "question",
+          "question": "Na primeira abertura da janela, qual espaçamento deve vir selecionado?",
+          "multiple": false,
+          "free_text": true,
+          "options": [
+            { "id": "compacto", "label": "Compacto" },
+            { "id": "confortavel", "label": "Confortável" }
+          ]
+        }
+      ]
+    }
+  },
+  "summary": "A entrevista aguarda a escolha do espaçamento inicial do desktop."
+}

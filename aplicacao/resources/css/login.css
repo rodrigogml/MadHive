@@ -1,0 +1,131 @@
+@font-face {
+  font-family: Inter;
+  src: url(../../../prototipos/assets/inter.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* { box-sizing: border-box }
+
+body {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--font-size-md)/1.5 var(--sans);
+}
+
+main { width: min(100%, 28rem); min-width: 0 }
+
+.brand {
+  width: min(80%, calc(256 * var(--size-unit)), 32vh);
+  aspect-ratio: 1.1;
+  margin: 0 auto var(--space-5);
+  background:
+    url(../../../etc/IDVisual/Componentes/MadHive-HIVE.png) right bottom / 64% auto no-repeat,
+    url(../../../etc/IDVisual/Componentes/MadHive-MAD.png) left 90% / 53% auto no-repeat,
+    url(../../../etc/IDVisual/Componentes/MadHive-Abelha.png) center top / 54% auto no-repeat;
+}
+
+form {
+  display: grid;
+  gap: var(--space-5);
+  padding: clamp(var(--space-4-5), 5vw, var(--space-6));
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+h1 { margin: 0; font-size: var(--font-size-2xl); line-height: 1.25; letter-spacing: -.035em }
+.field { display: grid; gap: var(--space-2); min-width: 0 }
+label { font-size: var(--font-size-base); font-weight: 550 }
+button, .field input { font: inherit; border-radius: var(--radius-md); color: inherit }
+.field input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-lg);
+  padding: var(--space-2) var(--space-3);
+  background: var(--field);
+  border: 1px solid var(--field-edge);
+}
+input[aria-invalid] { border-color: var(--red) }
+.field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring) }
+
+button { border: 0; cursor: pointer; min-height: var(--control-lg) }
+button:focus-visible, .remember input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.password { position: relative }
+#password { padding-right: calc(var(--control-lg) + var(--space-1)) }
+.password:has(button:not([hidden])) input::-ms-reveal { display: none }
+#toggle-password {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--control-lg);
+  background: transparent;
+  color: var(--muted);
+}
+#toggle-password:hover { color: var(--text) }
+svg { width: calc(1.25 * var(--icon-size)); height: auto; display: block; margin: auto }
+input[type=password] + button .slash { display: none }
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  width: fit-content;
+  min-height: calc(32 * var(--size-unit));
+  margin-block: calc(-1 * var(--space-1-5));
+  cursor: pointer;
+  color: var(--sub);
+}
+.remember input {
+  margin: 0;
+  width: calc(18 * var(--size-unit));
+  height: calc(18 * var(--size-unit));
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.remember:hover { color: var(--text) }
+
+@media (prefers-reduced-motion: no-preference) {
+  .login-failed { animation: login-shake 420ms ease-in-out }
+}
+@keyframes login-shake {
+  0%, 100% { transform: translateX(0) }
+  12% { transform: translateX(-9px) }
+  26% { transform: translateX(8px) }
+  40% { transform: translateX(-7px) }
+  55% { transform: translateX(5px) }
+  70% { transform: translateX(-3px) }
+  85% { transform: translateX(2px) }
+}
+
+#login-errors {
+  padding: var(--space-2-5) var(--space-3);
+  color: var(--red);
+  background: var(--error-bg);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  overflow-wrap: anywhere;
+}
+p { margin: 0 }
+button[type=submit] { color: var(--on-primary); background: var(--primary); font-weight: 650 }
+button[type=submit]:hover { background: var(--primary-hover) }
+button[type=submit]:active { background: var(--primary-active) }
+
+@media (max-height: 34rem) {
+  body { padding-block: var(--space-4) }
+  .brand {
+    width: min(65%, calc(192 * var(--size-unit)));
+    aspect-ratio: 3;
+    margin-bottom: var(--space-4);
+    background: url(../../../etc/IDVisual/TopBar/web/MadHive-TopBar-v2@2x.webp) center / contain no-repeat;
+  }
+}
+@media (pointer: coarse) {
+  .field input { font-size: max(1rem, var(--font-size-md)) }
+}

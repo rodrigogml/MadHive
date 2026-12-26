@@ -1,0 +1,66 @@
+/* Ação primária mantém a identidade. Texto e indicadores têm contraste próprio em cada superfície. */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --topbar-bg: var(--graphite-950);
+  --window-icon-bg: transparent;
+  --window-icon-border: 1px solid currentColor;
+  --bg: var(--graphite-950);
+  --surface: var(--graphite-900);
+  --paper: var(--graphite-850);
+  --raised: var(--graphite-800);
+  --hover: var(--graphite-750);
+  --line: var(--graphite-700);
+  --edge: var(--graphite-650);
+  --field-edge: var(--graphite-600);
+  --field: var(--bg);
+  --muted: var(--graphite-400);
+  --sub: var(--graphite-200);
+  --text: var(--graphite-50);
+  --accent: var(--honey-300);
+  --primary: var(--honey-300);
+  --primary-hover: var(--honey-200);
+  --primary-active: var(--honey-500);
+  --on-primary: var(--honey-950);
+  --wash: color-mix(in srgb, var(--accent) 11%, transparent);
+  --green: var(--emerald-300);
+  --purple: var(--violet-300);
+  --red: var(--rose-300);
+  --blue: var(--sky-300);
+  --shadow-card: var(--elevation-dark);
+  --shadow-float: var(--floating-dark);
+  --backdrop: var(--veil-dark);
+  --error-bg: color-mix(in srgb, var(--red) 9%, transparent);
+  --user-bg: color-mix(in srgb, var(--blue) 14%, var(--surface));
+  --focus-border: color-mix(in srgb, var(--accent) 62%, var(--edge));
+  --focus-ring: color-mix(in srgb, var(--primary) 22%, transparent);
+  --selection: color-mix(in srgb, var(--primary) 35%, var(--paper));
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --window-icon-bg: var(--topbar-bg);
+  --window-icon-border: none;
+  --bg: var(--silver-100);
+  --surface: var(--silver-50);
+  --paper: var(--white);
+  --raised: var(--white);
+  --hover: var(--silver-150);
+  --line: var(--silver-200);
+  --edge: var(--silver-300);
+  --field-edge: var(--silver-400);
+  --field: var(--white);
+  --muted: var(--silver-500);
+  --sub: var(--silver-600);
+  --text: var(--silver-900);
+  --primary: var(--honey-400);
+  --accent: var(--honey-800);
+  --wash: var(--honey-50);
+  --green: var(--emerald-800);
+  --purple: var(--violet-700);
+  --red: var(--rose-700);
+  --blue: var(--sky-700);
+  --shadow-card: var(--elevation-light);
+  --shadow-float: var(--floating-light);
+  --backdrop: var(--veil-light);
+}
+html { background: var(--bg); color: var(--text) }
+::selection { background: var(--selection); color: var(--text) }

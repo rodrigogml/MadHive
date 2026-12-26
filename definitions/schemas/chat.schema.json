@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MadHive · Interação de entrevista 0.1",
+  "description": "Valida um registro interno da conversa do MadHive. A entrada e a saída de cada trabalho seguem os schemas do pacote BigHeads.",
+  "type": "object",
+  "required": ["contractVersion", "kind"],
+  "properties": { "contractVersion": { "$ref": "#/$defs/contractVersion" } },
+  "oneOf": [
+    {
+      "properties": {
+        "kind": { "const": "message" },
+        "conversationId": { "$ref": "#/$defs/id" },
+        "messageId": { "$ref": "#/$defs/id" },
+        "revision": { "$ref": "#/$defs/revision" },
+        "authorId": { "$ref": "#/$defs/id" },
+        "blocks": { "$ref": "#/$defs/blocks" }
+      },
+      "required": ["conversationId", "messageId", "revision", "authorId", "blocks"]
+    },
+    {
+      "properties": {
+        "kind": { "const": "reply" },
+        "clientMessageId": { "$ref": "#/$defs/id" },
+        "replyTo": { "$ref": "#/$defs/origin" },
+        "answers": { "type": "array", "items": { "$ref": "#/$defs/answer" } },
+        "comment": { "$ref": "#/$defs/text" }
+      },
+      "required": ["clientMessageId", "replyTo", "answers"],
+      "anyOf": [
+        { "properties": { "answers": { "minItems": 1 } } },
+        { "required": ["comment"] }
+      ]
+    },
+    {
+      "properties": {
+        "kind": { "const": "delivery" },
+        "specialistId": { "$ref": "#/$defs/id" },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["replyTo", "references", "questions"],
+          "properties": {
+            "replyTo": { "$ref": "#/$defs/origin" },
+            "references": { "type": "array", "items": { "$ref": "#/$defs/reference", "unevaluatedProperties": false } },
+            "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } },
+            "comment": { "$ref": "#/$defs/text" }
+          },
+          "anyOf": [
+            { "properties": { "questions": { "contains": { "required": ["values"] } } } },
+            { "required": ["comment"] }
+          ]
+        }
+      },
+      "required": ["specialistId", "input"]
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "contractVersion": { "const": "0.1" },
+    "creatorPresentation": {
+      "title": "Apresentação interna de uma mensagem no MadHive",
+      "description": "Representação interna após adaptar a mensagem do trabalho para os componentes do MadHive. O schema do pacote BigHeads define os blocos de message_to_creator. A conversa preserva a ordem de leitura e o vínculo com a solicitação inteira.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "blocks"],
+      "properties": {
+        "contractVersion": { "$ref": "#/$defs/contractVersion" },
+        "blocks": { "$ref": "#/$defs/blocks" }
+      }
+    },
+    "blocks": {
+      "type": "array", "minItems": 1,
+      "description": "Escolha um id único por bloco nesta mensagem. Use o mesmo groupId nas perguntas que devem ser respondidas juntas.",
+      "items": { "$ref": "#/$defs/block" }
+    },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$" },
+    "text": { "type": "string", "pattern": "\\S" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conversationId", "messageId", "revision", "groupId"],
+      "properties": {
+        "conversationId": { "$ref": "#/$defs/id" },
+        "messageId": { "$ref": "#/$defs/id" },
+        "revision": { "$ref": "#/$defs/revision" },
+        "groupId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": ["artifactType", "artifactRevision", "contextId"],
+      "properties": {
+        "artifactType": { "$ref": "#/$defs/id" },
+        "artifactRevision": { "$ref": "#/$defs/revision" },
+        "contextId": { "$ref": "#/$defs/id" },
+        "cardId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["id", "type", "version"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "version": { "const": 1 } },
+      "oneOf": [
+        {
+          "properties": { "type": { "const": "text" }, "text": { "$ref": "#/$defs/text" } },
+          "required": ["text"]
+        },
+        {
+          "properties": { "type": { "const": "reference" } },
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "description": "Use para uma escolha simples ou múltipla. Formule uma pergunta que também possa ser respondida por texto. Mantenha valores estáveis e rótulos legíveis.",
+          "properties": {
+            "type": { "const": "choice" },
+            "groupId": { "$ref": "#/$defs/id" },
+            "prompt": { "$ref": "#/$defs/text" },
+            "name": { "$ref": "#/$defs/id" },
+            "multiple": { "type": "boolean" },
+            "freeText": { "type": "boolean", "description": "Indica se a pergunta do trabalho aceita texto livre ou comentário junto das opções." },
+            "options": {
+              "type": "array", "minItems": 2, "uniqueItems": true,
+              "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["value", "label"],
+                "properties": { "value": { "$ref": "#/$defs/option" }, "label": { "$ref": "#/$defs/text" } }
+              }
+            }
+          },
+          "required": ["groupId", "prompt", "name", "options"]
+        },
+        {
+          "description": "Monte uma prévia ou formulário para o espaço da conversa. Para experimentar sem responder, omita groupId e prompt e use answerFields vazio. Para coletar uma resposta, informe o grupo, a pergunta e os campos de retorno.",
+          "properties": {
+            "type": { "const": "html-form" },
+            "groupId": { "$ref": "#/$defs/id" },
+            "prompt": { "$ref": "#/$defs/text" },
+            "fallback": {
+              "$ref": "#/$defs/text",
+              "description": "Descreva em texto o que o usuário precisa saber para continuar caso a interface não possa ser exibida."
+            },
+            "html": {
+              "type": "string", "minLength": 1, "maxLength": 12288, "pattern": "\\S",
+              "description": "Escreva um fragmento HTML semântico e responsivo. Use no máximo um formulário, rótulos visíveis e campos nomeados. Evite larguras fixas. Omita scripts, eventos embutidos, CSS livre, destinos de envio e recursos externos. Declare o dinamismo em behavior.script. O MadHive controla o envio."
+            },
+            "behavior": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["answerFields"],
+              "properties": {
+                "script": {
+                  "description": "Associe saídas da prévia a expressões locais sobre os campos deste bloco. Use cálculos, comparações e funções permitidas. Não inclua JavaScript nem efeitos externos.",
+                  "type": "object", "minProperties": 1,
+                  "propertyNames": { "$ref": "#/$defs/id" },
+                  "additionalProperties": { "$ref": "#/$defs/text" }
+                },
+                "answerFields": {
+                  "description": "Liste apenas os nomes dos campos que respondem à pergunta. Deixe os valores de teste fora da lista.",
+                  "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
+                }
+              }
+            }
+          },
+          "required": ["html", "fallback", "behavior"],
+          "if": { "required": ["groupId"] },
+          "then": {
+            "required": ["prompt"],
+            "properties": { "behavior": { "properties": { "answerFields": { "minItems": 1 } } } }
+          },
+          "else": {
+            "not": { "required": ["prompt"] },
+            "properties": { "behavior": { "properties": { "answerFields": { "maxItems": 0 } } } }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "option": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": ["boolean", "number"] }] },
+    "values": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/option" },
+          { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/option" } }
+        ]
+      }
+    },
+    "answer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blockId", "values"],
+      "properties": { "blockId": { "$ref": "#/$defs/id" }, "values": { "$ref": "#/$defs/values" } }
+    },
+    "question": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blockId", "prompt"],
+      "properties": {
+        "blockId": { "$ref": "#/$defs/id" },
+        "prompt": { "$ref": "#/$defs/text" },
+        "values": { "$ref": "#/$defs/values" }
+      }
+    }
+  }
+}

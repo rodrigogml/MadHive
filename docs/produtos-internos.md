@@ -34,6 +34,6 @@ Se a capacidade estiver apenas planejada, o projeto registra a dependência e o 
 
 - **Especialista do MadHive.** Sabe consultar o catálogo, escolher a versão adequada ao projeto, ler o contrato, aplicar o padrão da empresa e encaminhar lacunas. As instruções comuns sobrevivem à troca de implementação.
 - **Produto interno.** Mantém o contrato de uso de cada versão junto da implementação. Uma biblioteca visual inclui temas, componentes, exemplos, acessibilidade, estados e comportamento por idioma e direção de escrita.
-- **Projeto consumidor.** Registra a versão adotada, a composição usada e o que muda naquele produto, incluindo identidade visual própria. Referencia o manual da versão e preserva as regras do negócio.
+- **Projeto consumidor.** Documenta a dependência efetivamente usada, sua versão, configuração e as adaptações do produto. Inclui as instruções necessárias à manutenção sem exigir acesso ao catálogo ou aos manuais internos da empresa.
 
 O BigHeads atual já orienta a escolha entre configuração, especialização, evolução e criação em `catalog/TLF/tlf-sdd-interaction-standards/references/component-impact.md`. O arquivo `component-usage.md` da mesma pasta trata de manuais e exemplos. Durante a migração, essas orientações podem servir de base para os trabalhos de consumo. As fichas específicas das bibliotecas próprias devem acompanhar as versões dos produtos.

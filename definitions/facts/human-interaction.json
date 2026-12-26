@@ -2,7 +2,7 @@
   "kind": "fact-catalog",
   "contractVersion": "0.1",
   "id": "human-interaction",
-  "version": "0.1",
+  "version": "0.2",
   "status": "draft",
   "normalizations": {
     "interaction-kinds": {
@@ -164,15 +164,12 @@
       }
     },
     "theme-switch": {
-      "meaning": "A pessoa pode alternar entre os temas claro e escuro nesta superfície.",
+      "meaning": "A pessoa pode alternar entre temas nesta superfície.",
       "scope": "surface",
       "type": "boolean",
       "owner": "interaction-standards",
       "source": {
-        "answer": "appearance.themes",
-        "in": [
-          "light-dark"
-        ]
+        "clarify": "A pessoa poderá trocar de tema nesta interface?"
       }
     }
   }

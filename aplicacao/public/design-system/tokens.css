@@ -1,0 +1,99 @@
+/* Valores de referência da marca e escalas. Os componentes consomem os papéis de themes.css. */
+:root {
+  --honey-50: #fff3ce;
+  --honey-200: #ffd269;
+  --honey-300: #ffc13c;
+  --honey-400: #ffbf16;
+  --honey-500: #eba817;
+  --honey-800: #8a5100;
+  --honey-950: #171008;
+  --white: #fff;
+  --silver-50: #f7f8fa;
+  --silver-100: #f0f2f5;
+  --silver-150: #e9edf2;
+  --silver-200: #dfe3ea;
+  --silver-300: #c8cfd9;
+  --silver-400: #9ba6b6;
+  --silver-500: #5d687a;
+  --silver-600: #404d60;
+  --silver-900: #1c2330;
+  --graphite-950: #111317;
+  --graphite-900: #181b20;
+  --graphite-850: #1b1e24;
+  --graphite-800: #22262d;
+  --graphite-750: #292e36;
+  --graphite-700: #30343c;
+  --graphite-650: #3a404a;
+  --graphite-600: #49505c;
+  --graphite-400: #99a2b1;
+  --graphite-200: #c4cad4;
+  --graphite-50: #eef0f4;
+  --emerald-300: #52d6a0;
+  --emerald-800: #11684f;
+  --violet-300: #ba9bff;
+  --violet-700: #7351bc;
+  --sky-300: #74b4ff;
+  --sky-700: #2463ad;
+  --rose-300: #ff828d;
+  --rose-700: #b42c43;
+  --elevation-light: 0 10px 32px rgb(28 35 48 / 8%);
+  --elevation-dark: 0 10px 32px rgb(0 0 0 / 14%);
+  --floating-light: 0 16px 50px rgb(28 35 48 / 18%);
+  --floating-dark: 0 18px 70px rgb(0 0 0 / 40%);
+  --veil-dark: rgb(1 3 6 / 66%);
+  --veil-light: rgb(28 35 48 / 30%);
+
+  --font-scale: 1;
+  --spacing-scale: 1;
+  --component-scale: 1;
+  --icon-content-scale: 1;
+  --sans: Inter, "Segoe UI", sans-serif;
+  --mono: JetBrains, Consolas, monospace;
+  --font-size-2xs: calc(.6875rem * var(--font-scale));
+  --font-size-xs: calc(.75rem * var(--font-scale));
+  --font-size-sm: calc(.8125rem * var(--font-scale));
+  --font-size-base: calc(.875rem * var(--font-scale));
+  --font-size-15: calc(.9375rem * var(--font-scale));
+  --font-size-md: calc(1rem * var(--font-scale));
+  --font-size-17: calc(1.0625rem * var(--font-scale));
+  --font-size-lg: calc(1.125rem * var(--font-scale));
+  --font-size-xl: calc(1.25rem * var(--font-scale));
+  --font-size-2xl: calc(1.5rem * var(--font-scale));
+  --font-size-28: calc(1.75rem * var(--font-scale));
+  --font-size-3xl: calc(1.875rem * var(--font-scale));
+
+  --space-unit: calc(.0625rem * var(--spacing-scale));
+  --size-unit: calc(.0625rem * var(--component-scale));
+  --icon-unit: calc(.0625rem * var(--icon-content-scale));
+  --space-half: calc(2 * var(--space-unit));
+  --space-1: calc(4 * var(--space-unit));
+  --space-1-5: calc(6 * var(--space-unit));
+  --space-2: calc(8 * var(--space-unit));
+  --space-2-5: calc(10 * var(--space-unit));
+  --space-3: calc(12 * var(--space-unit));
+  --space-3-5: calc(14 * var(--space-unit));
+  --space-4: calc(16 * var(--space-unit));
+  --space-4-5: calc(18 * var(--space-unit));
+  --space-5: calc(20 * var(--space-unit));
+  --space-6: calc(24 * var(--space-unit));
+  --space-7: calc(28 * var(--space-unit));
+  --space-8: calc(32 * var(--space-unit));
+  --space-9: calc(36 * var(--space-unit));
+  --space-10: calc(40 * var(--space-unit));
+  --space-11: calc(44 * var(--space-unit));
+  --space-12: calc(48 * var(--space-unit));
+  --radius-sm: calc(6 * var(--size-unit));
+  --radius-md: calc(8 * var(--size-unit));
+  --radius-lg: calc(12 * var(--size-unit));
+  --radius-xl: calc(16 * var(--size-unit));
+  --control-sm: calc(29 * var(--size-unit));
+  --control-md: calc(36 * var(--size-unit));
+  --control-lg: max(2.75rem, calc(44 * var(--size-unit)));
+  --icon-size: calc(16 * var(--icon-unit));
+}
+:root[data-font-scale="compact"] { --font-scale: .875 }
+:root[data-font-scale="comfortable"] { --font-scale: 1.125 }
+:root[data-spacing-scale="compact"] { --spacing-scale: .8 }
+:root[data-spacing-scale="comfortable"] { --spacing-scale: 1.25 }
+:root[data-component-scale="compact"] { --component-scale: .9; --icon-content-scale: .76 }
+:root[data-component-scale="comfortable"] { --component-scale: 1.125; --icon-content-scale: 1.28 }

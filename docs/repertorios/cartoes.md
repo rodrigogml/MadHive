@@ -12,13 +12,15 @@ O [estudo de dimensões](dimensoes.md) explora como selecionar os ramos pertinen
 | [definitions/knowledge.json](../../definitions/knowledge.json) | Índice das dimensões e versões de módulos do [piloto da árvore corporativa](arvore-corporativa.md). |
 | [definitions/dimensions/](../../definitions/dimensions/) | Hierarquia dos grupos, fatos de contexto, condições e referências aos cartões por ID. |
 | [definitions/cards/](../../definitions/cards/) | Um arquivo por módulo. Um cartão tem uma identidade e pode servir a vários trabalhos. |
+| [definitions/templates/](../../definitions/templates/) | [Coleções de cartões pré-preenchidos](fatos-e-templates.md) que o Discovery pode adaptar à conversa. |
 | [definitions/repertoires/](../../definitions/repertoires/) | Um repertório por par de especialista e trabalho. Seleciona e ordena módulos, fixa versões, define condições e destinos. |
 | [definitions/extensions/](../../definitions/extensions/) | Acréscimos específicos habilitados pelo projeto. O [MadHive como cliente](../../definitions/extensions/madhive/discovery-briefing.json) acrescenta a decisão sobre a autonomia do Favo. |
 | [definitions/schemas/](../../definitions/schemas/) | [JSON Schema](../../definitions/schemas/repertoire.schema.json) dos módulos, repertórios e extensões. |
 | `specialists/` | Destino proposto para pacotes convertidos. Cada pacote contém instruções, manifesto, referências próprias, perfil e contratos de chamada. |
-| `docs/` | Documentação de projeto, decisões de desenho e exemplos históricos. |
+| `docs/` | Documentação geral do sistema, decisões de desenho e exemplos históricos. |
+| [mh-docs/](../../mh-docs/) | Artefatos do projeto organizados por assunto, como os Briefings em `mh-docs/discovery/`. |
 
-As respostas de cada cliente pertencerão ao projeto consumidor, em `mh-docs/`. Neste piloto, os exemplos continuam em [docs/discovery](../discovery/). O navegador de repertórios consegue apresentar a definição completa sem abrir um projeto consumidor. O [navegador de artefatos](../artefatos.md) lê uma revisão preenchida.
+O [navegador de artefatos](../artefatos.md) usa os vínculos internos do repertório para localizar cada decisão. O documento do produto permanece autônomo. A [documentação da descoberta](../discovery/) explica o contrato dos [Briefings do piloto](../../mh-docs/discovery/).
 
 ## Anatomia de uma decisão
 
@@ -38,7 +40,7 @@ O cartão deve continuar reconhecível se mudar a formulação da pergunta, o tr
 
 ### Exemplo de suficiência
 
-O fundador confirmou que a primeira versão do MadHive terá acesso local restrito sem login. Assim, `access.authentication` está confirmado com valor `false`. Três situações próximas têm resultados diferentes.
+O fundador confirmou que a primeira versão do MadHive exige e-mail e senha para o único usuário. Assim, `access.authentication` está confirmado com valor `true` e `access.multiple-users` com `false`. Três situações próximas têm resultados diferentes.
 
 | Informação | Conduta do especialista |
 | --- | --- |
@@ -70,8 +72,8 @@ O nível de navegação é independente da profundidade da conversa. Um módulo 
 
 ## Pacotes locais e transição
 
-Os destinos propostos são `specialists/operations/mh-favo/` e `specialists/sdd/mh-sdd-discovery-briefing/`. Na conversão, revisar a responsabilidade e as permissões do trabalho, preservar o formato de pacote do BigHeads e manter a definição adaptada no MadHive. O Favo continua sem acesso a arquivos. O MadHive fornece ao coordenador as rotas disponíveis e ao especialista responsável o repertório da revisão selecionada.
+O [Discovery Briefing](../../specialists/sdd/mh-sdd-discovery-briefing/specialist.md) é o primeiro pacote adaptado no MadHive. A cada conversão, revisar a responsabilidade e as permissões do trabalho, preservando o formato de pacote do BigHeads. O destino previsto para o Favo é `specialists/operations/mh-favo/`. O coordenador receberá as rotas disponíveis e continuará sem acesso a arquivos.
 
-A integração dos especialistas será definida em uma etapa própria. O piloto vincula o repertório ao especialista e ao trabalho pelos seus IDs. A consulta dos cartões independe do executor e da configuração dos catálogos do TLF ou do BigHeads.
+A [revisão no Discovery](../discovery/revisao.md) já utiliza o repertório na chamada pelo executor PHP. A consulta dos cartões independe do executor e da configuração dos catálogos do TLF ou do BigHeads.
 
 Antes de retirar um ID antigo, conferir workflows, instâncias em andamento e demais consumidores. Nenhuma conversão, remoção ou configuração do TLF é necessária para consultar as definições deste piloto.

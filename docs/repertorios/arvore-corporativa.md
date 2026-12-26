@@ -14,7 +14,7 @@
 | [definitions/repertoires/discovery-briefing.json](../../definitions/repertoires/discovery-briefing.json) | O trabalho seleciona o que lhe cabe, a política de entrevista e o destino de cada decisão. |
 | [exemplos/calculadora.contextos.json](exemplos/calculadora.contextos.json) | Dados fictícios projetados para a consulta da árvore. Não constituem um Briefing nem alteram o schema do artefato. |
 
-O índice fixa as versões da dimensão e dos módulos separadamente. Um módulo com versão de conteúdo `0.1` pode seguir o contrato de repertório `0.2`. A revisão do índice deve acompanhar o projeto para que uma consulta histórica use as mesmas definições. Na publicação, conservar o conjunto de arquivos da revisão. O índice sozinho não recupera arquivos sobrescritos.
+O índice fixa as versões da dimensão e dos módulos separadamente. Um módulo com versão de conteúdo `0.1` pode seguir o contrato de repertório `0.2`. Para consultas históricas, o MadHive conserva internamente o índice e os arquivos da revisão utilizada. O índice sozinho não recupera arquivos sobrescritos.
 
 ### Como encontrar um cartão
 
@@ -35,7 +35,7 @@ O piloto contém **20 definições de cartões referenciadas em 24 posições**.
 | `surface` | Identificador estável da superfície aberta pelo grupo. Dentro dela, as respostas têm escopo próprio. Fora dela, o escopo padrão é o contexto. |
 | `when` | Condição adicional do grupo ou cartão. Sem condição local, valem apenas as condições dos ancestrais. |
 
-Identificar cada decisão pela revisão do artefato, ID do cartão, contexto e superfície, omitindo os níveis que não se aplicam. O nome do grupo, o caminho de navegação e o especialista não fazem parte dessa chave. Alterar uma condição ou mover a folha para outro escopo exige revisão de impacto.
+Na consulta interna, o MadHive localiza uma decisão pela revisão do artefato, ID do cartão, contexto e superfície, omitindo os níveis que não se aplicam. Essa chave fica fora da [documentação do produto](../artefatos.md). Alterar uma condição ou mover a folha para outro escopo exige revisão de impacto.
 
 ### Condições de entrada
 
@@ -49,7 +49,7 @@ No piloto, a resposta usada por um ramo vem de uma folha anterior, irmã, sem co
 | Falso | Registrar o motivo da dispensa e interromper a descida nesse caminho. Manter os vínculos aplicáveis em outros contextos. |
 | Desconhecido (`null`) | Esclarecer só o fato ou cartão de origem. Deduplicar a solicitação quando vários ramos esperarem pela mesma resposta. |
 
-O valor `null` representa informação em aberto na projeção do exemplo. Não é uma opção do cartão. Um fato ausente em uma condição alcançada, um ID desconhecido ou um valor fora das opções indica erro de composição. Fatos de ramos fechados podem ser omitidos. Os valores de fatos são booleanos ou nulos.
+O valor `null` representa informação em aberto na projeção do exemplo. Não é uma opção do cartão. Um fato ausente em uma condição alcançada, um ID desconhecido ou uma referência a uma opção inexistente em `when.answer` indica erro de composição. A fala do usuário é livre. O especialista preserva os detalhes e esclarece interpretações ambíguas antes de usá-las nas condições. Fatos de ramos fechados podem ser omitidos. Os valores de fatos são booleanos ou nulos.
 
 As expressões `all`, `any` e `not` permitem combinar condições. Em `all`, um falso é suficiente para dispensar. Em `any`, um verdadeiro é suficiente para ativar. Se não houver resultado decisivo e restar um valor desconhecido, a expressão fica em aberto. A negação preserva o desconhecido. O vocabulário é declarativo e fechado.
 
@@ -81,7 +81,7 @@ Com `"both"`, consultar o [cartão de recuperação](../../definitions/cards/inp
 
 ## Compatibilidade e evolução
 
-O [ensaio de fatos e perfis](fatos-e-perfis.md) propõe fontes para os 12 fatos desta dimensão e mostra como oferecer vários cartões de aparência em uma única decisão. O exemplo usa um ramo separado para preservar esta revisão do piloto.
+O [ensaio de fatos e templates](fatos-e-templates.md) propõe fontes para os 12 fatos desta dimensão e mostra como o Discovery pode aproveitar respostas conhecidas para agrupar perguntas. O exemplo usa um ramo separado para preservar esta revisão do piloto.
 
 O repertório atual do Briefing cobre seis dos 20 IDs do piloto. Os 14 cartões novos estão definidos para consulta. A vinculação aos trabalhos e a persistência dos novos fatos serão tratadas nas próximas revisões. A árvore não concede responsabilidades ou permissões.
 

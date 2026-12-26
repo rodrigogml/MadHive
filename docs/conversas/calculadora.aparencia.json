@@ -1,0 +1,84 @@
+[
+  {
+    "contractVersion": "0.1",
+    "kind": "message",
+    "conversationId": "c14",
+    "messageId": "m50",
+    "revision": 1,
+    "authorId": "mh-sdd-discovery-briefing",
+    "blocks": [
+      {
+        "id": "origem",
+        "type": "reference",
+        "version": 1,
+        "artifactType": "discovery.briefing",
+        "artifactRevision": 4,
+        "contextId": "desktop",
+        "cardId": "appearance.spacing"
+      },
+      {
+        "id": "intro",
+        "type": "text",
+        "version": 1,
+        "text": "O texto acompanha o sistema. Experimente a calculadora com diferentes tamanhos e distâncias entre linhas. Você poderá alternar entre os dois modos depois."
+      },
+      {
+        "id": "amostra",
+        "type": "html-form",
+        "version": 1,
+        "fallback": "O modo compacto aproxima as linhas. O confortável deixa mais espaço entre elas.",
+        "html": "<form><label>Preço em centavos <input type='number' name='precoCentavos' min='0' max='99999999' step='1' value='20000'></label><label>Desconto (%) <input type='number' name='descontoPct' min='0' max='100' step='1' value='15'></label><label>Texto de teste (px) <input type='range' name='fontePx' min='14' max='22' value='16'></label><label>Espaçamento de teste (px) <input type='range' name='espacamentoPx' min='4' max='24' value='12'></label><section data-preview='preview'><span>Preço <output name='originalCentavos' data-format='brl-cents'></output></span><span>Total <output name='totalCentavos' data-format='brl-cents'></output></span></section></form>",
+        "behavior": {
+          "script": {
+            "originalCentavos": "precoCentavos",
+            "totalCentavos": "precoCentavos - round(precoCentavos * descontoPct / 100)",
+            "preview.fontSizePx": "fontePx",
+            "preview.rowGapPx": "espacamentoPx"
+          },
+          "answerFields": []
+        }
+      },
+      {
+        "id": "inicio",
+        "type": "choice",
+        "version": 1,
+        "groupId": "aparencia",
+        "prompt": "Na primeira abertura da janela, qual espaçamento deve vir selecionado?",
+        "name": "espacamentoInicial",
+        "options": [
+          { "value": "compacto", "label": "Compacto" },
+          { "value": "confortavel", "label": "Confortável" }
+        ]
+      }
+    ]
+  },
+  {
+    "contractVersion": "0.1",
+    "kind": "reply",
+    "clientMessageId": "envio-90",
+    "replyTo": { "conversationId": "c14", "messageId": "m50", "revision": 1, "groupId": "aparencia" },
+    "answers": [
+      { "blockId": "inicio", "values": { "espacamentoInicial": "compacto" } }
+    ],
+    "comment": "Os monitores do balcão são pequenos. Quem preferir pode mudar para confortável."
+  },
+  {
+    "contractVersion": "0.1",
+    "kind": "delivery",
+    "specialistId": "mh-sdd-discovery-briefing",
+    "input": {
+      "replyTo": { "conversationId": "c14", "messageId": "m50", "revision": 1, "groupId": "aparencia" },
+      "references": [
+        { "artifactType": "discovery.briefing", "artifactRevision": 4, "contextId": "desktop", "cardId": "appearance.spacing" }
+      ],
+      "questions": [
+        {
+          "blockId": "inicio",
+          "prompt": "Na primeira abertura da janela, qual espaçamento deve vir selecionado?",
+          "values": { "espacamentoInicial": "compacto" }
+        }
+      ],
+      "comment": "Os monitores do balcão são pequenos. Quem preferir pode mudar para confortável."
+    }
+  }
+]

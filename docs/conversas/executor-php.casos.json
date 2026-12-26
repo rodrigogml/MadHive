@@ -1,0 +1,95 @@
+{
+  "specialist_id": "tlf-sdd-1-discovery-briefing",
+  "specialist_version": 1,
+  "work_id": "discovery-briefing",
+  "inputs": {
+    "project_root": ".",
+    "request": "Entrevista para uma calculadora de descontos."
+  },
+  "cases": [
+    {
+      "id": "pausa-textual",
+      "raw_response": "{\"result\":{\"status\":\"needs_creator\",\"message_to_creator\":\"Compacto ou confortável?\"},\"summary\":\"Aguardando preferência.\"}",
+      "expected": {
+        "status": "needs_creator"
+      }
+    },
+    {
+      "id": "intervencao-vazia",
+      "raw_response": "{\"result\":{\"status\":\"needs_creator\",\"message_to_creator\":\"   \"},\"summary\":\"Pergunta.\"}",
+      "expected": {
+        "error": "OutputValidationError"
+      }
+    },
+    {
+      "id": "blocos-em-pacote-textual",
+      "raw_response": "{\"result\":{\"status\":\"needs_creator\",\"message_to_creator\":{\"version\":1,\"blocks\":[{\"type\":\"text\",\"text\":\"Qual modo?\"}]}},\"summary\":\"Pergunta.\"}",
+      "expected": {
+        "error": "OutputValidationError"
+      }
+    },
+    {
+      "id": "continuar",
+      "raw_response": "{\"result\":{\"status\":\"continue\"},\"summary\":\"Ainda há trabalho.\"}",
+      "expected": {
+        "status": "continue"
+      }
+    },
+    {
+      "id": "falha-do-trabalho",
+      "raw_response": "{\"result\":{\"status\":\"failed\",\"reason\":\"Documento indisponível.\"},\"summary\":\"A entrevista foi interrompida.\"}",
+      "expected": {
+        "status": "failed"
+      }
+    },
+    {
+      "id": "conclusao",
+      "raw_response": "{\"result\":{\"status\":\"completed\",\"outcome\":\"briefing_saved\",\"outputs\":{\"briefing_path\":\"docs-tlf/discovery/20261225-briefing.md\",\"dimensions_covered\":8,\"open_item_count\":0,\"curation_file_created\":false}},\"summary\":\"Gravação declarada pelo transporte simulado.\"}",
+      "expected": {
+        "status": "completed"
+      }
+    },
+    {
+      "id": "conclusao-sem-saidas",
+      "raw_response": "{\"result\":{\"status\":\"completed\",\"outcome\":\"briefing_saved\"},\"summary\":\"Fim.\"}",
+      "expected": {
+        "error": "OutputValidationError"
+      }
+    },
+    {
+      "id": "bom-inicial",
+      "raw_response": "\uFEFF{\"result\":{\"status\":\"continue\"},\"summary\":\"Contexto recuperado.\"}",
+      "expected": {
+        "status": "continue"
+      }
+    },
+    {
+      "id": "chave-duplicada",
+      "raw_response": "{\"result\":{\"status\":\"failed\",\"status\":\"continue\"},\"summary\":\"Dois estados.\"}",
+      "expected": {
+        "error": "OutputValidationError"
+      }
+    },
+    {
+      "id": "chave-duplicada-escape",
+      "raw_response": "{\"result\":{\"status\":\"continue\"},\"summary\":\"Um\",\"\\u0073ummary\":\"Dois\"}",
+      "expected": {
+        "error": "OutputValidationError"
+      }
+    },
+    {
+      "id": "numero-nao-finito",
+      "raw_response": "{\"result\":{\"status\":\"completed\",\"outcome\":\"briefing_saved\",\"outputs\":{\"briefing_path\":\"docs-tlf/discovery/20261225-briefing.md\",\"dimensions_covered\":8,\"open_item_count\":1e400,\"curation_file_created\":false}},\"summary\":\"Fim.\"}",
+      "expected": {
+        "error": "OutputValidationError"
+      }
+    },
+    {
+      "id": "unicode-invalido",
+      "raw_response": "{\"result\":{\"status\":\"continue\"},\"summary\":\"\\ud800\"}",
+      "expected": {
+        "error": "OutputValidationError"
+      }
+    }
+  ]
+}
