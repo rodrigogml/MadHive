@@ -2,6 +2,8 @@
 
 Para retomar a definição do MadHive, comece pelo [Briefing em andamento](../mh-docs/discovery/madhive.json). Os registros `confirmed` identificam decisões do fundador. Os registros `pending` guardam perguntas em aberto e eventuais hipóteses. O Briefing ainda tem cobertura parcial.
 
+Para discutir a próxima entrega, consulte o [roadmap de conversas e Discovery](roadmap.md). A proposta começa por revisar o cartão **Prioridades** do próprio MadHive e distingue a área de trabalho atual, o piloto da calculadora e as próximas integrações.
+
 ## Decisões e propostas
 
 | Assunto | Onde consultar |

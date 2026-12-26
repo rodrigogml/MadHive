@@ -1,7 +1,7 @@
 # Primeiro piloto funcional do MadHive
 
 > [!NOTE]
-> O [Discovery do MadHive](discovery/revisao.md) já entrega uma proposta estruturada em modo de leitura. Antes de aprovar ou versionar um artefato, precisamos criar ou abrir o projeto e identificar sua pasta de artefatos.
+> O [Discovery do MadHive](discovery/revisao.md) já entrega uma proposta estruturada em modo de leitura. A área de trabalho já identifica o projeto e sua pasta. A integração da conversa e a publicação de artefatos estão no [roadmap para discussão](roadmap.md).
 
 ## O que já podemos experimentar
 
@@ -15,24 +15,11 @@ O [contrato de descoberta](discovery/descoberta.schema.json), o [repertório](..
 
 O [ensaio em Python](conversas/executor.md) permanece disponível como referência do protótipo.
 
-## Próxima entrega proposta — criar e abrir projetos
+## Passagem do piloto para o projeto
 
-O [cadastro de projetos](../aplicacao/docs/configuracoes.md#projetos) mantém o catálogo no MySQL. É possível selecionar e fechar o MadHive e ler seu Briefing. O piloto de conversa continua usando o identificador `calculadora` e uma cópia de trabalho própria. O histórico de versões do documento ainda está pendente.
+O [cadastro de projetos](../aplicacao/docs/configuracoes.md#projetos) mantém o catálogo no MySQL. A área de trabalho permite abrir o MadHive e ler seu Briefing. As rotas de conversa do piloto continuam usando o identificador `calculadora` e uma cópia de trabalho própria. A abertura do projeto na área principal ainda não conecta o chat ao documento.
 
-1. **Sem projeto aberto**, oferecer **Novo projeto** e **Abrir projeto existente**. Manter as configurações gerais da empresa disponíveis.
-2. **Ao cadastrar**, identificar o projeto por nome e raiz, localizar a [pasta de artefatos](artefatos.md#autonomia-da-documentação-do-produto) em `mh-docs/` e conferir se ela está dentro da raiz. Ao abrir uma pasta existente, preservar seu conteúdo.
-3. **Ao abrir ou trocar de projeto**, atualizar a barra superior, as ferramentas, os artefatos e as conversas. Cada trabalho na fila mantém o projeto de origem mesmo que o usuário mude de projeto durante a execução.
-4. **Ao abrir o Briefing**, ler o documento do projeto selecionado. Se ainda não existir, oferecer o início do Discovery. Se a pasta estiver inacessível, explicar o problema.
-
-**Critério de conclusão.** Abrir um projeto com Briefing e outro vazio, alternar entre eles e reabrir ambos depois de reiniciar a aplicação. Cada um deve conservar seus caminhos e conversas. O projeto vazio deve continuar sem Briefing até que seu primeiro documento seja criado. A calculadora de demonstração só aparece quando selecionada.
-
-## Etapas seguintes
-
-1. **Iniciar o primeiro Briefing.** Em um projeto vazio, usar o [repertório](repertorios/cartoes.md) para orientar a entrevista, retomar uma pergunta e preparar a primeira proposta de documento.
-2. **Aprovar a primeira entrega e as revisões.** Definir a forma de versionamento. Permitir aceitar ou recusar no chat do projeto. Na aceitação, conferir o destino e a revisão de origem, validar a estrutura, registrar a versão na pasta do projeto e atualizar a leitura. Se o arquivo mudou durante a conversa, apresentar a diferença ao curador para reconsideração.
-3. **Ampliar a conversa.** Acrescentar novos tipos de bloco e a troca de especialistas. O primeiro encaminhamento do [Favo](favo.md) pode ser oferecer a entrevista ao Discovery. O botão **Revisar** já tem destinatário e segue diretamente ao curador.
-
-O MySQL 9 foi escolhido para conversas, recibos, entregas e pausas do piloto. A forma de armazenar revisões dos artefatos continua aberta. O primeiro teste pode ser feito sem cadastrar toda a equipe, construir telas para outros artefatos ou configurar workflows do TLF. A integração com processos entra quando houver uma demanda que precise dessa coordenação.
+O [roadmap de conversas e Discovery](roadmap.md) propõe começar com uma revisão em leitura no projeto real e reaproveitar a calculadora como cenário de regressão. A escolha do formato de histórico e do momento de publicação continua aberta.
 
 ## Critério de demonstração da futura revisão de artefatos
 

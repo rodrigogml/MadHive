@@ -1,7 +1,7 @@
 # Execução de especialistas no MadHive
 
 > [!IMPORTANT]
-> Toda execução de especialista, inclusive uma retomada, deve passar por um único serviço do MadHive. Esse serviço usa o executor PHP oficial do BigHeads (`bigheads/executor`). A decisão está definida. A centralização no backend será implementada após a aprovação das janelas de configuração.
+> Toda execução de especialista, inclusive uma retomada, deve passar por um único serviço do MadHive. Esse serviço usa o executor PHP oficial do BigHeads (`bigheads/executor`). A primeira etapa do [roadmap de conversas e Discovery](roadmap.md) propõe centralizar as chamadas ao conectar o chat ao projeto.
 
 ## O que existe hoje
 
