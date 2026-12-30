@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Access\Entity\User;
+use App\Knowledge\Service\CardAnswerSchema;
 use App\Knowledge\Service\CardReview;
 use App\Knowledge\Service\DefinitionFiles;
 use App\Knowledge\Service\KnowledgeCatalog;
 use App\Knowledge\Service\NavigationCatalog;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 use UnexpectedValueException;
@@ -56,6 +58,9 @@ final class NavigationTest extends TestCase
                 'scope.functional-scope' => ['vision.project-purpose', 'users.primary-actors', 'interaction.channel-interfaces'],
                 'scope.decision-priorities' => ['vision.project-purpose', 'users.primary-actors', 'scope.functional-scope'],
             ],
+            'constraints' => [
+                'constraints.operating-cost' => ['vision.project-purpose', 'interaction.channels', 'scope.functional-scope'],
+            ],
         ];
         foreach ($expected as $dimension => $cards) {
             $references = array_column(array_column($dimensions[$dimension]['children'], 'card'), null, 'id');
@@ -63,6 +68,43 @@ final class NavigationTest extends TestCase
                 self::assertArrayHasKey($id, $references);
                 self::assertSame($dependencies, $references[$id]['dependsOn'] ?? null, $id);
             }
+        }
+    }
+
+    public function test_operating_cost_requires_a_decision_and_supports_a_table_with_exceptions(): void
+    {
+        $data = (new NavigationCatalog)->read();
+        $dimension = array_column($data['dimensions'], null, 'id')['constraints'];
+        $id = 'constraints.operating-cost';
+        $link = array_column(array_column($dimension['children'], 'card'), null, 'id')[$id];
+        self::assertSame(1, $dimension['version']);
+        self::assertSame(['requiredWhen' => true], $link['conditions']);
+        $card = array_column($data['cards'], null, 'id')[$id];
+        self::assertSame(1, $card['version']);
+        $schema = CardAnswerSchema::forValue($card['answer'], null);
+        $validator = new Validator;
+        $examples = $card['sufficiency']['examples'];
+        self::assertContains('insufficient', array_column($examples, 'evaluation'));
+        $confirmed = [];
+        foreach ($examples as $example) {
+            $answer = $example['answer'];
+            self::assertTrue($validator->validate($answer, $schema)->isValid(), $example['reason']);
+            if ($example['evaluation'] === 'sufficient') {
+                self::assertSame($answer->hasRestrictions, isset($answer->restrictions));
+                $confirmed[] = $answer->hasRestrictions;
+            }
+        }
+        self::assertContains(true, $confirmed);
+        self::assertContains(false, $confirmed);
+        foreach ([null, (object) [], (object) ['hasRestrictions' => 'false'], (object) ['hasRestrictions' => null]] as $invalid) {
+            self::assertFalse($validator->validate($invalid, $schema)->isValid());
+        }
+        $row = ['scope' => 'Hospedagem', 'restriction' => 'Até R$ 500 por mês.'];
+        foreach ([[], [(object) ['scope' => 'SMS']], [(object) ['restriction' => 'Sem mensalidades']],
+            [(object) (['scope' => ' '] + $row)], [(object) (['restriction' => ' '] + $row)],
+            [(object) ($row + ['exceptions' => ' '])], [(object) ($row + ['other' => 'x'])]] as $rows) {
+            $invalid = (object) ['hasRestrictions' => true, 'restrictions' => $rows];
+            self::assertFalse($validator->validate($invalid, $schema)->isValid(), json_encode($rows));
         }
     }
 

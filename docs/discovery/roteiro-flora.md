@@ -94,4 +94,14 @@ O especialista escolhe quantos critérios sugerir, de **um a cinco**, conforme o
 
 Na pergunta 5.1, o guia do Sapient reúne prazo, equipe, orçamento e restrições técnicas. A proposta de cartão **Prazos e marcos do produto** foi descartada. A nova árvore deixa de investigar prazos de entrega mesmo diante de um compromisso externo. Essa decisão substitui a orientação anterior de sondar datas em caso de conflito.
 
-Da parte financeira, interessa apenas uma condição que limite a operação ou as escolhas técnicas do produto, como a proibição de serviços cobrados por uso. Também cabem aqui tecnologias obrigatórias ou proibidas. A preferência por reduzir custos, sem um limite obrigatório, continua no campo das prioridades.
+### Cartão 10 — Custos de operação e distribuição
+
+[Custos de operação e distribuição](../../definitions/cards/constraints.operating-cost.json) é obrigatório no Briefing. Sua posição em [Restrições](../../definitions/navigation/constraints.json) depende de propósito, canais e plataformas e escopo funcional. A sondagem deve considerar os gastos plausíveis para o produto, inclusive os que o cliente possa ter esquecido. Uma preferência por economia, sem limite obrigatório, pertence às prioridades.
+
+A ausência confirmada de restrições é uma resposta completa. O desconhecimento permanece pendente. O formato exige o booleano `hasRestrictions` e admite a tabela `restrictions`. Os critérios de suficiência exigem a tabela preenchida quando houver limites e sua omissão quando a ausência estiver confirmada.
+
+### Assuntos reservados para outras fases
+
+O cartão 11, **Restrições técnicas**, fica reservado à especificação técnica. Deve reunir exigências e proibições do produto, como compatibilidade obrigatória com o banco de dados existente ou proibição de serviços em nuvem pública. Na abertura, uma exigência técnica espontânea deve ser preservada para essa etapa. A Flora não conduz essa investigação no Briefing.
+
+O cartão 10 pode registrar a proibição de gastos com licenças. A análise de permissões de uso, distribuição e demais condições de licenciamento fica para a escolha das ferramentas, em decisões próprias. Consulte o [esboço de navegação por fase](../repertorios/fases-da-navegacao.md).

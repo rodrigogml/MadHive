@@ -1,0 +1,24 @@
+{
+  "id": "constraints",
+  "title": "Restrições",
+  "version": 1,
+  "children": [
+    {
+      "card": {
+        "id": "constraints.operating-cost",
+        "dependsOn": ["vision.project-purpose", "interaction.channels", "scope.functional-scope"],
+        "conditions": { "requiredWhen": true },
+        "instructions": [
+          "Considere a finalidade e o público do produto em {{card:vision.project-purpose}}, os canais e plataformas de {{card:interaction.channels}} e as funcionalidades de {{card:scope.functional-scope}}.",
+          "Apresente em conjunto os custos plausíveis para esse produto. Inclua despesas que o cliente possa ter esquecido e outras fontes de custo reveladas pela conversa. Evite percorrer uma lista fixa de perguntas.",
+          "Conforme o contexto, considere infraestrutura, máquinas virtuais, hospedagem, equipamentos, armazenamento, backups, tráfego, segurança e monitoramento.",
+          "Para distribuição e acesso, considere domínios, certificados digitais, assinatura de código, contas de publicação em lojas, assinaturas e aquisição ou renovação de licenças.",
+          "Para funcionalidades específicas, considere e-mail, SMS, mapas, integrações, transações financeiras, processamento de IA e outros serviços tarifados por uso.",
+          "Diferencie os recursos já contratados das despesas adicionais admitidas. Considere pagamentos únicos, cobranças recorrentes e valores por consumo. Registre limites conjuntos sem repeti-los como limites individuais.",
+          "Distinga preferências por economia de restrições obrigatórias. Registre `hasRestrictions` como `false` somente quando estiver confirmada a ausência de restrições. Quando for `true`, detalhe cada restrição e suas eventuais exceções.",
+          "Limite o levantamento aos custos de operação e distribuição. A análise das permissões de uso das licenças fica para a seleção das ferramentas."
+        ]
+      }
+    }
+  ]
+}

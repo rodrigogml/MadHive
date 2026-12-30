@@ -530,6 +530,28 @@ test('prioridades mantêm a ordem das escolhas e permitem consultar o contexto d
   await sheet(frame, 'Escopo funcional do produto').waitFor()
 })
 
+test('Restrições apresenta custos de operação, as três dependências e a ausência confirmada de limites', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Restrições').waitFor()
+  const roots = frame.locator('[role="treeitem"][aria-level="1"]')
+  assert.equal(await roots.nth(4).textContent(), 'Restrições')
+  await item(frame, 'Restrições').locator('.twisty').click()
+  await item(frame, 'Custos de operação e distribuição').click()
+  await sheet(frame, 'Custos de operação e distribuição').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Função ou propósito do projeto', 'Canais e plataformas de interação', 'Escopo funcional do produto'])
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const confirmed = examples.locator('.examples > li').filter({ hasText: 'Infraestrutura' })
+  assert.equal(await confirmed.locator('dd').first().innerText(), 'Sim')
+  assert.deepEqual(await confirmed.locator('th').allTextContents(), ['Abrangência', 'Restrição', 'Exceções'])
+  assert.ok((await confirmed.getByRole('table').innerText()).includes('licenças permanentes'))
+  const exempt = examples.locator('.examples > li').filter({ hasText: 'O cliente confirmou' })
+  assert.equal(await exempt.locator('dd').first().innerText(), 'Não')
+  assert.equal(await exempt.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('dependências pertencem à posição do cartão, preservam IDs sem destino e não se confundem com referências', async t => {
   const card = navigation.cards.find(card => card.id === 'scope.decision-priorities')
   const actor = navigation.cards.find(card => card.id === 'users.primary-actors')

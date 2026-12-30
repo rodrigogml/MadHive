@@ -1,0 +1,143 @@
+{
+  "id": "constraints.operating-cost",
+  "title": "Custos de operação e distribuição",
+  "version": 1,
+  "intent": "Identificar as limitações financeiras e condições de contratação, aquisição, utilização e manutenção dos recursos necessários ao funcionamento, disponibilização, distribuição e evolução operacional do produto.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se há restrições financeiras** para operar ou distribuir o produto. A confirmação de que não há restrições é suficiente por si só.\n\nQuando houver restrições, a resposta deve identificar, para cada uma delas, o recurso, serviço, funcionalidade ou conjunto abrangido, a condição a respeitar e as exceções admitidas, quando existirem.\n\nUm limite monetário deve indicar o valor, a moeda e, quando pertinente, a periodicidade ou unidade de consumo. Uma condição como **dispensar assinaturas recorrentes** ou **utilizar apenas serviços gratuitos** também pode definir um limite suficiente.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando a existência de restrições permanecer desconhecida ou quando a indicação geral contradisser as condições descritas.\n\nTambém é insuficiente quando ocorrer uma das seguintes situações.\n\n- Há apenas uma preferência por economia, sem esclarecer se existe um limite obrigatório.\n- Falta identificar a abrangência de uma restrição ou o que é permitido em uma exceção.\n- Há um valor cujo período ou unidade de cobrança permanece ambíguo.\n- Uma restrição conflita com uma necessidade do produto e as concessões aceitáveis continuam indefinidas.\n- O único valor informado é o orçamento para desenvolver o software.",
+    "examples": [
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Infraestrutura",
+              "restriction": "Até R$ 500 por mês no total, incluindo hospedagem e backups."
+            },
+            {
+              "scope": "Bibliotecas e componentes",
+              "restriction": "Sem assinaturas recorrentes.",
+              "exceptions": "Admite-se a aquisição de licenças permanentes."
+            },
+            {
+              "scope": "Processamento de documentos",
+              "restriction": "Não contratar serviços cobrados por documento processado."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O limite mensal é compartilhado pelos serviços de infraestrutura. As demais condições distinguem aquisições pontuais e cobranças por uso."
+      },
+      {
+        "answer": {
+          "hasRestrictions": false
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente confirmou que não há restrições financeiras para operar ou distribuir o produto. Isso não significa que a operação seja gratuita."
+      },
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Aplicativo móvel",
+              "restriction": "A publicação nas lojas e o envio de notificações devem ocorrer sem novas despesas.",
+              "exceptions": "São aceitas as renovações anuais das contas de publicação já contratadas."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta identifica quais despesas existentes podem continuar e delimita o que precisa funcionar sem custo adicional."
+      },
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Calculadora desktop",
+              "restriction": "Quero gastar o mínimo possível."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A preferência por economia deixa em aberto se a calculadora pode depender de algum recurso pago."
+      },
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Envio de SMS",
+              "restriction": "Até R$ 100."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta saber se o valor se aplica a uma campanha, a um período ou a outro volume de mensagens."
+      },
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Desenvolvimento do sistema",
+              "restriction": "Até R$ 20 mil para implementar o produto."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O orçamento de desenvolvimento deixa desconhecidas as condições financeiras de operação e distribuição."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Custos de operação e distribuição",
+    "additionalProperties": false,
+    "required": [
+      "hasRestrictions"
+    ],
+    "properties": {
+      "hasRestrictions": {
+        "type": "boolean",
+        "title": "Há restrições financeiras?",
+        "description": "A ausência de restrições exige confirmação."
+      },
+      "restrictions": {
+        "type": "array",
+        "title": "Restrições",
+        "description": "Detalhe os limites quando houver restrições. Omita a lista quando não houver.",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "restriction"
+          ],
+          "properties": {
+            "scope": {
+              "title": "Abrangência",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Recursos, serviços ou funcionalidades sujeitos à condição."
+            },
+            "restriction": {
+              "title": "Restrição",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Condição financeira ou limite de custo aplicável."
+            },
+            "exceptions": {
+              "title": "Exceções",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Situações em que a condição pode ser flexibilizada."
+            }
+          }
+        }
+      }
+    }
+  }
+}

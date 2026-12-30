@@ -23,6 +23,8 @@ Na quarta dimensão, [Escopo e Prioridades](../../definitions/navigation/scope-p
 
 Na mesma dimensão, [Prioridades em caso de conflito](../../definitions/cards/scope.decision-priorities.json) mostra de uma a cinco prioridades em ordem decrescente de importância. A posição na tabela expressa a precedência. A ficha exibe os rótulos da [enumeração de prioridades](../../definitions/enumerations/product.priorities.json) e preserva o texto das escolhas personalizadas.
 
+A quinta dimensão, [Restrições](../../definitions/navigation/constraints.json), começa por [Custos de operação e distribuição](../../definitions/cards/constraints.operating-cost.json). A aba **Exemplos de avaliação** mostra a resposta **Sim** com uma tabela de limites e exceções e a resposta **Não** para a ausência confirmada de restrições.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |
