@@ -21,6 +21,8 @@ O navegador mantém **Visão e Propósito** em primeiro lugar. Em [Usuários e R
 
 Na quarta dimensão, [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json), o cartão [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) apresenta uma linha por funcionalidade. A classificação **Previsão futura** distingue uma ideia para a evolução do produto de uma entrega já prevista em **Cobertura dos canais**.
 
+Na mesma dimensão, [Prioridades em caso de conflito](../../definitions/cards/scope.decision-priorities.json) mostra de uma a cinco prioridades em ordem decrescente de importância. A posição na tabela expressa a precedência. A ficha exibe os rótulos da [enumeração de prioridades](../../definitions/enumerations/product.priorities.json) e preserva o texto das escolhas personalizadas.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

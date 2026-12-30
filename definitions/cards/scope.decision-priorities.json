@@ -1,0 +1,129 @@
+{
+  "id": "scope.decision-priorities",
+  "title": "Prioridades em caso de conflito",
+  "version": 1,
+  "intent": "Identificar os aspectos considerados mais importantes para o sucesso do produto, estabelecendo sua precedência diante de objetivos concorrentes, as concessões aceitáveis e os limites que devem ser preservados nas decisões de desenvolvimento.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar **de uma a cinco prioridades** do produto que orientem decisões quando dois ou mais objetivos não puderem ser plenamente atendidos ao mesmo tempo.\n\nUma única prioridade é suficiente quando expressar adequadamente a preferência do cliente. Quando houver várias, a ordem dos itens deve indicar a precedência entre elas, da maior para a menor importância. A descrição deve esclarecer em quais circunstâncias essa ordem muda, quando houver exceções.\n\nA resposta deve contemplar, quando existentes, as concessões aceitáveis, as características ou garantias que devem ser preservadas e as exceções relevantes à ordem geral de prioridades.\n\nNão é necessário classificar todos os aspectos do produto nem estabelecer uma ordem entre aspectos cuja importância relativa seja indiferente para a decisão.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando apresentar preferências genéricas que não permitam orientar uma escolha diante de objetivos concorrentes.\n\nTambém é insuficiente quando ocorrer uma das seguintes situações.\n\n- Todos os aspectos são declarados igualmente indispensáveis sem esclarecer como resolver eventuais conflitos.\n- As prioridades são contraditórias e faltam as circunstâncias em que cada uma prevalece.\n- As concessões indicadas inviabilizam necessidades estabelecidas como indispensáveis.\n- Uma característica obrigatória do produto é tratada como uma preferência que admite negociação.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "priority": "quality",
+            "description": "A precisão dos cálculos deve prevalecer sobre qualquer melhoria visual ou redução do tempo de desenvolvimento."
+          },
+          {
+            "priority": "usability",
+            "description": "Os cálculos mais comuns devem exigir poucas interações."
+          },
+          {
+            "priority": "appearance",
+            "description": "Deseja-se uma interface moderna, desde que preserve a simplicidade de utilização."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta estabelece uma ordem clara para a calculadora financeira e esclarece os limites das preferências visuais e de usabilidade."
+      },
+      {
+        "answer": [
+          {
+            "priority": "security",
+            "description": "Preservar o isolamento das informações entre empresas."
+          },
+          {
+            "priority": "extensibility",
+            "description": "Aceita-se maior complexidade inicial para facilitar a incorporação de módulos futuros."
+          },
+          {
+            "priority": "maintainability",
+            "description": "Privilegiar soluções que possam ser mantidas pela equipe interna."
+          },
+          {
+            "priority": "delivery-speed",
+            "description": "Funcionalidades desejáveis podem ser adiadas para antecipar a disponibilização do sistema."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "As preferências do cliente orientam decisões sobre arquitetura, planejamento e implementação do ERP, considerando os objetivos de longo prazo do produto."
+      },
+      {
+        "answer": [
+          {
+            "priority": "delivery-speed",
+            "description": "A ferramenta será utilizada em uma única operação de migração. Pode ter uma interface rudimentar e dispensar recursos de personalização, preservando a integridade dos dados."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Uma única prioridade orienta a decisão sobre a ferramenta interna temporária. A resposta esclarece quais concessões o cliente aceita e qual garantia deve ser preservada."
+      },
+      {
+        "answer": [
+          {
+            "priority": {
+              "other": "Diversão e engajamento"
+            },
+            "description": "A mecânica do jogo deve ser envolvente, mesmo que seja necessário reduzir a quantidade de fases."
+          },
+          {
+            "priority": "performance",
+            "description": "Preservar a fluidez em aparelhos intermediários, aceitando simplificações gráficas."
+          },
+          {
+            "priority": "appearance",
+            "description": "Priorizar consistência artística sobre realismo gráfico."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O cliente identifica o que deve prevalecer no jogo e quais concessões admite na quantidade de fases e na apresentação gráfica."
+      },
+      {
+        "answer": [
+          {
+            "priority": "delivery-speed",
+            "description": "Precisa ficar pronto rapidamente."
+          },
+          {
+            "priority": "quality",
+            "description": "Precisa ser perfeito."
+          },
+          {
+            "priority": "scope",
+            "description": "Precisa ter tudo."
+          },
+          {
+            "priority": "operating-cost",
+            "description": "Precisa custar o mínimo possível."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "Embora apresente uma sequência, a resposta declara todos os objetivos indispensáveis e deixa indefinidas as concessões aceitáveis diante de conflitos."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Prioridades do produto",
+    "minItems": 1,
+    "maxItems": 5,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["priority"],
+      "properties": {
+        "priority": {
+          "title": "Prioridade",
+          "type": "string",
+          "openEnum": "product.priorities",
+          "description": "Aspecto cuja importância deve orientar as decisões sobre o produto."
+        },
+        "description": {
+          "title": "Preferências e concessões",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Preferências, concessões aceitáveis, limites ou circunstâncias específicas em que essa prioridade deve prevalecer."
+        }
+      }
+    }
+  }
+}

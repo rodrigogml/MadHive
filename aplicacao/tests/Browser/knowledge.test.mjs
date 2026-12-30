@@ -502,6 +502,26 @@ test('Escopo e Prioridades abre após os canais e distingue previsão futura de 
   assert.deepEqual(await expandSource(source, 'Arquivo do cartão'), original)
 })
 
+test('prioridades mantêm a ordem das escolhas e permitem consultar o contexto do escopo', async t => {
+  const { frame } = await workspace(t, { current: true })
+  await item(frame, 'Escopo e Prioridades').locator('.twisty').click()
+  await item(frame, 'Prioridades em caso de conflito').click()
+  await sheet(frame, 'Prioridades em caso de conflito').waitFor()
+  const instructions = frame.locator('#knowledge-instructions')
+  assert.deepEqual(await instructions.locator('button').allTextContents(),
+    ['Função ou propósito do projeto', 'Atores principais', 'Escopo funcional do produto'])
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const game = examples.getByRole('table').filter({ hasText: 'Diversão e engajamento' })
+  assert.deepEqual(await game.locator('tbody td:first-child').allTextContents(),
+    ['Diversão e engajamento', 'Desempenho', 'Aparência e identidade visual'])
+  const source = await selectCardTab(frame, 'Origem')
+  const original = await expandSource(source, 'Arquivo do cartão')
+  assert.equal(original.answer.items.properties.priority.openEnum, 'product.priorities')
+  await selectCardTab(frame, 'Cartão')
+  await click(instructions, 'Escopo funcional do produto')
+  await sheet(frame, 'Escopo funcional do produto').waitFor()
+})
+
 test('formatação preserva busca, referências e JSON, com links externos isolados da ficha', async t => {
   const tree = structuredClone(navigation)
   const card = tree.cards.find(card => card.id === 'vision.project-purpose')

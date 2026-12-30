@@ -23,6 +23,28 @@
           "Evite o detalhamento prematuro das regras de negócio e especificações individuais das funcionalidades."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "scope.decision-priorities",
+        "conditions": {
+          "applicableWhen": [
+            "O produto apresentar objetivos, características ou expectativas cuja satisfação simultânea possa exigir escolhas relevantes entre alternativas concorrentes.",
+            "O cliente manifestar preferências ou limites que devam orientar decisões de desenvolvimento."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Antes de propor ou consolidar prioridades, aguarde contexto suficiente sobre o propósito em {{card:vision.project-purpose}}, os atores e suas atividades em {{card:users.primary-actors}} e o escopo atual e as perspectivas de evolução em {{card:scope.functional-scope}}.",
+          "Aproveite as preferências que o cliente já tenha manifestado, mesmo espontaneamente. Quando o contexto estiver esclarecido, retome apenas dúvidas, lacunas ou conflitos que permanecerem.",
+          "Quando for útil apresentar uma sugestão, selecione e ordene **de uma a cinco prioridades** pertinentes ao produto. Escolha a quantidade que o contexto justificar. Uma pode bastar.",
+          "Apresente a sugestão como hipótese, justificando as escolhas quando pertinente. Permita ao cliente confirmar, substituir, acrescentar, remover ou reordenar critérios dentro desse intervalo.",
+          "Aceite prioridades personalizadas. Não exija que o cliente percorra ou classifique a enumeração completa.",
+          "Explore concessões e limites com situações concretas do produto quando houver conflitos ou ambiguidades. Preserve o caráter de possibilidade das previsões futuras.",
+          "Registre somente as prioridades confirmadas pelo cliente, em ordem decrescente de importância. Se houver mais de cinco, esclareça com o cliente quais devem prevalecer.",
+          "Use a descrição complementar para esclarecer preferências, concessões, limites e exceções à ordem geral."
+        ]
+      }
     }
   ]
 }

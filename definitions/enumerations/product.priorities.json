@@ -1,0 +1,23 @@
+{
+  "id": "product.priorities",
+  "title": "Prioridades do produto",
+  "version": 1,
+  "values": {
+    "delivery-speed": "Velocidade de entrega",
+    "quality": "Qualidade e robustez",
+    "scope": "Abrangência funcional",
+    "user-experience": "Experiência do usuário",
+    "usability": "Facilidade de uso",
+    "appearance": "Aparência e identidade visual",
+    "performance": "Desempenho",
+    "security": "Segurança",
+    "privacy": "Privacidade",
+    "availability": "Disponibilidade",
+    "scalability": "Escalabilidade",
+    "maintainability": "Facilidade de manutenção",
+    "extensibility": "Capacidade de evolução",
+    "operating-cost": "Custo operacional",
+    "compatibility": "Compatibilidade",
+    "accessibility": "Acessibilidade"
+  }
+}

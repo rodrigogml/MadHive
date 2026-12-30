@@ -258,6 +258,46 @@ final class EnumerationTest extends TestCase
         }
     }
 
+    public function test_decision_priorities_allow_one_to_five_ordered_criteria_including_custom_values(): void
+    {
+        $catalog = (new NavigationCatalog)->read();
+        self::assertSame([], $catalog['warnings']);
+        $id = 'scope.decision-priorities';
+        $dimension = array_column($catalog['dimensions'], null, 'id')['scope-priorities'];
+        $link = array_column(array_column($dimension['children'], 'card'), null, 'id')[$id];
+        self::assertTrue($link['conditions']['requiredWhen']);
+        self::assertNotEmpty($link['conditions']['applicableWhen']);
+        $card = array_column($catalog['cards'], null, 'id')[$id];
+        self::assertSame(1, $card['version']);
+        self::assertSame('product.priorities', $card['sourceAnswer']['items']['properties']['priority']['openEnum']);
+        $schema = CardAnswerSchema::forValue($card['answer'], null);
+        $validator = new Validator;
+        $rows = [
+            (object) ['priority' => 'security'],
+            (object) ['priority' => 'quality', 'description' => 'Preservar a precisão dos cálculos.'],
+            (object) ['priority' => 'usability'],
+            (object) ['priority' => 'performance'],
+            (object) ['priority' => (object) ['other' => 'Reprodutibilidade dos resultados']],
+            (object) ['priority' => 'maintainability'],
+        ];
+        foreach (range(1, 5) as $size) {
+            self::assertTrue($validator->validate(array_slice($rows, 0, $size), $schema)->isValid());
+        }
+        foreach ([
+            null, [], $rows, [(object) []], [(object) ['priority' => 'inexistente']],
+            [(object) ['priority' => (object) ['other' => ' ']]],
+            [(object) ['priority' => 'quality', 'description' => ' ']],
+        ] as $invalid) {
+            self::assertFalse($validator->validate($invalid, $schema)->isValid(), json_encode($invalid));
+        }
+        $examples = $card['sufficiency']['examples'];
+        self::assertContains('sufficient', array_column($examples, 'evaluation'));
+        self::assertContains('insufficient', array_column($examples, 'evaluation'));
+        foreach ($examples as $example) {
+            self::assertTrue($validator->validate($example['answer'], $schema)->isValid(), $example['reason']);
+        }
+    }
+
     public function test_inline_and_shared_enumerations_resolve_identically_inside_nested_schemas(): void
     {
         $files = new DefinitionFiles(base_path('../definitions'));

@@ -73,3 +73,11 @@ Uma aplicação que depende de um servidor da rede local é online mesmo que dis
 [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) é obrigatório em [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json). Cada funcionalidade recebe uma classificação. **Essencial** e **Desejável** descrevem o escopo atual. **Previsão futura** registra uma direção possível de evolução, sem compromisso de entrega. **Fora do escopo** indica uma exclusão explícita. A descrição complementa o nome quando a abrangência precisa de esclarecimento.
 
 Mesmo quando o relato inicial se limita ao presente, a sondagem deve cobrir o que o cliente imagina para o futuro. Em um controle financeiro, a possibilidade de atender várias empresas pode motivar uma pergunta sobre isolamento dos dados. Essa expectativa, por si só, deixa em aberto a escolha da arquitetura. Se o cliente já esclareceu suas perspectivas ou informou que não prevê ampliações, a sondagem está atendida.
+
+### Cartão 9 — Prioridades em caso de conflito
+
+[Prioridades em caso de conflito](../../definitions/cards/scope.decision-priorities.json) é obrigatório quando o produto envolver escolhas relevantes entre objetivos concorrentes ou o cliente manifestar preferências ou limites que devam orientar as decisões.
+
+As [instruções de preenchimento](../../definitions/navigation/scope-priorities.json) orientam o especialista a aguardar contexto suficiente sobre propósito, atores e escopo antes de propor ou consolidar prioridades. A ordem de investigação continua livre. Se o cliente antecipar uma preferência, o especialista pode aproveitá-la e esclarecer somente o que faltar. Uma referência na navegação permite consultar outro cartão e por si só não bloqueia a entrevista.
+
+O especialista escolhe quantos critérios sugerir, de **um a cinco**, conforme o contexto. A resposta preserva a ordem de importância confirmada pelo cliente. A [enumeração extensível](../../definitions/enumerations/product.priorities.json) admite critérios próprios do produto sem exigir que o cliente classifique a lista inteira.
