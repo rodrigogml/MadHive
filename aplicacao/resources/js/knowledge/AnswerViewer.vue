@@ -124,7 +124,7 @@ const view = computed(() => {
 table { width: 100%; border-spacing: 0; font-size: var(--font-size-sm) }
 th, td { vertical-align: top; text-align: start; min-width: 7em; padding: var(--space-2) var(--space-3); overflow-wrap: anywhere }
 th, dt { font-weight: 600 }
-th { background: var(--surface) }
+th { background: var(--surface); overflow-wrap: break-word }
 td { border-top: 1px solid var(--line) }
 small { display: block; margin-block-start: var(--space-1); color: var(--sub); font-size: var(--font-size-xs); font-weight: 450 }
 .missing { color: var(--sub) }

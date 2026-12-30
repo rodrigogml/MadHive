@@ -65,3 +65,11 @@ Uma aplicação que depende de um servidor da rede local é online mesmo que dis
 ### Cartão 7 — Interfaces e diferenciação funcional
 
 [Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json) é obrigatório quando houver ao menos um canal confirmado de interação com pessoas ou sistemas externos. A resposta contém uma linha por interface, com canal, nome e descrição funcional. No canal web, por exemplo, o Portal do cliente pode oferecer compras e acompanhamento de pedidos, enquanto o Painel administrativo reúne gestão de preços e relatórios. Quando um único portal oferece as mesmas funções com permissões diferentes, a distinção de papéis por si só não exige outra linha.
+
+## 5. Dimensão Escopo e Prioridades
+
+### Cartão 8 — Escopo funcional do produto
+
+[Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) é obrigatório em [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json). Cada funcionalidade recebe uma classificação. **Essencial** e **Desejável** descrevem o escopo atual. **Previsão futura** registra uma direção possível de evolução, sem compromisso de entrega. **Fora do escopo** indica uma exclusão explícita. A descrição complementa o nome quando a abrangência precisa de esclarecimento.
+
+Mesmo quando o relato inicial se limita ao presente, a sondagem deve cobrir o que o cliente imagina para o futuro. Em um controle financeiro, a possibilidade de atender várias empresas pode motivar uma pergunta sobre isolamento dos dados. Essa expectativa, por si só, deixa em aberto a escolha da arquitetura. Se o cliente já esclareceu suas perspectivas ou informou que não prevê ampliações, a sondagem está atendida.

@@ -471,6 +471,37 @@ test('Interfaces e diferenciação funcional mostra as três colunas, múltiplos
   assert.deepEqual(await expandSource(source, 'Arquivo do cartão'), original)
 })
 
+test('Escopo e Prioridades abre após os canais e distingue previsão futura de entrega confirmada', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Escopo e Prioridades').waitFor()
+  const roots = frame.locator('[role="treeitem"][aria-level="1"]')
+  assert.deepEqual((await roots.allTextContents()).slice(0, 4), [
+    'Visão e Propósito', 'Usuários e Responsáveis', 'Interfaces e Canais', 'Escopo e Prioridades',
+  ])
+  await item(frame, 'Escopo e Prioridades').locator('.twisty').click()
+  await item(frame, 'Escopo funcional do produto').click()
+  await sheet(frame, 'Escopo funcional do produto').waitFor()
+  await frame.getByText('Obrigatório', { exact: true }).waitFor()
+  const references = frame.locator('#knowledge-instructions button')
+  assert.deepEqual(await references.allTextContents(), [
+    'Função ou propósito do projeto', 'Atores principais', 'Interfaces e diferenciação funcional',
+  ])
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const finance = examples.getByRole('table').filter({ hasText: 'Gestão multiempresa' })
+  assert.deepEqual(await finance.locator('th').allTextContents(), ['Funcionalidade', 'Classificação', 'Descrição e abrangência'])
+  assert.ok(await finance.locator('th:nth-child(-n+2) > span').evaluateAll(labels =>
+    labels.every(label => label.getClientRects().length === 1)))
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  const category = name => finance.getByRole('row').filter({ hasText: name }).locator('td').nth(1).innerText()
+  assert.equal(await category('Fluxo de caixa'), 'Essencial')
+  assert.equal(await category('Conciliação bancária'), 'Desejável')
+  assert.equal(await category('Gestão multiempresa'), 'Previsão futura')
+  assert.equal(await category('Folha de pagamento'), 'Fora do escopo')
+  const source = await selectCardTab(frame, 'Origem')
+  const original = JSON.parse(await readFile('../definitions/cards/scope.functional-scope.json', 'utf8'))
+  assert.deepEqual(await expandSource(source, 'Arquivo do cartão'), original)
+})
+
 test('formatação preserva busca, referências e JSON, com links externos isolados da ficha', async t => {
   const tree = structuredClone(navigation)
   const card = tree.cards.find(card => card.id === 'vision.project-purpose')

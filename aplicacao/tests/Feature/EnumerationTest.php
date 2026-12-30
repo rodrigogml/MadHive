@@ -210,6 +210,54 @@ final class EnumerationTest extends TestCase
         self::assertTrue($validator->validate([(object) $row], $schema)->isValid());
     }
 
+    public function test_functional_scope_distinguishes_future_possibilities_from_delivery_commitments(): void
+    {
+        $catalog = (new NavigationCatalog)->read();
+        self::assertSame([], $catalog['warnings']);
+        $id = 'scope.functional-scope';
+        $root = array_column($catalog['dimensions'], null, 'id')['scope-priorities'];
+        $reference = array_column(array_column($root['children'], 'card'), null, 'id')[$id];
+        self::assertSame(['requiredWhen' => true], $reference['conditions']);
+
+        $card = array_column($catalog['cards'], null, 'id')[$id];
+        $classifications = [
+            'essential' => 'Essencial', 'desirable' => 'Desejável',
+            'future' => 'Previsão futura', 'out-of-scope' => 'Fora do escopo',
+        ];
+        self::assertEquals($classifications, $card['answer']['items']['properties']['classification']['enum']);
+        $schema = CardAnswerSchema::forValue($card['answer'], null);
+        self::assertEqualsCanonicalizing(['functionality', 'classification'], $schema->items->required);
+
+        $validator = new Validator;
+        $examples = $card['sufficiency']['examples'];
+        self::assertContains('sufficient', array_column($examples, 'evaluation'));
+        self::assertContains('insufficient', array_column($examples, 'evaluation'));
+        foreach ($examples as $example) {
+            self::assertTrue($validator->validate($example['answer'], $schema)->isValid(), $example['reason']);
+        }
+
+        foreach (array_keys($classifications) as $code) {
+            $item = (object) ['functionality' => 'Gestão multiempresa', 'classification' => $code];
+            self::assertTrue($validator->validate([$item], $schema)->isValid(), $code);
+            $item->description = 'Isolar dados e usuários de cada empresa.';
+            self::assertTrue($validator->validate([$item], $schema)->isValid(), $code);
+        }
+
+        $row = ['functionality' => 'Controle de estoque', 'classification' => 'future'];
+        foreach ([
+            null, [], [(object) ['functionality' => 'Controle de estoque']], [(object) ['classification' => 'future']],
+        ] as $invalid) {
+            self::assertFalse($validator->validate($invalid, $schema)->isValid(), json_encode($invalid));
+        }
+        foreach ([
+            ['functionality' => ' '], ['classification' => null], ['classification' => 'next'],
+            ['classification' => 'Previsão futura'], ['classification' => (object) ['other' => 'Talvez']],
+            ['description' => ' '], ['coverage' => 'future'],
+        ] as $change) {
+            self::assertFalse($validator->validate([(object) ($change + $row)], $schema)->isValid(), json_encode($change));
+        }
+    }
+
     public function test_inline_and_shared_enumerations_resolve_identically_inside_nested_schemas(): void
     {
         $files = new DefinitionFiles(base_path('../definitions'));

@@ -19,6 +19,8 @@ Na aba **Origem**, expanda **Arquivo da dimensão** para consultar o JSON comple
 
 O navegador mantém **Visão e Propósito** em primeiro lugar. Em [Usuários e Responsáveis](../../definitions/navigation/users.json), **Atores principais** mostra como registrar vários papéis e suas respectivas atividades em uma única resposta. Em seguida, [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json) apresenta **Canais e plataformas de interação**, **Atores por canal**, **Cobertura dos canais**, [Conectividade dos canais](../../definitions/cards/interaction.channel-connectivity.json) e [Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json). A ordem visual da árvore não determina a sequência de perguntas da entrevista.
 
+Na quarta dimensão, [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json), o cartão [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) apresenta uma linha por funcionalidade. A classificação **Previsão futura** distingue uma ideia para a evolução do produto de uma entrega já prevista em **Cobertura dos canais**.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

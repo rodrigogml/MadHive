@@ -1,0 +1,221 @@
+{
+  "id": "scope.functional-scope",
+  "title": "Escopo funcional do produto",
+  "version": 1,
+  "intent": "Identificar as principais funcionalidades que o produto deve oferecer, distinguindo aquelas indispensáveis, desejáveis, previstas como possibilidades de evolução futura e expressamente excluídas do seu escopo, permitindo compreender tanto a abrangência funcional pretendida quanto as perspectivas de evolução do produto.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar as **principais funcionalidades do produto**, com detalhamento suficiente para compreender o que cada uma permitirá realizar e qual resultado se espera obter. Cada funcionalidade deve possuir uma classificação.\n\n- **Essencial** — Funcionalidade indispensável ao escopo atual do produto.\n- **Desejável** — Funcionalidade que se deseja incluir no escopo atual, cuja ausência é aceitável.\n- **Previsão futura** — Funcionalidade ou capacidade cuja incorporação futura é cogitada, sem compromisso de implementação ou previsão de entrega.\n- **Fora do escopo** — Funcionalidade expressamente descartada para o produto, considerando sua concepção conhecida.\n\nA resposta deve contemplar as necessidades dos principais usuários e permitir compreender o conjunto funcional mínimo necessário para que o produto cumpra seu propósito. Uma funcionalidade pode representar um conjunto de operações relacionadas, desde que sua abrangência seja suficientemente compreensível.\n\nA resposta deve identificar as funcionalidades, capacidades ou ampliações do produto cuja incorporação futura seja considerada pelo cliente, ainda que não existam decisões sobre sua implementação, prioridade ou momento de entrega.\n\nA descrição deve permitir compreender a natureza e a abrangência pretendida dessa evolução, especialmente quando puder influenciar decisões de arquitetura, organização funcional, tecnologias, armazenamento de dados, integrações, plataformas ou escalabilidade. A **previsão futura** admite um nível de detalhamento inferior ao das funcionalidades essenciais e desejáveis.\n\nÉ aceitável que não existam funcionalidades desejáveis ou expressamente descartadas. A ausência de perspectivas de evolução futura é aceitável quando essa possibilidade tiver sido considerada e não houver necessidades ou expectativas conhecidas.\n\nNão é necessário identificar individualmente todas as operações, telas, regras de negócio, validações, exceções ou comportamentos internos de cada funcionalidade.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando apresentar apenas nomes genéricos de módulos, áreas de negócio ou funcionalidades cuja abrangência permaneça ambígua.\n\nTambém é insuficiente quando ocorrer uma das seguintes situações.\n\n- Omissão de funcionalidades indispensáveis ao propósito declarado do produto.\n- Falta de classificação de funcionalidades já identificadas.\n- Descrições excessivamente abrangentes para compreender o resultado esperado.\n- Classificação como **desejável** de uma funcionalidade cuja ausência inviabilize uma necessidade estabelecida como essencial.\n- Exclusões incompatíveis com as funcionalidades consideradas indispensáveis.\n\nA simples indicação de que o produto deverá possuir funcionalidades semelhantes às de outro sistema é insuficiente quando não esclarecer a abrangência funcional pretendida.\n\nA resposta deve ser considerada insuficiente quando apresentar perspectivas de evolução excessivamente genéricas, como “expandir futuramente”, “adicionar outros módulos” ou “transformar em um sistema completo”, sem esclarecer minimamente a direção dessa evolução.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "functionality": "Contas a pagar e receber",
+            "classification": "essential",
+            "description": "Registro, acompanhamento e liquidação de títulos."
+          },
+          {
+            "functionality": "Fluxo de caixa",
+            "classification": "essential",
+            "description": "Acompanhamento realizado e projetado."
+          },
+          {
+            "functionality": "Conciliação bancária",
+            "classification": "desirable",
+            "description": "Importação de extratos bancários."
+          },
+          {
+            "functionality": "Controle de estoque",
+            "classification": "future",
+            "description": "Gestão de produtos, movimentações e integração com compras e vendas."
+          },
+          {
+            "functionality": "Emissão de NF-e",
+            "classification": "future",
+            "description": "Emissão de documentos fiscais integrada às vendas e ao financeiro."
+          },
+          {
+            "functionality": "Gestão multiempresa",
+            "classification": "future",
+            "description": "Administração de empresas independentes, com isolamento de seus dados e usuários."
+          },
+          {
+            "functionality": "Folha de pagamento",
+            "classification": "out-of-scope",
+            "description": "Permanecerá sob responsabilidade de um sistema externo."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta delimita o **escopo atual** do controle financeiro e identifica possibilidades de evolução para um sistema de gestão empresarial modular. O isolamento de dados por empresa merece investigação, embora a gestão multiempresa ainda seja uma previsão. A folha de pagamento foi descartada explicitamente."
+      },
+      {
+        "answer": [
+          {
+            "functionality": "Cálculo de juros simples",
+            "classification": "essential"
+          },
+          {
+            "functionality": "Cálculo de juros compostos",
+            "classification": "essential"
+          },
+          {
+            "functionality": "Simulação de financiamentos",
+            "classification": "essential",
+            "description": "Calcular parcelas pelos sistemas Price e SAC."
+          },
+          {
+            "functionality": "Histórico de cálculos",
+            "classification": "desirable",
+            "description": "Permitir consultar e reutilizar cálculos anteriores."
+          },
+          {
+            "functionality": "Exportação em PDF",
+            "classification": "desirable"
+          },
+          {
+            "functionality": "Contratação de financiamentos",
+            "classification": "out-of-scope",
+            "description": "O produto será exclusivamente um simulador."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta delimita as capacidades essenciais da calculadora financeira, identifica melhorias desejadas no escopo atual e esclarece uma exclusão relevante."
+      },
+      {
+        "answer": [
+          {
+            "functionality": "Importação de fotografias",
+            "classification": "essential",
+            "description": "Importar arquivos de pastas locais."
+          },
+          {
+            "functionality": "Organização em álbuns",
+            "classification": "essential",
+            "description": "Uma fotografia poderá pertencer a vários álbuns."
+          },
+          {
+            "functionality": "Pesquisa de fotografias",
+            "classification": "essential",
+            "description": "Pesquisa por nome, data e etiquetas."
+          },
+          {
+            "functionality": "Reconhecimento facial",
+            "classification": "desirable",
+            "description": "Agrupamento automático por pessoas."
+          },
+          {
+            "functionality": "Edição de imagens",
+            "classification": "out-of-scope"
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta permite compreender as funcionalidades do aplicativo de organização de fotografias e os limites de sua atuação."
+      },
+      {
+        "answer": [
+          {
+            "functionality": "Conversão de CSV para JSON",
+            "classification": "essential",
+            "description": "Converter cada linha do arquivo em um objeto JSON, utilizando os cabeçalhos como propriedades."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Uma única funcionalidade descreve suficientemente o propósito e o escopo do script. O cliente não prevê outras necessidades após a conversão."
+      },
+      {
+        "answer": [
+          {
+            "functionality": "Financeiro",
+            "classification": "essential"
+          },
+          {
+            "functionality": "Estoque",
+            "classification": "essential"
+          },
+          {
+            "functionality": "Comercial",
+            "classification": "essential"
+          },
+          {
+            "functionality": "Relatórios",
+            "classification": "desirable"
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A resposta identifica áreas funcionais do ERP, mas deixa indefinidas suas responsabilidades e capacidades. O módulo financeiro poderia incluir contas a pagar, contas a receber, conciliação bancária, fluxo de caixa ou qualquer combinação dessas funcionalidades."
+      },
+      {
+        "answer": [
+          {
+            "functionality": "Cadastro de pacientes",
+            "classification": "essential"
+          },
+          {
+            "functionality": "Cadastro de médicos",
+            "classification": "essential"
+          },
+          {
+            "functionality": "Consulta de horários disponíveis",
+            "classification": "essential"
+          },
+          {
+            "functionality": "Agendamento de consultas",
+            "classification": "desirable"
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A classificação do agendamento como **desejável** é incompatível com o propósito estabelecido de permitir que os pacientes realizem seus próprios agendamentos."
+      },
+      {
+        "answer": [
+          {
+            "functionality": "Contas a pagar e receber",
+            "classification": "essential",
+            "description": "Registro, acompanhamento e liquidação de títulos."
+          },
+          {
+            "functionality": "Adicionar outros módulos",
+            "classification": "future",
+            "description": "Transformar em um sistema completo."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A resposta delimita o controle financeiro atual, mas “outros módulos” deixa em aberto a direção da evolução. Falta esclarecer quais necessidades futuras o cliente imagina atender."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Funcionalidades do produto",
+    "minItems": 1,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["functionality", "classification"],
+      "properties": {
+        "functionality": {
+          "title": "Funcionalidade",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Nome que identifica a funcionalidade ou capacidade do produto."
+        },
+        "classification": {
+          "title": "Classificação",
+          "type": "string",
+          "enum": {
+            "essential": "Essencial",
+            "desirable": "Desejável",
+            "future": "Previsão futura",
+            "out-of-scope": "Fora do escopo"
+          }
+        },
+        "description": {
+          "title": "Descrição e abrangência",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Descrição complementar da finalidade, abrangência, particularidades ou limitações da funcionalidade."
+        }
+      }
+    }
+  }
+}
