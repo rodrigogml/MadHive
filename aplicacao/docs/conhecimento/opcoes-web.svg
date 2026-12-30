@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="610" viewBox="0 0 1080 610" font-family="Inter, Segoe UI, sans-serif">
+  <title>Oito propostas de ícone para Web</title>
+  <desc>Cada desenho aparece ampliado à esquerda. À direita, compare os tamanhos de 16 e 24 pixels e a leitura em fundo escuro.</desc>
+  <defs>
+    <symbol id="web-1" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.2" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="web-2" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21a9.5 9.5 0 1 1 11-11M11.5 2c-5 4.5-5 14-1.5 19m1.5-19c2 1.8 3.2 4.4 3.6 7M2 11h8"/><path d="m12 12 10 3.5-4.5 2-2 4.5Zm5.5 5.5L22 22"/></symbol>
+    <symbol id="web-3" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m3 7.5 4 2h2l2 2.5v2l-2 2v3l-1 1.5M15 2.5V5l-2 2v2l2 1h2l1.5 2H22m-4 0-3 2.5v2l2 1.5v2.5"/></symbol>
+    <symbol id="web-4" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2.5"/><path d="M2 7h20M6 5h.1M9 5h.1"/><circle cx="12" cy="14" r="4.7"/><path d="M7.3 14h9.4M12 9.3c-2.1 2.2-2.1 7.2 0 9.4 2.1-2.2 2.1-7.2 0-9.4Z"/></symbol>
+    <symbol id="web-5" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.7a9.7 9.7 0 0 1 16 0m-16 10.6a9.7 9.7 0 0 0 16 0"/><path stroke-width="1.45" d="m1.5 9.7 1.2 4.6 1.6-3.4 1.5 3.4 1.3-4.6m2.1 0 1.3 4.6 1.5-3.4 1.5 3.4 1.3-4.6m2.1 0 1.3 4.6 1.5-3.4 1.6 3.4 1.2-4.6"/></symbol>
+    <symbol id="web-6" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7M2 8h20M5.5 5.5h.1M9 5.5h.1"/><path d="m12 12 10 3.5-4.5 2-2 4.5Zm5.5 5.5L22 22"/></symbol>
+    <symbol id="web-7" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="7.5" cy="10" r="1.6"/><circle cx="16.5" cy="7.5" r="1.6"/><circle cx="14" cy="16.5" r="1.6"/><path d="m9.1 9.5 5.8-1.6m1.2 1.2-1.7 5.8m-1.5.5-4.3-4.3M2.4 9l3.5.7M17.7 6.4l1.5-1.3M15 17.8l1.9 2.9"/></symbol>
+    <symbol id="web-8" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.8 9-3 3 3 3m8.4-6 3 3-3 3M13.5 7l-3 10"/></symbol>
+  </defs>
+  <rect width="1080" height="610" fill="#eff1f5" rx="22"/>
+  <rect x="28" y="27" width="6" height="28" rx="3" fill="#ffbf16"/>
+  <text x="48" y="50" font-size="26" letter-spacing="-.6" font-weight="700" fill="#1c2330">Web</text>
+  <text x="1052" y="47" font-size="14" font-weight="600" text-anchor="end" fill="#5d687a">Briefing 16 px   ·   Catálogo 24 px   ·   Fundo escuro 16 px</text>
+  <g transform="translate(28 80)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">W1</text>
+    <use href="#web-1" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Globo</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Meridianos e equador</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#web-1" x="341" y="49" width="16" height="16" color="#404d60" stroke="#404d60"/>
+    <use href="#web-1" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#web-1" x="441" y="49" width="16" height="16" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(550 80)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">W2</text>
+    <use href="#web-2" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Globo e cursor</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Acesso pelo navegador</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#web-2" x="341" y="49" width="16" height="16" color="#404d60" stroke="#404d60"/>
+    <use href="#web-2" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#web-2" x="441" y="49" width="16" height="16" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(28 208)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">W3</text>
+    <use href="#web-3" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Planeta Terra</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Continentes em contorno</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#web-3" x="341" y="49" width="16" height="16" color="#404d60" stroke="#404d60"/>
+    <use href="#web-3" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#web-3" x="441" y="49" width="16" height="16" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(550 208)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">W4</text>
+    <use href="#web-4" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Página web</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Globo no navegador</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#web-4" x="341" y="49" width="16" height="16" color="#404d60" stroke="#404d60"/>
+    <use href="#web-4" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#web-4" x="441" y="49" width="16" height="16" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(28 336)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">W5</text>
+    <use href="#web-5" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Endereço WWW</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Sigla em destaque</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#web-5" x="341" y="49" width="16" height="16" color="#404d60" stroke="#404d60"/>
+    <use href="#web-5" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#web-5" x="441" y="49" width="16" height="16" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(550 336)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">W6</text>
+    <use href="#web-6" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Navegador</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Página com cursor</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#web-6" x="341" y="49" width="16" height="16" color="#404d60" stroke="#404d60"/>
+    <use href="#web-6" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#web-6" x="441" y="49" width="16" height="16" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(28 464)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">W7</text>
+    <use href="#web-7" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Rede mundial</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Conexões entre pontos</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#web-7" x="341" y="49" width="16" height="16" color="#404d60" stroke="#404d60"/>
+    <use href="#web-7" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#web-7" x="441" y="49" width="16" height="16" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(550 464)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">W8</text>
+    <use href="#web-8" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Globo e código</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Aplicação para web</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#web-8" x="341" y="49" width="16" height="16" color="#404d60" stroke="#404d60"/>
+    <use href="#web-8" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#web-8" x="441" y="49" width="16" height="16" color="#eceff6" stroke="#eceff6"/>
+  </g>
+</svg>

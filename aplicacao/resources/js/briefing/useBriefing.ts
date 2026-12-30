@@ -42,23 +42,43 @@ export function useBriefing(briefing: () => Briefing) {
         return Array.isArray(value) ? value.map(languageName).join(', ') : value
     }
 
-    function card(parentId: string, parentName: string, key: string, data: Decision<string> | DecisionGroup) {
+    function pointer(...segments: string[]) {
+        return '/' + segments.map(segment => segment.replaceAll('~', '~0').replaceAll('/', '~1')).join('/')
+    }
+
+    function cardData(parentId: string, parentName: string, key: string, data: Decision<string> | DecisionGroup) {
         const name = label(key)
         const title = parentName + ' · ' + name
         const group = 'decisions' in data
         const fields = group ? Object.entries(data.decisions) : [[key, data] as const]
-        const rows = fields.map(([field, decision]) => ({
-            name: group ? label(field) : '',
-            text: decisionText(decision),
-            hypothesis: decision.status === 'pending' ? decision.hypothesis : undefined,
-            source: 'source' in decision ? decision.source : undefined,
-            status: decision.status,
-        }))
+        const rows = fields.map(([field, decision]) => {
+            const fieldName = group ? label(field) : ''
+            return {
+                name: fieldName,
+                target: {
+                    title: group ? title + ' · ' + fieldName : title,
+                    path: group ? pointer('contexts', parentId.slice('contexts.'.length), key, 'decisions', field)
+                        : pointer('topics', key),
+                },
+                text: decisionText(decision),
+                hypothesis: decision.status === 'pending' ? decision.hypothesis : undefined,
+                source: 'source' in decision ? decision.source : undefined,
+                status: decision.status,
+            }
+        })
         const status = !group ? data.status
             : data.applies === null ? 'applicabilityPending'
             : !data.applies ? 'not_applicable'
             : rows.some(row => row.status === 'pending') ? 'pending' : 'confirmed'
         const basis = group ? data.basis : ''
+        return { id: parentId + '.' + key, title, name, status, basis, rows }
+    }
+
+    const filter = ref<'all' | Decision['status']>('all')
+    function filterCard(card: ReturnType<typeof cardData>) {
+        const rows = card.rows.filter(row => filter.value === 'all' || row.status === filter.value)
+        if (!rows.length) return []
+        const status = filter.value === 'all' || card.status === 'applicabilityPending' ? card.status : filter.value
         const sources = new Map<string, string[]>()
         for (const row of rows) {
             if (!row.source) continue
@@ -67,17 +87,17 @@ export function useBriefing(briefing: () => Briefing) {
             sources.set(row.source, labels)
         }
         const index = normalize([
-            title, t(status), basis,
+            card.title, t(status), card.basis,
             ...rows.flatMap(row => [row.name, row.text, row.hypothesis, row.source, t(row.status)]),
         ].join(' '))
 
-        return { id: parentId + '.' + key, title, name, status, basis, rows, sources, index }
+        return terms.value.every(term => index.includes(term)) ? [{ ...card, status, rows, sources }] : []
     }
 
     function section(id: string, name: string, entries: Record<string, Decision<string> | DecisionGroup>) {
         return {
             id, name,
-            cards: Object.entries(entries).map(([key, value]) => card(id, name, key, value)),
+            cards: Object.entries(entries).map(([key, value]) => cardData(id, name, key, value)),
         }
     }
 
@@ -87,16 +107,28 @@ export function useBriefing(briefing: () => Briefing) {
             section('contexts.' + key, label(key), groups)),
     ])
     const query = ref('')
+    const counts = computed(() => {
+        const totals = { all: 0, confirmed: 0, pending: 0, not_applicable: 0 }
+        for (const section of sections.value) {
+            for (const card of section.cards) {
+                for (const row of card.rows) {
+                    totals.all++
+                    totals[row.status]++
+                }
+            }
+        }
+        return totals
+    })
     const terms = computed(() => normalize(query.value).split(/\s+/).filter(Boolean))
     const searching = computed(() => terms.value.length > 0)
     const matches = computed(() => sections.value.map(section => ({
         ...section,
-        cards: section.cards.filter(card => terms.value.every(term => card.index.includes(term))),
+        cards: section.cards.flatMap(filterCard),
     })).filter(section => section.cards.length))
 
     function hasMatch(id: string) {
         return matches.value.some(group => group.cards.some(card => card.id === id))
     }
 
-    return { t, query, searching, matches, hasMatch }
+    return { t, query, filter, counts, searching, matches, hasMatch }
 }

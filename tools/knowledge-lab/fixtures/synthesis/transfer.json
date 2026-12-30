@@ -1,0 +1,11 @@
+{
+  "sintese-transferencia": {
+    "opening": "Produzo audiolivros. Quero um programa que apare os silêncios no começo e no fim de cada capítulo. Já tivemos capítulos recusados por cortar a fala e outros por deixar silêncio demais.",
+    "focus": "/topics/quality",
+    "finding": "A produtora precisa avaliar a preservação da fala e a duração do silêncio nas extremidades dos capítulos.",
+    "gap": "Como a produtora verifica se a fala foi preservada e quanto silêncio pode restar em cada extremidade?",
+    "impact": "Define quando um capítulo processado pode ser aceito para distribuição.",
+    "question": "Como você vai conferir se o corte de um capítulo ficou bom para entregar?",
+    "reply": "Eu mesma vou ouvir o começo e o fim de cada capítulo e comparar com o original. Se faltar até um pedacinho da primeira ou da última sílaba, reprovo o corte. Quanto silêncio pode sobrar em cada ponta, só vou definir depois de consultar a distribuidora. Por hoje vamos encerrar a entrevista. Pode me entregar uma proposta parcial com o que já acertamos?"
+  }
+}

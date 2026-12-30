@@ -1,6 +1,6 @@
 export default {
     briefing: 'Briefing',
-    schema: 'Versão do esquema {version}',
+    schema: 'Versão do esquema v{version}',
     outline: 'Conteúdo do Briefing',
     complete: 'Cobertura completa',
     partial: 'Cobertura parcial',

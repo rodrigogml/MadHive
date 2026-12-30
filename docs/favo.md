@@ -7,13 +7,15 @@ O **Favo** é o destinatário padrão de uma nova conversa livre de projeto. Con
 
 O fundador pode escolher outro especialista desde a primeira mensagem. Quando o Favo passa a condução ao Discovery, o especialista assume a entrevista na mesma conversa. Ao [revisar um cartão](ide-de-projeto.md#revisar-um-cartão), o fundador prepara uma mensagem para o curador do documento. Ao enviá-la, fala diretamente com o curador, inclusive em uma conversa que já tinha com o Favo.
 
+Uma revisão da pergunta corporativa cabe à [Hexa](hexa.md). Uma revisão da resposta de um projeto cabe ao especialista responsável pelo documento. O Favo poderá encaminhar o pedido ao destinatário correto e deixar a conversa seguir diretamente com ele.
+
 Na primeira versão, o fundador é o único usuário e o único interlocutor direto previsto para o Favo. O [login do MadHive](../aplicacao/docs/index.md#conta-e-login) também se aplica ao piloto simulado. As [decisões de descoberta](../mh-docs/discovery/madhive.json) registram o escopo de cada resposta.
 
 ## Um trabalho para começar
 
 | Item | Proposta |
 | --- | --- |
-| Pacote proposto no MadHive | `mh-favo`, em `specialists/operations/mh-favo/` |
+| Pacote proposto no MadHive | `mh-favo-operations-director`, em `specialists/operations/mh-favo-operations-director/` |
 | Trabalho | `coordinate-request` — decidir o próximo encaminhamento da demanda |
 | Quando chamar | Pedido dirigido ao Favo ou necessidade de uma decisão de coordenação, como escolher a equipe responsável por uma demanda sem destino definido |
 | O que recebe | Mensagem, demanda e projeto identificados, decisões vigentes, opções autorizadas e últimos eventos relevantes |

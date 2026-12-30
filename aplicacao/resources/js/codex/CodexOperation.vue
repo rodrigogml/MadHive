@@ -49,8 +49,8 @@ async function open(action: Plan['action'], version: string, current: CodexStatu
     } else {
       state.value = 'current'
       message.value = current.version === release.version
-        ? 'O Codex CLI já está na versão mais recente (' + current.version + ').'
-        : 'A versão em uso (' + current.version + ') é mais recente que a versão estável disponível (' + release.version + ').'
+        ? 'O Codex CLI já está na versão mais recente (v' + current.version + ').'
+        : 'A versão em uso (v' + current.version + ') é mais recente que a versão estável disponível (v' + release.version + ').'
     }
   } catch (error) {
     if (plan.value !== pending) return
@@ -81,7 +81,7 @@ async function confirm() {
       : await codex.upgrade(current.installationId, version, progress)
     state.value = 'success'
     message.value = installing.value ? 'A cópia do MadHive foi instalada e está em uso.'
-      : 'O Codex CLI foi atualizado para a versão ' + status.version + '.'
+      : 'O Codex CLI foi atualizado para a versão v' + (status.version ?? version) + '.'
     emit('done', status)
   } catch (error) {
     state.value = 'error'
@@ -99,12 +99,12 @@ defineExpose({ open })
     <template v-if="plan">
       <h2 id="operation-title">{{ title }}</h2>
       <template v-if="state === 'confirm'">
-        <p v-if="installing">O MadHive vai instalar a versão <strong>{{ plan.version }}</strong> em uma pasta própria e passar a usá-la.
+        <p v-if="installing">O MadHive vai instalar a versão <strong>v{{ plan.version }}</strong> em uma pasta própria e passar a usá-la.
           A instalação atual será preservada.</p>
         <template v-else>
           <p>
             {{ plan.current.managedVersion ? 'A cópia do MadHive' : plan.current.sharedExecutable ? 'A instalação compartilhada' : 'A instalação do sistema' }}
-            será atualizada de <strong>{{ plan.current.version }}</strong> para <strong>{{ plan.version }}</strong>.
+            será atualizada de <strong>v{{ plan.current.version }}</strong> para <strong>v{{ plan.version }}</strong>.
             <template v-if="!plan.current.managedVersion"> A atualização pode interromper tarefas de outros aplicativos que usam essa instalação.</template>
           </p>
           <div class="path">{{ plan.current.executable }}</div>

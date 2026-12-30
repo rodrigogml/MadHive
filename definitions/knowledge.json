@@ -1,12 +1,18 @@
 {
   "kind": "knowledge",
   "contractVersion": "0.1",
-  "version": "0.1",
+  "version": "0.2",
   "dimensions": [
-    { "id": "human-interaction", "version": "0.1" }
+    { "id": "human-interaction", "version": "0.1" },
+    { "id": "product-scope", "version": "0.1" },
+    { "id": "technology-architecture", "version": "0.1" },
+    { "id": "vision-purpose", "version": "0.1" }
   ],
   "modules": {
+    "product": "0.2",
     "operation": "0.2",
+    "engineering": "0.2",
+    "machine-access": "0.2",
     "human-access": "0.2",
     "human-text": "0.2",
     "ui-coverage": "0.1",
@@ -21,6 +27,7 @@
     "tui-navigation": "0.1",
     "tui-header": "0.1",
     "tui-branding": "0.1",
-    "cli": "0.1"
+    "cli": "0.1",
+    "vision.project-purpose": "0.1"
   }
 }

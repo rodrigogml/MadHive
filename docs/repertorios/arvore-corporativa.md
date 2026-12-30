@@ -1,14 +1,23 @@
 # Árvore de conhecimento corporativo
 
 > [!NOTE]
-> Proposta 0.1 do MadHive. A primeira dimensão é [Interação humana](../../definitions/dimensions/human-interaction.json). O ensaio usa a [calculadora de descontos](calculadora.md) para conferir a hierarquia. As definições corporativas podem ser usadas em outros produtos.
+> A revisão v0.2 do índice organiza os 16 cartões do repertório padrão do Discovery Briefing. A entrevista continua usando o [percurso de investigação](investigacao.md) do trabalho para selecionar os cartões pertinentes.
+
+| Dimensão | O que localizar | Cartões do Briefing |
+| --- | --- | ---: |
+| [Interação humana](../../definitions/dimensions/human-interaction.json) | Canais, acesso de pessoas, idiomas e direção de leitura. Conserva os ramos de GUI e terminal do ensaio da [calculadora de descontos](calculadora.md). | 6 |
+| [Produto e escopo](../../definitions/dimensions/product-scope.json) | Propósito, participantes, primeira entrega, restrições e evolução. | 5 |
+| [Tecnologia e arquitetura](../../definitions/dimensions/technology-architecture.json) | Contexto técnico, autenticação entre sistemas, qualidade e reúso. | 4 |
+| [Visão e Propósito](../../definitions/dimensions/vision-purpose.json) | Função ou propósito do projeto. | 1 |
+
+O [navegador corporativo](navegador-corporativo.md) apresenta essa hierarquia na aplicação, com todos os ramos disponíveis para consulta independentemente do projeto selecionado.
 
 ## Comece pelo índice
 
 | Arquivo | Quem consulta e para quê |
 | --- | --- |
 | [definitions/knowledge.json](../../definitions/knowledge.json) | O MadHive identifica as dimensões em ordem de apresentação e as versões dos módulos disponíveis nessa revisão. |
-| [definitions/dimensions/human-interaction.json](../../definitions/dimensions/human-interaction.json) | O navegador monta os grupos e localiza cada referência a cartão. O MadHive avalia as condições por contexto. |
+| [definitions/dimensions/](../../definitions/dimensions/) | O navegador monta os grupos, apresenta as condições e localiza cada referência a cartão. |
 | [definitions/cards/](../../definitions/cards/) | O responsável pelo conhecimento mantém o significado, a pergunta sugerida e os critérios de suficiência de cada cartão. |
 | [definitions/schemas/knowledge.schema.json](../../definitions/schemas/knowledge.schema.json) | Valida o índice e os arquivos de dimensão, um documento de cada vez. O [schema dos repertórios](../../definitions/schemas/repertoire.schema.json) continua validando os módulos. |
 | [definitions/repertoires/discovery-briefing.json](../../definitions/repertoires/discovery-briefing.json) | O trabalho seleciona o que lhe cabe, a política de entrevista e o destino de cada decisão. |
@@ -20,9 +29,9 @@ O índice fixa as versões da dimensão e dos módulos separadamente. Um módulo
 
 1. Resolver cada dimensão em `definitions/dimensions/<id>.json` e cada módulo em `definitions/cards/<id>.json`. Conferir o tipo, o ID e a versão exata indicados pelo índice.
 2. Percorrer os cartões dos módulos selecionados e criar uma tabela de consulta por ID. Cada ID deve identificar uma única definição. Nomes de arquivo e posição na árvore não servem de identidade do cartão.
-3. Resolver cada folha pela chave `card`. Por exemplo, `terminal.modes` está no [módulo terminal-modes](../../definitions/cards/terminal-modes.json). A referência a `operation.channels` inclui somente esse cartão do [módulo operation](../../definitions/cards/operation.json). As restrições do produto continuam disponíveis para outra dimensão.
+3. Resolver cada folha pela chave `card`. Por exemplo, `terminal.modes` está no [módulo terminal-modes](../../definitions/cards/terminal-modes.json). Cartões do mesmo [módulo operation](../../definitions/cards/operation.json) podem ocupar dimensões distintas. `operation.channels` fica em Interação humana e `operation.constraints` em Produto e escopo.
 
-O piloto contém **20 definições de cartões referenciadas em 24 posições**. Os cartões de [cobertura funcional](../../definitions/cards/ui-coverage.json) e [recuperação de erros](../../definitions/cards/input-recovery.json) aparecem nas três superfícies. Mudar o texto da pergunta exige uma alteração no módulo. Mudar a organização visual exige uma alteração na dimensão.
+O índice organiza **30 definições de cartões em 34 posições**. Cada cartão do Briefing tem uma única posição e preserva o escopo do vínculo. Os cartões de [cobertura funcional](../../definitions/cards/ui-coverage.json) e [recuperação de erros](../../definitions/cards/input-recovery.json) aparecem nas três superfícies. Mudar o texto da pergunta exige uma alteração no módulo. Mudar a organização visual exige uma alteração na dimensão.
 
 ## Como ler os nós
 
@@ -54,7 +63,7 @@ O valor `null` representa informação em aberto na projeção do exemplo. Não 
 As expressões `all`, `any` e `not` permitem combinar condições. Em `all`, um falso é suficiente para dispensar. Em `any`, um verdadeiro é suficiente para ativar. Se não houver resultado decisivo e restar um valor desconhecido, a expressão fica em aberto. A negação preserva o desconhecido. O vocabulário é declarativo e fechado.
 
 > [!IMPORTANT]
-> O navegador corporativo pode mostrar o ramo inteiro. A fila de um trabalho considera somente a interseção dos cartões aplicáveis com o repertório daquele trabalho e as lacunas do artefato. A seleção por trabalho acontece após a resolução das condições. Um designer pode depender de uma decisão produzida pelo Briefing sem assumir a autoria dela.
+> Os grupos organizam a consulta. O repertório define quais decisões cabem a cada trabalho. Por exemplo, o cartão de produtos internos aparece em Tecnologia e arquitetura. Durante o Briefing, ele aceita evidência espontânea sem exigir uma pergunta. Mover a folha não muda essa política.
 
 ## Ensaio da calculadora
 
@@ -69,7 +78,7 @@ Para testar a árvore, varie apenas `contexts.console-linux.answers["terminal.mo
 | `"commands"` | 12 | Abrir argumentos, resultado e diagnóstico. Dispensar menus. |
 | `"both"` | 16 | Abrir ambas as superfícies. Definir caracteres uma vez para o terminal e recuperação de erros em cada superfície. |
 
-As contagens incluem os cartões aplicáveis já respondidos e os de vários trabalhos. Os 11 cartões do desktop e o cartão global de canais são contados separadamente. O número de perguntas efetivamente feitas pode ser menor.
+As contagens deste ensaio se referem à dimensão Interação humana. Incluem os cartões aplicáveis já respondidos e os de vários trabalhos. Os 11 cartões do desktop e o cartão global de canais são contados separadamente. O número de perguntas efetivamente feitas pode ser menor.
 
 Com `"both"`, consultar o [cartão de recuperação](../../definitions/cards/input-recovery.json) produz três decisões distintas.
 
@@ -83,9 +92,9 @@ Com `"both"`, consultar o [cartão de recuperação](../../definitions/cards/inp
 
 O [ensaio de fatos e templates](fatos-e-templates.md) propõe fontes para os 12 fatos desta dimensão e mostra como o Discovery pode aproveitar respostas conhecidas para agrupar perguntas. O exemplo usa um ramo separado para preservar esta revisão do piloto.
 
-O repertório atual do Briefing cobre seis dos 20 IDs do piloto. Os 14 cartões novos estão definidos para consulta. A vinculação aos trabalhos e a persistência dos novos fatos serão tratadas nas próximas revisões. A árvore não concede responsabilidades ou permissões.
+O repertório do Briefing cobre seis dos 20 IDs de Interação humana. Os 14 restantes continuam disponíveis para consulta. A árvore não concede responsabilidades ou permissões.
 
-Os fatos `direct-use` e `human-text` correspondem, respectivamente, a `humanAccess.applies` e `humanText.applies` do [artefato de descoberta 0.1](../discovery/descoberta.schema.json). Esses valores devem vir do próprio registro. A condição de conhecimento usa nomes lógicos. Os vínculos existentes do repertório 0.2 usam caminhos do documento. As duas leituras devem concordar. Uma divergência deve ser resolvida antes de publicar o conjunto. Os demais fatos do ensaio ainda não possuem campos próprios no artefato.
+Em Interação humana, `direct-use` e `human-text` correspondem a `humanAccess.applies` e `humanText.applies` do [artefato de descoberta 0.1](../discovery/descoberta.schema.json). Em Tecnologia e arquitetura, `machine-access` corresponde a `machineAccess.applies`. A autenticação técnica é investigada por contexto quando há comunicação entre sistemas. Esses valores devem vir do próprio registro. A condição de conhecimento usa nomes lógicos. Os vínculos existentes do repertório 0.2 usam caminhos do documento. As duas leituras devem concordar. Uma divergência deve ser resolvida antes de publicar o conjunto. Os demais fatos do ensaio ainda não possuem campos próprios no artefato.
 
 Para adicionar uma dimensão, criar um arquivo de dimensão, referenciar cartões existentes por ID e incluir no índice a versão da nova dimensão e dos módulos adicionais. Para alterar uma pergunta mantendo seu significado, preservar o ID e atualizar a versão do módulo e do índice. Para mudar o significado, criar uma nova identidade e revisar os consumidores.
 

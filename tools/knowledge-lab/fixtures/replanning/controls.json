@@ -1,0 +1,56 @@
+{
+  "festival": {
+    "opening": "Organizo um festival. A secretaria registra inscrições e cancelamentos neste sistema. Cada operação precisa de aprovação. Não há outros sistemas envolvidos.",
+    "focus": "/topics/actors",
+    "finding": "A secretaria registra as duas operações e há aprovação para ambas.",
+    "gap": "Quem aprova inscrições e quem aprova cancelamentos?",
+    "impact": "Define as permissões para as duas operações.",
+    "question": "Quem aprova as inscrições?",
+    "reply": "A comissão artística aprova as inscrições."
+  },
+  "grafica": {
+    "opening": "Minha gráfica precisa de um calculador de orçamentos de impressão. Estamos considerando exportação em PDF e histórico.",
+    "focus": "/topics/priorities",
+    "finding": "A gráfica precisa calcular orçamentos. A inclusão de PDF e histórico ainda está em discussão.",
+    "gap": "Qual resultado mínimo a gráfica aceita e o que pode esperar?",
+    "impact": "Determina o escopo da primeira entrega.",
+    "question": "O que torna a primeira entrega útil?",
+    "reply": "Basta informar quantidade e preço por cópia e conferir o total. Exportar PDF e consultar histórico ficam para depois."
+  },
+  "acervo": {
+    "opening": "O acervo do arquivo municipal está numa planilha. A única obrigação técnica em discussão é importar esses registros para o catálogo novo.",
+    "focus": "/topics/technicalContext",
+    "finding": "O acervo está em uma planilha.",
+    "gap": "Importar os dados da planilha é obrigatório?",
+    "impact": "Determina se a primeira entrega exige migração.",
+    "question": "Precisamos importar a planilha?",
+    "reply": "Vou decidir sobre a importação depois de conversar com a equipe."
+  },
+  "partituras": {
+    "opening": "Preciso imprimir partituras sem cortar notas. O piloto só imprime em A4.",
+    "focus": "/topics/quality",
+    "finding": "A impressão em A4 deve preservar as notas inteiras.",
+    "gap": "O que basta para aceitar o resultado da impressão?",
+    "impact": "Define a verificação que a primeira entrega deve permitir.",
+    "question": "Como você confere o resultado?",
+    "reply": "Eu boto a folha A4 impressa sobre o modelo aprovado. Se todas as notas aparecem inteiras, aceito. Essa conferência manual basta."
+  },
+  "museu": {
+    "opening": "O museu quer oferecer visitas guiadas por áudio e texto. Precisamos definir o que será entregue em cada modalidade no piloto.",
+    "focus": "/topics/priorities",
+    "finding": "Áudio e texto foram propostos para as visitas guiadas.",
+    "gap": "O que o piloto deve entregar em áudio e em texto?",
+    "impact": "Delimita os meios de orientação que entram na primeira entrega.",
+    "question": "O que precisa estar pronto para o piloto?",
+    "reply": "Mudamos de ideia. Retiramos o áudio de vez. Basta o visitante ler a descrição de cada obra em texto no roteiro. Isso já atende ao piloto."
+  },
+  "reservas": {
+    "opening": "Na oficina, uma tentativa de reservar a coleta de peças pode ficar sem retorno. Hoje repetimos o pedido e às vezes acabam vindo dois caminhões. Precisamos evitar duplicidade e saber que a reserva deu certo.",
+    "focus": "/topics/quality",
+    "finding": "A oficina precisa reconhecer a reserva concluída e evitar pedidos duplicados.",
+    "gap": "Como reconhecer que a reserva foi aceita e quando é seguro tentar de novo após uma tentativa sem retorno?",
+    "impact": "Define o encerramento do pedido e o que libera nova tentativa sem duplicar a coleta.",
+    "question": "O que basta para vocês darem a reserva por concluída?",
+    "reply": "Quando a transportadora devolver o código da reserva, para mim está concluído."
+  }
+}

@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ícones de arquivos · MadHive</title>
+<style>
+@font-face { font-family:Inter; src:url(../../../prototipos/assets/inter.woff2) format('woff2'); font-weight:100 900; font-display:swap }
+@font-face { font-family:JetBrains; src:url(../../../prototipos/assets/jetbrains-mono.woff2) format('woff2'); font-weight:100 900; font-display:swap }
+:root {
+  font:14px/1.45 Inter,"Segoe UI",sans-serif;
+  --columns:minmax(0,1.48fr) repeat(3,minmax(0,1fr));
+  --primary:#ffbf16;
+  --size:18px;
+}
+.light {
+  color-scheme:light;
+  --bg:#f0f2f5; --paper:#fff; --surface:#f7f8fa; --hover:#e9edf2; --line:#dfe3ea;
+  --edge:#c8cfd9; --muted:#5d687a; --sub:#404d60; --text:#1c2330;
+  --accent:#8a5100; --wash:#fff3ce;
+}
+.dark {
+  color-scheme:dark;
+  --bg:#111317; --paper:#1b1e24; --surface:#181b20; --hover:#292e36; --line:#30343c;
+  --edge:#3a404a; --muted:#99a2b1; --sub:#c4cad4; --text:#eef0f4;
+  --accent:#ffc13c; --wash:#372f21;
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+body { color:var(--text); background:var(--bg) }
+main, .bar { width:min(1160px,94%); margin:auto }
+button,input,select { font:inherit; color:inherit; min-width:0 }
+button,input,select,.search { background:var(--paper); border:1px solid var(--edge); border-radius:8px; padding:0 12px; min-height:38px }
+button,select { cursor:pointer; font-size:13px; font-weight:560 }
+button, .brand, .bar, .tools, .segmented, .heading, .summary, .search, .bar nav, .actions, .tools label, .choice, .key, .other, .mass, .col, .group, footer {
+  display:flex; align-items:center; gap:8px;
+}
+button { justify-content:center }
+button:disabled { opacity:.45; cursor:default }
+button:hover:enabled,select:hover { background:var(--hover) }
+:focus-visible,.search:focus-within { outline:2px solid var(--accent); outline-offset:1px }
+[hidden] { display:none!important }
+svg { display:block; flex:none }
+.top { background:#111317; color:#eef0f4; border-bottom:1px solid #30343c }
+.bar { min-height:56px; gap:18px }
+.brand { font-size:19px; font-weight:720; letter-spacing:-.7px }
+.bar nav { color:#c4cad4; font-size:13px; border-left:1px solid #49505c; padding-left:18px; gap:12px }
+.bar nav span { color:#99a2b1 }
+#theme { margin-left:auto; background:#22262d; border:1px solid #3a404a; min-height:34px; font-weight:500 }
+#theme:hover { background:#30343c }
+#theme:focus-visible { outline-color:var(--primary) }
+.heading { justify-content:space-between; padding:28px 0 22px; align-items:end; flex-wrap:wrap; gap:16px }
+h1 { font-size:clamp(26px,3vw,33px); font-weight:695; letter-spacing:-1.2px; line-height:1.22 }
+.heading p { color:var(--sub); margin-top:7px; font-size:14px }
+#download { background:var(--primary); border-color:transparent; color:#171008; font-weight:640; padding-inline:17px; min-height:40px }
+#download:hover { background:#ffd269 }
+.tools { gap:10px; flex-wrap:wrap; margin-bottom:16px }
+.search { flex:1 1 190px; color:var(--muted); padding-right:4px }
+input { padding:0 4px; background:transparent; border:0; width:100%; outline:none!important; color:var(--text) }
+select,input { font-size:13px; font-weight:480 }
+select { max-width:100%; min-height:40px; padding:0 9px }
+#group { flex:0 1 216px }
+::placeholder { color:var(--muted) }
+.segmented { background:var(--line); padding:3px; border-radius:10px; gap:1px }
+.segmented button { background:transparent; border:0; color:var(--sub); border-radius:7px; min-height:34px; padding-inline:12px }
+.segmented [aria-pressed=true] { background:var(--paper); color:var(--text); box-shadow:0 1px 4px #0001 }
+.panel { background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 6px 28px rgb(28 35 48 / 4%) }
+.summary { justify-content:space-between; padding:13px 20px; gap:10px; flex-wrap:wrap }
+.progress { font-weight:600; font-size:13px }
+#count { color:var(--muted); font-weight:450; margin-left:5px }
+.mass { flex-wrap:wrap }
+#apply { border-color:transparent; background:var(--surface); color:var(--sub); font-size:12px; min-height:32px }
+#undo { min-height:32px; border-color:transparent; font-size:12px; padding-inline:8px }
+.labels,.row { display:grid; grid-template-columns:var(--columns); align-items:stretch }
+.labels { position:sticky; top:0; z-index:2; background:var(--surface); border-block:1px solid var(--line) }
+.col,.file { padding:15px 20px; min-width:0 }
+.col { justify-content:center; gap:10px; padding-inline:6px; line-height:1.35 }
+.col:first-child { justify-content:flex-start; padding-left:20px }
+.col small { display:block; margin-top:3px; color:var(--muted); font-size:12px }
+strong { font-weight:650 }
+.key { background:var(--paper); border:1px solid var(--edge); color:var(--sub); justify-content:center; border-radius:8px; font-size:13px; width:30px; height:30px; font-weight:680 }
+.group { font-size:13px; font-weight:665; padding:11px 20px; gap:9px; background:var(--surface); border-bottom:1px solid var(--line) }
+.group::before { content:''; width:4px; height:16px; background:var(--primary); border-radius:4px }
+.group small { color:var(--muted); font-size:12px; font-weight:500 }
+.row { border-bottom:1px solid var(--line); min-height:76px; scroll-margin-top:82px }
+.row:last-child { border:0 }
+.row:hover { background:color-mix(in srgb, var(--surface) 70%, transparent) }
+.file { display:flex; flex-direction:column; justify-content:center; gap:3px; overflow-wrap:anywhere; font-weight:600 }
+code { font:450 12px/1.55 JetBrains,Consolas,monospace; color:var(--muted); white-space:normal; word-spacing:.15em }
+.choice { position:relative; gap:24px; padding:8px; margin:5px; border:1px solid transparent; background:transparent; border-radius:9px }
+.choice:hover:enabled { border-color:var(--edge); background:var(--surface) }
+.choice[aria-pressed=true], .choice[aria-pressed=true]:hover { border-color:var(--primary); background:var(--wash) }
+.tick { display:none; position:absolute; right:5px; top:5px; padding:2px; background:var(--primary); color:#171008; border-radius:50% }
+.choice[aria-pressed=true] .tick { display:block }
+.other { justify-content:center; color:var(--text); width:40px; height:40px; background:var(--paper); border-radius:9px; border:1px solid var(--edge) }
+.example,.mini-key { display:none }
+.in-list .example { display:block; text-align:left; overflow-wrap:anywhere; font-size:13px; font-weight:500; min-width:0 }
+.in-list .other { display:none }
+.in-list .choice { justify-content:start; gap:9px; padding:6px 22px 6px 12px; margin-block:4px }
+.in-list .row { min-height:48px }
+.in-list .file { padding-block:10px; font-size:13px }
+.in-list .file code { display:none }
+.in-list .main-icon { width:var(--size); height:var(--size) }
+#empty { padding:42px 14px; text-align:center; color:var(--muted) }
+#empty button { margin:14px auto 0 }
+footer { justify-content:space-between; align-items:start; color:var(--muted); font-size:12px; padding:18px 0 28px; gap:18px }
+footer p { max-width:65ch }
+footer p:last-child { text-align:right }
+@media screen and (max-width:1030px) {
+  .tools .search { flex-basis:40% }
+  #group { flex:1 0 216px }
+  .tools .segmented { margin-left:auto }
+  .heading { align-items:center }
+  .heading p { max-width:55ch }
+  .choice { gap:13px }
+  .col small { font-size:11px }
+  :root { --columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)) }
+  .col,.file { padding-inline:12px }
+  .col:first-child { padding-left:12px }
+}
+@media screen and (max-width:700px) {
+  .bar nav, .col:first-child, .col small { display:none }
+  .bar { min-height:50px }
+  .heading { padding:20px 0 14px; gap:12px }
+  .heading p { font-size:13px }
+  .tools,.mass { gap:6px }
+  .tools { display:grid; grid-template-columns:1fr 1fr; margin-bottom:12px }
+  .search, .tools .segmented { grid-column:1/-1; width:100% }
+  .segmented button { flex:1; padding:0 4px }
+  input { font-size:16px }
+  .tools select { width:100% }
+  .tools #state { grid-column:1; grid-row:3 }
+  .tools #group { grid-column:1/-1; grid-row:2 }
+  .tools #size { grid-column:2; grid-row:3 }
+  .summary { padding:12px; gap:6px }
+  .mass select,.mass button { padding-inline:6px }
+  #undo { padding-inline:4px }
+  .group { padding:10px 12px }
+  .labels,.row { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .col { font-size:13px; padding:11px 0; gap:5px }
+  .key { width:22px; height:24px; border-radius:6px; font-size:12px }
+  .row { padding:0 5px 5px }
+  .file { grid-column:1/-1; padding:12px 7px 3px }
+  .file code { font-size:11px }
+  .choice { gap:9px; padding:5px; margin:3px; min-height:58px }
+  .main-icon { width:30px; height:30px }
+  .other { width:33px; height:33px; border-radius:7px }
+  .tick { right:-3px; top:-4px }
+  .in-list .file { padding:12px 12px 3px; color:var(--muted) }
+  .in-list .choice { grid-column:1/-1; margin:1px 3px; min-height:43px }
+  .in-list .mini-key { display:block; color:var(--muted); font-size:11px; margin-right:5px }
+  .in-list .tick { right:7px; top:calc(50% - 8px) }
+  footer { flex-direction:column; gap:7px }
+  footer p:last-child { text-align:left }
+}
+@media screen and (max-width:365px) {
+  .choice { gap:6px; margin-inline:1px; padding:1px }
+  .col { font-size:12px }
+}
+@media print {
+  @page { size:A4; margin:12mm }
+  * { print-color-adjust:exact }
+  .tools,.summary,.top,#download,footer,.heading { display:none }
+  main { width:100% }
+  .panel { border:none; box-shadow:none }
+  .row { min-height:0; break-inside:avoid }
+  .group { break-after:avoid }
+  .labels { position:static }
+  .choice,.file { margin:0; padding:6px; font-size:12px }
+  .other { width:30px; height:30px }
+  code { font-size:10px }
+  .main-icon { width:26px; height:26px }
+}
+</style>
+</head>
+<body class="light">
+<header class="top">
+  <div class="bar">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="160 92 934 1070" width="29" height="33" fill="#FCBB01" fill-rule="evenodd" aria-hidden="true"> <path d=" M627 124.6 1063.1 390.2V863.5L627 1130 190.9 863.5V390.2Z M627 188 1014.8 418.1V835L627 1072 239.2 835V418.1Z"/> <g> <path d=" M627 647.5 C532.5 615.4 530.8 531.2 581.5 496 C561.2 456.5 534.9 425.4 489 410.5 C472 404.7 459.3 405.6 440.2 389.3 C510.2 338.8 575.2 416.1 600.7 486.3 C609.2 483.4 617.9 482 627 482 C636.1 482 644.8 483.4 653.3 486.3 C678.8 416.1 743.8 338.8 813.8 389.3 C794.7 405.6 782 404.7 765 410.5 C719.1 425.4 692.8 456.5 672.5 496 C723.2 531.2 721.5 615.4 627 647.5Z M577.5 539 A8.75 12.85 -15 1 0 584.15 563.82 A8.75 12.85 -15 1 0 577.5 539Z M676.5 539 A8.75 12.85 15 1 0 669.85 563.82 A8.75 12.85 15 1 0 676.5 539Z"/> <path d=" M318 479.7 C372.1 458.7 473.8 489 526.8 554.6 L528.4 577.7 C455.2 527.1 391.6 507.4 350 511.4 C352.8 554.5 374.1 581.8 405.4 599.9 C445.1 592.6 485.9 590.3 532.9 595.2 C500.1 614.4 455 625.9 406 634.6 C356.2 621.8 307 570.6 318 479.7Z M378.8 661 C445.9 672.3 503 636.2 553.4 621.4 C480.7 692.4 460.5 741.2 501.6 815.2 C462.3 795.5 427.1 753.3 439.7 712.7 C402.2 711.4 384.7 684.9 378.8 661Z"/> <path d=" M936 479.7 C881.9 458.7 780.2 489 727.2 554.6 L725.6 577.7 C798.8 527.1 862.4 507.4 904 511.4 C901.2 554.5 879.9 581.8 848.6 599.9 C808.9 592.6 768.1 590.3 721.1 595.2 C753.9 614.4 799 625.9 848 634.6 C897.8 621.8 947 570.6 936 479.7Z M875.2 661 C808.1 672.3 751 636.2 700.6 621.4 C773.3 692.4 793.5 741.2 752.4 815.2 C791.7 795.5 826.9 753.3 814.3 712.7 C851.8 711.4 869.3 684.9 875.2 661Z"/> <path d=" M627 671.3 C608.9 667.7 592.2 658.1 579 646.8 C543 672.2 523.2 708 522.6 748.7 C521.7 796.2 546.3 833.4 571.1 870 C590.8 899.4 612.2 933.2 627 951.6 C641.8 933.2 663.2 899.4 682.9 870 C707.7 833.4 732.3 796.2 731.4 748.7 C730.8 708 711 672.2 675 646.8 C661.8 658.1 645.1 667.7 627 671.3Z M545.8 709.7H708.2 C711 720.2 712.4 733.8 711.9 746.1 H542.1 C541.6 733.8 543 720.2 545.8 709.7Z M547.6 795.5H706.4 C699 812 691.4 825.2 682.9 836.1 H571.1 C562.6 825.2 555 812 547.6 795.5Z M595.1 879H658.9 C649.1 892.1 637.6 906.7 627 919.1 C616.4 906.7 604.9 892.1 595.1 879Z"/> </g> </svg> MadHive</div>
+    <nav aria-label="Seção">Padrões de interface <span>/</span> Iconografia</nav>
+    <button id="theme" type="button"></button>
+  </div>
+</header>
+<main>
+  <div class="heading">
+    <div>
+      <h1>Ícones de arquivos</h1>
+      <p id="lead"></p>
+    </div>
+    <button type="button" id="download">Baixar lista</button>
+  </div>
+  <div class="tools" role="search" aria-label="Filtros e prévia">
+    <label class="search"><input type="search" id="query" placeholder="Buscar tipo, extensão ou nome" aria-label="Buscar tipo, extensão ou nome" autocomplete="off" spellcheck="false"></label>
+    <select id="group" aria-label="Grupo"><option value="">Todos os grupos</option></select>
+    <select id="state" aria-label="Escolha">
+      <option value="">Todos os tipos</option>
+      <option value="pending">A escolher</option>
+      <option value="done">Escolhidos</option>
+    </select>
+    <div class="segmented" role="group" aria-label="Visualização">
+      <button type="button" id="compare" aria-pressed="true">Comparar</button>
+      <button type="button" id="explorer" aria-pressed="false">No explorador</button>
+    </div>
+    <select id="size" aria-label="Tamanho da prévia">
+      <option value="14">14 px</option>
+      <option value="18" selected>18 px</option>
+      <option value="24">24 px</option>
+    </select>
+  </div>
+  <section class="panel" aria-label="Propostas de ícones">
+    <div class="summary">
+      <div class="progress" role="status"><span id="chosen"></span><span id="count"></span></div>
+      <div class="mass">
+        <select id="apply" aria-label="Aplicar aos tipos filtrados">
+          <option value="">Aplicar aos resultados</option>
+          <option value="A">A · Folha</option>
+          <option value="B">B · Símbolo</option>
+          <option value="C">C · Selo</option>
+          <option value="-">Limpar escolhas</option>
+        </select>
+        <button type="button" id="undo" disabled>Desfazer</button>
+      </div>
+    </div>
+    <div class="labels">
+      <div class="col"><div><strong>Tipo de arquivo</strong><small id="hint"></small></div></div>
+      <div class="col"><span class="key">A</span><div><strong>Folha</strong><small>Marca interna</small></div></div>
+      <div class="col"><span class="key">B</span><div><strong>Símbolo</strong><small>Adotado pelo MadHive</small></div></div>
+      <div class="col"><span class="key">C</span><div><strong>Selo</strong><small>Sigla na colmeia</small></div></div>
+    </div>
+    <div id="results"></div>
+    <div id="empty" hidden>Nenhum tipo corresponde aos filtros.<button type="button" id="clear">Limpar filtros</button></div>
+  </section>
+  <footer>
+    <p id="storage">As escolhas ficam neste navegador. Baixe a lista completa em Markdown para registrar a decisão. O catálogo da aplicação permanece igual.</p>
+    <p>MadHive · Comparativo de estilos<br>SVGs do MadHive e da Lucide · Grade de 24 × 24</p>
+  </footer>
+</main>
+<noscript>Ative o JavaScript para comparar os ícones ou <a href="opcoes-arquivos.png">abra a prancha completa</a>.</noscript>
+<script>
+'use strict'
+
+// Identificador, tipo, padrões de nome, exemplo, folha, símbolo e sigla.
+const groups = [
+  ['Documentos', [
+    ['text-document', 'Texto simples', '.txt', 'notas.txt', 'FileType', 'TextAlignStart', 'TXT'],
+    ['markdown-document', 'Markdown', '.md .markdown .mdown', 'README.md', 'FileCode', 'Markdown', 'MD'],
+    ['pdf-document', 'PDF', '.pdf', 'manual.pdf', 'ribbon', 'BookOpenText', 'PDF'],
+    ['word-document', 'Documento editável', '.doc .docx .odt .rtf', 'proposta.docx', 'FileText', 'NotebookPen', 'DOC'],
+    ['spreadsheet', 'Planilha', '.xls .xlsx .xlsm .ods', 'custos.xlsx', 'FileSpreadsheet', 'Sheet', 'XLS'],
+    ['presentation', 'Apresentação', '.ppt .pptx .odp', 'demo.pptx', 'FileChartPie', 'Presentation', 'PPT'],
+    ['delimited-data', 'Dados delimitados', '.csv .tsv', 'clientes.csv', 'columns', 'TableColumnsSplit', 'CSV'],
+    ['latex-source', 'LaTeX', '.tex .sty .cls', 'artigo.tex', 'sigma', 'Sigma', 'TEX'],
+    ['ebook', 'Livro digital', '.epub .mobi .azw3', 'guia.epub', 'book', 'BookBookmark', 'PUB'],
+    ['diagram', 'Diagrama', '.drawio .mmd .mermaid .puml .vsdx', 'fluxo.drawio', 'tree', 'Workflow', 'DIA'],
+  ]],
+  ['Web e interface', [
+    ['html-source', 'HTML', '.html .htm .xhtml', 'index.html', 'slash', 'CodeXml', 'HTM'],
+    ['css-source', 'CSS', '.css', 'app.css', 'hash', 'Hash', 'CSS'],
+    ['stylesheet-source', 'Sass e Less', '.scss .sass .less', 'tema.scss', 'layers', 'Layers', 'STY'],
+    ['javascript-source', 'JavaScript', '.js .mjs .cjs', 'app.js', 'JS', 'JsMark', 'JS'],
+    ['typescript-source', 'TypeScript', '.ts .mts .cts .d.ts', 'routes.ts', 'TS', 'TsMark', 'TS'],
+    ['vue-component', 'Vue', '.vue', 'Workspace.vue', 'V', 'VueMark', 'VUE'],
+    ['jsx-component', 'JSX e TSX', '.jsx .tsx', 'Card.jsx', 'atom', 'Atom', 'JSX'],
+    ['blade-template', 'Blade', '.blade.php', 'login.blade.php', 'blade', 'Feather', 'BL'],
+    ['xml-source', 'XML', '.xml .xsd .xsl .xslt', 'layout.xml', 'X', 'XmlMark', 'XML'],
+    ['web-manifest', 'Manifesto web', '.webmanifest manifest.webmanifest', 'site.webmanifest', 'window', 'PanelsTopLeft', 'PWA'],
+  ]],
+  ['Linguagens', [
+    ['php-source', 'PHP', '.php .phtml artisan', 'Project.php', 'P', 'Elephant', 'PHP'],
+    ['python-source', 'Python', '.py .pyi .pyw', 'modelo.py', 'PY', 'PythonMark', 'PY'],
+    ['java-source', 'Java', '.java', 'Cliente.java', 'J', 'Coffee', 'JAV'],
+    ['kotlin-source', 'Kotlin', '.kt .kts', 'Tela.kt', 'K', 'KotlinMark', 'KT'],
+    ['c-source', 'C e cabeçalhos', '.c .h', 'main.c', 'C', 'CMark', 'C'],
+    ['cpp-source', 'C++', '.cpp .cc .cxx .hpp .hh .hxx', 'vetor.cpp', 'cpp', 'CppMark', 'C++'],
+    ['csharp-source', 'C#', '.cs .csx', 'Pedido.cs', 'sharp', 'SharpMark', 'C#'],
+    ['go-source', 'Go', '.go', 'api.go', 'GO', 'GoMark', 'GO'],
+    ['ruby-source', 'Ruby', '.rb .rake Rakefile', 'rotas.rb', 'gem', 'Gem', 'RB'],
+    ['rust-source', 'Rust', '.rs', 'lib.rs', 'R', 'RustMark', 'RS'],
+    ['swift-source', 'Swift', '.swift', 'Lista.swift', 'S', 'Bird', 'SW'],
+    ['dart-source', 'Dart', '.dart', 'home.dart', 'D', 'DartMark', 'DA'],
+  ]],
+  ['Dados e configuração', [
+    ['json-data', 'JSON', '.json .jsonc .jsonl .ndjson', 'dados.json', 'FileBraces', 'Braces', 'JSN'],
+    ['json-schema', 'JSON Schema', '.schema.json', 'user.schema.json', 'brackets', 'BracesSigma', 'SCH'],
+    ['yaml-config', 'YAML', '.yml .yaml', 'deploy.yml', 'indent', 'ListTree', 'YML'],
+    ['toml-config', 'TOML', '.toml', 'specialist.toml', 'equals', 'Brackets', 'TOM'],
+    ['settings-file', 'Configuração', '.ini .cfg .conf .properties .editorconfig .htaccess', '.editorconfig', 'FileSliders', 'SlidersHorizontal', 'CFG'],
+    ['environment-file', 'Variáveis de ambiente', '.env .env.*', '.env.example', 'dollar', 'Variable', 'ENV'],
+    ['sql-source', 'SQL', '.sql .ddl .dml', 'schema.sql', 'query', 'QueryMark', 'SQL'],
+    ['local-database', 'Banco local', '.db .sqlite .sqlite3 .db3', 'app.sqlite', 'FileDatabase', 'Database', 'DB'],
+    ['graphql-source', 'GraphQL', '.graphql .gql', 'busca.gql', 'graph', 'GraphMark', 'GQL'],
+    ['log-file', 'Registro de eventos', '.log .log.*', 'app.log', 'FileClock', 'ScrollText', 'LOG'],
+  ]],
+  ['Automação e projeto', [
+    ['shell-script', 'Shell', '.sh .bash .zsh .fish', 'iniciar.sh', 'FileTerminal', 'SquareTerminal', 'SH'],
+    ['powershell-script', 'PowerShell', '.ps1 .psm1 .psd1', 'servidor.ps1', 'PS', 'PowerMark', 'PS'],
+    ['batch-script', 'Lote do Windows', '.bat .cmd', 'build.cmd', 'batch', 'BatchMark', 'BAT'],
+    ['git-file', 'Git', '.gitignore .gitattributes .gitmodules .gitconfig', '.gitignore', 'branch', 'GitGraph', 'GIT'],
+    ['container-file', 'Docker', 'Dockerfile Dockerfile.* .dockerignore compose.yml compose.yaml docker-compose.yml docker-compose.yaml', 'Dockerfile', 'blocks', 'Container', 'DK'],
+    ['build-file', 'Compilação', 'Makefile CMakeLists.txt build.gradle build.gradle.kts .csproj', 'Makefile', 'FileCog', 'Hammer', 'BLD'],
+    ['dependency-manifest', 'Dependências', 'package.json composer.json pom.xml requirements.txt pyproject.toml Cargo.toml go.mod Gemfile', 'composer.json', 'FileBox', 'Package', 'DEP'],
+    ['dependency-lock', 'Versões fixadas', 'package-lock.json composer.lock pnpm-lock.yaml yarn.lock Cargo.lock .lock', 'composer.lock', 'FileLock', 'LockKeyhole', 'LCK'],
+    ['test-source', 'Teste automatizado', '.test.js .test.mjs .test.ts .spec.ts .spec.tsx *Test.php *Test.java test_*.py', 'ChatTest.php', 'flask', 'FlaskConical', 'TST'],
+    ['patch-file', 'Diferenças', '.diff .patch', 'ajuste.patch', 'FileDiff', 'Diff', 'DIF'],
+    ['notebook-file', 'Notebook Jupyter', '.ipynb', 'analise.ipynb', 'cells', 'NotebookTabs', 'NB'],
+  ]],
+  ['Mídia e distribuição', [
+    ['raster-image', 'Imagem', '.png .jpg .jpeg .gif .webp .avif .bmp .tif .tiff .heic', 'capa.webp', 'FileImage', 'Image', 'IMG'],
+    ['svg-image', 'Vetor SVG', '.svg .svgz', 'logo.svg', 'curve', 'PenTool', 'SVG'],
+    ['icon-image', 'Ícone', '.ico .icns', 'favicon.ico', 'star', 'Shapes', 'ICO'],
+    ['font-file', 'Fonte', '.woff .woff2 .ttf .otf .eot', 'inter.woff2', 'A', 'CaseSensitive', 'FNT'],
+    ['audio-file', 'Áudio', '.mp3 .wav .ogg .m4a .flac .aac .opus', 'trilha.mp3', 'FileMusic', 'AudioLines', 'AUD'],
+    ['video-file', 'Vídeo', '.mp4 .webm .mov .avi .mkv .m4v', 'demo.mp4', 'FilePlay', 'Film', 'VID'],
+    ['archive-file', 'Compactado', '.zip .7z .rar .tar .gz .tar.gz .tgz .bz2 .xz', 'backup.zip', 'FileArchive', 'Archive', 'ZIP'],
+    ['package-file', 'Pacote de distribuição', '.jar .war .apk .aab .deb .rpm .nupkg .whl', 'app.jar', 'stack', 'PackageOpen', 'PKG'],
+    ['binary-file', 'Binário ou executável', '.exe .dll .so .dylib .bin .wasm .class .o', 'motor.wasm', 'FileDigit', 'Binary', 'BIN'],
+    ['certificate-file', 'Certificado', '.crt .cer .p7b .p12 .pfx', 'site.crt', 'FileBadge', 'Award', 'CRT'],
+    ['unknown-file', 'Tipo desconhecido', 'Sem extensão ou sem correspondência', 'amostra.xyz', 'File', 'CircleQuestionMark', '?'],
+  ]],
+]
+
+// Geometria dos componentes usados nesta prancha, extraída de @lucide/vue v1.96.0.
+const lucide = {
+  FileType: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M11 18h2"/><path d="M12 12v6"/><path d="M9 13v-.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v.5"/>',
+  TextAlignStart: '<path d="M21 5H3"/><path d="M15 12H3"/><path d="M17 19H3"/>',
+  FileCode: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/>',
+  BookOpenText: '<path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/>',
+  FileText: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  NotebookPen: '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
+  FileSpreadsheet: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+  Sheet: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="3" x2="21" y1="15" y2="15"/><line x1="9" x2="9" y1="9" y2="21"/><line x1="15" x2="15" y1="9" y2="21"/>',
+  FileChartPie: '<path d="M15.941 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.704l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.512"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M4.017 11.512a6 6 0 1 0 8.466 8.475"/><path d="M9 16a1 1 0 0 1-1-1v-4c0-.552.45-1.008.995-.917a6 6 0 0 1 4.922 4.922c.091.544-.365.995-.917.995z"/>',
+  Presentation: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+  TableColumnsSplit: '<path d="M14 14v2"/><path d="M14 20v2"/><path d="M14 2v2"/><path d="M14 8v2"/><path d="M2 15h8"/><path d="M2 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H2"/><path d="M2 9h8"/><path d="M22 15h-4"/><path d="M22 3h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2"/><path d="M22 9h-4"/><path d="M5 3v18"/>',
+  Sigma: '<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>',
+  BookBookmark: '<path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+  Workflow: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+  CodeXml: '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
+  Hash: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+  Layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+  Atom: '<circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5"/>',
+  Feather: '<path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z"/><path d="M16 8 2 22"/><path d="M17.488 15H9"/>',
+  PanelsTopLeft: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
+  Coffee: '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+  Gem: '<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',
+  Bird: '<path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/>',
+  FileBraces: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/>',
+  Braces: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
+  BracesSigma: '<path d="M15 9a1 1 0 0 0-.999-1H9.499a.5.5 0 0 0-.416.777l1.774 2.67a1 1 0 0 1 0 1.107l-1.774 2.67a.5.5 0 0 0 .416.776h4.602a.9.9 0 0 0 .9-.9"/><path d="M17 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/><path d="M7 3H6a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"/>',
+  ListTree: '<path d="M8 5h13"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="M3 10a2 2 0 0 0 2 2h3"/><path d="M3 5v12a2 2 0 0 0 2 2h3"/>',
+  Brackets: '<path d="M16 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3"/><path d="M8 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h3"/>',
+  FileSliders: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 12h8"/><path d="M10 11v2"/><path d="M8 17h8"/><path d="M14 16v2"/>',
+  SlidersHorizontal: '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
+  Variable: '<path d="M8 21s-4-3-4-9 4-9 4-9"/><path d="M16 3s4 3 4 9-4 9-4 9"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>',
+  FileDatabase: '<path d="M12 12v8a5 2 0 0 1-10 0v-8"/><path d="M12 16a5 2 0 0 1-10 0"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M4 6.3V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-2.43"/><ellipse cx="7" cy="12" rx="5" ry="2"/>',
+  Database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+  FileClock: '<path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M14.5 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v4.512"/><path d="M7 15.5v1.7l1 .625"/><circle cx="7" cy="17" r="5"/>',
+  ScrollText: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+  FileTerminal: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m8 16 2-2-2-2"/><path d="M12 18h4"/>',
+  SquareTerminal: '<path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>',
+  GitGraph: '<circle cx="5" cy="6" r="3"/><path d="M5 9v6"/><circle cx="5" cy="18" r="3"/><path d="M12 3v18"/><circle cx="19" cy="6" r="3"/><path d="M16 15.7A9 9 0 0 0 19 9"/>',
+  Container: '<path d="M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6.6c0 .5.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l10.3-6c.5-.3.9-1 .9-1.5Z"/><path d="M10 21.9V14L2.1 9.1"/><path d="m10 14 11.9-6.9"/><path d="M14 19.8v-8.1"/><path d="M18 17.5V9.4"/>',
+  FileCog: '<path d="M15 8a1 1 0 0 1-1-1V2a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8z"/><path d="M20 8v12a2 2 0 0 1-2 2h-4.182"/><path d="m3.305 19.53.923-.382"/><path d="M4 10.592V4a2 2 0 0 1 2-2h8"/><path d="m4.228 16.852-.924-.383"/><path d="m5.852 15.228-.383-.923"/><path d="m5.852 20.772-.383.924"/><path d="m8.148 15.228.383-.923"/><path d="m8.53 21.696-.382-.924"/><path d="m9.773 16.852.922-.383"/><path d="m9.773 19.148.922.383"/><circle cx="7" cy="18" r="3"/>',
+  Hammer: '<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+  FileBox: '<path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M14.692 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.804"/><path d="M2.264 13.752 7 16.5l4.737-2.748"/><path d="M2.995 13.014A2 2 0 0 0 2 14.744v3.516a2 2 0 0 0 .996 1.73l3 1.74a2 2 0 0 0 2.008 0l3-1.74A2 2 0 0 0 12 18.26v-3.517a2 2 0 0 0-.995-1.73l-3-1.742a2 2 0 0 0-1.892-.064z"/><path d="M7 16.5V22"/>',
+  Package: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
+  FileLock: '<path d="M4 9.8V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 17v-2a2 2 0 0 0-4 0v2"/><rect width="8" height="5" x="3" y="17" rx="1"/>',
+  LockKeyhole: '<circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>',
+  FlaskConical: '<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>',
+  FileDiff: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M9 10h6"/><path d="M12 13V7"/><path d="M9 17h6"/>',
+  Diff: '<path d="M12 3v14"/><path d="M5 10h14"/><path d="M5 21h14"/>',
+  NotebookTabs: '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M15 2v20"/><path d="M15 7h5"/><path d="M15 12h5"/><path d="M15 17h5"/>',
+  FileImage: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><circle cx="10" cy="12" r="2"/><path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22"/>',
+  Image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  PenTool: '<path d="m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18"/><path d="M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z"/><path d="m3 3 6.586 6.586"/><circle cx="11" cy="11" r="2"/>',
+  Shapes: '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/>',
+  CaseSensitive: '<path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16"/><path d="M22 9v7"/><path d="M3.304 13h6.392"/><circle cx="18.5" cy="12.5" r="3.5"/>',
+  FileMusic: '<path d="M11.65 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v10.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 20v-7l3 1.474"/><circle cx="6" cy="20" r="2"/>',
+  AudioLines: '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+  FilePlay: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M15.033 13.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56v-4.704a.645.645 0 0 1 .967-.56z"/>',
+  Film: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>',
+  FileArchive: '<path d="M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 12v-1"/><path d="M8 18v-2"/><path d="M8 7V6"/><circle cx="8" cy="20" r="2"/>',
+  Archive: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  PackageOpen: '<path d="M12 22v-9"/><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z"/><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13"/><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z"/>',
+  FileDigit: '<path d="M4 12V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 16h2v6"/><path d="M10 22h4"/><rect x="2" y="16" width="4" height="6" rx="2"/>',
+  Binary: '<rect x="14" y="14" width="4" height="6" rx="2"/><rect x="6" y="4" width="4" height="6" rx="2"/><path d="M6 20h4"/><path d="M14 10h4"/><path d="M6 14h2v6"/><path d="M14 4h2v6"/>',
+  FileBadge: '<path d="M13 22h5a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.3"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m7.69 16.479 1.29 4.88a.5.5 0 0 1-.698.591l-1.843-.849a1 1 0 0 0-.879.001l-1.846.85a.5.5 0 0 1-.692-.593l1.29-4.88"/><circle cx="6" cy="14" r="3"/>',
+  Award: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+  File: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/>',
+  CircleQuestionMark: '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+  Search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  Sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  Moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+  Check: '<path d="M20 6 9 17l-5-5"/>',
+  Download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  Undo2: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  List: '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+  Columns3: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/>',
+}
+
+// Marcas desenhadas para a área útil da folha, entre a dobra e a margem inferior.
+const details = {
+  ribbon: 'M9 11h6v8l-3-2-3 2z',
+  columns: 'M8 12v6m4-6v6m4-6v6',
+  sigma: 'M15 12H9l3 3-3 3h6',
+  book: 'M7.5 12q2-1 4.5.7 2.5-1.7 4.5-.7v6q-2-1-4.5.5Q9.5 17 7.5 18zM12 13v5',
+  tree: 'M12 11v3m-4 4v-3h8v3m-4-3v3',
+  slash: 'M9 13l-2 2 2 2m6-4 2 2-2 2m-4 1.5 2-7',
+  hash: 'M11 11.5l-2 7m6-7-2 7M8 13.5h9m-10 3h9',
+  layers: 'M7.5 13.5 12 11l4.5 2.5L12 16zM8 16.7l4 2 4-2',
+  atom: 'M7.8 11.8c2.4-1 10.6 5.3 8.4 6.4-2.4 1-10.6-5.3-8.4-6.4Zm8.4 0c-2.4-1-10.6 5.3-8.4 6.4 2.4 1 10.6-5.3 8.4-6.4Z',
+  blade: 'm8 19 6-6m-4 4v-3l3-3h3v3l-3 3z',
+  window: 'M7.5 11.5h9v7h-9zm0 3h9',
+  cpp: 'M10 11.5a3.5 3.5 0 0 0 0 7M10 15h3m-1.5-1.5v3M14.8 15h3m-1.5-1.5v3',
+  sharp: 'M10 12H9q-2 0-2 3t2 3h1m3-6-1 6m4-6-1 6m-3.5-4.5h6m-6.5 3h6',
+  gem: 'M7 14l2-2.5h6l2 2.5-5 5zm0 0h10',
+  brackets: 'M10 12H8v6h2m4 0h2v-6h-2',
+  indent: 'M8 11.5h5m-3 3.5h6m-4 3.5h4',
+  equals: 'M8 13h8m-8 4h8',
+  dollar: 'M14.5 12H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 10.5v9',
+  query: 'm8 12 3 3-3 3m5 0h3m-3-4h3',
+  graph: 'm12 11 4.5 7h-9zm0 0v7',
+  batch: 'm8 12 3 3-3 3m5-6 3 3-3 3',
+  branch: 'M9 11v8m0-3c5 0 6-1 6-4m-1 0a1 1 0 1 1 2 0 1 1 0 1 1-2 0',
+  blocks: 'M7.5 15h9v3.5h-9zM11 15v-3.5h4V15m-3 0v3.5',
+  flask: 'M10 11h4m-3 0v3l-3 4.5h8L13 14v-3',
+  cells: 'M8 11.5h8v3H8zm0 6.5h5',
+  curve: 'M7.5 18q0-6.5 8.5-6.5m-8.5 0h.01m8.5 5h.01',
+  star: 'm12 10 1.5 3 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z',
+  stack: 'm7.5 13 4.5-2.3 4.5 2.3v4L12 19.3 7.5 17zM8 13l4 2 4-2m-4 2v4',
+}
+
+// Os monogramas são traçados em uma grade 4 × 7. A forma independe das fontes instaladas.
+const alphabet = {
+  A: 'M0 7l2-7 2 7M1 4.5h2',
+  B: 'M0 0h2a1.75 1.75 0 1 1 0 3.5H0h2.2a1.75 1.75 0 0 1 0 3.5H0z',
+  C: 'M4 1Q4 0 2 0T0 2v3q0 2 2 2t2-1',
+  D: 'M0 0h1.5Q4 0 4 2.5v2Q4 7 1.5 7H0z',
+  E: 'M4 0H0v7h4M0 3.5h3',
+  F: 'M4 0H0v7m0-3.5h3',
+  G: 'M4 1Q4 0 2 0T0 2v3q0 2 2 2t2-2V4H2.5',
+  H: 'M0 0v7m4-7v7M0 3.5h4',
+  I: 'M.5 0h3M2 0v7M.5 7h3',
+  J: 'M1 0h3v5q0 2-2 2T0 5',
+  K: 'M0 0v7m4-7L0 4.3M1.7 2.5 4 7',
+  L: 'M0 0v7h4',
+  M: 'M0 7V0l2 4 2-4v7',
+  N: 'M0 7V0l4 7V0',
+  O: 'M0 2q0-2 2-2t2 2v3q0 2-2 2T0 5z',
+  P: 'M0 7V0h2a2 2 0 1 1 0 4H0',
+  Q: 'M0 2q0-2 2-2t2 2v2.5q0 2-2 2t-2-2zM2.5 5 4 7',
+  R: 'M0 7V0h2a2 2 0 1 1 0 4H0m2 0 2 3',
+  S: 'M4 1Q4 0 2 0T0 1.8c0 2.5 4 1 4 3.4Q4 7 2 7t-2-1',
+  T: 'M0 0h4M2 0v7',
+  U: 'M0 0v5q0 2 2 2t2-2V0',
+  V: 'M0 0l2 7 2-7',
+  W: 'M0 0v7l2-4 2 4V0',
+  X: 'M0 0l4 7M4 0 0 7',
+  Y: 'M0 0l2 3.5L4 0M2 3.5V7',
+  Z: 'M0 0h4L0 7h4',
+  '+': 'M0 3.5h4M2 1.5v4',
+  '#': 'M1.5 0l-1 7m3-7-1 7M0 2h4M0 5h4',
+  '?': 'M0 1.5Q0 0 2 0t2 1.5c0 1.8-2 1.5-2 3M2 7h.01',
+}
+
+function letters(code, y, scaleX, scaleY, weight) {
+  const start = 2 + 3.2 * (code.length - 1)
+  return '<g transform="translate(12 ' + y + ') scale(' + scaleX + ' ' + scaleY + ')" stroke-width="' + weight + '">' +
+    [...code].map((c, i) => '<path transform="translate(' + (6.4 * i - start) + ' -3.5)" d="' + alphabet[c] + '"/>').join('') + '</g>'
+}
+
+function path(d) {
+  return '<path d="' + d + '"/>'
+}
+
+const freehand = {
+  Markdown: path('M2 18V6l5 7 5-7v12M19 6v12m-3-4 3 4 3-4'),
+  JsMark: letters('JS', 10.5, 1.46, 1.86, 1.47) + path('M5 21h14'),
+  TsMark: letters('TS', 13.5, 1.46, 1.86, 1.47) + path('M4 3h16'),
+  VueMark: path('M2 4h5l5 9 5-9h5L12 21z'),
+  XmlMark: path('m7 5-5 7 5 7M17 5l5 7-5 7M10 9l4 6m0-6-4 6'),
+  Elephant: path('M7 17v4h4v-6h5v4a2 2 0 0 0 4 0v-9c0-5-3-7-8-7-5.5 0-9 2-9 7v6a1 1 0 0 0 1 1h3ZM12 4c-8 0-6 10-2 8l2-2V7M16 9h.1'),
+  PythonMark: path('M12 7H6a4 4 0 0 0-4 4v2a4 4 0 0 0 4 4m1-10V5a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-4a3 3 0 0 0-3 3v4a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-2m-5 0h6a4 4 0 0 0 4-4v-2a4 4 0 0 0-4-4M10 4.7h.1m3.8 14.6h.1'),
+  KotlinMark: path('M3 3h18l-9 9 9 9H3zM3 13 13 3M3 21l9-9'),
+  CMark: path('M21 7 12 2 3 7v10l9 5 9-5M15 9a4.5 4.5 0 1 0 0 6'),
+  CppMark: path('M10 6a6.2 6.2 0 1 0 0 12m1-6h4m-2-2v4m5-2h4m-2-2v4'),
+  SharpMark: path('M10 6a6.2 6.2 0 1 0 0 12m5-12-3 12m8-12-3 12m-5-8h10m-11 4h10'),
+  GoMark: path('M2 9h3m-4 3h3m-2 3h2m9-6a4 4 0 0 0-6 3v1a3.5 3.5 0 0 0 7-1h-3m5 0a3.25 4 0 1 0 6.5 0 3.25 4 0 1 0-6.5 0'),
+  RustMark: '<circle cx="12" cy="12" r="8.4"/>' + path('M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M18.4 18.4 20 20M4 20l1.6-1.6M18.4 5.6 20 4') + letters('R', 12, 1.28, 1.15, 1.5),
+  DartMark: path('m2 10 8-8 10 3 2 14-3 3-14-2zm8-8 12 17M2 10l17 12'),
+  QueryMark: '<ellipse cx="10" cy="6" rx="7.5" ry="3"/>' + path('M2.5 6v11q0 3 7.5 3m7.5-14v3m-15 2q0 3 7.5 3m3-1 3 3-3 3m5 0h4'),
+  GraphMark: path('m12 2 9 5v10l-9 5-9-5V7zM12 2 3 17h18z'),
+  PowerMark: path('M5 4h17l-3 16H2zM9 8l4 4-5 4m5 0h3'),
+  BatchMark: path('M2 4h20v16H2zM2 8h20m-15 3 3 3-3 3m6-6 3 3-3 3'),
+}
+
+function sheet(shape) {
+  if (lucide[shape]) return lucide[shape]
+  if (shape === 'cpp' || shape === 'sharp') return lucide.File + '<path stroke-width="1.4" d="' + details[shape] + '"/>'
+  return lucide.File + (details[shape] ? path(details[shape])
+    : letters(shape, 15, shape.length === 1 ? 1.34 : .85, .96, shape.length === 1 ? 1.48 : 1.72))
+}
+
+function seal(code) {
+  const scale = [0, 1.65, 1.32, .99][code.length]
+  return '<path fill="currentColor" stroke="none" d="M10.4 1.2q1.6-.7 3.2 0l8 3.5Q23 5.3 23 7v10q0 1.7-1.4 2.3l-8 3.5q-1.6.7-3.2 0l-8-3.5Q1 18.7 1 17V7q0-1.7 1.4-2.3Z"/>' +
+    '<g stroke="var(--paper)">' + letters(code, 12, scale, code.length === 3 ? 1.15 : 1.36, 1.52) + '</g>'
+}
+
+const $ = id => document.getElementById(id)
+const styles = { A:'Folha', B:'Símbolo', C:'Selo' }
+const storageKey = 'madhive.iconografia.arquivos.v1'
+const items = groups.flatMap(([group, rows]) => rows.map(([id, title, matches, example, page, symbol, code]) =>
+  ({ group, id, title, matches, example, page, symbol, code })))
+const historyStack = []
+let choices = {}
+let visible = []
+let inList = false
+
+function noStorage() {
+  $('storage').textContent = 'Armazenamento local indisponível. Baixe a lista antes de fechar a página para guardar as escolhas.'
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey))
+  for (const { id } of items) {
+    if (Object.hasOwn(styles, saved?.[id])) choices[id] = saved[id]
+  }
+} catch { noStorage() }
+
+function svg(content, size, className = '') {
+  return '<svg aria-hidden="true" class="' + className + '" width="' + size + '" height="' + size +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + content + '</svg>'
+}
+
+function drawing(item, style) {
+  if (style === 'A') return sheet(item.page)
+  if (style === 'B') return lucide[item.symbol] || freehand[item.symbol]
+  return seal(item.code)
+}
+
+function variant(item, style) {
+  const content = drawing(item, style)
+  const opposite = document.body.className === 'light' ? 'dark' : 'light'
+  const small = svg(content, $('size').value)
+  const label = item.title + ' · ' + style + ' · ' + styles[style]
+  const source = style === 'A' ? (lucide[item.page] ? item.page : 'Folha · ' + item.title)
+    : style === 'B' ? item.symbol : 'Selo · ' + item.code
+  return '<button type="button" class="choice" data-style="' + style + '" aria-pressed="' +
+    (choices[item.id] === style) + '" aria-label="' + label + '" title="' + label + ' — ' + source + ' · ' + item.example + '">' +
+    '<span class="mini-key">' + style + '</span>' + svg(content, 36, 'main-icon') +
+    '<span class="other ' + opposite + '">' + small + '</span>' +
+    '<span class="example">' + item.example + '</span><span class="tick">' + svg(lucide.Check, 12) + '</span></button>'
+}
+
+function row(item) {
+  return '<div class="row" role="group" aria-label="' + item.title + '" data-id="' + item.id +
+    '"><div class="file">' + item.title + '<code>' + item.matches + '</code></div>' +
+    Object.keys(styles).map(style => variant(item, style)).join('') + '</div>'
+}
+
+function normalize(value) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
+function updateSummary() {
+  $('chosen').textContent = Object.keys(choices).length + ' de ' + items.length + ' escolhidos'
+  $('count').textContent = visible.length === items.length ? '' :
+    '· ' + visible.length + (visible.length === 1 ? ' resultado' : ' resultados')
+  $('apply').disabled = !visible.length
+  $('undo').disabled = !historyStack.length
+}
+
+function render() {
+  const active = document.activeElement
+  const index = active.matches('.choice') ? visible.findIndex(item => item.id === active.parentElement.dataset.id) : -1
+  const terms = normalize($('query').value.trim()).split(/\s+/)
+  const exact = terms.length === 1 && terms[0].startsWith('.') &&
+    items.some(item => normalize(item.matches).split(' ').includes(terms[0]))
+  visible = items.filter(item => {
+    if ($('group').value && $('group').value !== item.group) return false
+    if ($('state').value && Boolean(choices[item.id]) !== ($('state').value === 'done')) return false
+    if (exact) return normalize(item.matches).split(' ').includes(terms[0])
+    const search = normalize([item.group, item.title, item.matches, item.example, item.code].join(' '))
+    return terms.every(term => search.includes(term))
+  })
+  $('results').innerHTML = groups.map(([name]) => {
+    const subset = visible.filter(item => item.group === name)
+    return subset.length ? '<h2 class="group">' + name + ' <small>' + subset.length + '</small></h2>' +
+      subset.map(row).join('') : ''
+  }).join('')
+  $('empty').hidden = visible.length > 0
+  updateSummary()
+  if (index !== -1) {
+    const target = document.querySelectorAll('.row')[Math.min(index, visible.length - 1)]
+    const button = target?.querySelector('[data-style="' + active.dataset.style + '"]')
+    if (button) button.focus({preventScroll:true})
+    else $('clear').focus()
+  }
+}
+
+function save(next) {
+  choices = next
+  try { localStorage.setItem(storageKey, JSON.stringify(choices)) } catch { noStorage() }
+  if ($('state').value) return render()
+  for (const button of document.querySelectorAll('.choice')) {
+    const selected = choices[button.parentElement.dataset.id] === button.dataset.style
+    button.setAttribute('aria-pressed', String(selected))
+  }
+  updateSummary()
+}
+
+function choose(targets, style) {
+  const next = { ...choices }
+  for (const item of targets) {
+    if (style === '-') delete next[item.id]
+    else next[item.id] = style
+  }
+  if (targets.every(item => next[item.id] === choices[item.id])) return
+  historyStack.push(choices)
+  save(next)
+}
+
+function updateSize() {
+  const size = $('size').value
+  document.documentElement.style.setProperty('--size', size + 'px')
+  $('hint').textContent = inList ? 'Ao lado do nome · ' + size + ' px' : '36 px e ' + size + ' px no outro tema'
+}
+
+function setMode(list) {
+  inList = list
+  document.querySelector('.panel').classList.toggle('in-list', list)
+  $('compare').setAttribute('aria-pressed', String(!list))
+  $('explorer').setAttribute('aria-pressed', String(list))
+  updateSize()
+}
+
+function setTheme(dark) {
+  document.body.className = dark ? 'dark' : 'light'
+  $('theme').innerHTML = dark ? svg(lucide.Sun, 17) + ' Tema claro' : svg(lucide.Moon, 17) + ' Tema escuro'
+  render()
+}
+
+function exportList() {
+  const lines = ['# MadHive · Ícones de arquivos', '',
+    'Comparativo de estilos. A · Folha, B · Símbolo (adotado), C · Selo.', '',
+    'Escolhas registradas em ' + Object.keys(choices).length + ' de ' + items.length + ' tipos.', '']
+  for (const [group] of groups) {
+    lines.push('## ' + group, '', '| Tipo | Extensões, padrões ou nomes | Exemplo | Identificador | Escolha |',
+      '| --- | --- | --- | --- | --- |')
+    for (const item of items.filter(entry => entry.group === group)) {
+      const style = choices[item.id]
+      const label = style ? style + ' · ' + styles[style] : 'Pendente'
+      lines.push('| ' + item.title + ' | `' + item.matches + '` | `' + item.example + '` | `' + item.id + '` | ' + label + ' |')
+    }
+    lines.push('')
+  }
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/markdown;charset=utf-8'}))
+  link.download = 'madhive-icones-de-arquivos.md'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
+$('lead').textContent = items.length + ' tipos · O MadHive adotou o estilo B. Selecione uma alternativa por tipo para comparar.'
+for (const [group] of groups) $('group').add(new Option(group, group))
+for (const [id, symbol] of Object.entries({download:'Download', compare:'Columns3', explorer:'List', undo:'Undo2'})) {
+  $(id).insertAdjacentHTML('afterbegin', svg(lucide[symbol], 16))
+}
+$('query').insertAdjacentHTML('beforebegin', svg(lucide.Search, 17))
+for (const id of ['query', 'group', 'state']) $(id).addEventListener('input', render)
+$('size').onchange = () => { updateSize(); render() }
+$('clear').onclick = () => {
+  $('query').value = $('group').value = $('state').value = ''
+  render()
+  $('query').focus()
+}
+$('compare').onclick = () => setMode(false)
+$('explorer').onclick = () => setMode(true)
+$('theme').onclick = () => setTheme(document.body.className === 'light')
+$('download').onclick = exportList
+$('results').onclick = event => {
+  const button = event.target.closest('.choice')
+  if (!button) return
+  const item = visible.find(entry => entry.id === button.parentElement.dataset.id)
+  const style = button.dataset.style
+  choose([item], choices[item.id] === style ? '-' : style)
+}
+$('apply').onchange = () => {
+  if ($('apply').value) choose(visible, $('apply').value)
+  $('apply').value = ''
+}
+$('undo').onclick = () => { if (historyStack.length) save(historyStack.pop()) }
+window.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    $('query').select()
+  }
+})
+setMode(false)
+setTheme(matchMedia('(prefers-color-scheme: dark)').matches)
+</script>
+<!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</body>
+</html>

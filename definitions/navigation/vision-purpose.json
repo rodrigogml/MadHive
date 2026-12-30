@@ -1,0 +1,13 @@
+{
+  "id": "vision-purpose",
+  "title": "Visão e Propósito",
+  "version": 1,
+  "children": [
+    {
+      "card": {
+        "id": "vision.project-purpose",
+        "conditions": { "requiredWhen": true }
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Planejamento de uma rodada do Briefing",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["history", "cards", "progress", "focus", "offered", "context"],
+  "properties": {
+    "history": {
+      "type": "array", "minItems": 1,
+      "description": "Conversa pública até a última fala do cliente.",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["role", "text"],
+        "properties": {
+          "role": { "type": "string", "enum": ["client", "discovery"] },
+          "text": { "type": "string", "pattern": "\\S" }
+        }
+      }
+    },
+    "cards": {
+      "type": "array", "minItems": 1,
+      "description": "Cartões aplicáveis neste recorte, com os respectivos critérios e respostas conhecidas.",
+      "items": {
+        "type": "object", "additionalProperties": true,
+        "required": ["path", "id", "title", "question", "dimension", "requirement"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^(/([^~/]|~[01])*)+$" },
+          "id": { "type": "string", "pattern": "\\S" },
+          "title": { "type": "string", "pattern": "\\S" },
+          "question": { "type": "string", "pattern": "\\S" },
+          "dimension": { "type": "string", "pattern": "\\S" },
+          "requirement": { "type": "string", "enum": ["required", "preferred", "observe"] }
+        }
+      }
+    },
+    "progress": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": true,
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^(/([^~/]|~[01])*)+$" }
+        }
+      }
+    },
+    "focus": {
+      "type": ["string", "null"], "pattern": "^(@offer|(/([^~/]|~[01])*)+)$",
+      "description": "No plano, caminho da última pergunta, @offer para escolha de aprofundamentos ou null na abertura. Na conferência, null para o fluxo principal ou o caminho da decisão reaberta que recebeu nova evidência."
+    },
+    "offered": {
+      "type": "array", "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(/([^~/]|~[01])*)+$" }
+    },
+    "context": {
+      "type": "string", "pattern": "\\S",
+      "description": "JSON com signal (plan ou check), episódio, rodada, perguntas e condições por canal."
+    }
+  }
+}

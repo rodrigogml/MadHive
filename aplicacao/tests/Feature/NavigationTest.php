@@ -1,0 +1,227 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Access\Entity\User;
+use App\Knowledge\Service\CardReview;
+use App\Knowledge\Service\DefinitionFiles;
+use App\Knowledge\Service\KnowledgeCatalog;
+use App\Knowledge\Service\NavigationCatalog;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\TestCase;
+use UnexpectedValueException;
+
+final class NavigationTest extends TestCase
+{
+    public function test_navigation_requires_login_and_reads_the_individual_card(): void
+    {
+        $this->getJson('/api/knowledge/navigation')->assertUnauthorized();
+        $this->actingAs(new User)->getJson('/api/knowledge/navigation')->assertOk()
+            ->assertJsonPath('warnings', [])
+            ->assertJsonFragment(['card' => ['id' => 'vision.project-purpose', 'conditions' => ['requiredWhen' => true]]])
+            ->assertJsonFragment(['title' => 'Função ou propósito do projeto'])
+            ->assertJsonMissingPath('modules');
+    }
+
+    public function test_primary_actors_are_required_under_users_and_responsible_people(): void
+    {
+        $data = $this->actingAs(new User)->getJson('/api/knowledge/navigation')->assertOk()->json();
+        $dimension = array_column($data['dimensions'], null, 'id')['users'];
+        self::assertSame('Usuários e Responsáveis', $dimension['title']);
+        $references = array_column(array_column($dimension['children'], 'card'), null, 'id');
+        self::assertTrue($references['users.primary-actors']['conditions']['requiredWhen']);
+        $card = array_column($data['cards'], null, 'id')['users.primary-actors'];
+        self::assertSame('Atores principais', $card['title']);
+        self::assertSame('array', $card['answer']['type']);
+    }
+
+    public function test_nested_references_share_a_card_and_keep_all_review_paths_without_the_old_catalog(): void
+    {
+        $disk = Storage::fake('navigation');
+        File::copyDirectory(base_path('../definitions/schemas'), $disk->path('schemas'));
+        $disk->put('cards/vision.project-purpose.json', file_get_contents(base_path('../definitions/cards/vision.project-purpose.json')));
+        $leaf = ['card' => ['id' => 'vision.project-purpose']];
+        $group = ['group' => ['id' => 'inside', 'title' => 'Grupo', 'children' => [$leaf]]];
+        $disk->put('navigation/root.json', json_encode([
+            'id' => 'root', 'version' => 7, 'title' => 'Raiz',
+            'children' => [$leaf, $group, ['card' => ['id' => 'missing']]],
+        ]));
+        $catalog = (new NavigationCatalog($disk->path('')))->read();
+        self::assertCount(1, $catalog['cards']);
+        self::assertSame(7, $catalog['dimensions'][0]['version']);
+        self::assertIsInt($catalog['cards'][0]['version']);
+        self::assertCount(1, $catalog['warnings']);
+        self::assertStringContainsString('cards/missing.json', $catalog['warnings'][0]);
+        $review = new CardReview(new KnowledgeCatalog($disk->path('')));
+        $snapshot = $review->resolve('vision.project-purpose', $catalog['cards'][0]['reviewRevision']);
+        $paths = json_decode($snapshot['resources'][1]['content'], true)['paths'];
+        self::assertCount(2, $paths);
+        self::assertSame(7, $paths[1][0]['version']);
+        self::assertSame('inside', $paths[1][1]['id']);
+    }
+
+    public function test_example_answers_retain_json_types_in_the_browser_and_review(): void
+    {
+        $disk = Storage::fake('navigation');
+        File::copyDirectory(base_path('../definitions/schemas'), $disk->path('schemas'));
+        $card = json_decode(file_get_contents(base_path('../definitions/cards/vision.project-purpose.json')));
+        $answer = (object) ['project' => (object) [], 'users' => [], 'paid' => false, 'name' => null];
+        $card->sufficiency->examples = [
+            ['answer' => $answer, 'evaluation' => 'insufficient', 'reason' => 'Falta identificar o projeto.'],
+        ];
+        $disk->put('cards/vision.project-purpose.json', json_encode($card));
+        $disk->put('navigation/vision-purpose.json', file_get_contents(base_path('../definitions/navigation/vision-purpose.json')));
+        $catalog = new NavigationCatalog($disk->path(''));
+        $loaded = $catalog->read()['cards'][0];
+        self::assertSame(json_encode($answer), json_encode($loaded['sufficiency']['examples'][0]['answer']));
+        $review = $catalog->review($card->id);
+        self::assertSame($loaded['reviewRevision'], $review['revision']);
+        self::assertEquals($answer, json_decode($review['resources'][0]['content'])->sufficiency->examples[0]->answer);
+    }
+
+    public function test_conditions_are_preserved_on_each_level_without_evaluating_the_branch(): void
+    {
+        $disk = Storage::fake('navigation');
+        File::copyDirectory(base_path('../definitions/schemas'), $disk->path('schemas'));
+        foreach (['vision.project-purpose', 'users.primary-actors'] as $id) {
+            $disk->put("cards/$id.json", file_get_contents(base_path("../definitions/cards/$id.json")));
+        }
+        $rootConditions = ['applicableWhen' => true, 'requiredWhen' => false, 'preferredWhen' => ['Houver interesse no detalhamento.']];
+        $groupConditions = [
+            'applicableWhen' => ['A resposta de {{card:vision.project-purpose}} identificar usuários.', 'Houver integrações.'],
+            'preferredWhen' => true,
+        ];
+        $cardConditions = [
+            'applicableWhen' => false,
+            'requiredWhen' => ['O grupo {{group:purpose}} indicar uso coletivo.'],
+            'preferredWhen' => false,
+        ];
+        $root = [
+            'id' => 'root', 'title' => 'Raiz', 'version' => 2, 'conditions' => $rootConditions,
+            'children' => [
+                ['group' => ['id' => 'purpose', 'title' => 'Propósito', 'children' => [
+                    ['card' => ['id' => 'vision.project-purpose']],
+                ]]],
+                ['group' => ['id' => 'actors', 'title' => 'Atores', 'conditions' => $groupConditions, 'children' => [
+                    ['card' => ['id' => 'users.primary-actors', 'conditions' => $cardConditions]],
+                ]]],
+            ],
+        ];
+        $disk->put('navigation/root.json', json_encode($root));
+        $catalog = new NavigationCatalog($disk->path(''));
+        $loaded = $catalog->read();
+        self::assertSame([], $loaded['warnings']);
+        self::assertSame([$root], $loaded['dimensions']);
+        $review = $catalog->review('users.primary-actors');
+        self::assertSame(array_column($loaded['cards'], 'reviewRevision', 'id')['users.primary-actors'], $review['revision']);
+        $path = json_decode($review['resources'][1]['content'], true)['paths'][0];
+        self::assertSame($rootConditions, $path[0]['conditions']);
+        self::assertSame($groupConditions, $path[1]['conditions']);
+        self::assertSame($cardConditions, $path[2]['card']['conditions']);
+
+        $root['children'][1]['group']['conditions']['applicableWhen'][1] = 'Houver integrações externas.';
+        $disk->put('navigation/root.json', json_encode($root));
+        self::assertNotSame($review['revision'], $catalog->review('users.primary-actors')['revision']);
+    }
+
+    public function test_instructions_keep_their_origin_and_order_for_each_review_path(): void
+    {
+        $disk = Storage::fake('navigation-instructions');
+        File::copyDirectory(base_path('../definitions/schemas'), $disk->path('schemas'));
+        $id = 'users.primary-actors';
+        foreach ([$id, 'vision.project-purpose'] as $cardId) {
+            $disk->put("cards/$cardId.json", file_get_contents(base_path("../definitions/cards/$cardId.json")));
+        }
+        $root = [
+            'id' => 'root', 'title' => 'Raiz', 'version' => 1,
+            'instructions' => ['Use o público definido em {{card:vision.project-purpose}}.', 'Preserve as denominações.'],
+            'children' => [
+                ['group' => ['id' => 'purpose', 'title' => 'Propósito', 'children' => [
+                    ['card' => ['id' => 'vision.project-purpose']],
+                ]]],
+                ['card' => ['id' => $id]],
+                ['group' => [
+                    'id' => 'inside', 'title' => 'Grupo',
+                    'instructions' => ['Considere o contexto de {{group:purpose}}.'],
+                    'children' => [['card' => [
+                        'id' => $id,
+                        'instructions' => ['Distinga os papéis.', 'Associe as atividades a cada papel.'],
+                    ]]],
+                ]],
+            ],
+        ];
+        $disk->put('navigation/root.json', json_encode($root));
+        $catalog = new NavigationCatalog($disk->path(''));
+        $data = $catalog->read();
+        self::assertSame([], $data['warnings']);
+        self::assertSame([$root], $data['dimensions']);
+        $revision = array_column($data['cards'], 'reviewRevision', 'id')[$id];
+        $snapshot = (new CardReview(new KnowledgeCatalog($disk->path(''))))->resolve($id, $revision);
+        $resources = array_column($snapshot['resources'], 'content', 'kind');
+        self::assertArrayNotHasKey('instructions', json_decode($resources['card'], true));
+        $paths = json_decode($resources['dimension'], true)['paths'];
+        self::assertSame($root['instructions'], $paths[0][0]['instructions']);
+        self::assertArrayNotHasKey('instructions', $paths[0][1]['card']);
+        $group = $root['children'][2]['group'];
+        self::assertSame($root['instructions'], $paths[1][0]['instructions']);
+        self::assertSame($group['instructions'], $paths[1][1]['instructions']);
+        self::assertSame($group['children'][0]['card']['instructions'], $paths[1][2]['card']['instructions']);
+
+        $root['children'][2]['group']['instructions'][0] = 'Considere os atores externos de {{group:purpose}}.';
+        $disk->put('navigation/root.json', json_encode($root));
+        self::assertNotSame($revision, $catalog->review($id)['revision']);
+    }
+
+    #[TestWith(['version', null])]
+    #[TestWith(['version', '0.1'])]
+    #[TestWith(['version', '1'])]
+    #[TestWith(['version', 1.0])]
+    #[TestWith(['version', 1.5])]
+    #[TestWith(['version', 0])]
+    #[TestWith(['version', -1])]
+    #[TestWith(['children.0.group.version', 1])]
+    #[TestWith(['children.0.group.children.0.card.version', 1])]
+    #[TestWith(['children.0.card', ['id' => 'test']])]
+    #[TestWith(['conditions', new \stdClass])]
+    #[TestWith(['conditions', ['applicableWhen' => null]])]
+    #[TestWith(['conditions', ['applicableWhen' => 'Houver usuários.']])]
+    #[TestWith(['conditions', ['preferredWhen' => 1]])]
+    #[TestWith(['children.0.group.conditions', ['required' => true]])]
+    #[TestWith(['children.0.group.conditions', ['requiredWhen' => []]])]
+    #[TestWith(['children.0.group.conditions', ['requiredWhen' => true, 'phase' => 'briefing']])]
+    #[TestWith(['children.0.group.conditions', ['applicableWhen' => ['card' => 'interaction.channels', 'includes' => 'web']]])]
+    #[TestWith(['children.0.group.children.0.card.conditions', ['preferredWhen' => ['Primeira opção.', " \t\n"]]])]
+    #[TestWith(['children.0.group.children.0.card.conditions', ['requiredWhen' => ['Outra opção.', false]]])]
+    #[TestWith(['children.0.group.children.0.card.conditions', ['applicableWhen' => [['and' => []]]]])]
+    #[TestWith(['instructions', null])]
+    #[TestWith(['instructions', 'Uma instrução.'])]
+    #[TestWith(['instructions', []])]
+    #[TestWith(['children.0.group.instructions', ['Primeira.', " \n\t"]])]
+    #[TestWith(['children.0.group.instructions', ['Ação' => 'Oriente o preenchimento.']])]
+    #[TestWith(['children.0.group.children.0.card.instructions', ['Primeira.', false]])]
+    #[TestWith(['children.0.group.children.0.card.instructions', [['card' => 'users.primary-actors']]])]
+    #[TestWith(['children.0.group.children.0.card.bindings', ['role' => ['card' => 'users.primary-actors']]])]
+    #[TestWith(['children.0.group.children.0.card.id', 'con.test'])]
+    #[TestWith(['id', 'other'])]
+    public function test_invalid_navigation_is_rejected(string $path, mixed $value): void
+    {
+        $root = [
+            'id' => 'root', 'title' => 'Raiz', 'version' => 1,
+            'children' => [['group' => [
+                'id' => 'inside', 'title' => 'Grupo', 'children' => [['card' => ['id' => 'test']]],
+            ]]],
+        ];
+        if ($path === 'version' && $value === null) {
+            unset($root[$path]);
+        } else {
+            data_set($root, $path, $value);
+        }
+        $files = new DefinitionFiles(base_path('../definitions'));
+        $this->expectException(UnexpectedValueException::class);
+        $files->parse('navigation/root.json', 'navigation', json_encode($root, JSON_PRESERVE_ZERO_FRACTION));
+    }
+}

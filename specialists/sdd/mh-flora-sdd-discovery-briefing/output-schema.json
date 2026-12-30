@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["result", "summary"],
+  "properties": {
+    "result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "message_to_creator"],
+          "properties": {
+            "status": { "type": "string", "const": "needs_creator" },
+            "message_to_creator": {
+              "description": "Faça uma única pergunta. Use texto livre ou uma pergunta com opções, precedida de contexto breve quando necessário.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "blocks"],
+              "properties": {
+                "version": { "type": "integer", "const": 1 },
+                "blocks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 2,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "description": "Escreva em linguagem natural. Se este for o único bloco, inclua a pergunta inteira.",
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["type", "text"],
+                        "properties": {
+                          "type": { "type": "string", "const": "text" },
+                          "text": { "type": "string", "pattern": "\\S" }
+                        }
+                      },
+                      {
+                        "description": "Use uma vez, no fim da mensagem, quando alternativas distintas ajudarem a decidir. Aceite também uma resposta livre.",
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["type", "question", "multiple", "free_text", "options"],
+                        "properties": {
+                          "type": { "type": "string", "const": "question" },
+                          "question": { "type": "string", "pattern": "\\S" },
+                          "multiple": { "type": "boolean", "description": "Use true somente quando várias alternativas puderem valer juntas." },
+                          "free_text": { "type": "boolean", "const": true },
+                          "options": {
+                            "type": "array",
+                            "minItems": 2,
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": ["id", "label"],
+                              "properties": {
+                                "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$", "description": "Identificador único nesta pergunta." },
+                                "label": { "type": "string", "pattern": "\\S", "description": "Alternativa legível e específica." }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "outcome", "outputs"],
+          "properties": {
+            "status": { "type": "string", "const": "completed" },
+            "outcome": { "type": "string", "const": "revision_proposed" },
+            "outputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["revision", "changes"],
+              "properties": {
+                "revision": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$", "description": "Copie exatamente a revisão da entrada." },
+                "changes": {
+                  "description": "Inclua apenas decisões que diferem do registro atual, uma por caminho.",
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["path", "decision"],
+                    "properties": {
+                      "path": { "type": "string", "pattern": "^(/([^~/]|~[01])*)+$", "description": "Copie o caminho integral do cartão recebido, respeitando o contexto." },
+                      "decision": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["status", "value", "source"],
+                            "properties": {
+                              "status": { "type": "string", "const": "confirmed" },
+                              "value": {
+                                "anyOf": [
+                                  { "type": "string", "pattern": "\\S" },
+                                  { "type": "boolean" },
+                                  { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "\\S" } }
+                                ]
+                              },
+                              "source": { "type": "string", "pattern": "\\S", "description": "Descreva o fundamento da decisão em linguagem natural, sem identificadores ou metadados da conversa." }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["status", "question"],
+                            "properties": {
+                              "status": { "type": "string", "const": "pending" },
+                              "question": { "type": "string", "pattern": "\\S", "description": "Formule a decisão que o responsável deixou explicitamente em aberto." }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outcome", "status"],
+          "properties": {
+            "outcome": { "type": "string", "const": "no_change" },
+            "status": { "type": "string", "const": "completed" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "outcome", "outputs"],
+          "properties": {
+            "status": { "type": "string", "const": "completed" },
+            "outcome": { "type": "string", "const": "evidence_extracted" },
+            "outputs": {
+              "type": "object", "additionalProperties": false,
+              "required": ["contexts"],
+              "properties": {
+                "contexts": {
+                  "type": "array",
+                  "description": "Somente no trabalho extract-briefing-evidence. Inclua cada contexto afetado uma vez. Devolva [] se nada mudou.",
+                  "items": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["id", "active", "evidence", "facts", "answers"],
+                    "properties": {
+                      "id": {
+                        "type": "string", "maxLength": 48, "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                        "description": "Preserve o ID de known quando a fala tratar do mesmo contexto."
+                      },
+                      "active": { "type": "boolean", "description": "False somente para retirar um contexto existente. Nesse caso facts e answers devem estar vazios." },
+                      "evidence": {
+                        "type": "string", "pattern": "\\S",
+                        "description": "Trecho contíguo copiado literalmente de statement que sustenta as mudanças deste contexto. Pode ser a fala inteira."
+                      },
+                      "facts": {
+                        "type": "array",
+                        "description": "Mudanças de aplicabilidade sustentadas pela fala. O tipo de canal por si só não determina a resposta.",
+                        "items": {
+                          "type": "object", "additionalProperties": false,
+                          "required": ["branch", "applies"],
+                          "properties": {
+                            "branch": { "type": "string", "pattern": "\\S", "description": "Copie um ID de branches." },
+                            "applies": { "type": ["boolean", "null"], "description": "True se aplicável, false se dispensado e null se uma definição anterior voltou a ficar em aberto." }
+                          }
+                        }
+                      },
+                      "answers": {
+                        "type": "array",
+                        "description": "Somente novas decisões explícitas, correções ou retiradas de respostas.",
+                        "items": {
+                          "type": "object", "additionalProperties": false,
+                          "required": ["card", "value"],
+                          "properties": {
+                            "card": { "type": "string", "pattern": "\\S", "description": "Copie um ID de cartão do grupo correspondente." },
+                            "value": {
+                              "description": "Uma negativa é false. Use a lista de etiquetas quando indicada no ramo e null para retirar a resposta anterior.",
+                              "anyOf": [
+                                { "type": ["boolean", "null"] },
+                                {
+                                  "type": "array", "minItems": 1,
+                                  "items": { "type": "string", "pattern": "^[a-z]{2,8}(-[a-zA-Z0-9]{1,8})*$" }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "outcome", "outputs"],
+          "properties": {
+            "status": { "type": "string", "const": "completed" },
+            "outcome": { "type": "string", "const": "round_planned" },
+            "outputs": {
+              "type": "object", "additionalProperties": false,
+              "required": ["updates", "order", "clarification", "action", "selected", "scenario", "urgency", "coverageNote"],
+              "properties": {
+                "updates": {
+                  "type": "array",
+                  "description": "Apenas destinos ativos alterados pela última fala. Uma entrada por caminho.",
+                  "items": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["path", "status", "finding", "quote", "gap", "impact", "promote"],
+                    "properties": {
+                      "path": { "type": "string", "pattern": "^(/([^~/]|~[01])*)+$" },
+                      "status": { "type": "string", "enum": ["open", "resolved", "deferred", "exempt"] },
+                      "finding": { "type": ["string", "null"], "pattern": "\\S", "description": "O que se sabe até aqui, inclusive em respostas parciais. Obrigatório para resolved e exempt." },
+                      "quote": { "type": ["string", "null"], "pattern": "\\S", "description": "Trecho literal da última fala do cliente. Null somente para open sem evidência e sem promoção." },
+                      "gap": { "type": ["string", "null"], "pattern": "\\S", "description": "Decisão que falta esclarecer em open ou deferred. Nos demais casos, null." },
+                      "impact": { "type": ["string", "null"], "pattern": "\\S", "description": "O que depende da resposta em open ou deferred. Nos demais casos, null." },
+                      "promote": { "type": "boolean", "description": "True apenas se uma evidência torna um aprofundamento preferencial indispensável nesta entrega." }
+                    }
+                  }
+                },
+                "order": {
+                  "type": "array",
+                  "description": "Caminhos em aberto por impacto decrescente. Inclua também lacunas que continuam abertas.",
+                  "items": { "type": "string", "pattern": "^(/([^~/]|~[01])*)+$" }
+                },
+                "clarification": {
+                  "type": ["string", "null"], "pattern": "^(/([^~/]|~[01])*)+$",
+                  "description": "Caminho em aberto na mesma dimensão do foco que destrava outras perguntas, ou null."
+                },
+                "action": { "type": "string", "enum": ["continue", "all", "select", "finish", "pause"] },
+                "selected": {
+                  "type": "array",
+                  "description": "Caminhos escolhidos entre os oferecidos para select. Para as demais ações, [].",
+                  "items": { "type": "string", "pattern": "^(/([^~/]|~[01])*)+$" }
+                },
+                "urgency": {
+                  "description": "Uma única decisão em aberto que merece antecipação por evidência concreta de impacto na primeira entrega. Use null na conferência ou sem evidência para antecipar.",
+                  "anyOf": [
+                    { "type": "null" },
+                    {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["path", "turn", "quote", "impact"],
+                      "properties": {
+                        "path": { "type": "string", "pattern": "^/(topics/|contexts/([^~/]|~[01])+/([^~/]|~[01])+/decisions/)([^~/]|~[01])+$", "description": "Caminho de um tópico global ou de uma decisão de canal no recorte ativo." },
+                        "turn": { "type": "integer", "minimum": 1, "description": "Posição da fala do cliente em history, contando todas as falas a partir de 1." },
+                        "quote": { "type": "string", "pattern": "\\S", "description": "Trecho literal e contínuo da fala indicada que justifica a antecipação." },
+                        "impact": { "type": "string", "pattern": "\\S", "description": "Qual decisão sobre a primeira entrega depende de esclarecer esta dúvida agora." }
+                      }
+                    }
+                  ]
+                },
+                "coverageNote": {
+                  "description": "Uma possível lacuna na orientação dos cartões para uma decisão da primeira entrega. Use null na conferência, se faltar apenas esclarecer uma resposta ou se o recorte já orientar a investigação.",
+                  "anyOf": [
+                    { "type": "null" },
+                    {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["quote", "decision", "reason", "impact", "candidates"],
+                      "properties": {
+                        "quote": { "type": "string", "pattern": "\\S", "maxLength": 400, "description": "Trecho literal e contínuo da última fala do cliente que sustenta a observação." },
+                        "decision": { "type": "string", "pattern": "\\S", "maxLength": 400, "description": "Decisão sobre o produto que merece cobertura." },
+                        "reason": { "type": "string", "pattern": "\\S", "maxLength": 400, "description": "Por que o recorte ativo não orienta suficientemente essa decisão." },
+                        "impact": { "type": "string", "pattern": "\\S", "maxLength": 400, "description": "Consequência para o escopo ou o aceite da primeira entrega." },
+                        "candidates": {
+                          "type": "array", "maxItems": 3,
+                          "description": "Caminhos distintos dos cartões ativos mais próximos que você examinou. Use [] se nenhum se aproximar.",
+                          "items": { "type": "string", "pattern": "^/(topics/|contexts/([^~/]|~[01])+/([^~/]|~[01])+/decisions/)([^~/]|~[01])+$" }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "scenario": {
+                  "description": "Retrato completo atualizado do episódio principal. Null na conferência ou quando nada mudou e não há sondagem.",
+                  "anyOf": [
+                    { "type": "null" },
+                    {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["steps", "probe"],
+                      "properties": {
+                        "steps": {
+                          "type": "array",
+                          "description": "Trechos vigentes do relato, sem repetir a mesma evidência do mesmo tipo. Sem relato, use [] se houver sondagem.",
+                          "items": {
+                            "type": "object", "additionalProperties": false,
+                            "required": ["kind", "turn", "quote"],
+                            "properties": {
+                              "kind": { "type": "string", "enum": ["trigger", "actor", "action", "outcome", "exception"] },
+                              "turn": { "type": "integer", "minimum": 1, "description": "Posição da fala do cliente em history, contando todas as falas a partir de 1." },
+                              "quote": { "type": "string", "pattern": "\\S", "description": "Trecho contíguo, literal e sem acréscimos da fala indicada." }
+                            }
+                          }
+                        },
+                        "probe": {
+                          "description": "Única lacuna do episódio que pode mudar a entrega ou o aceite. Null quando não houver.",
+                          "anyOf": [
+                            { "type": "null" },
+                            {
+                              "type": "object", "additionalProperties": false,
+                              "required": ["path", "gap", "impact"],
+                              "properties": {
+                                "path": { "type": "string", "pattern": "^/topics/([^~/]|~[01])+$", "description": "Caminho de um tópico global obrigatório ainda em aberto." },
+                                "gap": { "type": "string", "pattern": "\\S", "description": "Questão concreta a esclarecer na situação relatada." },
+                                "impact": { "type": "string", "pattern": "\\S", "description": "O que a resposta muda no escopo ou na avaliação do resultado." }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "type": "string", "const": "continue" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "reason"],
+          "properties": {
+            "status": { "type": "string", "const": "failed" },
+            "reason": { "type": "string", "pattern": "\\S" }
+          }
+        }
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Na entrevista, distinga o que mudaria, o que seria mantido e as pendências relevantes. Na extração de evidências, sintetize o que a fala esclareceu sem fazer perguntas ou propor uma revisão."
+    }
+  }
+}

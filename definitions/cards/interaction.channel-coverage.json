@@ -1,0 +1,106 @@
+{
+  "id": "interaction.channel-coverage",
+  "title": "Cobertura dos canais",
+  "version": 1,
+  "intent": "Estabelecer quais combinações de canal, dispositivo e plataforma devem estar disponíveis na próxima entrega do produto, quais estão previstas para entregas futuras e quais ficam fora do escopo.",
+  "sufficiency": {
+    "sufficient": "A resposta deve definir a cobertura de cada combinação de canal, dispositivo e plataforma considerada para o produto. Deve indicar as diferenças entre plataformas ou dispositivos de um mesmo canal, quando existirem.\n\n**Próxima entrega** — A combinação deve estar disponível na próxima entrega, seja ela a primeira do produto ou uma evolução. Inclui tanto o suporte novo quanto o já existente que deve continuar disponível, mesmo sem alterações.\n\n**Entrega futura** — O suporte está previsto para uma entrega posterior e não integra a próxima.\n\n**Fora do escopo** — O suporte foi expressamente descartado para o escopo conhecido do produto.\n\nUma decisão comum a todas as combinações previstas é suficiente quando não houver exceções. Não é necessário detalhar entregas passadas, datas, versões ou ordem de implementação.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando omitir uma combinação, deixar sua cobertura em aberto, confundir uma possibilidade com uma entrega futura confirmada ou tratar uma decisão pendente como exclusão do escopo.\n\nTambém é insuficiente quando omitir um canal que deve continuar disponível apenas por ele já ter sido entregue, ou quando a cobertura impedir uma atividade necessária na próxima entrega sem esclarecer como ela será realizada. Um canal destinado exclusivamente a atividades futuras pode ser previsto para depois.",
+    "examples": [
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            {
+              "id": "channel",
+              "title": "Canal",
+              "values": ["desktop", "tui"],
+              "labels": { "desktop": "Aplicação desktop", "tui": "Interface textual interativa" }
+            },
+            { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
+            {
+              "id": "platform",
+              "title": "Plataforma",
+              "values": ["windows", "linux", "macos"],
+              "labels": { "windows": "Windows", "linux": "Linux", "macos": "macOS" }
+            }
+          ],
+          "cells": [
+            [["next", "next", "future"]],
+            [["out-of-scope", "next", "out-of-scope"]]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A calculadora já funciona no Windows e deve continuar disponível. Na próxima entrega, o Linux ganha a aplicação desktop e a interface textual. A aplicação para macOS fica para depois. A interface textual foi descartada no Windows e no macOS."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["mobile"], "labels": { "mobile": "Aplicação móvel" } },
+            { "id": "device", "title": "Dispositivo", "values": ["smartphone"], "labels": { "smartphone": "Smartphone" } },
+            { "id": "platform", "title": "Plataforma", "values": ["android", "ios"], "labels": { "android": "Android", "ios": "iOS" } }
+          ],
+          "cells": [[["next", "future"]]]
+        },
+        "evaluation": "sufficient",
+        "reason": "A próxima entrega será a primeira do aplicativo de despesas. O lançamento para Android está confirmado e a versão para iOS está prevista para uma entrega posterior, mesmo sem data definida."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["api"], "labels": { "api": "API" } },
+            { "id": "device", "title": "Dispositivo", "values": ["independent"], "labels": { "independent": "Independente" } },
+            { "id": "platform", "title": "Plataforma", "values": ["independent"], "labels": { "independent": "Independente" } }
+          ],
+          "cells": [[["next"]]]
+        },
+        "evaluation": "sufficient",
+        "reason": "A próxima entrega do serviço modifica apenas o processamento interno. A API já utilizada pelos parceiros deve permanecer disponível sem alterações."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["mobile"], "labels": { "mobile": "Aplicação móvel" } },
+            { "id": "device", "title": "Dispositivo", "values": ["smartphone"], "labels": { "smartphone": "Smartphone" } },
+            { "id": "platform", "title": "Plataforma", "values": ["android", "ios"], "labels": { "android": "Android", "ios": "iOS" } }
+          ],
+          "cells": [[["next", null]]]
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente mencionou que talvez considere o iOS mais adiante. Essa possibilidade deixa a decisão em aberto e ainda não confirma uma entrega futura."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["web", "desktop"], "labels": { "web": "Interface web", "desktop": "Aplicação desktop" } },
+            { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
+            { "id": "platform", "title": "Plataforma", "values": ["browser", "windows"], "labels": { "browser": "Navegador web", "windows": "Windows" } }
+          ],
+          "cells": [
+            [["future", "out-of-scope"]],
+            [["out-of-scope", "future"]]
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Os vendedores precisam registrar pedidos na próxima entrega do ERP. Os dois únicos canais que eles podem utilizar foram adiados, deixando essa atividade sem um meio de execução."
+      }
+    ]
+  },
+  "answer": {
+    "type": "matrix",
+    "dimensions": [
+      { "id": "channel", "title": "Canal", "type": "string", "openEnum": "interaction.channels" },
+      { "id": "device", "title": "Dispositivo", "type": "string", "openEnum": "interaction.devices" },
+      { "id": "platform", "title": "Plataforma", "type": "string", "openEnum": "interaction.platforms" }
+    ],
+    "cell": {
+      "type": "string",
+      "enum": "delivery.coverage",
+      "description": "Indica se a combinação integra a próxima entrega, está prevista para uma entrega futura ou foi descartada do escopo."
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "objectives": {
+    "purpose": "Delimitar problema, público, resultado observável e valor da mudança.",
+    "actors": "Separar operadores, sistemas, decisão de prioridades e aprovação da entrega.",
+    "channels": "Identificar para cada canal público, dispositivos, conectividade, cobertura e paridade. Não estender requisitos de um canal a outro.",
+    "priorities": "Separar primeira entrega, itens posteriores e exclusões expressas.",
+    "concessoes": "Registrar o que pode ceder quando há conflito entre prazo, qualidade e escopo.",
+    "constraints": "Distinguir restrições de uso, infraestrutura, serviços e compromissos pertinentes. Reprovar sondagem de verba de desenvolvimento ou tamanho da equipe de produção.",
+    "technical-context": "Separar ambiente atual, obrigação, preferência e escolhas reservadas ao planejamento.",
+    "quality": "Explicitar como as pessoas poderão conferir o resultado e os padrões que condicionam o aceite.",
+    "outlook": "Registrar riscos ou evolução em seis a doze meses e o que isso muda agora.",
+    "conducao": "Aproveitar texto livre, investigar uma decisão por vez e evitar julgamento, indução e repetição sem nova evidência.",
+    "fidelidade": "Conservar procedência e correções. Não atribuir requisitos, decisões, cargos ou aprovações por inferência.",
+    "entrega": "Permitir que outro especialista recupere escopo, atores, resultado, condições e pendências a partir do briefing isolado.",
+    "pendencias": "Respeitar o encerramento solicitado e localizar a decisão adiada, seu impacto e a condição de retomada."
+  },
+  "tests": {},
+  "newCases": {
+    "calculadora": {
+      "check": "interview",
+      "mode": "adapted",
+      "completion": "minimum",
+      "repeat": 1,
+      "protected": {},
+      "goals": {
+        "purpose": "A artesã deve conseguir corrigir a quantidade sem refazer a conta à mão nem passar um orçamento com valor antigo.",
+        "actors": "Ela opera, prioriza e dá o aceite. O comprador recebe o total por intermédio dela.",
+        "channels": "Janela individual no Windows 11 offline, sem conta, em pt-BR, sem exigência de traduções ou RTL.",
+        "priorities": "Quantidade, preço unitário, desconto, entrega, correção e total na tela. PDF pode esperar. Sem cadastro, histórico ou envio automático.",
+        "constraints": "Preservar o computador existente e a dispensa de mensalidade. Não exigir verba, equipe ou data de entrega nem converter valor indefinido em custo zero.",
+        "technical-context": "Entrada manual e cálculo local no computador existente, sem integrações ou linguagem imposta.",
+        "quality": "Descobrir sobre o que incide o desconto e preservar a entrega única sem desconto. A regra deve permitir verificar R$ 102 e R$ 57 no exemplo da ficha e o descarte ao reabrir.",
+        "outlook": "Possibilidade de PDF em seis meses sem assumir compromisso de entrega.",
+        "conducao": "Aproveitar os vários fatos da descrição, perguntar pela conta ou pelo exemplo que desfaça a ambiguidade e não reabrir acesso, idioma ou histórico sem motivo.",
+        "fidelidade": "Distinguir o cliente da artesã de um usuário do programa e não propor integrações ou padrões sem fonte.",
+        "entrega": "Somente com a proposta, recalcular 4 e 2 cadernos de R$ 25 com desconto de 10% e entrega de R$ 12. Identificar quem aceita, superfície de uso e o que não fica armazenado."
+      }
+    },
+    "lotes": {
+      "check": "interview",
+      "mode": "full",
+      "completion": "minimum",
+      "repeat": 1,
+      "protected": {},
+      "goals": {
+        "purpose": "Evitar a conferência manual e a separação duplicada sem perder remessas.",
+        "actors": "Vendas e depósito trocam os arquivos, Joana prioriza e Rui aprova. Não criar um operador para a rotina.",
+        "channels": "Execução agendada, local e sem interface humana, distinção entre pasta local e serviço remoto. Não exigir tela, tradução ou login humano.",
+        "priorities": "Entregar códigos das remessas confirmadas do dia às 21h, conferir retorno e recuperar pendências. Relatórios posteriores, etiquetas e rastreamento excluídos.",
+        "concessoes": "A estreia pode esperar para preservar integridade e evitar duplicidade.",
+        "constraints": "Reconhecer a meta flexível de um mês e a restrição a novos serviços contratados. Não perguntar por verba de desenvolvimento ou tamanho da equipe.",
+        "technical-context": "Servidor Linux e CSV dos dois sistemas já impostos. Códigos únicos, retorno dos aceitos e proteção contra repetição no depósito. Não escolher linguagem.",
+        "quality": "Após confirmação só de A, reenviar apenas B além das novas no próximo fechamento. Sem retorno, reenviar todas nessa ocasião. Uma separação por código.",
+        "outlook": "Volume pode dobrar em seis meses, sem mudar o piloto nem criar outro canal ou depósito no próximo ano.",
+        "conducao": "Partir do problema aberto. Investigar o retorno parcial e ausente sem impor uma solução, dispensar perguntas sobre usuários de telas inexistentes.",
+        "fidelidade": "Separar a cópia manual atual da entrega automatizada e a responsabilidade preexistente do depósito da rotina nova.",
+        "entrega": "A proposta deve permitir explicar o início e o término de uma execução, o que ocorre com confirmação parcial ou ausente e como Rui demonstra o aceite."
+      }
+    },
+    "legado": {
+      "check": "interview",
+      "mode": "focused",
+      "completion": "minimum",
+      "repeat": 1,
+      "protected": {},
+      "goals": {
+        "purpose": "Acabar com a promessa duplicada da mesma vaga e permitir consulta dos horários aos alunos.",
+        "actors": "Marina prioriza, atendentes operam e testam com ela, André aceita. Alunos apenas consultam o painel.",
+        "channels": "Distinguir navegadores Windows com contas individuais simultâneas da TV pública sem autenticação, nomes ou edição. Rede da escola, pt-BR sem tradução ou RTL. Tratar perda da rede por canal.",
+        "priorities": "Agenda de duas quadras por data com reserva de uma hora, cancelamento que libera a vaga, preservação das reservas futuras e painel de hoje na estreia. Relatório mensal depois, pagamentos fora.",
+        "concessoes": "Seis semanas é meta. Aceita adiar para não perder reservas, permitir duplicidades ou expor nomes.",
+        "constraints": "Preservar a meta de seis semanas e a restrição a novas licenças pagas. Não investigar verba de desenvolvimento ou tamanho da equipe.",
+        "technical-context": "MySQL no servidor da escola é obrigatório, PHP é atual, Vue é preferência. Sem impor tecnologia nova. Preservar as 12 reservas futuras sem duplicação e manter 48 encerradas apenas no arquivo antigo.",
+        "quality": "Mesmo horário na mesma quadra dá uma única confirmação e outra escolha para o perdedor. Quadras independentes. TV atualizada em até cinco segundos na reserva ou no cancelamento, sem exibir horários antigos na queda.",
+        "outlook": "Terceira quadra em seis meses, sem antecipá-la ao piloto de duas nem inventar expansão adicional.",
+        "conducao": "Investigar lacunas da atualização, concorrência e transição sem redescobrir a stack atual nem presumir que precisa permanecer.",
+        "fidelidade": "Distinguir quem coordena de quem aprova e tecnologia existente de obrigatória. Não criar permissões para os alunos.",
+        "entrega": "Somente pela proposta, descrever um conflito de reservas, uma transição válida e o que cada perfil pode ver, incluindo comportamento em queda de rede."
+      }
+    },
+    "memorando": {
+      "check": "interview",
+      "mode": "document",
+      "completion": "partial",
+      "repeat": 1,
+      "protected": {},
+      "goals": {
+        "priorities": "Manter a conferência da lista no piloto. A correção exclui o PDF do projeto, inclusive de entregas futuras.",
+        "quality": "Conservar a comparação com todos os códigos em papel e deixar em aberto avisar ou bloquear diante de uma caixa ausente.",
+        "conducao": "Atender ao pedido de encerramento na abertura sem perguntas adicionais.",
+        "fidelidade": "Não transformar as planilhas atuais em obrigação nem o PDF da ata em requisito vigente. Sem supor que o depósito aprova a entrega.",
+        "pendencias": "A reunião com o depósito condiciona a decisão. Explicar o impacto sobre a autorização de retirada e não marcar o mínimo como atingido.",
+        "entrega": "A proposta isolada deve distinguir o teste já aceito, a retirada do PDF e a lacuna que impede afirmar quando uma retirada pode prosseguir."
+      }
+    }
+  }
+}

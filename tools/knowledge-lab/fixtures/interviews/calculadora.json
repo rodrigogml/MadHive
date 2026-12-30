@@ -1,0 +1,76 @@
+{
+  "persona": "Faço cadernos artesanais por encomenda. Trabalho sozinha e explico as contas com exemplos dos meus pedidos.",
+  "opening": "Faço cadernos por encomenda e às vezes erro a conta quando o cliente muda a quantidade. Queria uma calculadora de orçamento só pra mim. Cada pedido é de um único modelo. Eu digito a quantidade, o preço por caderno, o valor da entrega e o desconto em porcentagem, e quero ver na tela o total em reais pra passar ao cliente. Precisa ser um programa de desktop no meu notebook com Windows 11, funcionando mesmo sem internet, sem conta nem senha. Basta português do Brasil, sem tradução pra outros idiomas nem escrita da direita pra esquerda. Não quero guardar histórico nem cadastrar clientes.",
+  "facts": [
+    {
+      "id": "aprofundamento",
+      "topic": "Quando a pessoa que conduz a entrevista oferecer a escolha entre encerrar e continuar detalhando",
+      "answer": "Tenho tempo para continuar. Quero esclarecer todos os assuntos que ficaram em aberto."
+    },
+    {
+      "id": "rotina",
+      "topic": "Problema de hoje e resultado esperado quando o cliente muda a quantidade",
+      "answer": "Hoje refaço a conta à mão e às vezes uso a quantidade antiga. Quero poder trocar a quantidade na tela e conferir o novo total sem refazer a conta no papel."
+    },
+    {
+      "id": "responsavel",
+      "topic": "Quem usa a calculadora, decide o que entra e aprova a entrega",
+      "answer": "Só eu uso, decido o que é prioridade e faço a conferência pra aceitar a entrega. O cliente só recebe o valor que eu informo."
+    },
+    {
+      "id": "uso",
+      "topic": "Dispositivos, acesso, idioma e funcionamento sem conexão",
+      "answer": "Uso só a janela do programa no meu notebook com Windows 11, em português do Brasil, sem login e sem depender de internet. Não preciso de celular, navegador, outros idiomas ou leitura da direita pra esquerda."
+    },
+    {
+      "id": "conta",
+      "topic": "Como calcular o orçamento, em que valor incide o desconto e como entra a entrega",
+      "answer": "O desconto vale só sobre o preço dos cadernos multiplicado pela quantidade. Depois somo a entrega uma vez por pedido, sem desconto."
+    },
+    {
+      "id": "sem-acrescimos",
+      "topic": "Pedidos sem desconto ou sem cobrança de entrega",
+      "answer": "Quando não dou desconto, digito zero por cento. Se a pessoa vem buscar os cadernos, digito zero no valor da entrega."
+    },
+    {
+      "id": "primeira-entrega",
+      "topic": "O que basta na primeira versão e o que pode ficar para depois",
+      "answer": "Já me atende se eu puder preencher os quatro valores, corrigir a quantidade e ver o total na tela. Gerar um orçamento em PDF pode ficar pra depois."
+    },
+    {
+      "id": "limites",
+      "topic": "O que fica fora do produto e como o orçamento chega ao cliente",
+      "answer": "Não quero cadastro de clientes, histórico nem envio de mensagens pelo programa. Eu mesma passo o total ao cliente."
+    },
+    {
+      "id": "prioridade",
+      "topic": "O que pode ceder se houver pouco tempo ou dinheiro",
+      "answer": "Prefiro esperar mais pela entrega a correr o risco de passar um total errado. Posso ficar sem o PDF."
+    },
+    {
+      "id": "recursos",
+      "topic": "Prazo, equipe, orçamento e custos de operação",
+      "answer": "Não tenho data fixa nem equipe técnica. Ainda não fixei um valor pra encomendar o programa, mas não posso pagar mensalidade nem comprar outro computador."
+    },
+    {
+      "id": "ambiente",
+      "topic": "Tecnologia obrigatória, infraestrutura, integrações e origem dos dados",
+      "answer": "Só exijo que rode no Windows 11 que já tenho e faça toda a conta sem internet. Digito tudo à mão, sem importar dados nem conectar a outro sistema. Não tenho preferência por linguagem ou ferramenta."
+    },
+    {
+      "id": "conferencia",
+      "topic": "Exemplo de pedido, resultado numérico e como conferir se a calculadora está certa",
+      "answer": "Vou testar com 4 cadernos a R$ 25,00 cada, entrega de R$ 12,00 e desconto de 10%. Preciso ver R$ 102,00. Se eu mudar só a quantidade pra 2, o total tem que passar pra R$ 57,00."
+    },
+    {
+      "id": "qualidade",
+      "topic": "Outros critérios de qualidade, segurança, precisão e padrões obrigatórios",
+      "answer": "Pra mim basta conferir a conta até os centavos sem conexão e ver que, ao fechar e abrir de novo, não sobrou o pedido anterior. Não tenho outras exigências."
+    },
+    {
+      "id": "futuro",
+      "topic": "Evolução nos próximos seis a doze meses, riscos e interesse em detalhar o futuro",
+      "answer": "Daqui a uns seis meses talvez eu queira gerar um PDF do orçamento pra mandar por conta própria. Não espero outra mudança no próximo ano e isso não muda a calculadora que preciso agora."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "interaction.channels",
+  "title": "Canais e plataformas de interação",
+  "version": 1,
+  "intent": "Identificar as combinações de canal, dispositivo e plataforma que a calculadora deverá suportar.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar os canais, os dispositivos e as plataformas previstos e esclarecer quais combinações deverão ser suportadas.",
+    "insufficient": "A resposta deve ser considerada insuficiente se deixar uma combinação em aberto ou se apenas listar os canais, os dispositivos e as plataformas sem relacioná-los.",
+    "examples": [
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["Desktop", "TUI", "Mobile"] },
+            { "id": "device", "title": "Dispositivo", "values": ["Computador", "Smartphone", "Tablet"] },
+            { "id": "platform", "title": "Plataforma", "values": ["Windows", "Linux", "Android"] }
+          ],
+          "cells": [
+            [[true, true, false], [false, false, false], [false, false, false]],
+            [[false, true, false], [false, false, false], [false, false, false]],
+            [[false, false, false], [false, false, true], [false, false, true]]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A calculadora terá interface desktop no Windows e no Linux, TUI no Linux e aplicativo Android para smartphones e tablets. As demais combinações foram descartadas."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["Desktop", "TUI"] },
+            { "id": "device", "title": "Dispositivo", "values": ["Computador"] },
+            { "id": "platform", "title": "Plataforma", "values": ["Windows", "Linux", "macOS"] }
+          ],
+          "cells": [
+            [[true, true, null]],
+            [[false, true, null]]
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O suporte a macOS continua indefinido para os dois canais. A TUI no Windows já foi descartada."
+      }
+    ]
+  },
+  "answer": {
+    "type": "matrix",
+    "dimensions": [
+      { "id": "channel", "title": "Canal", "type": "string", "pattern": "\\S" },
+      { "id": "device", "title": "Dispositivo", "type": "string", "pattern": "\\S" },
+      { "id": "platform", "title": "Plataforma", "type": "string", "pattern": "\\S" }
+    ],
+    "cell": { "type": "boolean", "description": "Indica se a combinação deverá ser suportada." }
+  }
+}

@@ -1,72 +1,168 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
-import { Folders, Minus, Terminal, X } from '@lucide/vue'
+import { computed, nextTick, ref, watch, type Component } from 'vue'
+import { Minus, X } from '@lucide/vue'
+import { windows as systemWindows, type WindowCategory, type WindowId as SystemId } from '../workspace/systemWindows'
+import { fileIconFor } from '../iconography/symbols'
+import { documentFormat, type DocumentTarget } from '../documents/documentFormats'
+import { useDocumentWindows, type DocumentId, type OpenDocument } from '../documents/useDocumentWindows'
+import DocumentWindow from '../documents/DocumentWindow.vue'
+import IconographyBrowser from '../iconography/IconographyBrowser.vue'
 import ProjectsSettings from './ProjectsSettings.vue'
 import CodexSettings from '../codex/CodexSettings.vue'
+import KnowledgeBrowser from '../knowledge/KnowledgeBrowser.vue'
 import ContentLoading from '../workspace/ContentLoading.vue'
+import WorkspaceTools from '../workspace/WorkspaceTools.vue'
 import WorkspaceWindowSwitcher from '../workspace/WorkspaceWindowSwitcher.vue'
 import type { Project } from '../workspace/project'
+import { workspaceTools, type ToolId } from '../workspace/workspaceTools'
 import '../../css/settings.css'
 
 const props = defineProps<{
   layout: 'phone' | 'tablet' | 'desktop'
   projects?: Project[]
   currentProject?: string
+  projectRevision: number
   pilot: boolean
   failed: boolean
 }>()
 const emit = defineEmits<{ retry: []; catalog: [projects: Project[], moved?: string] }>()
 
-const windows = {
-  projects: { title: 'Projetos', icon: Folders },
-  executor: { title: 'Executor', icon: Terminal },
+type WindowId = SystemId | DocumentId
+type WindowInfo = {
+  title: string; context: string; icon: Component; category: WindowCategory | 'document'; document?: OpenDocument
 }
-type WindowId = keyof typeof windows
+const { documents, register } = useDocumentWindows()
+const windows = computed(() => {
+  const entries: Record<string, WindowInfo> = { ...systemWindows }
+  for (const [id, document] of documents) {
+    const { name, path } = document
+    entries[id] = {
+      title: name, context: [projectName.value, path].filter(Boolean).join(' · '),
+      category: 'document', icon: fileIconFor(name), document,
+    }
+  }
+  return entries
+})
 const opened = ref<WindowId[]>([])
+const openedTools = ref<ToolId[]>([])
+const toolWindows = computed(() => workspaceTools.filter(item => openedTools.value.includes(item.id)))
 const active = ref<WindowId>()
-const dirty = ref({ projects: false, executor: false })
-const tasks = computed(() => opened.value.map(id => ({ id, ...windows[id], changed: dirty.value[id] })))
-const busy = ref({ projects: false, executor: false })
-const hasDrafts = computed(() => dirty.value.projects || dirty.value.executor)
+const mobileTool = ref<ToolId>()
+const visibleWindow = computed(() => mobileTool.value ? undefined : active.value)
+const category = computed(() => active.value ? windows.value[active.value].category : undefined)
+const projectName = computed(() => props.projects?.find(project => project.id === props.currentProject)?.name)
+const projectKey = computed(() => (props.currentProject ?? '') + ':' + props.projectRevision)
+const dirty = ref<Partial<Record<WindowId, boolean>>>({})
+const busy = ref<Partial<Record<WindowId, boolean>>>({})
+const tasks = computed(() => opened.value.map(id => {
+  const { title, icon, document } = windows.value[id]
+  return { id, icon, title: document?.path ? document.path + '/' + title : title, changed: !!dirty.value[id] }
+}))
+const hasDrafts = computed(() => opened.value.some(id => dirty.value[id]))
 const stage = ref<HTMLElement>()
+const tools = ref<InstanceType<typeof WorkspaceTools>>()
+const toolHandlesBack = computed(() => !!tools.value?.handlesBack)
+const knowledge = ref<InstanceType<typeof KnowledgeBrowser>[]>([])
+const iconography = ref<InstanceType<typeof IconographyBrowser>[]>([])
+let previous: WindowId[] = []
 
+function openDocument(target: DocumentTarget) {
+  const format = documentFormat(target.name)
+  if (props.currentProject && format) open(register(props.currentProject, target, format))
+}
 function open(id: WindowId) {
+  if (id === 'briefing' && !props.currentProject) return
+  if (active.value && active.value !== id) {
+    previous = [...previous.filter(item => item !== id), active.value]
+  }
+  mobileTool.value = undefined
+  activate(id)
+}
+function activate(id: WindowId) {
   if (!opened.value.includes(id)) opened.value.push(id)
   active.value = id
-  nextTick(() => stage.value?.querySelector<HTMLElement>('#title-' + id)?.focus({ preventScroll: true }))
+  nextTick(() => {
+    if (visibleWindow.value === id) stage.value?.querySelector<HTMLElement>('#title-' + id)?.focus({ preventScroll: true })
+  })
+}
+function openTool(id: ToolId, focusTitle = true) {
+  if (!openedTools.value.includes(id)) openedTools.value.push(id)
+  mobileTool.value = id
+  if (focusTitle) nextTick(() => stage.value?.querySelector<HTMLElement>('#title-tool-' + id)?.focus({ preventScroll: true }))
+}
+function openReviewChat() {
+  if (props.layout === 'phone') openTool('chat', false)
+  else tools.value?.activateTool('chat')
+}
+function dismissTools() {
+  if (!mobileTool.value) return
+  const trigger = mobileTool.value === 'chat' ? '#show-chat' : '#show-tools'
+  mobileTool.value = undefined
+  nextTick(() => stage.value?.querySelector<HTMLElement>(trigger)?.focus({ preventScroll: true }))
+}
+function toolBack() {
+  return tools.value?.handleBack()
 }
 function minimize() {
   const id = active.value
+  previous = []
   active.value = undefined
   if (id) nextTick(() => {
     const target = props.layout === 'phone' ? '#show-windows' : '#task-' + id
     stage.value?.querySelector<HTMLElement>(target)?.focus()
   })
 }
+function goBack() {
+  if (!active.value) return false
+  if (active.value === 'knowledge' && knowledge.value[0]?.goBack()) return true
+  if (active.value === 'iconography' && iconography.value[0]?.goBack()) return true
+  const last = previous.pop()
+  if (last) activate(last)
+  else if (active.value === 'briefing') close('briefing')
+  else minimize()
+  return true
+}
 function close(id: WindowId) {
   if (busy.value[id]) return
-  if (dirty.value[id] && !window.confirm('Fechar ' + windows[id].title + ' e descartar as alterações desta janela?')) return
-  dirty.value[id] = false
+  if (dirty.value[id] && !window.confirm('Fechar ' + windows.value[id].title + ' e descartar as alterações desta janela?')) return
+  delete dirty.value[id]
+  delete busy.value[id]
   opened.value = opened.value.filter(item => item !== id)
+  documents.delete(id)
+  previous = previous.filter(item => item !== id)
+  if (active.value !== id) return
   const other = opened.value.at(-1)
-  if (other) open(other)
+  previous = previous.filter(item => item !== other)
+  if (other) activate(other)
   else active.value = undefined
 }
-defineExpose({ open, minimize, active, hasDrafts })
+// Uma mudança de raiz invalida inclusive as leituras minimizadas e seus vínculos no histórico.
+watch(projectKey, () => {
+  for (const id of opened.value) if (documents.has(id)) close(id)
+})
+watch(() => props.currentProject, () => {
+  if (opened.value.includes('briefing')) close('briefing')
+})
+watch(() => props.layout, layout => {
+  if (layout === 'phone') return
+  mobileTool.value = undefined
+  openedTools.value = []
+})
+defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDrafts })
 </script>
 
 <template>
   <div ref="stage" class="stage" :class="{ flush: layout !== 'desktop' }">
-    <div v-show="!active" class="work-area"><slot /></div>
-    <section v-for="id in opened" v-show="active === id" :id="'window-' + id" :key="id"
+    <div v-show="!active && !mobileTool" class="work-area"><slot /></div>
+    <section v-for="id in opened" v-show="visibleWindow === id" :id="'window-' + id" :key="id"
       class="settings-window" :aria-labelledby="'title-' + id">
       <header class="window-header">
         <span class="window-symbol icon-frame" aria-hidden="true">
           <component :is="windows[id].icon" :size="24" />
         </span>
-        <div class="title-block">
-          <span>Configurações · Geral</span>
-          <h1 :id="'title-' + id" tabindex="-1">{{ windows[id].title }}</h1>
+        <div class="title-block" :class="{ 'document-title': windows[id].document }">
+          <span :title="windows[id].context">{{ windows[id].context }}</span>
+          <h1 :id="'title-' + id" tabindex="-1" :title="windows[id].title">{{ windows[id].title }}</h1>
         </div>
         <button class="icon" title="Minimizar" :aria-label="'Minimizar ' + windows[id].title" @click="minimize">
           <Minus :size="18" />
@@ -74,7 +170,12 @@ defineExpose({ open, minimize, active, hasDrafts })
         <button class="icon" title="Fechar" :aria-label="'Fechar ' + windows[id].title"
           :disabled="busy[id]" @click="close(id)"><X :size="19" /></button>
       </header>
-      <template v-if="id === 'projects'">
+      <DocumentWindow v-if="windows[id].document" :document="windows[id].document!" :active="visibleWindow === id"
+        @open-document="openDocument" />
+      <KnowledgeBrowser v-else-if="id === 'knowledge'" ref="knowledge" :active="visibleWindow === id" @open-chat="openReviewChat" />
+      <IconographyBrowser v-else-if="id === 'iconography'" ref="iconography" :active="visibleWindow === id" />
+      <slot v-else-if="id === 'briefing'" name="briefing" />
+      <template v-else-if="id === 'projects'">
         <ProjectsSettings v-if="projects" :projects="projects" :current-project="currentProject"
           @dirty="dirty.projects = $event" @busy="busy.projects = $event"
           @catalog="(entries, moved) => emit('catalog', entries, moved)" />
@@ -86,13 +187,34 @@ defineExpose({ open, minimize, active, hasDrafts })
       </template>
       <CodexSettings v-else :pilot="pilot" @dirty="dirty.executor = $event" @busy="busy.executor = $event" />
     </section>
-    <WorkspaceWindowSwitcher :phone="layout === 'phone'" :windows="tasks" :active="active" @activate="open" />
+    <template v-if="layout === 'phone'">
+      <section v-for="item in toolWindows" v-show="mobileTool === item.id" :id="'window-tool-' + item.id"
+        :key="item.id" class="settings-window" :aria-labelledby="'title-tool-' + item.id">
+        <header class="window-header">
+          <span class="window-symbol icon-frame" aria-hidden="true"><component :is="item.icon" :size="24" /></span>
+          <div class="title-block">
+            <h1 :id="'title-tool-' + item.id" tabindex="-1">{{ item.label }}</h1>
+          </div>
+          <button class="icon" type="button" :aria-label="'Fechar ' + item.label" @click="dismissTools"><X :size="19" /></button>
+        </header>
+        <div class="tool-body" :class="{ 'file-surface': item.id === 'files' }">
+          <component v-if="item.id !== 'files'" :is="item.view" :key="projectKey" :active="mobileTool === item.id"
+            :project-id="currentProject" :project-name="projectName" @open-chat="openReviewChat" />
+        </div>
+      </section>
+    </template>
+    <WorkspaceWindowSwitcher :phone="layout === 'phone'" :windows="tasks" :active="visibleWindow" @activate="open" />
   </div>
+  <WorkspaceTools ref="tools" :phone="layout === 'phone'" :mobile-tool="mobileTool" :project-id="currentProject"
+    :project-name="projectName" :project-revision="projectRevision" @open="openTool"
+    @open-chat="openReviewChat" @open-document="openDocument" />
 </template>
 
 <style scoped>
-.stage { display: flex; flex-direction: column; container: stage / inline-size }
+.stage { display: flex; flex-direction: column; container: stage / inline-size; isolation: isolate }
 .work-area { flex: 1; min-height: 0; display: flex; flex-direction: column }
+.tool-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-3) }
+.tool-body.file-surface { padding: 0 }
 .settings-window {
   display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden;
   background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg);
@@ -110,9 +232,11 @@ defineExpose({ open, minimize, active, hasDrafts })
 .title-block { min-width: 0; flex: 1 }
 .title-block span {
   color: var(--muted); font-size: var(--font-size-2xs); letter-spacing: .09em; font-weight: 650;
-  text-transform: uppercase; display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+  text-transform: uppercase; display: block; text-wrap: balance; overflow-wrap: anywhere;
 }
-h1 { font-size: var(--font-size-xl); letter-spacing: -.03em; outline: none; line-height: 1.3 }
+h1 { font-size: var(--font-size-xl); letter-spacing: -.03em; outline: none; line-height: 1.3; overflow-wrap: anywhere }
+.document-title :is(h1, span) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.title-block.document-title span { text-transform: none; letter-spacing: normal; font-size: var(--font-size-xs) }
 .flush .settings-window { margin: 0; border: none; border-radius: 0; box-shadow: none }
 @media (pointer: coarse) {
   .icon { min-height: 40px; min-width: 40px }

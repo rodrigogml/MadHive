@@ -1,13 +1,14 @@
 {
   "contractVersion": "0.2",
   "kind": "repertoire",
-  "specialist": "mh-sdd-discovery-briefing",
+  "specialist": "mh-flora-sdd-discovery-briefing",
   "work": "discovery-briefing",
   "version": "0.2",
   "artifactType": "discovery.briefing",
   "schemaVersion": "0.1",
   "defaults": {
     "coverage": "required",
+    "requirement": "required",
     "priority": "normal",
     "sources": [
       "owner",
@@ -20,13 +21,16 @@
       "moduleVersion": "0.2",
       "targets": {
         "product.purpose": {
+          "dimension": "product.purpose",
           "path": "/topics/purpose",
           "priority": "high"
         },
         "product.actors": {
+          "dimension": "product.actors",
           "path": "/topics/actors"
         },
         "product.priorities": {
+          "dimension": "product.priorities",
           "path": "/topics/priorities",
           "priority": "high",
           "sources": [
@@ -34,6 +38,8 @@
           ]
         },
         "product.outlook": {
+          "dimension": "product.outlook",
+          "requirement": "preferred",
           "path": "/topics/outlook",
           "priority": "low"
         }
@@ -44,10 +50,12 @@
       "moduleVersion": "0.2",
       "targets": {
         "operation.channels": {
+          "dimension": "operation.channels",
           "path": "/topics/channels",
           "priority": "high"
         },
         "operation.constraints": {
+          "dimension": "operation.constraints",
           "path": "/topics/constraints"
         }
       }
@@ -61,12 +69,15 @@
         "label": "Existe acesso direto de pessoas."
       },
       "clarify": "Alguma pessoa terá acesso direto por este canal?",
+      "evidenceHint": "Exige uso direto por pessoas. Um navegador ou a ausência de senha não basta para inferir quem usa. Separe acesso de várias pessoas, mesmo em turnos, da autenticação individual.",
       "targets": {
         "access.multiple-users": {
+          "dimension": "product.actors",
           "path": "/contexts/{context}/humanAccess/decisions/multipleUsers",
           "priority": "high"
         },
         "access.authentication": {
+          "dimension": "product.actors",
           "path": "/contexts/{context}/humanAccess/decisions/authenticationRequired",
           "reviewIf": "O ambiente muda de exposição, por exemplo, de acesso local restrito para acesso externo."
         }
@@ -81,14 +92,29 @@
         "label": "Há texto destinado a pessoas."
       },
       "clarify": "Este canal apresenta ou envia textos para pessoas?",
+      "evidenceHint": "Rótulos, instruções ou avisos escritos indicam texto. Apenas símbolos ou números, com texto expressamente excluído, dispensam o ramo. Se a forma for desconhecida, omita o fato. Em language.locales registre a lista de etiquetas como pt-BR ou es, sem inventar região. Separe idiomas oferecidos agora, suporte a traduções e leitura da direita para a esquerda. O idioma da conversa ou dos dados não determina essas escolhas.",
+      "conflicts": [
+        {
+          "list": "language.locales",
+          "minItems": 2,
+          "card": "language.multilingual",
+          "equals": false,
+          "message": "A entrega prevê vários idiomas, mas o suporte multilíngue foi dispensado. Esclareça o que vale neste canal."
+        }
+      ],
       "targets": {
         "language.locales": {
+          "dimension": "operation.channels",
           "path": "/contexts/{context}/humanText/decisions/languages"
         },
         "language.multilingual": {
+          "dimension": "operation.channels",
+          "priority": "low",
           "path": "/contexts/{context}/humanText/decisions/multilingual"
         },
         "language.rtl": {
+          "dimension": "operation.channels",
+          "priority": "low",
           "path": "/contexts/{context}/humanText/decisions/rtl"
         }
       }
@@ -102,8 +128,10 @@
         "label": "Há comunicação entre sistemas."
       },
       "clarify": "Há comunicação com outro sistema neste contexto?",
+      "evidenceHint": "A identidade do serviço independe do acesso de pessoas. Mencionar o receptor não cria uma segunda integração.",
       "targets": {
         "machine.authentication": {
+          "dimension": "engineering.context",
           "path": "/contexts/{context}/machineAccess/decisions/authenticationRequired"
         }
       }
@@ -113,13 +141,29 @@
       "moduleVersion": "0.2",
       "targets": {
         "engineering.context": {
+          "dimension": "engineering.context",
           "path": "/topics/technicalContext"
         },
         "engineering.quality": {
+          "dimension": "engineering.quality",
           "path": "/topics/quality"
         },
         "engineering.reuse": {
+          "dimension": "engineering.context",
+          "requirement": "observe",
           "path": "/topics/reuse"
+        }
+      }
+    },
+    {
+      "module": "vision.project-purpose",
+      "moduleVersion": "0.1",
+      "targets": {
+        "vision.project-purpose": {
+          "dimension": "product.purpose",
+          "requirement": "required",
+          "coverage": "required",
+          "path": "/topics/projectPurpose"
         }
       }
     }

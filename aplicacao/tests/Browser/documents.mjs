@@ -1,0 +1,331 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+
+const button = (root, name) => root.getByRole('button', { name, exact: true })
+const click = (root, name) => button(root, name).click()
+const article = page => page.locator('.markdown-viewer:visible')
+const source = page => page.getByRole('region', { name: 'Texto original' })
+const tasks = page => page.locator('.window-tasks button')
+const guide = `# Guia do projeto
+
+Esta pasta reúne os documentos do projeto. Consulte o [manual em PDF](manual.pdf) ou leia as [notas da equipe](notas.txt).
+
+> [!TIP]
+> Use o botão **Raw** para consultar o Markdown original.
+
+## Documentos
+
+| Documento | Conteúdo |
+| --- | --- |
+| [Guia de navegação](docs/Guia.md#navegação) | Atalhos e gestos |
+| [Notas da equipe](notas.txt) | Decisões do projeto |
+| [Manual](manual.pdf) | Material de referência |
+
+## Próximos passos
+
+- [x] Conferir os documentos
+- [ ] Ler as [orientações](#orientações)
+
+![Menu do projeto](menu.png)
+
+## Orientações
+
+Consulte o responsável pelo projeto em caso de dúvida.
+`
+
+// A marcação é produzida pelo conversor do servidor, inclusive links e imagens inertes.
+function markdown(path, text) {
+  const html = execFileSync('php', ['-r', String.raw`
+    require 'vendor/autoload.php';
+    echo (new App\Project\Service\ProjectMarkdownRenderer($argv[1]))->convert(stream_get_contents(STDIN));
+  `, path], { input: text, encoding: 'utf8' })
+  return { kind: 'markdown', text, html }
+}
+
+async function documents(page) {
+  const reads = []
+  const files = new Map([
+    ['Guia.md', markdown('', guide)],
+    ['docs/Guia.md', markdown('docs', '# Guia de navegação\n\n' + 'Introdução.\n\n'.repeat(50) + '## Navegação\n\n[Início](../Guia.md)')],
+    ['notas.txt', { kind: 'text', text: 'Primeira linha\r\n\tAção <b>sem HTML</b>\n\n' + 'Decisão registrada.\n'.repeat(100) }],
+    ['requirements.txt', { kind: 'text', text: 'pytest' }],
+  ])
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  const entries = ['Guia.md', 'manual.pdf', 'notas.txt', 'menu.png', 'requirements.txt'].map(name => ({ name, type: 'file' }))
+  await page.route('**/api/projects/mh/files?**', route => {
+    const search = new URL(route.request().url()).searchParams.get('q')
+    const matches = search ? ['', 'docs'].map(path => ({ name: 'Guia.md', path, type: 'file' })) : entries
+    return route.fulfill({ json: { entries: matches, nextOffset: null, totals: { directories: 0, files: matches.length } } })
+  })
+  await page.route('**/api/projects/mh/files/preview', route => {
+    const request = route.request()
+    assert.equal(request.method(), 'POST')
+    assert.equal(request.headers()['x-csrf-token'], 'test-token')
+    const { path, name } = request.postDataJSON()
+    const key = path ? path + '/' + name : name
+    reads.push(key)
+    if (key === 'menu.png') return route.fulfill({ path: 'docs/conhecimento/menu.png' })
+    if (key === 'manual.pdf') return route.fulfill({ path: 'tests/Fixtures/documents.pdf', contentType: 'application/pdf' })
+    const json = files.get(key)
+    return json ? route.fulfill({ json }) : route.fulfill({ status: 404, json: { message: 'Arquivo indisponível.' } })
+  })
+  return { files, reads, errors }
+}
+
+async function capture(page, name) {
+  if (!process.env.MH_CAPTURE_DOCUMENTS) return
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: 'docs/documentos/' + name + '.png', animations: 'disabled' })
+}
+
+export function documentTests({ workspace, openFileTool, systemBack, assertFileIcon }) {
+  test('Documentos preservam o ícone do arquivo na lista, no título e na barra de tarefas nos dois temas', async t => {
+    const page = await workspace(t, 1440, 900)
+    const { errors } = await documents(page)
+    const panel = await openFileTool(page)
+    await click(page, 'Fixar painel de ferramentas')
+    for (const [name, id] of [
+      ['Guia.md', 'markdown-document'],
+      ['manual.pdf', 'pdf-document'],
+      ['notas.txt', 'text-document'],
+      ['requirements.txt', 'dependency-manifest'],
+    ]) {
+      await click(panel, 'Abrir arquivo ' + name)
+      const header = page.locator('.window-header').filter({ has: page.getByRole('heading', { name, exact: true }) })
+      if (name === 'requirements.txt') await source(page).getByText('pytest').waitFor()
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate(theme => window.madHiveAppearance.save({ theme }), theme)
+        await assertFileIcon(button(panel, name), id)
+        await assertFileIcon(header.locator('.window-symbol'), id)
+        await assertFileIcon(button(page, 'Ativar ' + name), id)
+      }
+    }
+    assert.deepEqual(errors, [])
+  })
+
+  test('Documentos preservam seleção, leitura, vínculos e janelas homônimas no painel fixado', async t => {
+    const page = await workspace(t, 1440, 900)
+    const { reads, errors } = await documents(page)
+    const panel = await openFileTool(page)
+    await click(page, 'Fixar painel de ferramentas')
+    const row = button(panel, 'Guia.md')
+    await row.click()
+    assert.deepEqual(reads, [])
+    await click(panel, 'Selecionar itens')
+    await row.dblclick()
+    assert.equal(await tasks(page).count(), 0)
+    await click(panel, 'Selecionar itens')
+    await row.dblclick()
+    await article(page).locator('.markdown-alert-tip').waitFor()
+    assert.equal(await panel.isVisible(), true)
+    assert.equal(await button(panel, 'Abrir arquivo menu.png').count(), 0)
+    const image = article(page).getByAltText('Menu do projeto')
+    await image.scrollIntoViewIfNeeded()
+    await page.waitForFunction(() => document.querySelector('.markdown-body img')?.naturalWidth > 0)
+    await article(page).evaluate(el => el.scrollTo(0, 0))
+    await article(page).getByRole('link', { name: 'orientações' }).click()
+    await page.locator('[data-document-heading="orientações"]:focus').waitFor()
+    assert.equal(await tasks(page).count(), 1)
+    await article(page).evaluate(el => el.scrollTo(0, 0))
+    await article(page).getByRole('link', { name: 'Guia de navegação' }).click()
+    await page.locator('[data-document-heading="navegação"]:focus').waitFor()
+    assert.ok(await article(page).evaluate(el => el.scrollTop > 0))
+    assert.equal(await tasks(page).count(), 2)
+    await click(page, 'Minimizar Guia.md')
+    await click(page, 'Ativar Guia.md')
+    await click(page, 'Raw')
+    assert.equal(await source(page).locator('pre').textContent(), guide)
+    await row.press('Enter')
+    assert.equal(await source(page).isVisible(), true)
+    await click(page, 'Visualização')
+    assert.deepEqual(reads, ['Guia.md', 'menu.png', 'docs/Guia.md'])
+    await click(page, 'Ativar docs/Guia.md')
+    assert.ok(await article(page).evaluate(el => el.scrollTop > 0))
+    await click(page, 'Fechar projeto')
+    assert.equal(await tasks(page).count(), 0)
+    assert.equal(await page.locator('.document-window').count(), 0)
+    assert.deepEqual(errors, [])
+  })
+
+  test('Documentos em texto mantêm a leitura até Atualizar e permitem baixar o original', async t => {
+    const page = await workspace(t, 1440, 900)
+    const { reads, files, errors } = await documents(page)
+    const panel = await openFileTool(page)
+    await button(panel, 'notas.txt').click({ button: 'right' })
+    await click(panel, 'Abrir')
+    const text = source(page)
+    await text.waitFor()
+    assert.equal(await panel.isVisible(), false)
+    assert.equal(await text.locator('b').count(), 0)
+    assert.ok((await text.textContent()).includes('\tAção <b>sem HTML</b>'))
+    await click(page, 'Números de linha')
+    await text.locator('.numbers span').first().waitFor()
+    const positions = await text.locator('.numbers span').evaluateAll(rows => rows.slice(0, 5).map(row => row.offsetTop))
+    assert.equal(positions.length, 5)
+    assert.ok(positions.slice(1).every((y, index) => y > positions[index]))
+    await click(page, 'Quebrar linhas')
+    await text.evaluate(el => el.scrollTo(0, 500))
+    files.delete('notas.txt')
+    await click(page, 'Minimizar notas.txt')
+    await click(page, 'Ativar notas.txt')
+    assert.equal(await text.evaluate(el => el.scrollTop), 500)
+    assert.deepEqual(reads, ['notas.txt'])
+    await click(page, 'Atualizar')
+    await page.getByText(/A versão anterior permanece aberta/).waitFor()
+    assert.ok((await text.textContent()).includes('Primeira linha'))
+    files.set('notas.txt', { kind: 'text', text: '' })
+    await click(page, 'Tentar novamente')
+    await page.getByText('Este arquivo está vazio.').waitFor()
+    await page.route('**/api/projects/mh/files/download', route => {
+      assert.deepEqual(route.request().postDataJSON(), { path: '', items: ['notas.txt'] })
+      return route.fulfill({ body: 'última versão' })
+    })
+    const downloaded = page.waitForEvent('download')
+    await click(page, 'Baixar')
+    assert.equal(await readFile(await (await downloaded).path(), 'utf8'), 'última versão')
+    await click(page, 'Fechar notas.txt')
+    assert.equal(await tasks(page).count(), 0)
+    assert.deepEqual(errors, [])
+  })
+
+  test('Documentos recusados permitem baixar, tentar novamente e fechar sem deixar respostas em outra janela', async t => {
+    const page = await workspace(t, 1440, 900)
+    const { files, errors } = await documents(page)
+    const panel = await openFileTool(page)
+    const endpoint = '**/api/projects/mh/files/preview'
+    await page.route(endpoint, route => route.fulfill({ status: 413, json: { message: 'Acima do limite de leitura.' } }), { times: 1 })
+    await click(panel, 'Abrir arquivo notas.txt')
+    const window = page.locator('.document-window:visible')
+    await window.getByText('Acima do limite de leitura.').waitFor()
+    assert.ok(await button(window, 'Baixar').isEnabled())
+    await click(window, 'Tentar novamente')
+    await source(page).waitFor()
+    const started = page.waitForRequest(endpoint)
+    const aborted = page.waitForEvent('requestfailed', request => request.url().endsWith('/files/preview'))
+    let delayed
+    await page.route(endpoint, route => { delayed = route }, { times: 1 })
+    await click(window, 'Atualizar')
+    await started
+    await click(page, 'Fechar notas.txt')
+    await aborted
+    await delayed.fulfill({ json: { kind: 'text', text: 'Leitura encerrada' } })
+    files.set('notas.txt', { kind: 'text', text: 'Versão mais recente' })
+    await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
+    await button(panel, 'notas.txt').press('Enter')
+    await source(page).getByText('Versão mais recente').waitFor()
+    assert.equal(await tasks(page).count(), 1)
+    assert.deepEqual(errors, [])
+  })
+
+  test('Documentos no celular abrem por toque duplo e retomam a pesquisa e a janela anterior', async t => {
+    const page = await workspace(t, 390, 844, true)
+    const { reads, errors } = await documents(page)
+    const panel = await openFileTool(page)
+    await click(panel, 'Buscar arquivos')
+    await panel.getByRole('searchbox').fill('Guia')
+    await panel.getByLabel('Local da busca').selectOption('project')
+    const target = button(panel, 'docs/Guia.md')
+    await target.tap()
+    await assertFileIcon(target, 'markdown-document')
+    assert.deepEqual(reads, [])
+    await target.tap()
+    await article(page).getByRole('heading', { name: 'Guia de navegação' }).waitFor()
+    assert.equal(await panel.isVisible(), false)
+    await click(page, 'Ferramentas')
+    await click(page, 'Arquivos do projeto')
+    assert.equal(await panel.getByRole('searchbox').inputValue(), 'Guia')
+    assert.equal(await target.getAttribute('aria-pressed'), 'true')
+    await click(panel, 'Abrir arquivo Guia.md')
+    await article(page).locator('table').waitFor()
+    await systemBack(page)
+    await article(page).getByRole('heading', { name: 'Guia de navegação' }).waitFor()
+    await click(page, 'Janelas abertas')
+    await assertFileIcon(button(page.locator('#window-sheet'), 'Guia.md'), 'markdown-document')
+    await click(page.locator('#window-sheet'), 'Guia.md')
+    await article(page).locator('table').waitFor()
+    await page.setViewportSize({ width: 844, height: 390 })
+    await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
+    const tablet = page.getByRole('tabpanel', { name: 'Arquivos do projeto' })
+    assert.equal(await tablet.getByRole('searchbox').inputValue(), 'Guia')
+    assert.equal(await button(tablet, 'docs/Guia.md').getAttribute('aria-pressed'), 'true')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await article(page).locator('table').waitFor()
+    await click(page, 'Ferramentas')
+    await click(page, 'Arquivos do projeto')
+    assert.equal(await panel.getByRole('searchbox').inputValue(), 'Guia')
+    assert.equal(await target.getAttribute('aria-pressed'), 'true')
+    assert.equal(reads.filter(path => path.endsWith('.md')).length, 2)
+    assert.deepEqual(errors, [])
+  })
+
+  for (const [device, width, height] of [['celular', 390, 844], ['tablet', 768, 1024], ['desktop', 1440, 900]]) {
+    test('Documentos em Markdown e PDF no ' + device + ' preservam zoom e página em ambos os temas', async t => {
+      const page = await workspace(t, width, height, width < 1024)
+      const { errors, reads } = await documents(page)
+      const panel = await openFileTool(page)
+      if (width === 1440) await click(page, 'Fixar painel de ferramentas')
+      await click(panel, 'Abrir arquivo Guia.md')
+      await article(page).getByRole('heading', { name: 'Guia do projeto' }).waitFor()
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate(theme => window.madHiveAppearance.save({ theme }), theme)
+        assert.equal(await article(page).evaluate(el => el.scrollWidth <= el.clientWidth), true)
+        const task = article(page).getByRole('checkbox').first()
+        assert.ok(await task.isDisabled())
+        assert.ok((await task.boundingBox()).width < 24)
+        await capture(page, device + '-' + theme)
+      }
+      await click(page, 'Raw')
+      await click(page, 'Números de linha')
+      await source(page).locator('.numbers span').first().waitFor()
+      assert.equal(await page.locator('.document-tools').evaluate(el => el.scrollWidth <= el.clientWidth), true)
+      await capture(page, device + '-raw')
+      await click(page, 'Visualização')
+      await article(page).getByRole('link', { name: 'manual em PDF' }).click()
+      const pdf = page.getByRole('region', { name: 'Páginas do PDF' })
+      const current = page.getByRole('spinbutton', { name: 'Página atual' })
+      await pdf.getByText('MadHive PDF - Pagina 1', { exact: true }).waitFor()
+      const backgrounds = () => pdf.evaluate(scroll => [
+        scroll.closest('.stage'), scroll.closest('.pdf-body'), scroll.querySelector('.page'),
+      ].map(element => getComputedStyle(element).backgroundColor))
+      const [darkStage, darkReader] = await backgrounds()
+      assert.equal(darkReader, darkStage)
+      assert.ok(await pdf.locator('canvas').count() < 12)
+      assert.equal(await page.locator('.pdf-tools').evaluate(el => el.scrollWidth <= el.clientWidth), true)
+      await click(page, 'Próxima página')
+      assert.equal(await current.inputValue(), '2')
+      await current.fill('8')
+      await current.press('Enter')
+      await pdf.getByText('MadHive PDF - Pagina 8', { exact: true }).waitFor()
+      await click(page, 'Aumentar zoom')
+      const zoom = page.locator('.pdf-tools span').last()
+      const previous = await zoom.textContent()
+      await click(page, 'Minimizar manual.pdf')
+      if (width < 640) {
+        await click(page, 'Janelas abertas')
+        await click(page.locator('#window-sheet'), 'manual.pdf')
+      } else await click(page, 'Ativar manual.pdf')
+      assert.equal(await current.inputValue(), '8')
+      assert.equal(await zoom.textContent(), previous)
+      await click(page, 'Ajustar à largura')
+      await page.evaluate(() => window.madHiveAppearance.save({ theme: 'light' }))
+      await pdf.locator('.page[data-page-number="8"] canvas').first().waitFor()
+      assert.deepEqual(await backgrounds(), ['rgb(240, 242, 245)', 'rgb(247, 248, 250)', 'rgb(255, 255, 255)'])
+      await capture(page, device + '-pdf')
+      if (device === 'desktop') {
+        await page.route('**/api/projects/mh/files/preview', route =>
+          route.fulfill({ body: '%PDF-1.7\n', contentType: 'application/pdf' }), { times: 1 })
+        await click(page.locator('.document-window:visible'), 'Atualizar')
+        await page.getByText(/A versão anterior continua aberta/).waitFor()
+        assert.equal(await current.inputValue(), '8')
+        await pdf.getByText('MadHive PDF - Pagina 8', { exact: true }).waitFor()
+      }
+      await click(page, 'Fechar manual.pdf')
+      await article(page).waitFor()
+      assert.equal(reads.filter(path => path === 'manual.pdf').length, 1)
+      assert.deepEqual(errors, [])
+    })
+  }
+}

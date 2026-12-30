@@ -1,0 +1,17 @@
+{
+  "contractVersion": "0.1",
+  "stages": {
+    "briefing": [
+      { "card": "vision.project-purpose", "role": "decide" },
+      { "card": "product.purpose", "role": "decide" },
+      { "card": "product.actors", "role": "decide" },
+      { "card": "operation.channels", "role": "decide" },
+      { "card": "product.priorities", "role": "decide" },
+      { "card": "operation.constraints", "role": "decide" },
+      { "card": "engineering.context", "role": "decide" },
+      { "card": "engineering.quality", "role": "decide" },
+      { "card": "product.outlook", "role": "decide" },
+      { "card": "engineering.reuse", "role": "observe" }
+    ]
+  }
+}

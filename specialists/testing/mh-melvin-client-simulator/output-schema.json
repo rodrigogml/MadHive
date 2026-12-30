@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["result", "summary"],
+  "properties": {
+    "result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "outcome", "outputs"],
+          "properties": {
+            "status": { "type": "string", "const": "completed" },
+            "outcome": { "type": "string", "const": "improvised" },
+            "outputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["notes"],
+              "properties": {
+                "notes": {
+                  "type": "array",
+                  "description": "Somente novas notas privadas. Na abertura, inclua ao menos uma nota com perfil, necessidade e algo que o cliente ainda não contou.",
+                  "items": { "type": "string", "pattern": "\\S" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "outcome", "outputs"],
+          "properties": {
+            "status": { "type": "string", "const": "completed" },
+            "outcome": { "type": "string", "const": "assessed" },
+            "outputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["findings"],
+              "properties": {
+                "findings": {
+                  "type": "array",
+                  "description": "Apenas achados sustentados pela conversa pública. Use uma lista vazia quando não houver evidência suficiente.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["kind", "turns", "observation", "suggestion"],
+                    "properties": {
+                      "kind": { "type": "string", "enum": ["redundancy", "guidance", "gap", "efficiency", "strength"] },
+                      "turns": {
+                        "type": "array",
+                        "minItems": 1,
+                        "description": "Posições das falas públicas que sustentam esta observação. A abertura é 1 e cada mensagem de qualquer participante conta uma vez.",
+                        "items": { "type": "integer", "minimum": 1 }
+                      },
+                      "observation": { "type": "string", "pattern": "\\S", "description": "Trecho identificável e seu efeito na experiência do cliente." },
+                      "suggestion": { "type": "string", "pattern": "\\S", "description": "Ajuste específico ou prática a preservar." }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "outcome", "outputs"],
+          "properties": {
+            "status": { "type": "string", "const": "completed" },
+            "outcome": { "type": "string", "const": "replied" },
+            "outputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["fact_ids"],
+              "properties": {
+                "fact_ids": {
+                  "type": "array",
+                  "description": "IDs únicos dos fatos revelados nesta fala. Lista vazia na abertura ou quando nada do roteiro foi revelado.",
+                  "items": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "message_to_creator"],
+          "properties": {
+            "status": { "type": "string", "const": "needs_creator" },
+            "message_to_creator": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "blocks"],
+              "properties": {
+                "version": { "type": "integer", "const": 1 },
+                "blocks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["type", "text"],
+                        "properties": {
+                          "type": { "type": "string", "const": "text" },
+                          "text": { "type": "string", "pattern": "\\S", "description": "Pedido de esclarecimento sobre uma inconsistência que impede a simulação." }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "type": "string", "const": "continue" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "reason"],
+          "properties": {
+            "status": { "type": "string", "const": "failed" },
+            "reason": { "type": "string", "pattern": "\\S" }
+          }
+        }
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Em improvised e replied, somente a fala pública do cliente. Em assessed, síntese breve do parecer. Nos demais estados, registre o ponto de parada."
+    }
+  }
+}

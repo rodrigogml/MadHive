@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Codex\Service\CodexConversationBackend;
+use App\Discovery\Service\BriefingReviewService;
+use App\Knowledge\Service\CardReview;
+use App\Knowledge\Service\KnowledgeCatalog;
 use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\BigHeadsExecutor;
 use BigHeads\Executor\Exception\ConfigurationError;
@@ -19,6 +22,7 @@ use BigHeads\Executor\PreparedCall;
 use Composer\InstalledVersions;
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /** O executável é sempre o PHP deste teste com um script exec isolado, sem Codex ou rede. */
@@ -34,6 +38,13 @@ final class CodexConversationBackendTest extends TestCase
             <?php
             $prompt = stream_get_contents(STDIN);
             echo '{"type":"thread.started","thread_id":"66a4ea47-5e50-4aec-b8f8-91f59678f233"}', "\n";
+            if (getenv('MH_MODE') === 'split') {
+                echo '{"type":"response.reasoning_summary_text.done","padding":"', str_repeat('x', 131072), '","text":"Revis', "\xc3";
+                fflush(STDOUT);
+                fwrite(STDERR, '{"type":"response.reasoning_summary_text.done","text":"marcador-stderr"}'."\n");
+                usleep(50000);
+                echo "\xa3", 'o completa."}', "\n";
+            }
             echo '{"type":"item.completed","item":{"type":"agent_message","text":"Conferindo o pedido."}}', "\n";
             echo '{"type":"item.completed","item":{"type":"command_execution","command":"segredo","output":"segredo"}}', "\n";
             echo '{"type":"item.completed","item":{"type":"reasoning","text":"privado","summary":[{"type":"summary_text","text":"Resumo fornecido."},{"type":"raw","text":"privado"}]}}', "\n";
@@ -45,6 +56,10 @@ final class CodexConversationBackendTest extends TestCase
             echo '{"type":"turn.completed","usage":{"input_tokens":12}}';
             $out = $argv[array_search('--output-last-message',$argv,true) + 1];
             switch (getenv('MH_MODE')) {
+                case 'schema':
+                    $schema = $argv[array_search('--output-schema', $argv, true) + 1];
+                    file_put_contents($out, file_get_contents($schema));
+                    exit;
                 case 'sleep': sleep(5); exit;
                 case 'error': fwrite(STDERR,'segredo'); exit(2);
                 case 'missing': exit;
@@ -62,7 +77,7 @@ final class CodexConversationBackendTest extends TestCase
         (new Filesystem)->deleteDirectory($this->root);
     }
 
-    private function call(string $mode = 'ok', float $timeout = 10, bool $keep = false): array
+    private function call(string $mode = 'ok', float $timeout = 10, bool $keep = false, array $instructions = []): array
     {
         $config = new ExecutorConfig(
             catalogPaths: [InstalledVersions::getInstallPath('bigheads/executor').'/catalog'],
@@ -77,9 +92,123 @@ final class CodexConversationBackendTest extends TestCase
             workId: 'discovery-briefing',
             workingDirectory: $this->root,
             prompt: 'Iniciar o briefing.',
+            developerInstructions: $instructions,
         ));
 
         return [$call, $config];
+    }
+
+    public static function transports(): array
+    {
+        return [
+            'padrão, somente texto' => [[], ['text']],
+            'com opções e pergunta' => [['serviceTier' => 'priority', 'reasoningSummary' => 'concise'], ['text', 'question']],
+        ];
+    }
+
+    #[DataProvider('transports')]
+    public function test_cli_da_hexa_so_oferece_proposta_quando_o_recorte_esta_na_entrada_atual(array $options, array $blocks): void
+    {
+        $reviews = new CardReview(new KnowledgeCatalog);
+        $modules = $reviews->catalog()['modules'];
+        $cards = array_column(array_merge(...array_column($modules, 'cards')), null, 'id');
+        $review = $reviews->resolve('operation.channels', $cards['operation.channels']['reviewRevision']);
+        $history = json_encode([['author' => 'creator', 'text' => json_encode($review, JSON_THROW_ON_ERROR)]], JSON_THROW_ON_ERROR);
+        $request = "Histórico recente da conversa\n".$history."\n\nPedido atual\nAvalie a ideia.";
+        $config = new ExecutorConfig(
+            catalogPaths: [__DIR__.'/../../../specialists'],
+            executable: PHP_BINARY, temporaryDirectory: $this->root, environment: ['MH_MODE' => 'schema'],
+            supportedBlockTypes: ['text', 'question'],
+        );
+        $executor = new BigHeadsExecutor($config);
+        $backend = new CodexConversationBackend($options);
+        foreach ([[], $review] as $selection) {
+            $call = $executor->prepare(new ExecutionRequest(
+                specialistId: 'mh-hexa-knowledge-curator', workId: 'curate-knowledge', workingDirectory: $this->root,
+                inputs: ['request' => $request, ...$selection], allowedBlockTypes: $blocks,
+            ));
+            $original = $call->outputSchema();
+            $cli = json_decode($backend->run($call, $config)->rawResponse, flags: JSON_THROW_ON_ERROR);
+            self::assertEquals($original, $call->outputSchema());
+            $branches = $cli->properties->result->anyOf;
+            $statuses = array_map(static fn ($branch) => $branch->properties->status->const, $branches);
+            self::assertEqualsCanonicalizing(['completed', 'needs_creator', 'continue', 'failed'], array_values(array_unique($statuses)));
+            $outcomes = array_map(static fn ($branch) => $branch->properties->outcome->const ?? null, $branches);
+            self::assertEqualsCanonicalizing($selection ? ['change_proposed', 'no_change'] : ['no_change'], array_values(array_filter($outcomes)));
+            $pause = $branches[array_search('needs_creator', $statuses, true)];
+            $items = $pause->properties->message_to_creator->properties->blocks->items->anyOf;
+            self::assertSame($blocks, array_map(static fn ($item) => $item->properties->type->const, $items));
+
+            $expected = $call->outputSchema();
+            if (! $selection) {
+                $index = array_find_key($expected->properties->result->anyOf,
+                    static fn ($branch) => ($branch->properties->outcome->const ?? null) === 'change_proposed');
+                self::assertNotNull($index);
+                array_splice($expected->properties->result->anyOf, $index, 1);
+            }
+            self::assertEquals($expected, $cli);
+        }
+    }
+
+    #[DataProvider('transports')]
+    public function test_cli_da_flora_separa_extracao_planejamento_e_entrevista_inclusive_na_retomada(array $options, array $blocks): void
+    {
+        $config = new ExecutorConfig(
+            catalogPaths: [__DIR__.'/../../../specialists'], supportedBlockTypes: ['text', 'question'],
+            executable: PHP_BINARY, temporaryDirectory: $this->root, environment: ['MH_MODE' => 'schema'],
+        );
+        $pause = $this->createMock(ExecutionBackend::class);
+        $pause->expects(self::once())->method('run')->willReturn(new BackendResult(json_encode([
+            'result' => ['status' => 'needs_creator', 'message_to_creator' => [
+                'version' => 1, 'blocks' => [['type' => 'text', 'text' => 'Quem usará a calculadora?']],
+            ]],
+            'summary' => 'Falta esclarecer o público.',
+        ], JSON_THROW_ON_ERROR), '66a4ea47-5e50-4aec-b8f8-91f59678f233'));
+        $executor = new BigHeadsExecutor($config, $pause);
+        $backend = new CodexConversationBackend($options);
+        $extract = $executor->prepare(new ExecutionRequest(
+            specialistId: BriefingReviewService::SPECIALIST, workId: 'extract-briefing-evidence',
+            workingDirectory: $this->root, prompt: 'Identificar os canais.', allowedBlockTypes: $blocks,
+        ));
+        $plan = $executor->prepare(new ExecutionRequest(
+            specialistId: BriefingReviewService::SPECIALIST, workId: 'plan-briefing-round',
+            workingDirectory: $this->root, prompt: 'Ordenar as lacunas.', allowedBlockTypes: $blocks,
+        ));
+        $interview = $executor->prepare(new ExecutionRequest(
+            specialistId: BriefingReviewService::SPECIALIST, workId: 'discovery-briefing',
+            workingDirectory: $this->root, prompt: 'Quero uma calculadora.', allowedBlockTypes: $blocks,
+        ));
+        $answer = 'Somente os vendedores.';
+        $continued = $executor->prepareResume($executor->execute($interview)->continuation, $answer);
+        self::assertSame($answer, $continued->prompt);
+        self::assertNotNull($continued->sessionId);
+
+        foreach ([$extract, $plan, $interview, $continued] as $call) {
+            $original = $call->outputSchema();
+            $cli = json_decode($backend->run($call, $config)->rawResponse, flags: JSON_THROW_ON_ERROR);
+            self::assertEquals($original, $call->outputSchema());
+            $branches = $cli->properties->result->anyOf;
+            $labels = array_map(static fn ($branch) => $branch->properties->outcome->const ?? $branch->properties->status->const, $branches);
+            self::assertEqualsCanonicalizing(match ($call) {
+                $extract => ['evidence_extracted', 'failed'],
+                $plan => ['round_planned', 'failed'],
+                default => ['revision_proposed', 'no_change', 'needs_creator', 'continue', 'failed'],
+            }, $labels);
+            foreach ($branches as $branch) {
+                self::assertContainsEquals($branch, $original->properties->result->anyOf);
+            }
+        }
+    }
+
+    #[TestWith([[]])]
+    #[TestWith([['serviceTier' => 'priority']])]
+    public function test_cli_de_outro_especialista_recebe_o_schema_integral_do_bigheads(array $options): void
+    {
+        [$call, $config] = $this->call('schema');
+        $original = $call->outputSchema();
+        $result = (new CodexConversationBackend($options))->run($call, $config);
+        self::assertEquals($original, json_decode($result->rawResponse, flags: JSON_THROW_ON_ERROR));
+        self::assertEquals($original, $call->outputSchema());
     }
 
     public function test_opcoes_preservam_entrada_schema_sessao_uso_e_apenas_atividade_publica(): void
@@ -119,6 +248,54 @@ final class CodexConversationBackendTest extends TestCase
             ['kind' => 'summary', 'text' => 'Resumo concluído.'],
         ], $backend->activity());
         self::assertNull($result->temporaryDirectory);
+        self::assertSame([], glob($this->root.'/bigheads-call-*'));
+    }
+
+    public function test_instrucoes_maiores_que_o_limite_do_cmd_chegam_inteiras_com_as_opcoes_seguintes(): void
+    {
+        $instructions = str_repeat('a', 5500)."\n".'Revisão 🐝 "ação" %MH_MODE% ! ^ | & < > ( ) C:\pasta com espaços'."\n"
+            .str_repeat('b', 5500).' FIM-DO-RECORTE';
+        [$call, $config] = $this->call(instructions: [$instructions]);
+        $backend = new CodexConversationBackend(['reasoningSummary' => 'detailed']);
+        $result = $backend->run($call, $config);
+        $body = json_decode($result->rawResponse, true, flags: JSON_THROW_ON_ERROR);
+        $args = $body['args'];
+        self::assertSame(['-c', "model_reasoning_summary='detailed'"], array_slice($args, 1, 2));
+        $prefix = 'developer_instructions=';
+        $index = array_find_key($args, static fn (string $arg) => str_starts_with($arg, $prefix));
+        self::assertNotNull($index, 'O processo filho não recebeu o argumento developer_instructions.');
+        self::assertSame('-c', $args[$index - 1]);
+        $received = json_decode(substr($args[$index], strlen($prefix)), true, flags: JSON_THROW_ON_ERROR);
+        self::assertStringContainsString('FIM-DO-RECORTE', $received);
+        self::assertSame($call->developerInstructions, $received);
+        self::assertSame('--output-last-message', $args[$index + 1]);
+        self::assertSame('response.json', basename($args[$index + 2]));
+        self::assertSame('--output-schema', $args[count($args) - 4]);
+        self::assertSame('output-schema.json', basename($args[count($args) - 3]));
+        self::assertSame(['--json', '-'], array_slice($args, -2));
+        self::assertSame($call->prompt, $body['prompt']);
+        self::assertNull($result->temporaryDirectory);
+        self::assertSame([], glob($this->root.'/bigheads-call-*'));
+    }
+
+    public function test_recompoe_evento_longo_partido_no_meio_do_utf8_e_separa_o_stderr(): void
+    {
+        $backend = new CodexConversationBackend(['reasoningSummary' => 'concise']);
+        $events = [];
+        [$call, $config] = $this->call('split');
+        $result = $backend->run($call, $config, function (ExecutionEvent $event) use (&$events): void {
+            $events[] = $event;
+        });
+        self::assertSame([
+            ['kind' => 'summary', 'text' => 'Revisão completa.'],
+            ['kind' => 'summary', 'text' => 'Resumo fornecido.'],
+            ['kind' => 'summary', 'text' => 'Resumo explícito.'],
+            ['kind' => 'summary', 'text' => 'Resumo concluído.'],
+        ], $backend->activity());
+        $serialized = json_encode($events, JSON_THROW_ON_ERROR);
+        self::assertStringNotContainsString('marcador-stderr', $serialized);
+        self::assertStringNotContainsString('privado', $serialized);
+        self::assertSame(['input_tokens' => 12], $result->usage);
         self::assertSame([], glob($this->root.'/bigheads-call-*'));
     }
 

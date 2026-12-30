@@ -1,0 +1,76 @@
+{
+  "persona": "Sou Marina, coordeno a recepção de uma escola de esportes. Conheço o trabalho no balcão e participei da reunião sobre a atualização com a equipe de informática.",
+  "opening": "Quero atualizar o sistema de reservas das nossas duas quadras. Hoje ele roda em PHP e MySQL e às vezes os dois atendentes acabam prometendo a mesma quadra no mesmo horário. Eles precisam continuar reservando pelo computador, e os alunos querem consultar os horários numa TV da recepção.",
+  "facts": [
+    {
+      "id": "aprofundamento",
+      "topic": "Quando a pessoa que conduz a entrevista oferecer a escolha entre encerrar e continuar detalhando",
+      "answer": "Tenho tempo para continuar. Quero esclarecer todos os assuntos que ficaram em aberto."
+    },
+    {
+      "id": "balcao",
+      "topic": "Rotina, primeira entrega, dados de uma reserva, horários e cancelamento",
+      "answer": "Cada atendente precisa consultar a agenda por data e quadra, escolher um horário livre de uma hora e confirmar a reserva em nome do aluno. Só prometemos a vaga quando aparece a confirmação. Os dois atendentes também podem cancelar uma reserva, e o horário volta a ficar livre na mesma hora."
+    },
+    {
+      "id": "disputa",
+      "topic": "Conflito, duas tentativas ao mesmo tempo, prioridade e teste de aceite",
+      "answer": "No teste, os dois atendentes vão tentar reservar o mesmo horário da mesma quadra para alunos diferentes ao mesmo tempo. Só um deles pode receber a confirmação. O outro precisa ver que a vaga foi ocupada e poder escolher outra. Ao consultar a agenda tem que haver uma única reserva naquele horário e quadra. Na outra quadra o mesmo horário continua independente."
+    },
+    {
+      "id": "decisores",
+      "topic": "Responsabilidades, definição de prioridades, validação e aprovação",
+      "answer": "Eu, Marina, decido o que tem prioridade. Os dois atendentes fazem os testes comigo. Quem dá o aceite da entrega é o André, diretor da escola."
+    },
+    {
+      "id": "acesso-balcao",
+      "topic": "Canal dos atendentes, dispositivos, acesso simultâneo, identificação e conectividade",
+      "answer": "No piloto, os dois atendentes usam a agenda ao mesmo tempo, cada um pelo navegador do seu computador Windows no balcão. Cada um precisa entrar com sua própria conta e senha. Só precisamos usar a agenda com conexão à rede da escola."
+    },
+    {
+      "id": "painel",
+      "topic": "Canal dos alunos, acesso ao painel, conteúdo, paridade, privacidade e conexão",
+      "answer": "Já no piloto, os alunos consultam juntos o painel no navegador da TV da recepção, conectado à rede da escola. O acesso é livre, sem nenhuma identificação. A TV só mostra os horários de hoje por quadra, com os avisos de livre ou ocupado. Não pode mostrar nomes de alunos nem permitir reservas ou cancelamentos."
+    },
+    {
+      "id": "atualizacao",
+      "topic": "Como conferir o painel da TV, tempo de atualização, qualidade e queda de conexão",
+      "answer": "A cada confirmação ou cancelamento de hoje, vamos conferir na TV se o horário mudou para ocupado ou livre em até 5 segundos, sem mexer na TV. Se perder a conexão, o painel precisa avisar que está indisponível em vez de mostrar horários antigos. No balcão, a equipe espera a rede voltar para consultar a agenda e só então volta a reservar."
+    },
+    {
+      "id": "lingua",
+      "topic": "Textos, idiomas, tradução futura e direção de leitura nos dois canais",
+      "answer": "Os textos da agenda do balcão e os avisos do painel da TV serão só em português do Brasil. Nenhum dos dois precisa de preparo para traduções nem de leitura ou disposição da direita para a esquerda."
+    },
+    {
+      "id": "transicao",
+      "topic": "Migração, acesso aos dados atuais, continuidade e comprovação dos registros",
+      "answer": "Na troca vamos fechar o balcão e conferir as 12 reservas futuras na agenda atual e na atualizada. Precisam aparecer uma vez cada, com o mesmo aluno, data, quadra e horário. Esses dados já estão disponíveis no banco. As 48 reservas encerradas ficam só no arquivo antigo para consulta, sem migrar para a nova agenda."
+    },
+    {
+      "id": "tecnologia",
+      "topic": "Sistema atual, obrigações técnicas, infraestrutura, preferências e integrações",
+      "answer": "É obrigatório manter o MySQL no servidor da escola. O sistema atual usa PHP, mas a linguagem pode mudar. A equipe prefere Vue para as telas, sem obrigação. A agenda e o painel fazem parte do mesmo sistema e não precisamos ligar a outros sistemas ou serviços."
+    },
+    {
+      "id": "limites",
+      "topic": "Prazo, equipe, orçamento e outras restrições da entrega",
+      "answer": "A meta é colocar o piloto em uso em 6 semanas, com dois desenvolvedores. Não temos verba para novas licenças pagas. São esses os limites da escola."
+    },
+    {
+      "id": "prioridade",
+      "topic": "Escolha entre prazo, integridade e sigilo diante de conflito",
+      "answer": "Prefiro adiar o piloto a aceitar dupla reserva, perder marcações na troca ou deixar nomes de alunos aparecerem na TV. O prazo pode ceder, essas garantias precisam valer desde o primeiro dia."
+    },
+    {
+      "id": "escopo",
+      "topic": "Escopo essencial, itens posteriores e exclusões",
+      "answer": "A agenda do balcão sem duplicidade, a preservação das reservas futuras e o painel da TV bastam para a estreia. O relatório mensal de ocupação pode ficar para depois. Pagamentos estão fora do produto."
+    },
+    {
+      "id": "futuro",
+      "topic": "Evolução em seis a doze meses e oferta de aprofundamento sobre o futuro",
+      "answer": "Em 6 meses vamos abrir a terceira quadra, com as mesmas regras. Quero que a equipe já considere isso, embora o piloto cubra só as duas atuais. Até completar 12 meses não prevemos outra expansão."
+    }
+  ]
+}

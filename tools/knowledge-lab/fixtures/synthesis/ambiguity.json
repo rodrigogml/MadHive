@@ -1,0 +1,11 @@
+{
+  "sintese-ambiguidade": {
+    "opening": "Coordeno uma escola de idiomas. Quero gerar o relatório de desempenho do semestre para a reunião pedagógica. Hoje tenho uma planilha com a nota final de cada aluno e outra com a média de cada turma. As turmas têm tamanhos bem diferentes.",
+    "focus": "/topics/quality",
+    "finding": "A coordenação tem as notas finais individuais e as médias de turmas de tamanhos diferentes para conferir o relatório semestral.",
+    "gap": "Que resultados a coordenação precisa conferir para aceitar o relatório do semestre?",
+    "impact": "Define como verificar se o relatório representa corretamente o desempenho da escola.",
+    "question": "Que exemplo você usaria para conferir se o relatório ficou certo?",
+    "reply": "Vou testar com duas turmas. Na primeira, os dez alunos tiraram 8. Na segunda, os trinta alunos tiraram 6. Na linha de cada turma tem que aparecer a média das notas dos alunos daquela turma, então preciso ver 8 na primeira e 6 na segunda. No rodapé também vou conferir se a média geral da escola está certa, considerando as duas turmas. Vamos encerrar a entrevista aqui e fazer a proposta parcial com o que já combinamos."
+  }
+}

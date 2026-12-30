@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Project\Entity\Project;
+use App\Project\Service\ProjectFileDownload;
+use App\Project\Service\ProjectFilePreview;
+use App\Project\Service\ProjectFileWriter;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use UnexpectedValueException;
+
+/** Visualização, criação, renomeação e transferência de arquivos da pasta cadastrada do projeto. */
+final class ProjectFileController
+{
+    private const PATH = ['nullable', 'string', 'max:4096'];
+
+    /** Lê um item da pasta ou da busca. Um projeto ou arquivo indisponível retorna HTTP 404. */
+    public function preview(Request $request, string $project, ProjectFilePreview $preview): JsonResponse|BinaryFileResponse
+    {
+        $record = $this->find($project);
+        $input = $request->validate([
+            'path' => self::PATH,
+            'name' => ['required', 'string', 'max:4096'],
+        ], [
+            'path.*' => 'Informe uma pasta relativa à raiz do projeto.',
+            'name.*' => 'Informe o nome do arquivo a visualizar.',
+        ]);
+
+        try {
+            return $preview->read($record, $input['path'] ?? '', $input['name']);
+        } catch (UnexpectedValueException) {
+            return response()->json(['message' => 'Arquivo indisponível. Atualize a lista e tente novamente.'], 404);
+        }
+    }
+
+    public function folder(Request $request, string $project, ProjectFileWriter $writer): JsonResponse
+    {
+        $record = $this->find($project);
+        $input = $request->validate([
+            'path' => self::PATH,
+            'name' => ['required', 'string', 'max:255'],
+        ], [
+            'path.*' => 'Informe uma pasta relativa à raiz do projeto.',
+            'name.*' => 'Informe um nome de pasta com até 255 caracteres.',
+        ]);
+
+        return $this->write($record, fn () => $writer->folder($record->path, $input['path'] ?? '', $input['name']), 201);
+    }
+
+    public function rename(Request $request, string $project, ProjectFileWriter $writer): JsonResponse
+    {
+        $record = $this->find($project);
+        $input = $request->validate([
+            'path' => self::PATH,
+            'name' => ['required', 'string', 'max:4096'],
+            'newName' => ['required', 'string', 'max:255'],
+        ], [
+            'path.*' => 'Informe uma pasta relativa à raiz do projeto.',
+            'name.*' => 'Selecione o item a renomear.',
+            'newName.*' => 'Informe um novo nome com até 255 caracteres.',
+        ]);
+
+        return $this->write($record, fn () => $writer->rename(
+            $record->path, $input['path'] ?? '', $input['name'], $input['newName'],
+        ));
+    }
+
+    public function upload(Request $request, string $project, ProjectFileWriter $writer): JsonResponse
+    {
+        $record = $this->find($project);
+        $file = $request->file('file');
+        if ($file instanceof UploadedFile && in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return response()->json(['message' => 'O arquivo excede o limite de envio do servidor.'], 413);
+        }
+        $input = $request->validate([
+            'path' => self::PATH,
+            'file' => ['required', 'file'],
+        ], [
+            'path.*' => 'Informe uma pasta relativa à raiz do projeto.',
+            'file.*' => 'Escolha um arquivo e tente enviá-lo novamente.',
+        ]);
+
+        return $this->write($record, fn () => $writer->upload($record->path, $input['path'] ?? '', $input['file']), 201);
+    }
+
+    public function download(Request $request, string $project, ProjectFileDownload $download): BinaryFileResponse
+    {
+        $record = $this->find($project);
+        $input = $request->validate([
+            'path' => [...self::PATH, 'prohibits:entries'],
+            'items' => ['required_without:entries', 'prohibits:entries', 'array', 'list', 'min:1'],
+            'entries' => ['required_without:items', 'array', 'list', 'min:1'],
+        ], [
+            'path.*' => 'Informe uma pasta relativa à raiz do projeto.',
+            'items.*' => 'Selecione os itens da pasta ou da busca para baixar.',
+            'entries.*' => 'Selecione os itens da pasta ou da busca para baixar.',
+        ]);
+
+        try {
+            if (isset($input['entries'])) {
+                return $download->prepare($record->path, $input['entries']);
+            }
+            $path = $input['path'] ?? '';
+            $entries = array_map(static fn ($name) => ['path' => $path, 'name' => $name], $input['items']);
+
+            return $download->prepare($record->path, $entries, preserveParents: false);
+        } catch (UnexpectedValueException) {
+            abort(403, 'Não foi possível ler toda a seleção. Verifique os arquivos, os atalhos e as permissões.');
+        }
+    }
+
+    private function find(string $id): Project
+    {
+        $project = Project::query()->find($id, ['id', 'path']);
+        abort_unless($project && $project->id === $id, 404, 'Projeto não encontrado.');
+
+        return $project;
+    }
+
+    /** Compartilha o bloqueio do projeto com as operações de cópia, movimentação e exclusão. */
+    private function write(Project $project, callable $operation, int $status = 200): JsonResponse
+    {
+        try {
+            $name = Cache::lock('project-files:'.$project->id, 120)->get($operation);
+        } catch (UnexpectedValueException) {
+            return response()->json(['message' => 'Não foi possível acessar a pasta do projeto.'], 403);
+        }
+        if ($name === false) {
+            return response()->json(['message' => 'Há outra operação de arquivos em andamento.'], 409);
+        }
+
+        return response()->json(['name' => $name], $status);
+    }
+}

@@ -1,0 +1,158 @@
+{
+  "id": "interaction.channel-interfaces",
+  "title": "Interfaces e diferenciação funcional",
+  "version": 1,
+  "intent": "Identificar as diferentes interfaces disponibilizadas pelo produto em cada canal de interação, esclarecendo suas finalidades, abrangências funcionais, semelhanças e diferenças, inclusive quando múltiplas interfaces compartilham o mesmo canal.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar **todas as interfaces** de cada canal de interação previsto para o produto. Cada interface deve ter um nome, mesmo quando for a única do canal. A combinação de canal e nome deve identificar uma única interface.\n\nA descrição de cada interface deve esclarecer sua finalidade e sua **abrangência funcional**. Deve indicar, conforme o caso, se a interface oferece todas as funcionalidades do produto, compartilha capacidades com outras interfaces, oferece um subconjunto dessas capacidades ou possui finalidade própria.\n\nA resposta deve esclarecer diferenças funcionais relevantes decorrentes do dispositivo, da plataforma, do público atendido ou do contexto de utilização. Uma declaração simples de abrangência completa ou de equivalência a uma interface claramente identificada basta quando expressar toda a definição pretendida.\n\nA identificação individual de todas as funcionalidades, telas, menus, permissões e operações pode ficar para o detalhamento posterior.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando omitir algum canal previsto, deixar uma interface sem identificação, usar o mesmo nome para interfaces distintas de um mesmo canal ou deixar de esclarecer a finalidade e a abrangência funcional de alguma interface.\n\nExpressões como “versão simplificada”, “acesso parcial”, “interface diferenciada” ou “painel específico” são insuficientes quando não permitirem compreender quais diferenças funcionais são pretendidas.\n\nA resposta também deve ser considerada insuficiente quando declarar equivalência entre interfaces com diferenças funcionais já estabelecidas, deixar ambígua a interface utilizada como referência ou confundir restrições de acesso dos usuários com diferenças de capacidade entre as interfaces.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "channel": "desktop",
+            "interface": "Aplicação desktop principal",
+            "description": "Completa."
+          },
+          {
+            "channel": "tui",
+            "interface": "Terminal principal",
+            "description": "Completa."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "As duas interfaces da calculadora financeira oferecem todas as suas funcionalidades. A apresentação gráfica e a textual permitem realizar as mesmas operações."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Portal do cliente",
+            "description": "Permite consultar produtos, realizar compras, acompanhar pedidos, emitir segundas vias e administrar dados pessoais."
+          },
+          {
+            "channel": "web",
+            "interface": "Painel administrativo",
+            "description": "Permite administrar produtos, preços, clientes, pedidos e relatórios gerenciais. Também permite consultar as informações disponíveis no Portal do cliente."
+          },
+          {
+            "channel": "mobile",
+            "interface": "Aplicativo do cliente",
+            "description": "Equivalente ao Portal do cliente."
+          },
+          {
+            "channel": "mobile",
+            "interface": "Aplicativo do entregador",
+            "description": "Destinado exclusivamente à consulta das entregas atribuídas, navegação das rotas e confirmação das entregas."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta identifica **quatro interfaces em dois canais** e esclarece suas finalidades, equivalências e diferenças. A comparação com o Portal do cliente delimita a abrangência do Aplicativo do cliente."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "ERP",
+            "description": "Completa."
+          },
+          {
+            "channel": "desktop",
+            "interface": "Agente de sincronização",
+            "description": "Sincroniza dados com os sistemas locais e emite notificações na área de trabalho."
+          },
+          {
+            "channel": "mobile",
+            "interface": "Força de vendas",
+            "description": "Subconjunto do ERP destinado à consulta de clientes, produtos e preços e ao registro de pedidos pelos vendedores externos."
+          },
+          {
+            "channel": "api",
+            "interface": "Integração de parceiros",
+            "description": "Permite aos parceiros consultar a disponibilidade de produtos, registrar pedidos e acompanhar o faturamento."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta identifica a interface completa do ERP e esclarece as capacidades das interfaces de sincronização, vendas externas e integração com parceiros."
+      },
+      {
+        "answer": [
+          {
+            "channel": "mobile",
+            "interface": "Aplicativo Android",
+            "description": "Completa."
+          },
+          {
+            "channel": "mobile",
+            "interface": "Aplicativo iOS",
+            "description": "Equivalente ao Aplicativo Android, exceto pela integração com os leitores industriais de código de barras."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta esclarece a diferença funcional entre as plataformas do mesmo canal e identifica a integração exclusiva do Aplicativo Android."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Portal principal",
+            "description": "Completa."
+          },
+          {
+            "channel": "mobile",
+            "interface": "Aplicativo principal",
+            "description": "Versão simplificada."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A expressão *versão simplificada* deixa em aberto quais capacidades do Portal principal devem permanecer disponíveis no Aplicativo principal."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Portal do cliente",
+            "description": "Acesso do cliente."
+          },
+          {
+            "channel": "web",
+            "interface": "Painel administrativo",
+            "description": "Acesso do administrador."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A resposta identifica os públicos das duas interfaces, mas deixa suas finalidades funcionais indefinidas."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Interfaces do produto",
+    "minItems": 1,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel", "interface", "description"],
+      "properties": {
+        "channel": {
+          "title": "Canal",
+          "type": "string",
+          "openEnum": "interaction.channels",
+          "description": "Canal de interação ao qual a interface pertence."
+        },
+        "interface": {
+          "title": "Interface",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Nome que identifica a interface dentro do canal."
+        },
+        "description": {
+          "title": "Descrição funcional",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Finalidade, abrangência funcional, equivalências e diferenças relevantes da interface."
+        }
+      }
+    }
+  }
+}

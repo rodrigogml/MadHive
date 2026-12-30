@@ -1,0 +1,11 @@
+{
+  "id": "interaction.connectivity",
+  "title": "Modalidades de conectividade",
+  "version": 1,
+  "values": {
+    "online": "Online",
+    "offline": "Offline",
+    "intermittent": "Intermitente",
+    "not-applicable": "Não aplicável"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "objective",
+    "contract"
+  ],
+  "properties": {
+    "objective": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Objetivo observável da aula."
+    },
+    "contract": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Contrato de entrada e entrega do participante."
+    }
+  }
+}

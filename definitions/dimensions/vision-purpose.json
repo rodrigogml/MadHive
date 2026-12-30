@@ -1,0 +1,10 @@
+{
+  "kind": "dimension",
+  "contractVersion": "0.1",
+  "id": "vision-purpose",
+  "version": "0.1",
+  "title": "Visão e Propósito",
+  "children": [
+    { "card": "vision.project-purpose", "scope": "product" }
+  ]
+}

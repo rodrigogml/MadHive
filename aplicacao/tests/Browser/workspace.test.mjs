@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
+import { documentTests } from './documents.mjs'
 
 let browser
 let html
@@ -29,6 +31,7 @@ async function workspace(t, width, height, hasTouch = false) {
   await page.route('**/*', route => {
     const { pathname } = new URL(route.request().url())
     if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: html })
+    if (pathname === '/api/chat/conversations') return route.fulfill({ json: { conversations: [] } })
     if (pathname === '/api/projects') return route.fulfill({ json: [{ id: 'mh', name: 'MadHive' }] })
     if (pathname === '/api/projects/mh') return route.fulfill({ json: projectDetail })
     if (pathname === '/api/codex/usage') return route.fulfill({ json: usageCodex })
@@ -218,8 +221,8 @@ test('o catálogo e o Briefing ocupam a área disponível enquanto os dados cheg
   await click(page, 'Fechar Projetos')
   await click(page, 'Artefatos')
   await click(page, 'Discovery Briefing')
-  const bar = await page.locator('.document .bar').boundingBox()
-  await assertCenteredLoading(page.locator('.document'), 'Abrindo o Briefing…', bar.y + bar.height)
+  const bar = await page.locator('#window-briefing .window-header').boundingBox()
+  await assertCenteredLoading(page.locator('#window-briefing'), 'Abrindo o Briefing…', bar.y + bar.height)
   briefing.resolve({ status: 404, json: {} })
   await page.getByRole('alert').waitFor()
   assert.equal(await page.locator('.content-loading').count(), 0)
@@ -253,6 +256,8 @@ test('o histórico mostra o carregamento ao abrir, mas mantém a conversa visív
   assert.equal(await page.locator('.messages').isVisible(), true)
   poll.resolve({ ...thread, state: 'completed', messages })
   await page.locator('.waiting').waitFor({ state: 'hidden' })
+  const send = page.getByRole('button', { name: 'Enviar mensagem' })
+  assert.ok(await send.locator('svg.lucide-send').isVisible())
 })
 
 for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
@@ -291,7 +296,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
       assert.equal(await icon.locator('svg').isVisible(), true)
     }
     release.resolve({ json: { version: '1.10.0' } })
-    await row.getByText('1.10.0').waitFor()
+    await row.getByText('v1.10.0').waitFor()
     assert.equal(await download.isEnabled(), true)
     assert.equal(await page.locator('.floating-notice').count(), 0)
     const number = await row.locator('dd span').boundingBox()
@@ -340,19 +345,19 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
       else {
         await row.locator('[aria-busy="true"]').waitFor()
         release.resolve({ json: { version: '1.9.1' } })
-        await row.getByText('1.9.1').waitFor()
+        await row.getByText('v1.9.1').waitFor()
         await usage.locator('meter').first().waitFor()
         await assertTopNotice(page, 'Painel recarregado.')
         assert.equal(await download.isEnabled(), true)
       }
       assert.equal(await notice.getAttribute('role'), result.status ? 'alert' : 'status')
-      assert.equal(await panel.locator('dl dd').first().innerText(), '1.9.1')
+      assert.equal(await panel.locator('dl dd').first().innerText(), 'v1.9.1')
       assert.equal(await timeout.inputValue(), '61')
       assert.deepEqual(await geometry(), before)
     }
     for (const [version, message, warning] of [
-      ['1.10.0', /Atualização disponível.*1\.10\.0/, true],
-      ['1.9.1', 'A instalação está atualizada · 1.9.1', false],
+      ['1.10.0', 'Atualização disponível · v1.10.0', true],
+      ['1.9.1', 'A instalação está atualizada · v1.9.1', false],
     ]) {
       release = Promise.withResolvers()
       await check.click()
@@ -362,7 +367,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
       assert.deepEqual(await geometry(), before)
       release.resolve({ json: { version } })
       await assertTopNotice(page, message, warning)
-      assert.equal(await row.locator('dd span').innerText(), version)
+      assert.equal(await row.locator('dd span').innerText(), 'v' + version)
       assert.equal(await download.isEnabled(), true)
       assert.doesNotMatch(await panel.innerText(), /Atualização disponível|A instalação está atualizada/)
       assert.equal(await timeout.inputValue(), '61')
@@ -402,7 +407,7 @@ test('a nova tentativa, a consulta de versão e o salvamento indicam a área em 
   await executor.locator('.usage meter').first().waitFor()
   assert.equal(await executor.locator('.content-loading').count(), 0)
   release.resolve({ version: '1.10.0' })
-  await available.getByText('1.10.0').waitFor()
+  await available.getByText('v1.10.0').waitFor()
   assert.equal(await page.locator('.floating-notice').count(), 0)
   await executor.getByRole('spinbutton').fill('70')
   await click(page, 'Salvar alterações')
@@ -478,7 +483,7 @@ test('o download permanece habilitado, consulta novamente e explica quando a ver
   await assertCenteredLoading(consulting.locator('.progress'), 'Consultando a versão disponível…')
   manual.resolve({ version: systemCodex.version })
   const dialog = page.getByRole('dialog', { name: 'Codex CLI atualizado' })
-  await dialog.getByRole('status').filter({ hasText: /já está na versão mais recente.*1\.9\.0/ }).waitFor()
+  await dialog.getByRole('status').filter({ hasText: /já está na versão mais recente.*v1\.9\.0/ }).waitFor()
   assert.equal(await dialog.getByRole('button', { name: 'Confirmar atualização' }).count(), 0)
   await click(dialog, 'Fechar')
   automatic.resolve({ version: systemCodex.version })
@@ -528,10 +533,10 @@ test('a atualização confirma a instalação ativa e exibe cada evento até con
   const send = text => page.evaluate(text => window.sendChunk(text), text)
   await openWindow(page, 'Executor')
   await page.getByRole('spinbutton').fill('61')
-  await page.locator('.available').getByText(systemCodex.version).waitFor()
+  await page.locator('.available').getByText('v' + systemCodex.version).waitFor()
   await click(page, 'Atualizar versão')
   const dialog = page.getByRole('dialog', { name: 'Atualizar o Codex CLI?' })
-  assert.match(await dialog.innerText(), /instalação do sistema.*1\.9\.0.*1\.10\.0/is)
+  assert.match(await dialog.innerText(), /instalação do sistema.*v1\.9\.0.*v1\.10\.0/is)
   assert.equal(await dialog.getByText(systemCodex.executable).isVisible(), true)
   await click(dialog, 'Cancelar')
   assert.equal(await page.locator('dialog:modal').count(), 0)
@@ -552,16 +557,16 @@ test('a atualização confirma a instalação ativa e exibe cada evento até con
   await working.getByText('Executando o atualizador do Codex CLI…').waitFor()
   await send('{"step":"confirm"}\n')
   await working.getByText('Confirmando a versão em uso…').waitFor()
-  assert.equal(await page.locator('.installation dl dd').first().innerText(), systemCodex.version)
+  assert.equal(await page.locator('.installation dl dd').first().innerText(), 'v' + systemCodex.version)
   await send(JSON.stringify({ result: updated }) + '\n')
   await send(null)
   const finished = page.getByRole('dialog', { name: 'Atualização concluída' })
-  await finished.getByRole('status').filter({ hasText: updated.version }).waitFor()
+  await finished.getByRole('status').filter({ hasText: 'v' + updated.version }).waitFor()
   assert.deepEqual(writes, [['/api/codex/update', { version: updated.version, installationId: systemCodex.installationId }]])
   await click(finished, 'Fechar')
   await page.locator('.available [aria-busy="false"]').waitFor()
   assert.equal(await page.getByRole('spinbutton').inputValue(), '61')
-  assert.equal(await page.locator('.installation dl dd').first().innerText(), updated.version)
+  assert.equal(await page.locator('.installation dl dd').first().innerText(), 'v' + updated.version)
   assert.equal(await page.getByRole('button', { name: 'Atualizar versão' }).isEnabled(), true)
   assert.deepEqual(checks, [systemCodex.installationId, systemCodex.installationId, systemCodex.installationId, updated.installationId])
 })
@@ -592,7 +597,7 @@ for (const [failure, response, expected] of [
     assert.equal(await page.locator('.floating-notice').count(), 0)
     assert.deepEqual(writes, [['/api/codex/update', { version: '1.10.0', installationId: active.installationId }]])
     await click(dialog, 'Fechar')
-    assert.equal(await page.locator('.installation dl dd').first().innerText(), active.version)
+    assert.equal(await page.locator('.installation dl dd').first().innerText(), 'v' + active.version)
     assert.ok(await page.locator('.installation dl').getByText('Cópia do MadHive', { exact: true }).isVisible())
   })
 }
@@ -622,9 +627,10 @@ test('instalar uma cópia e voltar ao sistema são ações separadas da atualiza
   await openWindow(page, 'Executor')
   const manager = page.getByRole('dialog', { name: 'Gerenciar instalações' })
   const confirm = page.getByRole('dialog', { name: 'Instalar uma cópia do Codex CLI?' })
-  await page.locator('.available').getByText(copy.version).waitFor()
+  await page.locator('.available').getByText('v' + copy.version).waitFor()
   await click(page, 'Gerenciar instalações')
   await click(manager, 'Instalar cópia do MadHive')
+  await confirm.getByText('v' + copy.version, { exact: true }).waitFor()
   await click(confirm, 'Voltar')
   await manager.waitFor()
   assert.deepEqual(writes, [])
@@ -674,12 +680,12 @@ test('a exclusão de uma cópia inativa exige confirmação e preserva a seleç�
   const manager = page.getByRole('dialog', { name: 'Gerenciar instalações' })
   const confirmation = page.getByRole('dialog', { name: 'Excluir cópia do MadHive?' })
   const install = manager.getByRole('button', { name: 'Instalar cópia do MadHive' })
-  const row = manager.locator('.copy').filter({ hasText: copy.version })
+  const row = manager.locator('.copy').filter({ hasText: 'v' + copy.version })
   await row.waitFor()
   assert.deepEqual(await row.getByRole('button').allInnerTexts(), ['Usar esta cópia', 'Excluir cópia'])
   assert.equal(await install.count(), 0)
   await click(row, 'Excluir cópia')
-  assert.match(await confirmation.innerText(), /1\.10\.0/)
+  assert.match(await confirmation.innerText(), /v1\.10\.0/)
   await click(confirmation, 'Cancelar')
   await row.waitFor()
   assert.deepEqual(writes, [])
@@ -698,7 +704,7 @@ test('a exclusão de uma cópia inativa exige confirmação e preserva a seleç�
   await assertTopNotice(page, 'Cópia excluída.')
   await click(manager, 'Fechar')
   assert.deepEqual(writes, [['/api/codex/managed/remove', copy], ['/api/codex/managed/remove', copy]])
-  assert.equal(await page.locator('.installation dl dd').first().innerText(), systemCodex.version)
+  assert.equal(await page.locator('.installation dl dd').first().innerText(), 'v' + systemCodex.version)
   assert.ok(await page.locator('.installation').getByText('Sistema', { exact: true }).isVisible())
 })
 
@@ -726,7 +732,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
     })
     await openWindow(page, 'Executor')
     const panel = page.locator('.settings-card.installation')
-    await panel.locator('.available').getByText(selected.version).waitFor()
+    await panel.locator('.available').getByText('v' + selected.version).waitFor()
     await click(panel, 'Gerenciar instalações')
     const manager = page.getByRole('dialog', { name: 'Gerenciar instalações' })
     await assertCenteredLoading(manager.locator('.body'), 'Consultando instalações…')
@@ -1055,11 +1061,13 @@ test('a seleção de pasta navega pelo servidor, pagina, permite cancelar e só 
   await dialog.getByText('docs', { exact: true }).waitFor()
   await click(dialog, 'Raízes')
   await dialog.getByRole('button', { name: 'D:' }).tap()
-  await click(dialog, 'Mais pastas')
+  await click(dialog, 'Carregar mais')
   await dialog.getByText('Produtos', { exact: true }).waitFor()
   assert.ok(await dialog.getByText('Arquivo', { exact: true }).isVisible())
   assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth))
-  await dialog.getByText('Produtos', { exact: true }).tap()
+  const folder = dialog.getByRole('button', { name: 'Produtos', exact: true })
+  assert.ok(await folder.locator('svg.mh-folder-enter').isVisible())
+  await folder.tap()
   await dialog.getByText('D:/Produtos', { exact: true }).waitFor()
   await click(dialog, 'Escolher esta pasta')
   await dialog.waitFor({ state: 'hidden' })
@@ -1140,6 +1148,18 @@ test('as janelas usam toda a largura no monitor 4K e os controles de Projetos ca
 test('desktop mantém o mega menu até a borda direita com a barra expandida e recolhida', async t => {
   const page = await workspace(t, 1440, 900)
   for (const toggle of ['Recolher menu', 'Expandir menu']) {
+    const categories = await page.locator('#group-system > .category').evaluateAll(items =>
+      items.map(item => item.getAttribute('aria-label')))
+    assert.equal(categories.at(-1), 'Configurações')
+    assert.equal(categories[0], 'Conhecimento')
+    await click(page, 'Conhecimento')
+    assert.equal(await page.locator('#category-knowledge h2').textContent(), 'Base de Conhecimento')
+    const knowledge = await page.locator('#category-knowledge').boundingBox()
+    assert.equal(knowledge.x, (await page.locator('aside#navigation').boundingBox()).width)
+    assert.equal(knowledge.x + knowledge.width, 1440)
+    assert.equal(await page.locator('.settings-window').count(), 0)
+    await page.keyboard.press('Escape')
+    await page.locator('#category-knowledge').waitFor({ state: 'hidden' })
     await click(page, 'Configurações')
     const rail = await page.locator('aside#navigation').boundingBox()
     const menu = await page.locator('#category-settings').boundingBox()
@@ -1183,6 +1203,270 @@ test('só o espaço livre da barra alterna sua largura e as setas das seções c
   }
 })
 
+async function systemBack(page) {
+  await page.goBack()
+  await page.waitForFunction(() => history.state?.mhBack === 'workspace')
+}
+
+test('a borda esquerda revela a gaveta ao segurar e abre ao arrastar no celular', async t => {
+  const page = await workspace(t, 390, 844, true)
+  const client = await page.context().newCDPSession(page)
+  const touch = (type, x, y = 320) => client.send('Input.dispatchTouchEvent', {
+    type, touchPoints: x === undefined ? [] : [{ x, y }],
+  })
+  const drawer = page.locator('#navigation')
+  await touch('touchStart', 32)
+  await page.locator('#navigation[inert]:not([open])').waitFor()
+  const preview = await drawer.boundingBox()
+  assert.equal(Math.round(preview.x + preview.width), 28)
+  await touch('touchMove', 145)
+  await page.waitForFunction(() => document.querySelector('#navigation').getBoundingClientRect().right > 100)
+  await touch('touchEnd')
+  await page.locator('#navigation:modal').waitFor()
+  await systemBack(page)
+  await drawer.waitFor({ state: 'hidden' })
+  await touch('touchStart', 24)
+  await touch('touchMove', 25, 230)
+  await touch('touchEnd')
+  assert.equal(await drawer.isVisible(), false)
+})
+
+test('Voltar fecha só a camada atual, preserva a edição e fica na área de trabalho', async t => {
+  const page = await workspace(t, 390, 844, true)
+  const count = await page.evaluate(() => history.length)
+  await openWindow(page, 'Projetos')
+  const name = page.getByLabel('Nome do projeto', { exact: true })
+  await page.locator('#window-projects .settings-scroll:not([inert])').waitFor()
+  await name.fill('Projeto em edição')
+  await openWindow(page, 'Executor')
+  await click(page, 'Janelas abertas')
+  await systemBack(page)
+  assert.equal(await page.locator('#window-sheet').isVisible(), false)
+  assert.ok(await page.locator('#window-executor').isVisible())
+  await systemBack(page)
+  assert.ok(await name.isVisible())
+  assert.equal(await name.inputValue(), 'Projeto em edição')
+  await click(page, 'Aparência')
+  await systemBack(page)
+  assert.equal(await page.locator('#appearance').isVisible(), false)
+  assert.ok(await name.isVisible())
+  await systemBack(page)
+  await systemBack(page)
+  assert.equal(await name.isVisible(), false)
+  assert.equal(await page.evaluate(() => history.length), count)
+  await click(page, 'Janelas abertas')
+  await page.locator('#window-sheet').getByText('Projetos', { exact: true }).click()
+  assert.equal(await name.inputValue(), 'Projeto em edição')
+})
+
+async function openBriefing(page) {
+  await click(page, 'Selecionar projeto')
+  await page.locator('#project-selector .projects button').click()
+  if (page.viewportSize().width < 1024) await click(page, 'Abrir menu')
+  await click(page, 'Artefatos')
+  await click(page, 'Discovery Briefing')
+  return page.locator('#window-briefing')
+}
+
+function briefingCatalog() {
+  return JSON.parse(execFileSync('php', ['-r', String.raw`
+    require 'vendor/autoload.php';
+    echo json_encode((new App\Knowledge\Service\KnowledgeCatalog())->read(withMadHiveExtension: true), JSON_THROW_ON_ERROR);
+  `], { encoding: 'utf8' }))
+}
+
+test('o Briefing filtra por decisão e cada botão consulta o cartão exato sem sair da leitura', async t => {
+  const page = await workspace(t, 1440, 900)
+  const document = JSON.parse(await readFile('../mh-docs/discovery/madhive.json', 'utf8'))
+  const reads = []
+  const response = Promise.withResolvers()
+  await page.route('**/api/projects/mh/briefing', route => route.fulfill({ json: document }))
+  await page.route('**/api/projects/mh/briefing/knowledge', async route => {
+    reads.push(route.request().method())
+    return route.fulfill(await response.promise)
+  })
+  const frame = await openBriefing(page)
+  const reader = frame.locator('.reader')
+  const dialog = frame.getByRole('dialog')
+  const fields = [...Object.values(document.topics), ...Object.values(document.contexts.web).flatMap(group => Object.values(group.decisions))]
+  const pending = fields.filter(field => field.status === 'pending').length
+  await reader.waitFor()
+  assert.equal(await reader.locator('.definition-link').count(), fields.length)
+  const filter = reader.locator('.filters button').filter({ hasText: 'Pendentes' })
+  assert.equal(await filter.locator('span').innerText(), String(pending))
+  assert.deepEqual(reads, [])
+  await click(reader, 'Ver cartão de definição · Produto · Canais')
+  await dialog.getByText('Consultando cartão de definição…').waitFor()
+  response.resolve({ json: briefingCatalog() })
+  await dialog.getByText('operation.channels', { exact: true }).waitFor()
+  await dialog.getByText('Aprofundamento e suficiência').click()
+  await dialog.getByText('Resposta suficiente', { exact: true }).waitFor()
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
+  assert.ok(await reader.locator('button.definition-link:focus').count())
+  await filter.click()
+  assert.equal(await reader.locator('.definition-link').count(), pending)
+  await click(reader, 'Ver cartão de definição · Produto · Autonomia do Favo')
+  await dialog.getByText('operation.authority', { exact: true }).waitFor()
+  await dialog.locator('#linked-definition-source summary').click()
+  await dialog.getByText('definitions/extensions/madhive/discovery-briefing.json', { exact: true }).waitFor()
+  await click(dialog, 'Fechar cartão de definição')
+  const search = reader.getByRole('searchbox')
+  await search.fill('idiomas e escrita')
+  assert.equal(await reader.locator('article').count(), 1)
+  for (const [label, id] of [['Idiomas da entrega', 'language.locales'], ['Suporte a traduções', 'language.multilingual'], ['Escrita da direita para a esquerda (RTL)', 'language.rtl']]) {
+    await click(reader, 'Ver cartão de definição · Web · Idiomas e escrita · ' + label)
+    await dialog.getByText(id, { exact: true }).waitFor()
+    await click(dialog, 'Fechar cartão de definição')
+    assert.equal(await search.inputValue(), 'idiomas e escrita')
+    assert.equal(await filter.getAttribute('aria-pressed'), 'true')
+  }
+  assert.deepEqual(reads, ['GET'])
+  await reader.locator('.filters button').filter({ hasText: 'Definidas' }).click()
+  await search.clear()
+  assert.equal(await reader.locator('.definition-link').count(), fields.filter(field => field.status === 'confirmed').length)
+})
+
+test('uma falha no catálogo permite nova consulta e o Voltar fecha o diálogo mantendo a decisão e a busca', async t => {
+  const page = await workspace(t, 390, 844, true)
+  const document = {
+    project: 'Teste', scope: 'Escopo', schemaVersion: '0.1', coverage: 'partial', contexts: {},
+    topics: { custom: { status: 'pending', question: 'Qual é o limite?' } },
+  }
+  let requests = 0
+  await page.route('**/api/projects/mh/briefing', route => route.fulfill({ json: document }))
+  await page.route('**/api/projects/mh/briefing/knowledge', route => route.fulfill(++requests === 1
+    ? { status: 503, json: {} } : { json: briefingCatalog() }))
+  const frame = await openBriefing(page)
+  const reader = frame.locator('.reader')
+  const dialog = frame.getByRole('dialog')
+  await reader.getByRole('combobox').selectOption('pending')
+  await reader.getByRole('searchbox').fill('limite')
+  await reader.locator('.definition-link').click()
+  await dialog.getByRole('alert').waitFor()
+  await click(dialog, 'Tentar novamente')
+  await dialog.getByText('Sem cartão vinculado').waitFor()
+  await systemBack(page)
+  await dialog.waitFor({ state: 'hidden' })
+  assert.equal(await reader.getByRole('searchbox').inputValue(), 'limite')
+  assert.equal(await reader.getByRole('combobox').inputValue(), 'pending')
+  assert.ok(await reader.getByText('Qual é o limite?').isVisible())
+  assert.equal(requests, 2)
+})
+
+test('o Briefing distingue ausência, falta de acesso e documento inválido e permite reler', async t => {
+  const page = await workspace(t, 768, 1024, true)
+  const statuses = [404, 403, 422]
+  await page.route('**/api/projects/mh/briefing', route => route.fulfill({ status: statuses.shift(), json: {} }))
+  const frame = await openBriefing(page)
+  const alert = frame.getByRole('alert')
+  await alert.getByText(/ainda não tem/).waitFor()
+  await click(alert, 'Tentar novamente')
+  await alert.getByText(/acessar a pasta/).waitFor()
+  await click(alert, 'Tentar novamente')
+  await alert.getByText(/formato esperado/).waitFor()
+})
+
+test('a janela do Briefing conserva a busca ao minimizar e é encerrada ao trocar ou remover o projeto', async t => {
+  const page = await workspace(t, 1440, 900)
+  const { records } = await projectCatalog(page)
+  records.set('outro', { id: 'outro', name: 'Outro', path: 'C:/x/Outro', logo: null })
+  const reads = []
+  await page.route('**/api/projects/*/briefing', route => {
+    const id = new URL(route.request().url()).pathname.split('/')[3]
+    reads.push(id)
+    return route.fulfill({ json: {
+      project: records.get(id).name, scope: 'Escopo', schemaVersion: '0.1', coverage: 'complete', contexts: {},
+      topics: { purpose: { status: 'confirmed', value: 'Objetivo de ' + id, source: 'Entrevista' } },
+    } })
+  })
+  await page.goto('https://madhive.test/?project=outro')
+  const frame = page.locator('#window-briefing')
+  const task = page.locator('#task-briefing')
+  await click(page, 'Artefatos')
+  await click(page, 'Discovery Briefing')
+  await frame.getByText('Objetivo de outro', { exact: true }).waitFor()
+  assert.equal(await frame.locator('.title-block span').textContent(), 'Artefatos · Especificações')
+  assert.equal(await task.getAttribute('aria-pressed'), 'true')
+  const field = frame.getByRole('searchbox')
+  await field.fill('objetivo')
+  await click(frame, 'Minimizar Discovery Briefing')
+  assert.equal(await frame.isVisible(), false)
+  await task.click()
+  assert.equal(await field.inputValue(), 'objetivo')
+  assert.deepEqual(reads, ['outro'])
+  await click(page, 'Selecionar projeto · Outro')
+  await page.locator('#project-selector .projects').getByText('MadHive', { exact: true }).click()
+  await frame.waitFor({ state: 'detached' })
+  assert.equal(await task.count(), 0)
+  await click(page, 'Artefatos')
+  await click(page, 'Discovery Briefing')
+  await frame.getByText('Objetivo de mh', { exact: true }).waitFor()
+  assert.equal(await field.inputValue(), '')
+  assert.deepEqual(reads, ['outro', 'mh'])
+  const { frame: projects } = await openProjects(page)
+  await click(projects, 'Remover projeto')
+  await click(page.getByRole('dialog', { name: 'Remover projeto?' }), 'Remover projeto')
+  await frame.waitFor({ state: 'detached' })
+  assert.equal(await task.count(), 0)
+  assert.ok(await projects.isVisible())
+  assert.equal(page.url(), 'https://madhive.test/')
+})
+
+test('o Voltar no Briefing recupera cartões e pesquisa e mantém o projeto escolhido', async t => {
+  const page = await workspace(t, 390, 844, true)
+  await page.route('**/api/projects/mh/briefing', route => route.fulfill({ json: {
+    project: 'Teste', scope: 'Escopo', schemaVersion: '0.1', coverage: 'complete', contexts: {},
+    topics: { purpose: { status: 'confirmed', value: 'Um exemplo' }, channels: { status: 'confirmed', value: 'Terminal' } },
+  } }))
+  await click(page, 'Selecionar projeto')
+  await page.locator('#project-selector .projects button').click()
+  await click(page, 'Abrir menu')
+  await click(page, 'Artefatos')
+  await click(page, 'Discovery Briefing')
+  const outline = page.locator('.reader.compact > .outline')
+  await outline.locator('> summary').click()
+  await systemBack(page)
+  assert.equal(await outline.evaluate(el => el.open), false)
+  await outline.locator('> summary').click()
+  await click(page, 'Produto · Canais')
+  const active = page.locator('article.current h3')
+  assert.equal(await active.innerText(), 'Canais')
+  await click(page, 'Minimizar Discovery Briefing')
+  await click(page, 'Janelas abertas')
+  await click(page.locator('#window-sheet'), 'Discovery Briefing')
+  assert.equal(await active.innerText(), 'Canais')
+  await page.getByRole('searchbox').fill('exemplo')
+  await systemBack(page)
+  assert.equal(await active.innerText(), 'Canais')
+  await systemBack(page)
+  assert.equal(await active.innerText(), 'Objetivo')
+  await systemBack(page)
+  await page.locator('.document').waitFor({ state: 'detached' })
+  assert.equal(page.url(), 'https://madhive.test/?project=mh')
+  assert.ok(await page.getByLabel('Selecionar projeto · MadHive').isVisible())
+})
+
+test('retomar uma página revalida a sessão sem apagar alterações, e recarrega após logout', async t => {
+  const page = await workspace(t, 390, 844, true)
+  await openWindow(page, 'Projetos')
+  const name = page.getByLabel('Nome do projeto', { exact: true })
+  await page.locator('#window-projects .settings-scroll:not([inert])').waitFor()
+  await name.fill('Preservar')
+  const restore = () => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+  for (const status of [204, 503, 401]) {
+    await page.route('**/api/session', route => route.fulfill({ status }), { times: 1 })
+    const check = page.waitForResponse('**/api/session')
+    const navigation = status === 401 ? page.waitForEvent('load') : undefined
+    await restore()
+    const response = await check
+    assert.equal(response.request().headers()['x-csrf-token'], 'test-token')
+    if (navigation) await navigation
+    else assert.equal(await name.inputValue(), 'Preservar')
+  }
+  assert.equal(await name.count(), 0)
+})
+
 test('tocar no espaço livre da gaveta preserva o menu e a preferência do desktop', async t => {
   const page = await workspace(t, 390, 844, true)
   await click(page, 'Abrir menu')
@@ -1203,7 +1487,9 @@ for (const width of [390, 768, 1023]) {
     const page = await workspace(t, width, width === 390 ? 844 : 1024)
     await openWindow(page, 'Projetos')
     const frame = page.locator('#window-projects')
-    assert.equal((await frame.boundingBox()).width, width)
+    const rail = page.locator('.workspace-tools')
+    const railWidth = width >= 640 ? (await rail.boundingBox()).width : 0
+    assert.equal((await frame.boundingBox()).width, width - railWidth)
     assert.equal(await frame.evaluate(el => getComputedStyle(el).borderWidth), '0px')
     assert.equal(await frame.evaluate(el => getComputedStyle(el).margin), '0px')
     await openWindow(page, 'Executor')
@@ -1248,6 +1534,1012 @@ for (const width of [390, 768, 1023]) {
     assert.equal(await name.inputValue(), 'Rascunho')
   })
 }
+
+test('o painel de ferramentas acompanha 30% da tela até o primeiro ajuste manual', async t => {
+  const page = await workspace(t, 1440, 900)
+  const tools = page.getByRole('complementary', { name: 'Painel de ferramentas' })
+  const handle = tools.getByRole('separator', { name: 'Largura do painel de ferramentas' })
+  await click(tools, 'Fixar painel de ferramentas')
+  assert.equal((await tools.boundingBox()).width, 432)
+
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await tools.locator('[role="separator"][aria-valuenow="410"]').waitFor()
+  assert.equal((await tools.boundingBox()).width, 410)
+  await handle.press('ArrowLeft')
+  await page.setViewportSize({ width: 1920, height: 900 })
+  await tools.locator('[role="separator"][aria-valuemax="960"]').waitFor()
+  assert.equal((await tools.boundingBox()).width, 430)
+})
+
+for (const viewport of [768, 1440]) {
+  test(`o painel de ferramentas sobrepõe e redimensiona as janelas em ${viewport} px`, async t => {
+    const page = await workspace(t, viewport, 900, viewport < 1024)
+    await openWindow(page, 'Projetos')
+    const stage = page.locator('.stage')
+    const tools = page.getByRole('complementary', { name: 'Painel de ferramentas' })
+    const chat = tools.getByRole('tab', { name: 'Chat', exact: true })
+    const files = tools.getByRole('tab', { name: 'Arquivos do projeto' })
+    const pin = tools.getByRole('button', { name: 'Fixar painel de ferramentas' })
+    const handle = tools.getByRole('separator', { name: 'Largura do painel de ferramentas' })
+    if (viewport === 1440) {
+      const menuIcon = page.locator('#navigation .category svg').first()
+      assert.equal((await menuIcon.boundingBox()).width, 20)
+      assert.equal((await files.locator('svg').boundingBox()).width, 18)
+      assert.ok((await files.boundingBox()).height < (await menuIcon.locator('..').boundingBox()).height)
+    }
+    const heading = page.locator('#title-projects')
+    const stageWidth = async () => (await stage.boundingBox()).width
+    const initialWidth = await stageWidth()
+    const railWidth = (await tools.boundingBox()).width
+
+    assert.deepEqual(await tools.getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.ariaLabel)),
+      ['Chat', 'Arquivos do projeto'])
+    const divider = tools.locator('.tool-divider')
+    const line = await divider.boundingBox()
+    const first = await chat.boundingBox()
+    assert.ok(first.y + first.height < line.y && line.y + line.height < (await files.boundingBox()).y)
+    const gradient = await divider.evaluate(el => getComputedStyle(el).backgroundImage)
+    assert.notEqual(gradient, 'none')
+    assert.equal(gradient, await page.locator('#navigation nav section + section')
+      .evaluate(el => getComputedStyle(el, '::before').backgroundImage))
+    await chat.click()
+    await tools.getByRole('tabpanel', { name: 'Chat' }).waitFor()
+    assert.equal(Number(await handle.getAttribute('aria-valuenow')), viewport === 768 ? 240 : 432)
+    await chat.press('ArrowDown')
+    await tools.getByRole('tabpanel', { name: 'Arquivos do projeto' }).getByText('Selecione um projeto para navegar pelos arquivos.').waitFor()
+    assert.equal(await stageWidth(), initialWidth)
+    assert.equal(await files.getAttribute('aria-selected'), 'true')
+    await heading.focus()
+    await handle.waitFor({ state: 'hidden' })
+
+    await files.click()
+    const { x, y, width, height } = await handle.boundingBox()
+    await page.mouse.move(x + width / 2, y + height / 2)
+    await page.mouse.down()
+    await page.mouse.move(1, y + height / 2, { steps: 6 })
+    await page.mouse.up()
+    assert.equal(Number(await handle.getAttribute('aria-valuenow')), Math.floor(viewport * 0.8))
+    assert.equal(await stageWidth(), initialWidth)
+
+    await pin.click()
+    await heading.focus()
+    await handle.waitFor()
+    assert.equal(await pin.getAttribute('aria-pressed'), 'true')
+    assert.equal((await tools.boundingBox()).width, viewport * 0.5)
+    assert.equal(await stageWidth(), initialWidth - viewport * 0.5 + railWidth)
+    await handle.press('ArrowRight')
+    assert.equal((await tools.boundingBox()).width, viewport * 0.5 - 20)
+    await pin.click()
+    assert.equal(await stageWidth(), initialWidth)
+    await handle.waitFor()
+    await page.keyboard.press('Escape')
+    await handle.waitFor({ state: 'hidden' })
+    assert.equal(await files.evaluate(button => button === document.activeElement), true)
+
+    await files.click()
+    await page.mouse.click(2, 2)
+    await handle.waitFor({ state: 'hidden' })
+  })
+}
+
+async function mockProjectFiles(page, { nested = false, destination = false, firstFile = 'README.md' } = {}) {
+  const calls = []
+  let failNotes = !nested
+  await page.route('**/api/projects/mh/files?**', route => {
+    const query = new URL(route.request().url()).searchParams
+    const path = query.get('path')
+    const offset = Number(query.get('offset'))
+    calls.push({ path, offset })
+    if (path === 'docs' && failNotes) {
+      failNotes = false
+      return route.fulfill({ status: 403, json: { message: 'Pasta indisponível.' } })
+    }
+    if (path === 'docs') {
+      const entries = nested ? [{ name: 'guias', type: 'directory' }] : []
+      return route.fulfill({ json: { entries, nextOffset: null, totals: { directories: entries.length, files: 0 } } })
+    }
+    if (path === 'docs/guias' || path === 'destino') {
+      return route.fulfill({ json: { entries: [], nextOffset: null, totals: { directories: 0, files: 0 } } })
+    }
+    const entries = offset === 0
+      ? [{ name: 'docs', type: 'directory' }, { name: firstFile, type: 'file' }]
+      : [{ name: 'último.txt', type: 'file' }]
+    if (destination && offset === 0) entries.unshift({ name: 'destino', type: 'directory' })
+    if (query.get('all') === '1') entries.push({ name: 'último.txt', type: 'file' })
+    return route.fulfill({ json: {
+      entries, nextOffset: offset === 0 && !query.has('all') ? entries.length : null, totals: { directories: destination ? 2 : 1, files: 2 },
+    } })
+  })
+  return calls
+}
+
+test('Arquivos do projeto pagina e navega pelas pastas sem abrir formatos sem suporte', async t => {
+  const page = await workspace(t, 1440, 900)
+  const calls = await mockProjectFiles(page, { firstFile: 'dados.zip' })
+  await click(page, 'Selecionar projeto')
+  await page.locator('#project-selector .projects button').click()
+  assert.deepEqual(calls, [])
+  await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
+  const panel = page.getByRole('tabpanel', { name: 'Arquivos do projeto' })
+  const document = panel.getByRole('button', { name: 'dados.zip', exact: true })
+  const folder = panel.getByRole('button', { name: 'docs', exact: true })
+  await document.click()
+  assert.ok(await document.locator('svg[data-icon="archive-file"]').isVisible())
+  assert.equal(await document.getAttribute('aria-pressed'), 'true')
+  await document.dblclick()
+  assert.equal(await panel.getByRole('button', { name: 'Abrir arquivo dados.zip' }).count(), 0)
+  assert.equal(await page.locator('.document-window').count(), 0)
+  assert.deepEqual(calls, [{ path: '', offset: 0 }])
+  await panel.getByRole('button', { name: 'Carregar mais' }).click()
+  await panel.getByText('último.txt').waitFor()
+  await folder.click()
+  assert.equal(await folder.getAttribute('aria-pressed'), 'true')
+  assert.equal(await document.getAttribute('aria-pressed'), 'false')
+  assert.equal(await panel.locator('[aria-current="location"]').innerText(), 'MadHive')
+  const arrow = panel.getByRole('button', { name: 'Abrir pasta docs' })
+  assert.ok((await arrow.boundingBox()).x > (await folder.boundingBox()).x)
+  await arrow.click()
+  await panel.getByRole('alert').getByText('Não foi possível listar esta pasta.').waitFor()
+  await panel.getByRole('button', { name: 'Tentar novamente' }).click()
+  await panel.getByText('Esta pasta está vazia.').waitFor()
+  assert.equal(await panel.locator('[aria-current="location"]').innerText(), 'docs')
+  await systemBack(page)
+  await document.waitFor()
+  await folder.dblclick()
+  await panel.getByText('Esta pasta está vazia.').waitFor()
+  await panel.getByRole('button', { name: 'Subir um nível' }).click()
+  await document.waitFor()
+  assert.deepEqual(calls, [
+    { path: '', offset: 0 }, { path: '', offset: 2 }, { path: 'docs', offset: 0 },
+    { path: 'docs', offset: 0 }, { path: '', offset: 0 }, { path: 'docs', offset: 0 }, { path: '', offset: 0 },
+  ])
+  await click(page, 'Fechar projeto')
+  await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
+  await panel.getByText('Selecione um projeto para navegar pelos arquivos.').waitFor()
+})
+
+test('Arquivos do projeto mostra apenas o carregamento ao entrar por duplo clique e subir um nível', async t => {
+  const page = await workspace(t, 1440, 900)
+  await mockProjectFiles(page, { nested: true })
+  const panel = await openFileTool(page)
+  const list = panel.locator('.file-list')
+  const more = list.getByRole('button', { name: 'Carregar mais' })
+
+  async function navigate(action) {
+    const release = Promise.withResolvers()
+    await page.route('**/api/projects/mh/files?**', async route => {
+      await release.promise
+      await route.fallback()
+    }, { times: 1 })
+    try {
+      await action()
+      await list.getByText('Carregando arquivos…', { exact: true }).waitFor()
+      assert.equal((await list.innerText()).trim(), 'Carregando arquivos…')
+      assert.equal(await list.locator('.entries, .more').count(), 0)
+    } finally {
+      release.resolve()
+    }
+  }
+
+  await more.waitFor()
+  await navigate(() => list.getByRole('button', { name: 'docs', exact: true }).dblclick())
+  await list.getByRole('button', { name: 'guias', exact: true }).waitFor()
+  await navigate(() => click(panel, 'Subir um nível'))
+  await more.waitFor()
+  await list.getByText('README.md', { exact: true }).waitFor()
+})
+
+test('Arquivos do projeto mantém o caminho em uma linha e abre a hierarquia pelo texto ou pelas reticências', async t => {
+  const page = await workspace(t, 320, 844, true)
+  const folder = 'Especificações e requisitos de software'
+  await page.route('**/api/projects/mh/files?**', route => {
+    const path = new URL(route.request().url()).searchParams.get('path')
+    const name = path === '' ? 'docs' : path === 'docs' ? folder : null
+    const entries = name ? [{ path, name, type: 'directory' }] : []
+    return route.fulfill({ json: { entries, nextOffset: null, totals: { directories: entries.length, files: 0 } } })
+  })
+  const panel = await openFileTool(page)
+  const nav = panel.getByRole('navigation', { name: 'Localização na estrutura do projeto' })
+  const trigger = nav.getByRole('button', { name: /^Mostrar hierarquia de pastas/ })
+  const hierarchy = page.getByRole('group', { name: 'Hierarquia de pastas', exact: true })
+  await click(panel, 'Abrir pasta docs')
+  await click(panel, 'Abrir pasta ' + folder)
+  await trigger.waitFor()
+  assert.ok(await trigger.evaluate(button => [button, ...button.querySelectorAll('*')].some(el => {
+    const css = getComputedStyle(el)
+    return css.textOverflow === 'ellipsis' && css.whiteSpace === 'nowrap' && el.scrollWidth > el.clientWidth
+  })))
+  const { width, height, y } = await trigger.boundingBox()
+  await trigger.tap({ position: { x: 14, y: height / 2 } })
+  await hierarchy.waitFor()
+  assert.equal(await hierarchy.locator('[aria-current="location"]').innerText(), folder)
+  await hierarchy.getByRole('button', { name: 'MadHive', exact: true }).waitFor()
+  const layout = await hierarchy.evaluate(async popover => {
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    const { left, top, right } = popover.getBoundingClientRect()
+    const levels = Array.from(popover.querySelectorAll('li svg'), icon => icon.getBoundingClientRect().x)
+    return { left, top, right, levels }
+  })
+  assert.ok(layout.top >= y + height && layout.left >= 0 && layout.right <= page.viewportSize().width)
+  const [root, docs, current] = layout.levels
+  assert.ok(root < docs && docs < current)
+  await systemBack(page)
+  await hierarchy.waitFor({ state: 'hidden' })
+
+  await page.setViewportSize({ width: 639, height: 844 })
+  await nav.getByRole('button', { name: 'docs', exact: true }).waitFor()
+  assert.equal(await trigger.count(), 0)
+  await page.setViewportSize({ width: 320, height: 844 })
+  await trigger.tap({ position: { x: width - 10, y: height / 2 } })
+  await click(hierarchy, 'docs')
+  await hierarchy.waitFor({ state: 'hidden' })
+  await panel.getByRole('button', { name: 'Abrir pasta ' + folder }).waitFor()
+  await click(nav, 'MadHive')
+  await panel.getByRole('button', { name: 'Abrir pasta docs' }).waitFor()
+})
+
+documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
+
+async function openFileTool(page) {
+  await click(page, 'Selecionar projeto')
+  await page.locator('#project-selector .projects button').click()
+  if (page.viewportSize().width < 640) {
+    await click(page, 'Ferramentas')
+    await click(page, 'Arquivos do projeto')
+    return page.getByRole('region', { name: 'Arquivos do projeto' })
+  }
+  await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
+  return page.getByRole('tabpanel', { name: 'Arquivos do projeto' })
+}
+
+async function assertFileIcon(root, id) {
+  const icon = root.locator('svg[data-icon="' + id + '"]')
+  await icon.waitFor()
+  assert.equal(await icon.getAttribute('stroke'), 'currentColor')
+  const [stroke, inherited] = await icon.evaluate(svg => [getComputedStyle(svg).stroke, getComputedStyle(svg.parentElement).color])
+  assert.equal(stroke, inherited, id)
+}
+
+test('Arquivos do projeto identifica o tipo nos dois temas sem oferecer leitura de código', async t => {
+  const page = await workspace(t, 1440, 900)
+  const files = [
+    ['Workspace.vue', 'vue-component'],
+    ['login.blade.php', 'blade-template'],
+    ['routes.ts', 'typescript-source'],
+    ['amostra.xyz', 'unknown-file'],
+  ]
+  const entries = files.map(([name]) => ({ name, type: 'file' }))
+  await page.route('**/api/projects/mh/files?**', route => route.fulfill({ json: {
+    entries, nextOffset: null, totals: { directories: 0, files: entries.length },
+  } }))
+  const panel = await openFileTool(page)
+  await panel.getByRole('button', { name: 'Workspace.vue', exact: true }).click()
+  assert.equal(await panel.getByRole('button', { name: /^Abrir arquivo / }).count(), 0)
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => window.madHiveAppearance.save({ theme }), theme)
+    for (const [name, id] of files) {
+      await assertFileIcon(panel.getByRole('button', { name, exact: true }), id)
+    }
+  }
+})
+
+test('a ferramenta cria pastas e renomeia arquivos na pasta corrente sem fechar o painel solto', async t => {
+  const page = await workspace(t, 1440, 900)
+  let file = 'leia.md'
+  let folder
+  await page.route('**/api/projects/mh/files?**', route => {
+    const path = new URL(route.request().url()).searchParams.get('path')
+    const entries = path ? [{ name: file, type: 'file', path }] : [{ name: 'docs', type: 'directory', path }]
+    if (path && folder) entries.unshift({ name: folder, type: 'directory', path })
+    return route.fulfill({ json: { entries, nextOffset: null, totals: { directories: path ? Number(!!folder) : 1, files: path ? 1 : 0 } } })
+  })
+  await page.route('**/api/projects/mh/files/folder', route => {
+    const { path, name } = route.request().postDataJSON()
+    assert.equal(path, 'docs')
+    if (name === file) return route.fulfill({ status: 409, json: { message: 'Este nome já existe.' } })
+    folder = name
+    return route.fulfill({ status: 201, json: { name } })
+  })
+  await page.route('**/api/projects/mh/files/rename', route => {
+    assert.deepEqual(route.request().postDataJSON(), { path: 'docs', name: 'leia.md', newName: 'guia.md' })
+    file = 'guia.md'
+    return route.fulfill({ json: { name: file } })
+  })
+  const panel = await openFileTool(page)
+  await click(panel, 'Abrir pasta docs')
+  await panel.getByText(file, { exact: true }).waitFor()
+  await click(panel, 'Criar pasta')
+  const create = page.getByRole('dialog', { name: 'Criar pasta' })
+  const name = create.getByRole('textbox', { name: 'Nome da pasta' })
+  await name.fill(file)
+  await name.press('Enter')
+  await create.getByText('Este nome já existe.').waitFor()
+  await name.fill('Rascunhos')
+  await click(create, 'Criar pasta')
+  await panel.getByRole('button', { name: 'Abrir pasta Rascunhos' }).waitFor()
+  const entry = panel.getByRole('button', { name: file, exact: true })
+  await entry.click()
+  await entry.press('Shift+F10')
+  await click(panel.getByRole('group', { name: 'Ações de leia.md' }), 'Renomear')
+  const rename = page.getByRole('dialog', { name: 'Renomear' })
+  const edit = rename.getByRole('textbox', { name: 'Novo nome' })
+  assert.equal(await edit.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), 'leia')
+  await edit.fill('guia.md')
+  await edit.press('Enter')
+  const renamed = panel.getByRole('button', { name: 'guia.md', exact: true })
+  await renamed.waitFor()
+  assert.equal(await renamed.getAttribute('aria-pressed'), 'true')
+  await click(panel, 'Renomear')
+  await click(rename, 'Cancelar')
+  assert.equal(await panel.isVisible(), true)
+})
+
+test('no celular o envio de arquivos mostra progresso e identifica uma colisão sem repetir o lote', async t => {
+  const page = await workspace(t, 390, 844, true)
+  await mockProjectFiles(page, { nested: true })
+  const requests = []
+  let finish
+  const waiting = new Promise(resolve => { finish = resolve })
+  await page.route('**/api/projects/mh/files/upload', async route => {
+    const request = route.request()
+    assert.match(request.headers()['content-type'], /^multipart\/form-data; boundary=/)
+    assert.equal(request.headers()['x-csrf-token'], 'test-token')
+    requests.push(request.postDataBuffer().toString('utf8'))
+    if (requests.length === 1) return route.fulfill({ status: 201, json: { name: 'novo.txt' } })
+    await waiting
+    return route.fulfill({ status: 409, json: { message: 'Já existe um item com esse nome na pasta.' } })
+  })
+  const panel = await openFileTool(page)
+  await click(panel, 'Abrir pasta docs')
+  await panel.getByText('guias', { exact: true }).waitFor()
+  await click(panel, 'Enviar arquivos')
+  const dialog = page.getByRole('dialog', { name: 'Enviar arquivos' })
+  await dialog.getByLabel('Arquivos do dispositivo').setInputFiles(['novo.txt', 'anterior.txt'].map(name =>
+    ({ name, mimeType: 'text/plain', buffer: Buffer.from('conteúdo de ' + name) })))
+  await click(dialog, 'Enviar arquivos')
+  try {
+    await dialog.getByRole('progressbar', { name: /1 de 2/ }).waitFor()
+    assert.equal(await dialog.getByRole('button', { name: 'Cancelar' }).isDisabled(), true)
+  } finally {
+    finish()
+  }
+  await panel.getByText('1 de 2 itens concluídos.').waitFor()
+  await panel.getByText(/docs\/anterior.txt · Já existe um item/).waitFor()
+  assert.equal(requests.length, 2)
+  assert.match(requests[0], /name="path"\r\n\r\ndocs/)
+  assert.match(requests[0], /filename="novo.txt"/)
+  assert.match(requests[1], /conteúdo de anterior.txt/)
+})
+
+test('a busca distingue homônimos, ordena, mostra detalhes e baixa arquivos individuais e ZIP', async t => {
+  const page = await workspace(t, 1440, 900)
+  const calls = []
+  const downloads = []
+  await page.route('**/api/projects/mh/files?**', route => {
+    const query = new URL(route.request().url()).searchParams
+    calls.push(Object.fromEntries(query))
+    const entries = [{ name: 'guia.md', path: '', type: 'file', size: 0, modifiedAt: 1700000000 }]
+    if (query.get('scope') === 'project') entries.push({ ...entries[0], path: 'docs', size: 1536 })
+    if (query.get('sort') === 'size') entries.reverse()
+    return route.fulfill({ json: { entries, nextOffset: null, totals: { directories: 0, files: entries.length } } })
+  })
+  await page.route('**/api/projects/mh/files/download', route => {
+    downloads.push(route.request().postDataJSON())
+    return route.fulfill({ contentType: 'application/octet-stream', body: Buffer.from('conteúdo recebido') })
+  })
+  const panel = await openFileTool(page)
+  await panel.getByText('guia.md', { exact: true }).waitFor()
+  await click(panel, 'Exibir detalhes')
+  await panel.getByText(/0 B · /).waitFor()
+  await click(panel, 'Buscar arquivos')
+  const search = panel.getByRole('searchbox')
+  await search.fill('guia')
+  await search.press('Enter')
+  await panel.getByText('“guia” · Nesta pasta').waitFor()
+  assert.equal(calls.at(-1).scope, 'folder')
+  await panel.getByLabel('Local da busca').selectOption('project')
+  const nested = panel.getByRole('button', { name: 'docs/guia.md', exact: true })
+  await nested.click()
+  assert.equal(calls.at(-1).q, 'guia')
+  await panel.getByLabel('Ordenar por').selectOption({ label: 'Tamanho · Maiores primeiro' })
+  await panel.locator('.entries li:first-child').getByText(/1,5 KiB/).waitFor()
+  assert.equal(calls.at(-1).direction, 'desc')
+  assert.equal(calls.at(-1).scope, 'project')
+  assert.equal(await nested.getAttribute('aria-pressed'), 'true')
+  const menu = panel.getByRole('group', { name: 'Ações de guia.md' })
+  await nested.press('Shift+F10')
+  await click(menu, 'Detalhes')
+  const info = page.getByRole('dialog', { name: 'Detalhes' })
+  await info.getByText('MadHive / docs').waitFor()
+  await assertFileIcon(info, 'markdown-document')
+  await info.getByText('1.536 bytes', { exact: false }).waitFor()
+  await click(info, 'Fechar')
+  await nested.press('Shift+F10')
+  const [single] = await Promise.all([page.waitForEvent('download'), click(menu, 'Baixar')])
+  assert.equal(single.suggestedFilename(), 'guia.md')
+  assert.equal(await readFile(await single.path(), 'utf8'), 'conteúdo recebido')
+  assert.deepEqual(downloads[0], { path: 'docs', items: ['guia.md'] })
+  await click(panel, 'Selecionar itens')
+  await click(panel, 'Selecionar todos')
+  await panel.getByText('2 selecionados', { exact: true }).waitFor()
+  assert.equal(await panel.getByRole('button', { name: 'Renomear', exact: true }).isDisabled(), true)
+  const [zip] = await Promise.all([page.waitForEvent('download'), click(panel, 'Baixar')])
+  assert.equal(zip.suggestedFilename(), 'arquivos.zip')
+  assert.deepEqual(downloads[1], { entries: [{ path: 'docs', name: 'guia.md' }, { path: '', name: 'guia.md' }] })
+  await click(panel, 'Limpar busca')
+  await panel.getByText('0 pastas, 1 arquivo').waitFor()
+  assert.equal(await panel.locator('.entries button[aria-pressed=true]').count(), 0)
+  assert.equal(await panel.isVisible(), true)
+})
+
+test('selecionar todos inclui o restante da busca e mostra o progresso dos resultados confirmados', async t => {
+  const page = await workspace(t, 1440, 900)
+  const entries = ['a', 'b', 'c'].map(path => ({ name: 'nota.txt', path, type: 'file' }))
+  const calls = []
+  await page.route('**/api/projects/mh/files?**', route => {
+    const query = new URL(route.request().url()).searchParams
+    calls.push(Object.fromEntries(query))
+    const results = query.get('scope') === 'project' ? entries : []
+    const all = query.get('all') === '1'
+    return route.fulfill({ json: {
+      entries: all ? results : results.slice(0, 2), totals: { directories: 0, files: results.length },
+      nextOffset: !all && results.length ? 2 : null,
+    } })
+  })
+  let batch
+  await page.route('**/api/projects/mh/files', route => {
+    batch = route.request().postDataJSON()
+    const body = batch.entries.map((item, index) => JSON.stringify({ ...item, status: ['done', 'skipped', 'failed'][index] })).join('\n')
+    return route.fulfill({ contentType: 'application/x-ndjson', body })
+  })
+  const panel = await openFileTool(page)
+  await panel.getByText('Esta pasta está vazia.').waitFor()
+  await click(panel, 'Buscar arquivos')
+  await panel.getByLabel('Local da busca').selectOption('project')
+  const search = panel.getByRole('searchbox')
+  await search.fill('nota')
+  await search.press('Enter')
+  await panel.getByText('Carregar mais').waitFor()
+  await click(panel, 'Selecionar itens')
+  await click(panel, 'Selecionar todos')
+  await panel.getByText('3 selecionados').waitFor()
+  assert.equal(calls.at(-1).all, '1')
+  assert.equal(calls.at(-1).q, 'nota')
+  assert.equal(await panel.locator('.entries li').count(), 2)
+  await click(panel, 'Excluir')
+  const dialog = page.getByRole('dialog', { name: 'Excluir · 3 itens' })
+  await dialog.getByText('c/nota.txt').waitFor()
+  await click(dialog, 'Excluir permanentemente')
+  await panel.getByText('1 de 3 itens concluídos.').waitFor()
+  await panel.getByText('b/nota.txt · Ignorado').waitFor()
+  await panel.getByText('c/nota.txt · Falha na operação').waitFor()
+  await panel.getByText('2 selecionados').waitFor()
+  assert.deepEqual(batch.entries, entries.map(({ name, path }) => ({ name, path })))
+  assert.equal(batch.progress, true)
+})
+
+async function mockFileShare(page, { onlyTxt = false, errors = [] } = {}) {
+  const fetched = []
+  await page.addInitScript(({ onlyTxt, errors }) => {
+    const media = window.matchMedia.bind(window)
+    window.matchMedia = query => {
+      const result = media(query)
+      if (query === '(display-mode: standalone), (display-mode: window-controls-overlay)') {
+        Object.defineProperty(result, 'matches', { value: sessionStorage.getItem('test-pwa') !== null })
+      }
+      return result
+    }
+    Object.defineProperty(navigator, 'canShare', {
+      value: ({ files }) => sessionStorage.getItem('test-pwa') !== 'unsupported'
+        && files.every(file => file instanceof File && file.type === 'text/plain' && (!onlyTxt || file.name.endsWith('.txt'))),
+    })
+    window.testShares = []
+    Object.defineProperty(navigator, 'share', {
+      value: async data => {
+        window.testShares.push({
+          keys: Object.keys(data), activated: navigator.userActivation.isActive,
+          files: await Promise.all(data.files.map(async file => ({ name: file.name, type: file.type, text: await file.text() }))),
+        })
+        if (errors.length) throw new DOMException('', errors.shift())
+      },
+    })
+  }, { onlyTxt, errors })
+  await page.route('**/api/projects/mh/files/share-content', route => {
+    const input = route.request().postDataJSON()
+    fetched.push(input)
+    return route.fulfill({ contentType: 'text/plain; charset=utf-8', body: 'Conteúdo de ' + input.name })
+  })
+  return fetched
+}
+
+test('a PWA compartilha arquivos pelo seletor do sistema e a aba do navegador oculta o comando', async t => {
+  const page = await workspace(t, 1440, 900)
+  await mockProjectFiles(page)
+  const fetched = await mockFileShare(page)
+  async function explorer() {
+    await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
+    const panel = page.getByRole('tabpanel', { name: 'Arquivos do projeto' })
+    await panel.getByRole('button', { name: 'README.md', exact: true }).waitFor()
+    return panel
+  }
+  await page.goto('https://madhive.test/?project=mh')
+  let panel = await explorer()
+  const file = panel.getByRole('button', { name: 'README.md', exact: true })
+  await file.press('Shift+F10')
+  assert.equal(await panel.getByRole('button', { name: 'Compartilhar', exact: true }).count(), 0)
+  await page.evaluate(() => sessionStorage.setItem('test-pwa', 'unsupported'))
+  await page.reload()
+  panel = await explorer()
+  assert.equal(await panel.getByRole('button', { name: 'Compartilhar', exact: true }).count(), 0)
+  await page.evaluate(() => sessionStorage.setItem('test-pwa', '1'))
+  await page.reload()
+  panel = await explorer()
+  await click(panel, 'Carregar mais')
+  await file.click()
+  await panel.getByRole('button', { name: 'último.txt', exact: true }).click({ modifiers: ['Control'] })
+  await click(panel.getByRole('group', { name: 'Ações de arquivos' }), 'Compartilhar')
+  const share = page.getByRole('dialog', { name: 'Compartilhar' })
+  const send = share.getByRole('button', { name: 'Compartilhar arquivos', exact: true })
+  await send.waitFor()
+  assert.deepEqual(fetched, [{ path: '', name: 'README.md' }, { path: '', name: 'último.txt' }])
+  assert.deepEqual(await page.evaluate(() => window.testShares), [])
+  await send.click()
+  await share.waitFor({ state: 'hidden' })
+  assert.deepEqual(await page.evaluate(() => window.testShares), [{
+    keys: ['files'], activated: true,
+    files: [
+      { name: 'README.md', type: 'text/plain', text: 'Conteúdo de README.md' },
+      { name: 'último.txt', type: 'text/plain', text: 'Conteúdo de último.txt' },
+    ],
+  }])
+  await file.press('Shift+F10')
+  await click(panel.getByRole('group', { name: 'Ações de README.md' }), 'Compartilhar')
+  await send.waitFor()
+  assert.deepEqual(fetched.at(-1), { path: '', name: 'README.md' })
+  assert.equal(await share.getByText('último.txt', { exact: true }).count(), 0)
+})
+
+async function mobileFileShare(t, options) {
+  const page = await workspace(t, 390, 844, true)
+  const fetched = await mockFileShare(page, options)
+  await page.route('**/api/projects/mh/files?**', route => {
+    const folder = new URL(route.request().url()).searchParams.get('path')
+    const entries = folder === 'docs'
+      ? [{ name: 'conversas.md', type: 'file' }, { name: 'notas.txt', type: 'file' }]
+      : [{ name: 'docs', type: 'directory' }]
+    return route.fulfill({ json: { entries, nextOffset: null, totals: { directories: folder ? 0 : 1, files: folder ? 2 : 0 } } })
+  })
+  await page.evaluate(() => sessionStorage.setItem('test-pwa', '1'))
+  await page.reload()
+  const panel = await openFileTool(page)
+  await click(panel, 'Abrir pasta docs')
+  const file = panel.getByRole('button', { name: 'conversas.md', exact: true })
+  await file.waitFor()
+  await click(panel, 'Selecionar itens')
+  await file.tap()
+  const dialog = page.getByRole('dialog', { name: 'Compartilhar' })
+  return { page, fetched, panel, dialog }
+}
+
+test('na PWA móvel, o envio da cópia TXT após a recusa do Markdown exige novo toque', async t => {
+  const { page, fetched, panel, dialog } = await mobileFileShare(t, { errors: ['NotAllowedError'] })
+  await click(panel, 'Compartilhar')
+  await dialog.getByRole('button', { name: 'Compartilhar arquivos' }).tap()
+  const copy = dialog.getByRole('button', { name: 'Compartilhar como TXT' })
+  await copy.waitFor()
+  assert.match(await dialog.innerText(), /conversas\.md\.txt/)
+  const original = { name: 'conversas.md', type: 'text/plain', text: 'Conteúdo de conversas.md' }
+  assert.deepEqual(await page.evaluate(() => window.testShares), [{ keys: ['files'], activated: true, files: [original] }])
+  await copy.tap()
+  await dialog.waitFor({ state: 'hidden' })
+  assert.deepEqual(await page.evaluate(() => window.testShares.slice(1)), [{
+    keys: ['files'], activated: true, files: [{ ...original, name: 'conversas.md.txt' }],
+  }])
+  assert.deepEqual(fetched, [{ path: 'docs', name: 'conversas.md' }])
+})
+
+test('se canShare recusar o lote, a PWA oferece TXT só para o Markdown e preserva os outros arquivos', async t => {
+  const { page, fetched, panel, dialog } = await mobileFileShare(t, { onlyTxt: true })
+  await click(panel, 'notas.txt')
+  await click(panel, 'Compartilhar')
+  const copy = dialog.getByRole('button', { name: 'Compartilhar como TXT' })
+  await copy.waitFor()
+  assert.deepEqual(await page.evaluate(() => window.testShares), [])
+  await copy.tap()
+  await dialog.waitFor({ state: 'hidden' })
+  assert.deepEqual(await page.evaluate(() => window.testShares), [{
+    keys: ['files'], activated: true, files: [
+      { name: 'conversas.md.txt', type: 'text/plain', text: 'Conteúdo de conversas.md' },
+      { name: 'notas.txt', type: 'text/plain', text: 'Conteúdo de notas.txt' },
+    ],
+  }])
+  assert.deepEqual(fetched, [{ path: 'docs', name: 'conversas.md' }, { path: 'docs', name: 'notas.txt' }])
+})
+
+test('a PWA respeita o cancelamento e permite baixar o original se o sistema também recusar o TXT', async t => {
+  const { page, panel, dialog } = await mobileFileShare(t, { errors: ['AbortError', 'NotAllowedError', 'NotAllowedError'] })
+  await click(panel, 'Compartilhar')
+  const original = dialog.getByRole('button', { name: 'Compartilhar arquivos' })
+  await original.tap()
+  await page.waitForFunction(() => window.testShares.length === 1)
+  assert.equal(await dialog.getByRole('alert').count(), 0)
+  assert.equal(await dialog.getByRole('button', { name: 'Compartilhar como TXT' }).count(), 0)
+  await original.tap()
+  await dialog.getByRole('button', { name: 'Compartilhar como TXT' }).tap()
+  assert.match(await dialog.getByRole('alert').innerText(), /Baixar/)
+  const downloads = []
+  await page.route('**/api/projects/mh/files/download', route => {
+    downloads.push(route.request().postDataJSON())
+    return route.fulfill({ contentType: 'application/octet-stream', body: 'Conteúdo de conversas.md' })
+  })
+  const [download] = await Promise.all([page.waitForEvent('download'), click(dialog, 'Baixar')])
+  assert.equal(download.suggestedFilename(), 'conversas.md')
+  assert.deepEqual(downloads, [{ path: 'docs', items: ['conversas.md'] }])
+  assert.deepEqual(await page.evaluate(() => window.testShares.map(call => call.files[0].name)),
+    ['conversas.md', 'conversas.md', 'conversas.md.txt'])
+})
+
+test('Arquivos do projeto prepara anexos no Chat pela barra e pelo menu de contexto', async t => {
+  const page = await workspace(t, 1440, 900)
+  await mockProjectFiles(page)
+  const sent = []
+  await page.route('**/api/chat/conversations/*/messages', route => {
+    sent.push(route.request().postDataJSON())
+    return route.fulfill({ status: 202, json: { receiptId: 'recibo' } })
+  })
+  await click(page, 'Selecionar projeto')
+  await page.locator('#project-selector .projects button').click()
+  await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
+  const panel = page.getByRole('tabpanel', { name: 'Arquivos do projeto' })
+  const file = panel.getByRole('button', { name: 'README.md', exact: true })
+  await click(panel, 'Carregar mais')
+  await file.click()
+  await assertFileIcon(file, 'markdown-document')
+  await panel.getByRole('button', { name: 'último.txt', exact: true }).click({ modifiers: ['Control'] })
+  const toolbar = panel.getByRole('group', { name: 'Ações de arquivos' })
+  const picker = page.getByRole('dialog', { name: 'Enviar para o Chat' })
+  await click(toolbar, 'Enviar para o Chat')
+  await picker.getByText('último.txt', { exact: true }).waitFor()
+  await assertFileIcon(picker, 'text-document')
+  await assertFileIcon(picker, 'markdown-document')
+  await click(picker, 'Cancelar')
+  await file.press('Shift+F10')
+  await click(panel.getByRole('group', { name: 'Ações de README.md' }), 'Enviar para o Chat')
+  await picker.getByText('README.md', { exact: true }).waitFor()
+  assert.equal(await picker.getByText('último.txt', { exact: true }).count(), 0)
+  await click(picker, 'Nova conversa')
+  const chat = page.getByRole('tabpanel', { name: 'Chat', exact: true })
+  const attachments = chat.getByRole('list', { name: 'Arquivos anexados' })
+  await attachments.getByText('README.md', { exact: true }).waitFor()
+  await assertFileIcon(attachments, 'markdown-document')
+  assert.deepEqual(sent, [])
+  await chat.getByRole('textbox', { name: 'Mensagem para Hexa' }).fill('Leia este arquivo.')
+  await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/messages') && response.status() === 202),
+    click(chat, 'Enviar mensagem'),
+  ])
+  assert.deepEqual(sent[0].attachments, [{ project: 'mh', path: '', name: 'README.md' }])
+})
+
+test('limpar a seleção conserva o foco dentro do painel de ferramentas desafixado', async t => {
+  const page = await workspace(t, 1440, 900)
+  await mockProjectFiles(page)
+  await click(page, 'Selecionar projeto')
+  await page.locator('#project-selector .projects button').click()
+  await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
+  const panel = page.getByRole('tabpanel', { name: 'Arquivos do projeto' })
+  const selectAll = panel.getByRole('button', { name: 'Selecionar todos', exact: true })
+  const clear = panel.getByRole('button', { name: 'Limpar seleção', exact: true })
+  const status = panel.locator('.file-status')
+
+  await click(panel, 'Selecionar itens')
+  for (const method of ['click', 'keyboard']) {
+    await selectAll.click()
+    await status.getByText('3 selecionados', { exact: true }).waitFor()
+    if (method === 'click') await clear.click()
+    else await clear.press('Enter')
+    assert.equal(await panel.isVisible(), true)
+    assert.equal(await clear.isDisabled(), true)
+    assert.equal((await status.innerText()).trim(), '1 pasta, 2 arquivos')
+    assert.equal(await selectAll.evaluate(button => button === document.activeElement), true)
+  }
+  await page.mouse.click(2, 2)
+  await panel.waitFor({ state: 'hidden' })
+})
+
+test('a seleção múltipla envia o lote de arquivos e pede confirmação antes de excluir', async t => {
+  const page = await workspace(t, 1440, 900)
+  await mockProjectFiles(page, { nested: true, destination: true })
+  const operations = []
+  await page.route('**/api/projects/mh/files', route => {
+    const input = route.request().postDataJSON()
+    operations.push(input)
+    if (input.operation === 'copy' && !input.conflict) {
+      return route.fulfill({ status: 409, json: { conflicts: ['README.md'], results: [] } })
+    }
+    return route.fulfill({ json: { conflicts: [], results: input.items.map(name => ({ name, status: 'done' })) } })
+  })
+  await click(page, 'Selecionar projeto')
+  await page.locator('#project-selector .projects button').click()
+  await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
+  const panel = page.getByRole('tabpanel', { name: 'Arquivos do projeto' })
+  const folder = panel.getByRole('button', { name: 'docs', exact: true })
+  const file = panel.getByRole('button', { name: 'README.md', exact: true })
+  await folder.click()
+  await file.click({ modifiers: ['Control'] })
+  await panel.getByText('2 selecionados', { exact: true }).waitFor()
+  await folder.press('Shift+F10')
+  const context = panel.getByRole('group', { name: 'Ações de docs', exact: true })
+  await context.waitFor()
+  await page.keyboard.press('Escape')
+  await context.waitFor({ state: 'hidden' })
+  assert.equal(await panel.isVisible(), true)
+
+  await click(panel, 'Copiar')
+  const dialog = page.getByRole('dialog', { name: 'Copiar · 2 itens' })
+  await click(dialog, 'destino')
+  await click(dialog, 'Copiar para esta pasta')
+  await dialog.getByText('README.md', { exact: true }).waitFor()
+  await assertFileIcon(dialog, 'markdown-document')
+  await click(dialog, 'Usar nomes novos')
+  await panel.getByText('2 de 2 itens concluídos.').waitFor()
+  assert.deepEqual(operations[1], {
+    operation: 'copy', path: '', destination: 'destino', items: ['docs', 'README.md'], conflict: 'rename', progress: true,
+  })
+
+  await click(panel, 'Carregar mais')
+  const last = panel.getByRole('button', { name: 'último.txt', exact: true })
+  await folder.click()
+  await last.click({ modifiers: ['Shift'] })
+  await panel.getByText('3 selecionados', { exact: true }).waitFor()
+  await click(panel, 'Excluir')
+  const deletion = page.getByRole('dialog', { name: 'Excluir · 3 itens' })
+  await deletion.getByText('A exclusão inclui o conteúdo das pastas selecionadas.').waitFor()
+  await assertFileIcon(deletion, 'markdown-document')
+  await assertFileIcon(deletion, 'text-document')
+  assert.ok(await deletion.locator('.names .lucide-folder').isVisible())
+  await click(deletion, 'Cancelar')
+  assert.equal(operations.length, 2)
+  await click(panel, 'Excluir')
+  await click(deletion, 'Excluir permanentemente')
+  await panel.getByText('3 de 3 itens concluídos.').waitFor()
+  assert.deepEqual(operations[2].items, ['docs', 'README.md', 'último.txt'])
+})
+
+test('no celular a barra de arquivos é contínua e o toque longo seleciona ou abre o menu do item', async t => {
+  const page = await workspace(t, 390, 844, true)
+  await mockProjectFiles(page, { nested: true })
+  await click(page, 'Selecionar projeto')
+  await page.locator('#project-selector .projects button').click()
+  await click(page, 'Ferramentas')
+  await click(page, 'Arquivos do projeto')
+  const panel = page.getByRole('region', { name: 'Arquivos do projeto' })
+  const folder = panel.getByRole('button', { name: 'docs', exact: true })
+  const file = panel.getByRole('button', { name: 'README.md', exact: true })
+  const controls = panel.getByRole('group', { name: 'Controles de seleção múltipla' })
+  const status = panel.locator('.file-status')
+  await folder.waitFor()
+  const toolbar = await panel.getByRole('group', { name: 'Ações de arquivos' }).getByRole('button').evaluateAll(buttons =>
+    buttons.map(button => {
+      const { x, y, width, height } = button.getBoundingClientRect()
+      return { x, y, width, height, radius: getComputedStyle(button).borderRadius }
+    }))
+  assert.equal(toolbar.length, 5)
+  for (const [index, button] of toolbar.entries()) {
+    assert.equal(button.radius, '0px')
+    assert.equal(button.y, toolbar[0].y)
+    assert.equal(button.height, toolbar[0].height)
+    if (index) assert.equal(button.x, toolbar[index - 1].x + toolbar[index - 1].width)
+  }
+  assert.ok((await status.boundingBox()).y >= (await file.boundingBox()).y + (await file.boundingBox()).height)
+  const windowBounds = await panel.boundingBox()
+  const header = await panel.locator('.window-header').boundingBox()
+  const tools = panel.getByRole('group', { name: 'Ações de arquivos' })
+  const toolsBounds = await tools.boundingBox()
+  const statusBounds = await status.boundingBox()
+  assert.equal(toolsBounds.x, windowBounds.x)
+  assert.equal(toolsBounds.y, header.y + header.height)
+  assert.equal(toolsBounds.width, windowBounds.width)
+  assert.equal(statusBounds.x, windowBounds.x)
+  assert.equal(statusBounds.width, windowBounds.width)
+  assert.equal(statusBounds.y + statusBounds.height, windowBounds.y + windowBounds.height)
+  assert.equal(await status.evaluate(element => getComputedStyle(element).borderTopWidth), '0px')
+  await page.setViewportSize({ width: 320, height: 844 })
+  assert.equal(await tools.getByText('Selecionar', { exact: true }).isVisible(), false)
+  assert.equal(await tools.getByRole('button', { name: 'Selecionar itens' }).isVisible(), true)
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert.equal(await controls.isVisible(), false)
+  await folder.tap()
+  assert.equal(await folder.getAttribute('aria-pressed'), 'true')
+  assert.equal(await controls.isVisible(), false)
+
+  const client = await page.context().newCDPSession(page)
+  async function hold(row, until) {
+    const { x, y, width, height } = await row.boundingBox()
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: x + width / 2, y: y + height / 2 }],
+    })
+    await new Promise(resolve => setTimeout(resolve, 550))
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await until.waitFor()
+  }
+  await hold(folder, controls)
+  for (const name of ['Selecionar todos', 'Limpar seleção']) {
+    const control = controls.getByRole('button', { name })
+    assert.equal(await control.evaluate(element => getComputedStyle(element).borderRadius), '0px')
+    assert.equal(await control.locator('svg').count(), 1)
+  }
+  assert.equal(await folder.getAttribute('aria-pressed'), 'true')
+  assert.equal(await panel.locator('.file-context:popover-open').count(), 0)
+  await file.tap()
+  await status.getByText('2 selecionados', { exact: true }).waitFor()
+  assert.equal((await status.innerText()).trim(), '1 pasta, 2 arquivos | 2 selecionados')
+
+  const folderMenu = panel.getByRole('group', { name: 'Ações de docs', exact: true })
+  await hold(folder, folderMenu)
+  assert.equal(await folderMenu.getByRole('button', { name: 'Abrir pasta', exact: true }).isVisible(), true)
+  await click(folderMenu, 'Excluir')
+  const deletion = page.getByRole('dialog', { name: 'Excluir · 1 item' })
+  await deletion.getByText('docs', { exact: true }).waitFor()
+  assert.equal(await deletion.getByText('README.md', { exact: true }).count(), 0)
+  await click(deletion, 'Cancelar')
+
+  const fileMenu = panel.getByRole('group', { name: 'Ações de README.md' })
+  await hold(file, fileMenu)
+  assert.equal(await fileMenu.getByRole('button', { name: 'Abrir pasta', exact: true }).count(), 0)
+  assert.equal(await fileMenu.getByRole('button', { name: 'Compartilhar', exact: true }).count(), 0)
+  await page.keyboard.press('Escape')
+  await fileMenu.waitFor({ state: 'hidden' })
+  await click(panel, 'Limpar seleção')
+  assert.equal((await status.innerText()).trim(), '1 pasta, 2 arquivos')
+  await click(panel, 'Selecionar itens')
+  assert.equal(await controls.isVisible(), false)
+})
+
+test('a barra já recebe toques na abertura e na retomada com a área visível menor que a página', async t => {
+  const page = await workspace(t, 390, 844, true)
+  // Simula a diferença de altura enquanto as barras do navegador estão visíveis.
+  await page.addInitScript(() => {
+    Object.defineProperty(visualViewport, 'height', { configurable: true, value: 766 })
+  })
+  await page.reload()
+  const bar = page.getByRole('navigation', { name: 'Navegação inferior' })
+  await bar.waitFor()
+  const checkBar = async height => {
+    const frame = await bar.boundingBox()
+    assert.equal(frame.y + frame.height, height)
+    const hits = await bar.evaluate(el => [...el.querySelectorAll('button')].map(button => {
+      const rect = button.getBoundingClientRect()
+      return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('button')?.ariaLabel
+    }))
+    assert.deepEqual(hits, ['Janelas abertas', 'Chat', 'Ferramentas'])
+  }
+  await checkBar(766)
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport, 'height', { configurable: true, value: 800 })
+    window.dispatchEvent(new Event('pageshow'))
+  })
+  await checkBar(800)
+  await page.evaluate(() => {
+    delete visualViewport.height
+    visualViewport.dispatchEvent(new Event('resize'))
+  })
+  await checkBar(844)
+  await click(page, 'Ferramentas')
+  await page.locator('#tool-sheet[open]').waitFor()
+  assert.equal(await page.locator('#show-tools .lucide-wrench').count(), 1)
+  assert.equal(await page.locator('#tool-sheet-title .lucide-wrench').count(), 1)
+})
+
+test('a barra inferior divide a largura em três alvos e abre o Chat diretamente, sem perder a janela', async t => {
+  const page = await workspace(t, 390, 844, true)
+  const bar = page.getByRole('navigation', { name: 'Navegação inferior' })
+  const chat = bar.getByRole('button', { name: 'Chat', exact: true })
+  const panel = page.getByRole('region', { name: 'Chat', exact: true })
+  for (const width of [320, 639, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    const targets = await bar.getByRole('button').evaluateAll(buttons => buttons.map(button => {
+      const { x, width } = button.getBoundingClientRect()
+      const icon = button.querySelector('svg').getBoundingClientRect()
+      return { name: button.ariaLabel, x, width, center: icon.x + icon.width / 2 }
+    }))
+    assert.deepEqual(targets.map(target => target.name), ['Janelas abertas', 'Chat', 'Ferramentas'])
+    for (const [i, target] of targets.entries()) {
+      assert.ok(Math.abs(target.width - width / 3) < 1)
+      assert.ok(Math.abs(target.x - i * width / 3) < 1)
+      assert.ok(Math.abs(target.center - (i + 0.5) * width / 3) < 1)
+    }
+  }
+  await openWindow(page, 'Projetos')
+  const name = page.getByLabel('Nome do projeto', { exact: true })
+  await name.fill('Rascunho')
+  await chat.tap()
+  await panel.waitFor()
+  assert.equal(await page.locator('dialog:modal').count(), 0)
+  assert.equal(await chat.getAttribute('aria-current'), 'page')
+  assert.equal(await name.isVisible(), false)
+  await systemBack(page)
+  assert.equal(await panel.isVisible(), true)
+  assert.equal(await name.isVisible(), false)
+  await click(page, 'Fechar Chat')
+  await name.waitFor()
+  assert.equal(await name.inputValue(), 'Rascunho')
+  assert.equal(await chat.evaluate(button => button === document.activeElement), true)
+  await click(page, 'Ferramentas')
+  await page.locator('#tool-sheet[open]').waitFor()
+  assert.equal(await page.locator('#tool-sheet').getByRole('button', { name: 'Chat' }).count(), 0)
+})
+
+test('o seletor de ferramentas abre Arquivos do projeto na área inteira da janela móvel', async t => {
+  const page = await workspace(t, 390, 844, true)
+  const calls = await mockProjectFiles(page, { nested: true })
+  const trigger = page.getByRole('button', { name: 'Ferramentas', exact: true })
+  const windows = page.locator('#show-windows')
+  const sheet = page.locator('#tool-sheet')
+  const files = page.getByRole('region', { name: 'Arquivos do projeto' })
+  const toolHeading = files.getByRole('heading', { name: 'Arquivos do projeto' })
+  assert.ok((await trigger.boundingBox()).x > (await windows.boundingBox()).x)
+  assert.equal(await page.locator('.workspace-tools').count(), 0)
+
+  await trigger.tap()
+  const box = await sheet.boundingBox()
+  assert.equal(box.width, 390)
+  assert.equal(box.y + box.height, 844)
+  assert.equal(await sheet.locator('.choice').count(), 1)
+  await click(page, 'Arquivos do projeto')
+  await sheet.waitFor({ state: 'hidden' })
+  await files.getByText('Selecione um projeto para navegar pelos arquivos.').waitFor()
+  assert.equal(await toolHeading.evaluate(heading => heading === document.activeElement), true)
+  const frame = await files.boundingBox()
+  const bar = await page.locator('.bottom-bar').boundingBox()
+  const topbar = await page.locator('.topbar').boundingBox()
+  assert.equal(frame.x, 0)
+  assert.equal(frame.width, 390)
+  assert.equal(frame.y, topbar.y + topbar.height)
+  assert.equal(frame.y + frame.height, bar.y)
+  await click(page, 'Fechar Arquivos do projeto')
+  await files.waitFor({ state: 'hidden' })
+  assert.equal(await trigger.evaluate(button => button === document.activeElement), true)
+
+  await click(page, 'Selecionar projeto')
+  await page.locator('#project-selector .projects button').click()
+  await openWindow(page, 'Projetos')
+  const previous = page.locator('#window-projects')
+  await trigger.tap()
+  await click(page, 'Arquivos do projeto')
+  await files.getByText('README.md', { exact: true }).waitFor()
+  await previous.waitFor({ state: 'hidden' })
+  const folder = files.getByRole('button', { name: 'docs', exact: true })
+  await folder.tap()
+  assert.equal(await folder.getAttribute('aria-pressed'), 'true')
+  assert.equal(await files.locator('[aria-current="location"]').innerText(), 'MadHive')
+  await folder.tap()
+  await files.getByRole('button', { name: 'Abrir pasta guias' }).tap()
+  await files.getByText('Esta pasta está vazia.').waitFor()
+  assert.equal(await files.locator('[aria-current="location"]').innerText(), 'guias')
+  await systemBack(page)
+  await files.getByRole('button', { name: 'guias', exact: true }).waitFor()
+  assert.equal(await files.locator('[aria-current="location"]').innerText(), 'docs')
+  await systemBack(page)
+  await files.getByRole('button', { name: 'README.md', exact: true }).waitFor()
+  const callsAtRoot = calls.length
+  await systemBack(page)
+  assert.equal(await files.locator('[aria-current="location"]').innerText(), 'MadHive')
+  assert.equal(calls.length, callsAtRoot)
+  assert.equal(await previous.isVisible(), false)
+  await click(page, 'Fechar Arquivos do projeto')
+  await files.waitFor({ state: 'hidden' })
+  await previous.waitFor()
+
+  await trigger.tap()
+  await page.keyboard.press('Escape')
+  await sheet.waitFor({ state: 'hidden' })
+  assert.equal(await trigger.evaluate(button => button === document.activeElement), true)
+  await trigger.tap()
+  await page.setViewportSize({ width: 640, height: 900 })
+  await page.getByRole('complementary', { name: 'Painel de ferramentas' }).waitFor()
+  assert.equal(await page.locator('dialog:modal').count(), 0)
+})
 
 test('a barra inferior usa a paleta da área de trabalho em cada tema e a barra superior permanece escura', async t => {
   const page = await workspace(t, 1440, 900)

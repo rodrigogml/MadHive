@@ -1,0 +1,93 @@
+{
+  "id": "interaction.channel-actors",
+  "title": "Atores por canal",
+  "version": 1,
+  "intent": "Identificar por quais canais cada pessoa ou sistema externo interagirá diretamente com o produto para realizar suas atividades.",
+  "sufficiency": {
+    "sufficient": "A resposta deve relacionar todos os papéis aos canais de interação previstos para o produto. Para cada papel, deve distinguir os canais que utilizará **diretamente** daqueles que não utilizará. Um ator pode utilizar vários canais e um mesmo canal pode atender a vários atores.\n\nA resposta deve esclarecer também a participação de **sistemas externos** nas integrações. Não é necessário detalhar funcionalidades, permissões, autenticação ou níveis de acesso.",
+    "insufficient": "A resposta deve ser considerada insuficiente se omitir algum ator ou canal previsto, deixar uma relação indefinida ou contradizer uma utilização já estabelecida. Atribuir a um ator o uso direto de uma integração apenas porque o aplicativo que ele utiliza recorre a essa integração também torna a resposta insuficiente.",
+    "examples": [
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            {
+              "id": "role",
+              "title": "Papel",
+              "values": ["Paciente", "Recepcionista", "Sistema do laboratório"]
+            },
+            {
+              "id": "channel",
+              "title": "Canal",
+              "values": ["web", "mobile", "api"],
+              "labels": { "web": "Interface web", "mobile": "Aplicação móvel", "api": "API" }
+            }
+          ],
+          "cells": [
+            [true, true, false],
+            [true, false, false],
+            [false, false, true]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O paciente utiliza a interface web e o aplicativo. A recepcionista trabalha apenas pela web. O sistema do laboratório é o único ator que utiliza diretamente a API."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            {
+              "id": "role",
+              "title": "Papel",
+              "values": ["Paciente", "Recepcionista", "Sistema do laboratório"]
+            },
+            {
+              "id": "channel",
+              "title": "Canal",
+              "values": ["web", "mobile", "api"],
+              "labels": { "web": "Interface web", "mobile": "Aplicação móvel", "api": "API" }
+            }
+          ],
+          "cells": [
+            [true, true, false],
+            [true, null, false],
+            [false, false, true]
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta esclarecer se a recepcionista também utilizará o aplicativo móvel. O uso confirmado da interface web não resolve essa dúvida."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "role", "title": "Papel", "values": ["Cliente", "Sistema de entregas"] },
+            {
+              "id": "channel",
+              "title": "Canal",
+              "values": ["mobile", "api"],
+              "labels": { "mobile": "Aplicação móvel", "api": "API" }
+            }
+          ],
+          "cells": [
+            [true, true],
+            [false, true]
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente acompanha o pedido somente pelo aplicativo. A chamada à API é feita pelo aplicativo em segundo plano. A matriz atribui ao cliente um uso direto da API que não ocorre."
+      }
+    ]
+  },
+  "answer": {
+    "type": "matrix",
+    "dimensions": [
+      { "id": "role", "title": "Papel", "type": "string", "pattern": "\\S" },
+      { "id": "channel", "title": "Canal", "type": "string", "openEnum": "interaction.channels" }
+    ],
+    "cell": {
+      "type": "boolean",
+      "description": "Indica se o ator utilizará diretamente o canal."
+    }
+  }
+}

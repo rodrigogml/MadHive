@@ -5,10 +5,12 @@
     "scripts": {
         "build": "vue-tsc --noEmit && vite build",
         "dev": "vite",
-        "test:workspace": "node --test tests/Browser/workspace.test.mjs"
+        "test:workspace": "node --test tests/Browser/*.test.mjs"
     },
     "dependencies": {
         "@lucide/vue": "^1.96.0",
+        "marked": "^18.4.5",
+        "pdfjs-dist": "^6.5.438",
         "pinia": "^3.0.4",
         "vue": "^3.5.30",
         "vue-i18n": "^11.3.0"

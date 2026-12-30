@@ -1,0 +1,24 @@
+{
+  "original": {
+    "id": "engineering.quality",
+    "title": "Qualidade",
+    "intent": "Obter um exemplo de aceite com situação, resultado esperado e evidência que o cliente considera suficiente.",
+    "question": "Quais comportamentos e padrões de qualidade precisam ser demonstrados?",
+    "sufficiency": {
+      "sufficient": "Explica como verificar o resultado e as garantias essenciais. Quando pertinente, distingue conclusão de espera, êxito parcial de total e condição para repetir sem duplicar o efeito. Respeita o ponto em que termina a responsabilidade do produto.",
+      "insufficient": "Descrever a função sem explicar o que comprova o sucesso. Saber lidar com uma falha pode deixar em aberto quando é seguro voltar a agir."
+    }
+  },
+  "candidata": {
+    "probes": [
+      "Enquanto esse resultado estiver sem confirmação, o que a pessoa precisa saber para decidir o próximo passo?"
+    ],
+    "recommendation": "Use a sondagem quando a confirmação puder faltar e essa incerteza puder mudar a ação da pessoa. Dispense-a quando o sinal suficiente já estiver claro ou quando a resposta já explicar o que fazer ou informar durante a espera."
+  },
+  "revisada": {
+    "probes": [
+      "Enquanto esse resultado estiver sem confirmação, o que você precisa saber para decidir como agir?"
+    ],
+    "recommendation": "Quando a espera deixar em aberto uma ação relevante para a primeira entrega, use a sondagem. Se a maior dúvida for o sinal de conclusão, esclareça-o primeiro."
+  }
+}

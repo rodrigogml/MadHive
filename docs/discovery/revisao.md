@@ -1,13 +1,15 @@
 # Revisão do Briefing pelo Discovery
 
-O [pacote `mh-sdd-discovery-briefing`](../../specialists/sdd/mh-sdd-discovery-briefing/specialist.toml) é a primeira adaptação de um trabalho SDD para o MadHive. O usuário conversa diretamente com o especialista. O Favo só precisará participar quando houver uma decisão de encaminhamento.
+O [pacote de Flora](../../specialists/sdd/mh-flora-sdd-discovery-briefing/specialist.toml) é a primeira adaptação de um trabalho SDD para o MadHive. O usuário conversa diretamente com a Entrevistadora de Requisitos. O Favo só precisará participar quando houver uma decisão de encaminhamento.
+
+O piloto preserva o papel `discovery` no histórico. As respostas de Flora incluem `authorName` para distinguir a especialista local das conversas anteriores do pacote TLF. A simulação continua identificada como Discovery. O título do trabalho permanece **Discovery Briefing**.
 
 > [!IMPORTANT]
 > A entrega do especialista termina na proposta. O histórico da conversa registra o pedido, a resposta e a comparação. O documento do produto permanece na revisão original.
 
 ## Da referência ao recorte
 
-O comando **Revisar** anexa uma referência à mensagem. Somente o envio inicia a chamada. A aplicação resolve a referência no [repertório do trabalho](../../definitions/repertoires/discovery-briefing.json), associa as perguntas às decisões atuais e separa os canais. O [contrato de entrada](../../specialists/sdd/mh-sdd-discovery-briefing/input-schema.discovery-briefing.json) distingue o pedido, o projeto, o escopo, a revisão, o foco opcional, os cartões e as sugestões.
+O comando **Revisar** anexa uma referência à mensagem. Somente o envio inicia a chamada. A aplicação resolve a referência no [repertório do trabalho](../../definitions/repertoires/discovery-briefing.json), associa as perguntas às decisões atuais e separa os canais. O [contrato de entrada](../../specialists/sdd/mh-flora-sdd-discovery-briefing/input-schema.discovery-briefing.json) distingue o pedido, o projeto, o escopo, a revisão, o foco opcional, os cartões e as sugestões.
 
 | Pedido na calculadora | Dados disponíveis para a entrevista |
 | --- | --- |
@@ -18,11 +20,11 @@ O comando **Revisar** anexa uma referência à mensagem. Somente o envio inicia 
 
 O repertório expande `forEach` por contexto e avalia `when`. Uma condição falsa exclui o ramo. Uma condição desconhecida traz a pergunta de esclarecimento do grupo. A revisão desta versão não cria canais nem muda a aplicabilidade de grupos. Um pedido desse tipo precisa de outro recorte ou de ampliação do contrato.
 
-O vínculo opcional `suggestions` liga o nome de uma [coleção de exemplos](../../definitions/templates/desktop-language.json) a uma decisão confirmada no recorte e ao valor que torna a sugestão pertinente. Apenas exemplos para cartões disponíveis no mesmo canal entram na chamada. As [instruções do curador](../../specialists/sdd/mh-sdd-discovery-briefing/specialist.md) deixam a escolha de apresentar, adaptar ou omitir a sugestão a critério do especialista. O exemplo admite adiar RTL. No [ensaio com o Codex](../../aplicacao/docs/discovery-proposta.png), o usuário pediu RTL de imediato e a proposta seguiu o pedido.
+O vínculo opcional `suggestions` liga o nome de uma [coleção de exemplos](../../definitions/templates/desktop-language.json) a uma decisão confirmada no recorte e ao valor que torna a sugestão pertinente. Apenas exemplos para cartões disponíveis no mesmo canal entram na chamada. As [instruções do curador](../../specialists/sdd/mh-flora-sdd-discovery-briefing/specialist.md) deixam a escolha de apresentar, adaptar ou omitir a sugestão a critério do especialista. O exemplo admite adiar RTL. No [ensaio com o Codex](../../aplicacao/docs/discovery-proposta.png), o usuário pediu RTL de imediato e a proposta seguiu o pedido.
 
 ## Do diálogo à proposta
 
-O executor PHP do BigHeads carrega o pacote em `specialists/sdd/` e restringe o [schema de saída](../../specialists/sdd/mh-sdd-discovery-briefing/output-schema.json) a `text` e `question`. O serviço usa execução em leitura e as instruções pedem que o especialista trabalhe exclusivamente com os dados recebidos.
+O executor PHP do BigHeads carrega o pacote em `specialists/sdd/` e restringe o [schema de saída](../../specialists/sdd/mh-flora-sdd-discovery-briefing/output-schema.json) a `text` e `question`. O serviço usa execução em leitura e as instruções pedem que o especialista trabalhe exclusivamente com os dados recebidos.
 
 | Resultado do BigHeads | Comportamento no MadHive |
 | --- | --- |

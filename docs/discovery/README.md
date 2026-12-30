@@ -5,11 +5,11 @@
 
 ## Onde começar
 
-O [Discovery do MadHive](revisao.md) já conduz revisões sobre a calculadora. O piloto parte de um Briefing existente. A criação de um documento vazio, a aprovação de revisões e o encaminhamento para a Constituição são etapas futuras.
+[Flora, Entrevistadora de Requisitos](revisao.md), conduz a abertura no [laboratório](../curadoria/laboratorio.md) e revisões sobre a calculadora no piloto. A criação de um documento vazio na aplicação, a aprovação de revisões e o encaminhamento para a Constituição são etapas futuras.
 
-Para um projeto novo, o primeiro trabalho do SDD é `discovery-briefing`, do especialista `tlf-sdd-1-discovery-briefing`. O roteiro recomenda seguir com a constituição do projeto, a especificação das funcionalidades, a resolução de ambiguidades e o planejamento. O desenho de interface entra quando pertinente. A adoção de um sistema existente tem uma entrada própria, descrita na [análise inicial](../analise-inicial.md).
+Para um projeto novo, o primeiro trabalho do SDD é `discovery-briefing`. O especialista do MadHive é `mh-flora-sdd-discovery-briefing`. A [proposta de abertura](abertura.md) compara as oito dimensões da skill original com o repertório local. O roteiro recomenda seguir com a constituição do projeto, a especificação das funcionalidades, a resolução de ambiguidades e o planejamento. O desenho de interface entra quando pertinente. A adoção de um sistema existente tem uma entrada própria, descrita na [análise inicial](../analise-inicial.md).
 
-Hoje o BigHeads já conduz uma entrevista adaptável em oito dimensões. Ele lê as fontes, aproveita respostas conhecidas, faz uma pergunta por vez e aceita respostas livres. O guia menciona internacionalização entre as opções de qualidade e pergunta pelos atores. Não exige decisões individuais sobre idiomas, RTL, quantidade de usuários ou autenticação. O schema de saída verifica o caminho do Markdown e contagens. A presença de uma dimensão no resumo não comprova que cada assunto pertinente foi tratado.
+O especialista de referência `tlf-sdd-1-discovery-briefing`, no catálogo do BigHeads, conduz uma entrevista adaptável em oito dimensões. Ele lê as fontes, aproveita respostas conhecidas, faz uma pergunta por vez e aceita respostas livres. O guia menciona internacionalização entre as opções de qualidade e pergunta pelos atores. Não exige decisões individuais sobre idiomas, RTL, quantidade de usuários ou autenticação. O schema de saída TLF verifica o caminho do Markdown e contagens. A presença de uma dimensão no resumo não comprova que cada assunto pertinente foi tratado.
 
 **O que padronizar é a decisão a documentar.** O especialista tem liberdade para escolher a pergunta e aproveitar uma resposta que resolva vários assuntos. O conjunto de tópicos permite identificar o que ainda precisa de atenção após a conversa.
 
@@ -22,7 +22,7 @@ Nos grupos condicionais, `{context}` identifica o contexto em análise e `applie
 ## Responsabilidades na primeira migração
 
 - **Favo, Diretor de Operações**, encaminha a demanda quando acionado. A [conversa do projeto](../ide-de-projeto.md) permite iniciar e continuar a entrevista diretamente com o Discovery. O [limite de atuação do Favo](../favo.md) também vale aqui.
-- **Especialista de descoberta** identifica o contexto, esclarece lacunas e propõe decisões ao responsável pelo produto. O [pacote local](../../specialists/sdd/mh-sdd-discovery-briefing/specialist.md) usa `mh-sdd-discovery-briefing` e conserva o trabalho `discovery-briefing`.
+- **Flora, Entrevistadora de Requisitos**, identifica o contexto, esclarece lacunas e propõe decisões ao responsável pelo produto. O [pacote local](../../specialists/sdd/mh-flora-sdd-discovery-briefing/specialist.md) usa `mh-flora-sdd-discovery-briefing` e conserva o trabalho `discovery-briefing`.
 - **Validador** verifica a estrutura e as regras de cobertura. A revisão do conteúdo, das fontes e de possíveis contradições cabe aos especialistas responsáveis. Se a descrição disser que existe uma interface e o registro negar texto para pessoas, a divergência precisa ser esclarecida.
 - **Responsável pelo produto** confirma as inferências, resolve decisões de negócio e aprova a versão apresentada. Uma entrevista registrada pode continuar parcial.
 

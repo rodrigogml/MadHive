@@ -20,6 +20,7 @@ final class ConversationService
     public function workspace(string $transport): array
     {
         $conversations = DB::table('conversations')
+            ->whereNull('user_id')
             ->where('project', CalculatorBriefing::PROJECT)
             ->where('transport', $transport)
             ->orderByDesc('updated_at')->get(['id', 'title']);
@@ -34,10 +35,11 @@ final class ConversationService
 
     public function history(string $id, string $transport): array
     {
-        $thread = DB::table('conversations')->where('project', CalculatorBriefing::PROJECT)->where('transport', $transport)->find($id);
+        $thread = DB::table('conversations')->whereNull('user_id')
+            ->where('project', CalculatorBriefing::PROJECT)->where('transport', $transport)->find($id);
         abort_if(! $thread, 404);
         $turns = DB::table('turns')->where('conversation_id', $id)->orderBy('id')
-            ->get(['client_message_id', 'message', 'reference', 'reply_to', 'response_id',
+            ->get(['client_message_id', 'message', 'reference', 'reply_to', 'response_id', 'specialist',
                 'state', 'response', 'presentation', 'created_at', 'updated_at']);
         $messages = [];
         foreach ($turns as $turn) {
@@ -47,10 +49,11 @@ final class ConversationService
             ];
             if ($turn->response_id !== null) {
                 $presentation = json_decode($turn->presentation ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+                $system = in_array($turn->state, ['uncertain', 'invalid'], true) || ($turn->state === 'continue' && $transport === 'simulated');
                 $messages[] = [
                     'id' => $turn->response_id,
-                    'author' => in_array($turn->state, ['uncertain', 'invalid'], true) || ($turn->state === 'continue' && $transport === 'simulated')
-                        ? 'system' : 'discovery',
+                    'author' => $system ? 'system' : 'discovery',
+                    ...(! $system && $turn->specialist === BriefingReviewService::SPECIALIST ? ['authorName' => 'Flora'] : []),
                     'text' => $turn->response, 'reference' => null,
                     'replyTo' => $turn->client_message_id, 'createdAt' => $turn->updated_at,
                     ...array_intersect_key($presentation, ['blocks' => true, 'proposal' => true, 'activity' => true]),
@@ -70,7 +73,7 @@ final class ConversationService
             $reference = $input['reference'] ?? null;
             $replyTo = $input['replyTo'] ?? null;
             $now = now();
-            $threads = DB::table('conversations')->where('id', $id);
+            $threads = DB::table('conversations')->whereNull('user_id')->where('id', $id);
             DB::table('conversations')->insertOrIgnore([
                 'id' => $id, 'project' => CalculatorBriefing::PROJECT, 'transport' => $transport,
                 'title' => Str::limit($input['text'], 62),

@@ -5,7 +5,7 @@
     "conversationId": "c15",
     "messageId": "m51",
     "revision": 2,
-    "authorId": "mh-sdd-discovery-briefing",
+    "authorId": "mh-flora-sdd-discovery-briefing",
     "blocks": [
       {
         "id": "origem", "type": "reference", "version": 1,
@@ -57,7 +57,7 @@
   {
     "contractVersion": "0.1",
     "kind": "delivery",
-    "specialistId": "mh-sdd-discovery-briefing",
+    "specialistId": "mh-flora-sdd-discovery-briefing",
     "input": {
       "replyTo": { "conversationId": "c15", "messageId": "m51", "revision": 2, "groupId": "estreia" },
       "references": [
@@ -81,7 +81,7 @@
   {
     "contractVersion": "0.1",
     "kind": "delivery",
-    "specialistId": "mh-sdd-discovery-briefing",
+    "specialistId": "mh-flora-sdd-discovery-briefing",
     "input": {
       "replyTo": { "conversationId": "c15", "messageId": "m51", "revision": 2, "groupId": "escrita" },
       "references": [

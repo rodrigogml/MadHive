@@ -1,0 +1,96 @@
+{
+  "id": "interfaces-channels",
+  "title": "Interfaces e Canais",
+  "version": 1,
+  "children": [
+    {
+      "card": {
+        "id": "interaction.channels",
+        "conditions": { "requiredWhen": true }
+      }
+    },
+    {
+      "card": {
+        "id": "interaction.channel-actors",
+        "conditions": {
+          "applicableWhen": [
+            "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Preencha o eixo **Papel** com todos os papéis distintos identificados em {{card:users.primary-actors}}.",
+          "Preencha o eixo **Canal** com os canais que tenham pelo menos uma combinação de dispositivo e plataforma confirmada em {{card:interaction.channels}}. Exclua a opção **“Sem interação externa”**.",
+          "Preserve os nomes dos papéis, os códigos e os títulos dos canais, inclusive os valores personalizados.",
+          "Considere apenas a interação direta de cada ator com o canal.",
+          "Mantenha como indefinidas as combinações de papel e canal cujo uso ainda não tenha sido esclarecido."
+        ]
+      }
+    },
+    {
+      "card": {
+        "id": "interaction.channel-coverage",
+        "conditions": {
+          "applicableWhen": [
+            "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Use os mesmos eixos, valores, títulos e ordem de {{card:interaction.channels}}, inclusive os valores personalizados.",
+          "Para cada combinação com suporte confirmado, indique **“Próxima entrega”** se ela deve estar disponível na próxima entrega, inclusive quando já existe e deve continuar disponível. Use **“Entrega futura”** se o suporte estiver previsto somente para depois.",
+          "Registre **“Fora do escopo”** nas combinações descartadas em {{card:interaction.channels}}.",
+          "Quando a definição abranger todo um canal, aplique-a às combinações com suporte confirmado nesse canal, respeitando as exceções identificadas.",
+          "Considere os papéis e canais de {{card:interaction.channel-actors}} para verificar se os atores necessários na próxima entrega terão como executar as atividades previstas para ela.",
+          "Preserve `null` nas combinações com suporte ou cobertura ainda indefinidos."
+        ]
+      }
+    },
+    {
+      "card": {
+        "id": "interaction.channel-connectivity",
+        "conditions": {
+          "applicableWhen": [
+            "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."
+          ],
+          "requiredWhen": [
+            "A resposta de {{card:interaction.channel-coverage}} indicar pelo menos uma combinação pertencente à **próxima entrega**."
+          ]
+        },
+        "instructions": [
+          "Use os mesmos eixos, valores, títulos e ordem de {{card:interaction.channels}}, inclusive os valores personalizados.",
+          "Defina a conectividade de cada combinação pertencente à próxima entrega, conforme {{card:interaction.channel-coverage}}.",
+          "Registre também a conectividade das combinações previstas para entregas futuras quando essa informação já estiver disponível.",
+          "Registre **“Não aplicável”** nas combinações descartadas ou cujo funcionamento não envolva o conceito de conectividade.",
+          "Considere as necessidades de utilização dos atores identificados em {{card:interaction.channel-actors}}.",
+          "Considere conexões com redes locais, servidores, serviços remotos e internet, conforme o ambiente de utilização.",
+          "Preserve `null` nas combinações cuja necessidade de conectividade permanecer indefinida."
+        ]
+      }
+    },
+    {
+      "card": {
+        "id": "interaction.channel-interfaces",
+        "conditions": {
+          "applicableWhen": [
+            "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Inclua todos os canais confirmados em {{card:interaction.channels}}, preservando seus valores, inclusive os personalizados.",
+          "Registre uma entrada para cada interface funcional, permitindo múltiplas entradas para o mesmo canal.",
+          "Identifique **todas as interfaces**, mesmo quando houver apenas uma no canal. Prefira um nome relacionado à finalidade. Na ausência de nome específico, use uma identificação contextualizada pelo canal, como *Portal principal*, *Aplicação desktop principal*, *Aplicativo principal*, *API principal*, *CLI principal* ou *Terminal principal*.",
+          "Use uma combinação única de **canal e nome da interface**. Sempre que se referir a essa interface nos próximos cartões e na documentação futura, **reutilize a mesma identificação**. Preserve o nome já estabelecido quando surgirem outras interfaces no mesmo canal.",
+          "Considere os diferentes públicos e atividades identificados em {{card:interaction.channel-actors}}.",
+          "Considere as diferenças funcionais entre dispositivos e plataformas quando existirem.",
+          "Descreva livremente a finalidade e as particularidades de cada interface com o nível de detalhamento necessário.",
+          "Quando uma declaração simples for suficiente, use expressões como **Completa** ou **Equivalente a** seguida do nome da interface de referência.",
+          "Ao utilizar expressões como **Subconjunto de**, **Complementar a** ou **Independente**, esclareça as diferenças ou finalidades relevantes.",
+          "Ao estabelecer comparações, identifique inequivocamente a interface utilizada como referência.",
+          "Evite a criação de interfaces distintas apenas pela existência de diferentes permissões de usuário dentro de uma mesma interface."
+        ]
+      }
+    }
+  ]
+}

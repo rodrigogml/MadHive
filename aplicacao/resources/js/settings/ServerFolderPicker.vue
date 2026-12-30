@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId } from 'vue'
-import { ArrowRight, Folder } from '@lucide/vue'
+import { Folder } from '@lucide/vue'
+import { iconFor } from '../iconography/symbols'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import FloatingNotice from '../workspace/FloatingNotice.vue'
 import { projectsApi, projectError, type DirectoryPage } from './projectApi'
 
+const FolderEnterIcon = iconFor('enter-folder')
 const emit = defineEmits<{ choose: [path: string] }>()
 const title = useId()
 const dialog = ref<HTMLDialogElement>()
@@ -89,13 +91,12 @@ defineExpose({ open })
       <ul v-if="page?.entries.length" ref="list" aria-label="Pastas do servidor" :inert="loading">
         <li v-for="entry in page.entries" :key="entry.path">
           <button type="button" @click="browse(entry.path)">
-            <Folder :size="17" aria-hidden="true" />
+            <FolderEnterIcon :size="19" />
             <span>{{ entry.name }}</span>
-            <ArrowRight :size="16" aria-hidden="true" />
           </button>
         </li>
         <li v-if="page.nextOffset != null" class="action-row">
-          <button class="action" type="button" @click="browse(page.path, page.nextOffset)">Mais pastas</button>
+          <button class="action" type="button" @click="browse(page.path, page.nextOffset)">Carregar mais</button>
         </li>
       </ul>
       <p v-else-if="!loading && !page" role="alert">{{ error }} Use Raízes para escolher outra pasta.</p>

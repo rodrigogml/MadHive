@@ -2,6 +2,7 @@
 import { computed, ref, watch, type Component } from 'vue'
 import { X } from '@lucide/vue'
 import WindowSwitcherIcon from './WindowSwitcherIcon.vue'
+import '../../css/workspace-sheet.css'
 
 const props = defineProps<{
   phone: boolean
@@ -39,8 +40,9 @@ watch(() => props.phone, () => {
         aria-controls="window-sheet" :aria-expanded="expanded" @click="showWindows">
         <WindowSwitcherIcon class="switch-icon" />
       </button>
+      <span id="mobile-tools"></span>
     </nav>
-    <dialog id="window-sheet" ref="sheet" aria-labelledby="window-sheet-title"
+    <dialog id="window-sheet" ref="sheet" class="workspace-sheet" aria-labelledby="window-sheet-title"
       @close="expanded = false" @click.self="sheet?.close()">
       <div class="sheet-body">
         <button type="button" class="icon dismiss" autofocus aria-label="Fechar lista de janelas" @click="sheet?.close()">
@@ -77,9 +79,9 @@ watch(() => props.phone, () => {
 </template>
 
 <style scoped>
-.window-tasks, .bottom-bar { color: var(--sub) }
+.window-tasks, .bottom-bar { position: relative; z-index: 1; color: var(--sub) }
 .window-tasks {
-  position: relative; z-index: 1; flex: none; width: 100%; overflow-x: auto;
+  flex: none; width: 100%; overflow-x: auto;
   padding: var(--space-1) var(--space-2) max(var(--space-1), env(safe-area-inset-bottom));
 }
 .tasks {
@@ -107,7 +109,7 @@ watch(() => props.phone, () => {
   width: var(--space-1-5); height: var(--space-1-5); border-radius: 50%; background: var(--accent);
 }
 @media (hover: hover) {
-  .task button:hover, .bottom-bar button:hover { color: var(--text) }
+  .task button:hover, .bottom-bar :deep(button:hover) { color: var(--text) }
 }
 @media (prefers-reduced-motion: no-preference) {
   .task-symbol { transition: transform .12s cubic-bezier(.2,0,0,1), color .12s cubic-bezier(.2,0,0,1) }
@@ -116,37 +118,15 @@ watch(() => props.phone, () => {
   .task button:hover .task-symbol { transform: translateY(calc(-1 * var(--space-1))) scale(1.16) }
 }
 .bottom-bar {
-  display: flex; flex: none; align-items: center; justify-content: center;
+  display: grid; flex: none; grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--line); background: var(--bg);
-  padding: var(--space-1) var(--space-3) max(var(--space-1), env(safe-area-inset-bottom));
+  padding: var(--space-1) env(safe-area-inset-right) max(var(--space-1), env(safe-area-inset-bottom)) env(safe-area-inset-left);
 }
-.bottom-bar button, .dismiss { display: grid; place-items: center; width: var(--control-lg); height: var(--control-lg) }
-.bottom-bar button:active { background: var(--hover) }
+#mobile-tools { display: contents }
+.bottom-bar :deep(button) {
+  display: grid; place-items: center; width: 100%; min-height: max(44px, var(--control-lg));
+  outline-offset: -2px;
+}
+.bottom-bar :deep(button:active) { background: var(--hover) }
 .switch-icon { width: calc(22 * var(--icon-size) / 16); height: calc(22 * var(--icon-size) / 16) }
-#window-sheet {
-  position: fixed; inset: auto 0 0; margin: 0; padding: 0; width: 100%; max-width: none;
-  max-height: min(80dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--space-4)));
-  overflow-y: auto; overscroll-behavior: contain; background: var(--raised); border-color: var(--line);
-  border-radius: calc(20 * var(--size-unit)) calc(20 * var(--size-unit)) 0 0;
-}
-.sheet-body {
-  display: grid; gap: var(--space-3);
-  padding: calc(var(--space-6) + var(--space-4)) var(--space-4) calc(var(--space-4) + max(var(--space-3), env(safe-area-inset-bottom)));
-}
-.dismiss { position: absolute; top: var(--space-2); right: var(--space-3) }
-h2 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-lg) }
-p, small { display: block; margin: 0; color: var(--sub); font-size: var(--font-size-sm) }
-.choice {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: var(--space-2-5);
-  min-height: max(2.5rem, calc(40 * var(--size-unit))); padding-inline: var(--space-5) var(--space-3);
-  border: 1px solid transparent; background: transparent; color: var(--text); text-align: start;
-  font-size: var(--font-size-base); overflow-wrap: anywhere;
-}
-.choice:hover, .choice[aria-current="true"] { background: var(--hover) }
-.choice strong { color: var(--accent); font-weight: 700 }
-.choice small { grid-column: 2 }
-@media (prefers-reduced-motion: no-preference) {
-  #window-sheet[open] { animation: rise .18s ease-out }
-  @keyframes rise { from { transform: translateY(100%) } }
-}
 </style>

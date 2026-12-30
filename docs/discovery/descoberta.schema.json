@@ -20,6 +20,7 @@
       "additionalProperties": { "$ref": "#/$defs/textDecision" },
       "properties": {
         "purpose": { "$ref": "#/$defs/essential" },
+        "projectPurpose": { "$ref": "#/$defs/essential" },
         "actors": { "$ref": "#/$defs/essential" },
         "channels": { "$ref": "#/$defs/essential" },
         "priorities": { "$ref": "#/$defs/essential" },

@@ -1,6 +1,6 @@
 # MadHive · Aplicação web
 
-A aplicação abre a [área de trabalho](navegacao.md) sem projeto selecionado. O seletor oferece os projetos configurados no servidor. O [piloto da calculadora](#experimentar) e o [protótipo estático](../../prototipos/docs/index.md) permanecem disponíveis separadamente.
+A aplicação abre a [área de trabalho](navegacao.md) sem projeto selecionado. O [Chat corporativo](chat.md) permite consultar a Hexa diretamente. O seletor oferece os projetos configurados no servidor. O [piloto da calculadora](#experimentar) e o [protótipo estático](../../prototipos/docs/index.md) permanecem disponíveis separadamente.
 
 > [!IMPORTANT]
 > O MadHive é um sistema online. A sessão e as permissões da conta determinam o acesso a todas as funções, inclusive Executor e Discovery. A interface e a API devem oferecer as mesmas operações independentemente do dispositivo, do IP do cliente, do nome do servidor e da rede de origem. Consulte a [decisão de arquitetura](../../docs/backend-php.md#acesso-remoto).
@@ -25,7 +25,11 @@ O [controlador de sessão](../app/Http/Controllers/SessionController.php) usa [a
 
 ### Menu e projetos
 
+Em **Sistema → Conhecimento**, escolha **Especificação de software → [Cartões de definição](../../docs/repertorios/navegador-corporativo.md)** para consultar a árvore corporativa ou **Padrões de interface → [Iconografia](iconografia.md)** para consultar os usos de cada ícone. As duas janelas funcionam sem projeto selecionado e sem executar especialistas.
+
 Para abrir um projeto, use o círculo à direita de **Sair** na barra superior. Selecione **MadHive** e abra **Artefatos → Especificações → Discovery Briefing** para consultar as definições reais deste repositório. No celular e no tablet, toque no logo para abrir o menu lateral. O [guia de navegação](navegacao.md) explica a troca de janelas e a leitura do catálogo.
+
+Em **Arquivos do projeto**, abra [documentos PDF, TXT e Markdown](documentos.md) em janelas de somente leitura. Para experimentar a navegação entre guias, abra `aplicacao/docs/index.md` no próprio MadHive e siga o vínculo para o guia de navegação.
 
 Em **Sistema → Configurações → Geral**, abra as [janelas de Projetos e Executor](configuracoes.md). **Projetos** gerencia o catálogo no MySQL e permite escolher e verificar pastas do servidor. O seletor da barra superior acompanha as alterações salvas. **Executor** permite gerenciar pelo navegador as [configurações do Codex CLI](#codex-e-discovery) do servidor.
 
@@ -58,7 +62,7 @@ O servidor de desenvolvimento escuta em `0.0.0.0:8787`. Execute `.\servidor.ps1 
 
 ### Instalação inicial
 
-Prepare o [MySQL 9 local e as contas](../../docs/mysql-local.md). Use PHP 8.5 com `pdo_mysql`, `gd` para validar logos e `pdo_sqlite` para a suíte de testes, Composer 2, Node.js 24 e npm. Mantenha um checkout do BigHeads com o executor PHP e o catálogo em `../../bigheads`, ao lado do repositório MadHive. O Composer copia o pacote para `vendor`. Os comandos de instalação inicial são executados em `aplicacao/`.
+Prepare o [MySQL 9 local e as contas](../../docs/mysql-local.md). Use PHP 8.5 com `pdo_mysql`, `gd` para validar logos, `zip` para baixar pastas e seleções e `pdo_sqlite` para a suíte de testes, Composer 2, Node.js 24 e npm. Mantenha um checkout do BigHeads com o executor PHP e o catálogo em `../../bigheads`, ao lado do repositório MadHive. O Composer copia o pacote para `vendor`. Os comandos de instalação inicial são executados em `aplicacao/`.
 
 ```powershell
 php "$env:LOCALAPPDATA\Composer\composer.phar" install
@@ -128,7 +132,7 @@ Com `MH_TRANSPORT=simulated`, a rota `/piloto` mantém a demonstração. Com `MH
 
 Para acesso HTTPS por um túnel nesta máquina, preserve o cabeçalho `Host` da aplicação e encaminhe o protocolo em [`X-Forwarded-Proto`](https://developers.cloudflare.com/fundamentals/reference/http-headers/#x-forwarded-proto). O [Laravel](https://laravel.com/docs/13.x/requests#configuring-trusted-proxies) considera esse cabeçalho quando a conexão vem do proxy em `127.0.0.1` ou `::1`. A regra de acesso do usuário continua a mesma em qualquer rede.
 
-Todas as chamadas da área de trabalho exigem uma sessão válida. Envie as alterações da API como JSON, com o token CSRF da sessão, a partir da própria origem da aplicação. Nos envios com Codex, na gestão dos projetos e nas consultas de pastas, o servidor responde com `415` se o corpo não for JSON e com `403` se o cabeçalho `Origin` informado divergir do esquema, host ou porta da aplicação acessada.
+Todas as chamadas da área de trabalho exigem uma sessão válida. Envie as alterações da API como JSON, com o token CSRF da sessão, a partir da própria origem da aplicação. A exceção é o [envio de arquivos do dispositivo](navegacao.md#criar-renomear-e-transferir), que exige `multipart/form-data` e respeita `upload_max_filesize` e `post_max_size` do PHP. Nos envios com Codex, na gestão dos projetos e nas consultas de pastas, o servidor responde com `415` para formato incompatível e `403` se o cabeçalho `Origin` informado divergir do esquema, host ou porta da aplicação acessada.
 
 | Operação | Comportamento |
 | --- | --- |
@@ -177,6 +181,6 @@ node --test tests/Unit/*.test.mjs
 npm run build
 ```
 
-Após compilar a interface, rode `npm run test:workspace`. Para preparar o navegador pela primeira vez, use `npx playwright install chromium` após `npm ci`. Os [testes de navegação](../tests/Browser/workspace.test.mjs) usam os arquivos compilados e um catálogo isolado. Eles verificam a largura do mega menu, as faixas de tela, a barra de tarefas, o painel móvel e a preservação dos rascunhos sem depender do servidor ou de uma conta.
+Após compilar a interface, rode `npm run test:workspace`. Para preparar o navegador pela primeira vez, use `npx playwright install chromium` após `npm ci`. Os [testes de navegação](../tests/Browser/workspace.test.mjs) verificam a largura do mega menu, as faixas de tela, a barra de tarefas, o painel móvel e os rascunhos. Os [testes de documentos](../tests/Browser/documents.mjs) exercitam o conversor Markdown do servidor, o PDF.js e a retomada da leitura. Os [testes de Conhecimento](../tests/Browser/knowledge.test.mjs) usam o PHP para carregar as definições reais. Os testes de navegador usam a aplicação compilada e dispensam servidor e conta de usuário.
 
 O [teste de concorrência](../tests/Integration/mysql-concurrency.php) usa o MySQL 9 local, uma fila exclusiva e processos PHP independentes. Cria e remove apenas sua conversa de ensaio. O teste exige transporte simulado. Veja a [arquitetura](../../docs/backend-php.md) e as [etapas seguintes](../../docs/piloto-briefing.md).

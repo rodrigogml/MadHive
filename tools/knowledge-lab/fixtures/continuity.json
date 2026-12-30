@@ -1,0 +1,63 @@
+{
+  "original": {
+    "id": "operation.constraints",
+    "title": "Restrições",
+    "intent": "Identificar limites de negócio e operação que mudam o que pode ser entregue.",
+    "question": "Quais limites e condições de operação precisam ser preservados?",
+    "sufficiency": {
+      "sufficient": "Delimita as restrições aplicáveis e seus efeitos, inclusive infraestrutura, licenças e custo de operação quando pertinentes, ou justifica a dispensa. Só investiga prazo se houver compromisso ou conflito relevante.",
+      "insufficient": "Uma preferência sem confirmação de obrigatoriedade. Preço do desenvolvimento e composição da equipe de produção ficam fora da investigação."
+    }
+  },
+  "candidata": {
+    "probes": [
+      "Na primeira entrega, em cada canal afetado, quais informações devem ser mantidas ou descartadas e após quais interrupções as que forem mantidas precisam voltar?"
+    ],
+    "recommendation": "Quando uma regra de continuidade ou descarte alterar o aceite, registre a informação afetada, o canal e a interrupção relevante. Aproveite o que a pessoa já explicou. Pergunte só pela diferença ainda ambígua. Dispense a sondagem quando a entrega não tiver estado a restaurar. Deixe o mecanismo técnico para o planejamento."
+  },
+  "dispatchClient": {
+    "persona": "Trabalho na expedição. Falo de forma direta, em primeira pessoa, só sobre o que me perguntaram. Quando ainda não decidimos algo, digo isso.",
+    "facts": [
+      {
+        "id": "pausa-coletor",
+        "topic": "Continuação da conferência durante a falta de sinal",
+        "answer": "Podemos parar a conferência no coletor enquanto não houver sinal."
+      },
+      {
+        "id": "pausa-escritorio",
+        "topic": "Funcionamento da consulta do escritório durante a falta de sinal",
+        "answer": "A consulta no escritório também pode parar enquanto o sinal estiver fora."
+      },
+      {
+        "id": "lista",
+        "topic": "Como conferir no coletor o que já foi feito e retomar após a interrupção",
+        "answer": "Preciso ver a lista de caixas já confirmadas da mesma carga, incluindo a última confirmação."
+      },
+      {
+        "id": "troca",
+        "topic": "Comportamento ao usar outro coletor",
+        "answer": "Mesmo em outro coletor quero encontrar as caixas já confirmadas daquela carga."
+      },
+      {
+        "id": "total",
+        "topic": "Informações necessárias no escritório ao retomar o acompanhamento",
+        "answer": "No escritório basta ver o total de caixas confirmadas da mesma carga."
+      },
+      {
+        "id": "canal",
+        "topic": "Onde ou por qual interface o escritório consulta o andamento",
+        "answer": "O escritório faz a consulta pela web."
+      },
+      {
+        "id": "interface",
+        "topic": "Restauração da tela, filtros ou do estado da interface de consulta",
+        "answer": "Não preciso recuperar os filtros nem a tela anterior."
+      }
+    ]
+  },
+  "cases": {
+    "calculadora": "Quero uma calculadora para a oficina, com uma janela no computador e um modo de terminal. Em nenhum dos dois vamos guardar histórico nem resultados. Uma exigência para aceitar a primeira entrega é que, ao reabrir a janela, volte o último tema que escolhi, mesmo depois de desligar o computador. No terminal a aparência sempre começa do zero. Perder essa distinção inviabiliza o uso.",
+    "fixo": "Preciso de uma calculadora em Java para conferir a soma dos valores de uma nota na oficina. Só terá uma janela de tema fixo. Ao fechar, tudo deve ser descartado. Não há histórico, preferências ou dados para recuperar.",
+    "retomada": "Na expedição conferimos caixas no coletor e consultamos o andamento no escritório. Os dois precisam continuar de onde pararam se houver interrupção. O piloto só serve se nenhuma conferência for perdida. Hoje uma queda de sinal ou a troca de aparelho pode obrigar a recontar tudo."
+  }
+}

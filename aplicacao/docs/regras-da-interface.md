@@ -24,3 +24,7 @@ Mantenha os campos e seus rótulos no painel a que pertencem. No Executor, o tem
 ## 3. Aproveite a largura da janela
 
 O conteúdo de uma janela de configuração acompanha toda a largura disponível, mantendo os espaçamentos do tema. Evite limitar a página a uma coluna de largura fixa em monitores grandes. [Projetos em 4K](configuracoes/projetos-4k.png) mostra o catálogo lateral e o editor ocupando o espaço restante. Diálogos continuam dimensionados para a tarefa.
+
+## 4. Identifique versões com um v minúsculo
+
+Exiba o prefixo junto ao número em fichas, avisos, dicas e diálogos. Por exemplo, **Repertório v0.2** e **Esquema v0.1**. Preserve os valores originais nos arquivos, nos trechos de JSON exibidos em **Origem**, nas chamadas à API e na comparação de versões. Nomes de modelos e identificadores mantêm a grafia original.

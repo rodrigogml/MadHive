@@ -1,0 +1,66 @@
+{
+  "persona": "Sou Joana. Coordeno a distribuição de livros de uma cooperativa e acompanho o fechamento do dia.",
+  "opening": "Toda noite perdemos tempo conferindo se o depósito recebeu a lista de remessas do dia. Às vezes reenviamos a lista e o depósito acaba separando as caixas duas vezes. Queria automatizar isso.",
+  "facts": [
+    {
+      "id": "aprofundamento",
+      "topic": "Quando a pessoa que conduz a entrevista oferecer a escolha entre encerrar e continuar detalhando",
+      "answer": "Tenho tempo para continuar. Quero esclarecer todos os assuntos que ficaram em aberto."
+    },
+    {
+      "id": "resultado",
+      "topic": "Problema, beneficiário e o que precisa acontecer em um dia normal",
+      "answer": "Hoje eu copio a lista do sistema de vendas para o depósito. Quero que a lista de remessas confirmadas do dia chegue sozinha ao depósito sem que nenhuma remessa seja separada duas vezes."
+    },
+    {
+      "id": "papeis",
+      "topic": "Usuários, equipes, sistemas, quem define prioridades e quem aceita a entrega",
+      "answer": "Só o sistema de vendas e o do depósito participam da troca. Eu, Joana, decido prioridades e Rui, responsável pelo depósito, confere e aprova o resultado. Ninguém vai operar o programa."
+    },
+    {
+      "id": "canais",
+      "topic": "Superfície, canal, horários, conexão e identificação",
+      "answer": "É uma rotina agendada no servidor Linux da cooperativa, sem tela, console interativo ou mensagens para pessoas. Os dois sistemas trocam arquivos numa pasta local no mesmo servidor. Não há comunicação pela rede, login ou nova autenticação entre sistemas."
+    },
+    {
+      "id": "inicio",
+      "topic": "Início, fim, frequência e conteúdo de cada transferência",
+      "answer": "Às 21h o sistema de vendas fecha o arquivo do dia e a rotina entrega ao depósito os códigos das remessas confirmadas, uma vez cada. A tarefa termina quando o depósito devolver a relação dos códigos aceitos."
+    },
+    {
+      "id": "retorno",
+      "topic": "Falhas, repetição, retorno parcial e retomada",
+      "answer": "Se faltar algum código na resposta, repetir só os que faltaram no fechamento seguinte. Se não houver resposta, repetir todos no fechamento seguinte. O depósito já ignora um segundo recebimento do mesmo código."
+    },
+    {
+      "id": "escopo",
+      "topic": "O que é essencial, o que pode ficar para depois e exclusões",
+      "answer": "Para a estreia basta a entrega diária com confirmação e recuperação das pendências. Relatórios de desempenho podem esperar. Emissão de etiquetas e rastreamento de caminhões ficam fora."
+    },
+    {
+      "id": "conflito",
+      "topic": "Prioridade se prazo, qualidade e escopo entrarem em conflito",
+      "answer": "Prefiro adiar a estreia a perder qualquer remessa ou duplicar uma separação."
+    },
+    {
+      "id": "limites",
+      "topic": "Prazo, equipe, custos e restrições",
+      "answer": "Queremos estrear em um mês, com uma desenvolvedora e sem contratar serviços novos. A data é flexível."
+    },
+    {
+      "id": "tecnica",
+      "topic": "Tecnologia obrigatória, infraestrutura, integrações e dados disponíveis",
+      "answer": "Temos de usar o servidor Linux existente e os arquivos CSV de vendas e do depósito. O código de remessa é único, já consta nos dois arquivos e o depósito já devolve os aceitos. Linguagem livre e nenhuma outra integração."
+    },
+    {
+      "id": "teste",
+      "topic": "Teste de aceite, qualidade e evidência de sucesso",
+      "answer": "Rui vai enviar as remessas A e B e simular que só A foi aceita. No fechamento seguinte deve ir só B, além das novas. No fim tem de haver uma única separação de cada código. Não temos outras exigências de qualidade."
+    },
+    {
+      "id": "evolucao",
+      "topic": "Mudanças nos próximos seis a doze meses e riscos futuros",
+      "answer": "Em seis meses o volume pode dobrar, sem outro depósito nem novo canal no próximo ano. Não muda o piloto."
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
 import { checkSession } from '../access/session'
+import { uuid } from '../chat/uuid'
 import { readSetting, writeSetting } from '../preferences/browserSettings'
 import type { Briefing, Decision, ReviewTarget } from '../briefing/types'
 
@@ -38,6 +39,7 @@ export interface Proposal {
 interface Message {
   id: string
   author: 'creator' | 'discovery' | 'system'
+  authorName?: string
   text: string
   createdAt: string
   reference: string | null
@@ -79,17 +81,6 @@ async function api<T>(path: string, body?: object): Promise<T> {
     throw new Error([409, 422, 503].includes(response.status) && data.message ? data.message : 'Não foi possível concluir a operação. Confira a conexão com o servidor.')
   }
   return response.json()
-}
-
-/** Gera um UUID v4 também quando o navegador omite randomUUID em páginas HTTP. */
-function uuid(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  bytes[6] = (bytes[6] & 0x0f) | 0x40
-  bytes[8] = (bytes[8] & 0x3f) | 0x80
-  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')
 }
 
 function empty(): History {

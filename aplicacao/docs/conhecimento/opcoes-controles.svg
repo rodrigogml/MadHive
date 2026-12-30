@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="610" viewBox="0 0 1080 610" font-family="Inter, Segoe UI, sans-serif">
+  <title>Oito propostas de ícone para Ícones e controles</title>
+  <desc>Cada desenho aparece ampliado à esquerda. À direita, compare os tamanhos de 15 e 24 pixels e a leitura em fundo escuro.</desc>
+  <defs>
+    <symbol id="controles-1" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="14" width="7" height="7" rx="1.5"/><rect x="12" y="3" width="10" height="10" rx="2.3"/><path d="m3 10 5-5M3.7 5H8v4.3"/></symbol>
+    <symbol id="controles-2" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="6" rx="3"/><rect x="2" y="12" width="20" height="10" rx="5"/><g fill="currentColor" stroke="none"><circle cx="14.8" cy="5.5" r="1.25"/><circle cx="17" cy="17" r="2.5"/></g></symbol>
+    <symbol id="controles-3" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h10m5 0h5M2 12h4m5 0h11M2 18h9m5 0h6"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="8.5" cy="12" r="2.4"/><circle cx="13.5" cy="18" r="2.4"/></symbol>
+    <symbol id="controles-4" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12v5h5m5-5V7h-5M7 17 17 7"/></symbol>
+    <symbol id="controles-5" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4M6 8.5h6"/><path d="m12 12 10 3.5-4.5 2-2 4.5Zm5.5 5.5L22 22"/></symbol>
+    <symbol id="controles-6" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="17" y="2" width="5" height="5" rx="1"/><rect x="2" y="17" width="5" height="5" rx="1"/><rect x="17" y="17" width="5" height="5" rx="1"/><path d="M7 4.5h10M7 19.5h10M4.5 7v10m15-10v10"/><circle cx="12" cy="12" r="3.2"/></symbol>
+    <symbol id="controles-7" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="8" rx="2"/><path d="M3 14v7h7M3 21l4-4M14 3h7v7M21 3l-4 4"/></symbol>
+    <symbol id="controles-8" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="10" rx="5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 8h5M2 18.5h20M5 15.5l-3 3 3 3m14 0 3-3-3-3"/></symbol>
+  </defs>
+  <rect width="1080" height="610" fill="#eff1f5" rx="22"/>
+  <rect x="28" y="27" width="6" height="28" rx="3" fill="#ffbf16"/>
+  <text x="48" y="50" font-size="26" letter-spacing="-.6" font-weight="700" fill="#1c2330">Ícones e controles</text>
+  <text x="1052" y="47" font-size="14" font-weight="600" text-anchor="end" fill="#5d687a">Aparência 15 px   ·   Catálogo 24 px   ·   Fundo escuro 15 px</text>
+  <g transform="translate(28 80)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">C1</text>
+    <use href="#controles-1" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Duas escalas</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Do pequeno ao grande</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#controles-1" x="341.5" y="49.5" width="15" height="15" color="#404d60" stroke="#404d60"/>
+    <use href="#controles-1" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#controles-1" x="441.5" y="49.5" width="15" height="15" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(550 80)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">C2</text>
+    <use href="#controles-2" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Dois tamanhos</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Interruptores em escala</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#controles-2" x="341.5" y="49.5" width="15" height="15" color="#404d60" stroke="#404d60"/>
+    <use href="#controles-2" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#controles-2" x="441.5" y="49.5" width="15" height="15" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(28 208)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">C3</text>
+    <use href="#controles-3" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Ajustes</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Controles deslizantes</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#controles-3" x="341.5" y="49.5" width="15" height="15" color="#404d60" stroke="#404d60"/>
+    <use href="#controles-3" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#controles-3" x="441.5" y="49.5" width="15" height="15" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(550 208)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">C4</text>
+    <use href="#controles-4" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Redimensionar</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Seta dupla na diagonal</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#controles-4" x="341.5" y="49.5" width="15" height="15" color="#404d60" stroke="#404d60"/>
+    <use href="#controles-4" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#controles-4" x="441.5" y="49.5" width="15" height="15" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(28 336)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">C5</text>
+    <use href="#controles-5" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Botão e cursor</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Elemento interativo</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#controles-5" x="341.5" y="49.5" width="15" height="15" color="#404d60" stroke="#404d60"/>
+    <use href="#controles-5" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#controles-5" x="441.5" y="49.5" width="15" height="15" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(550 336)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">C6</text>
+    <use href="#controles-6" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Alças de ajuste</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Limites do componente</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#controles-6" x="341.5" y="49.5" width="15" height="15" color="#404d60" stroke="#404d60"/>
+    <use href="#controles-6" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#controles-6" x="441.5" y="49.5" width="15" height="15" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(28 464)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">C7</text>
+    <use href="#controles-7" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Escala do ícone</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Símbolo entre setas</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#controles-7" x="341.5" y="49.5" width="15" height="15" color="#404d60" stroke="#404d60"/>
+    <use href="#controles-7" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#controles-7" x="441.5" y="49.5" width="15" height="15" color="#eceff6" stroke="#eceff6"/>
+  </g>
+  <g transform="translate(550 464)">
+    <rect x=".5" y=".5" width="501" height="113" rx="14" fill="white" stroke="#dfe3ea"/>
+    <text x="20" y="63" font-size="17" font-weight="700" fill="#8a5100">C8</text>
+    <use href="#controles-8" x="60" y="31" width="52" height="52" color="#1c2330" stroke="#1c2330"/>
+    <text x="135" y="52" font-size="18" font-weight="650" fill="#1c2330">Tamanho do botão</text>
+    <text x="135" y="75" font-size="14" fill="#5d687a">Medida horizontal</text>
+    <path d="M321 25v64" stroke="#e1e5eb"/>
+    <use href="#controles-8" x="341.5" y="49.5" width="15" height="15" color="#404d60" stroke="#404d60"/>
+    <use href="#controles-8" x="385" y="45" width="24" height="24" color="#1c2330" stroke="#1c2330"/>
+    <rect x="427" y="35" width="44" height="44" rx="12" fill="#111317"/>
+    <use href="#controles-8" x="441.5" y="49.5" width="15" height="15" color="#eceff6" stroke="#eceff6"/>
+  </g>
+</svg>

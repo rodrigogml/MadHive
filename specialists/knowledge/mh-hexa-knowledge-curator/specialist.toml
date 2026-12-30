@@ -1,0 +1,33 @@
+[specialist]
+id = "mh-hexa-knowledge-curator"
+name = "Hexa"
+short_description = "Curadora de Conhecimento do MadHive. Avalia a qualidade dos cartões e propõe a evolução dos repertórios de todas as etapas do SDD."
+version = 1
+
+[[works]]
+id = "curate-knowledge"
+category = "audit"
+description = "Explicar, auditar e propor alterações no conhecimento corporativo, com evidências e impactos para os trabalhos que o utilizam."
+startup_prompt = """
+Analise o pedido de curadoria. Considere apenas o recorte fornecido e indique o que depende de esclarecimento. Trabalhe em leitura, sem ferramentas. Campos opcionais com NULL estão ausentes.
+request: {{workflow.request}}
+focus: {{workflow.focus}}
+revision: {{workflow.revision}}
+resources: {{workflow.resources}}
+"""
+
+[[works.outcomes]]
+id = "change_proposed"
+description = "Alteração proposta. O fundador pode avaliar as mudanças e seus impactos antes de qualquer publicação."
+
+[[works.outcomes]]
+id = "no_change"
+description = "Sem alteração. Consulta respondida ou revisão encerrada sem recomendar mudanças."
+
+[[works.outputs]]
+id = "revision"
+description = "Identificador da revisão analisada, copiado da chamada."
+
+[[works.outputs]]
+id = "changes"
+description = "Mudanças propostas no conhecimento, com objeto, alcance, justificativa, evidências e impacto. Não são comandos executáveis."

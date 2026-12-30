@@ -55,6 +55,14 @@ final class SessionController
         return redirect()->intended(route('home'));
     }
 
+    /** Uma página restaurada só pode continuar na sessão em que foi aberta. */
+    public function check(Request $request): Response
+    {
+        abort_unless(hash_equals($request->session()->token(), (string) $request->header('X-CSRF-TOKEN')), 419);
+
+        return response()->noContent();
+    }
+
     public function destroy(Request $request): RedirectResponse
     {
         Auth::logout();

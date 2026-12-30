@@ -1,0 +1,121 @@
+{
+  "id": "interaction.channel-connectivity",
+  "title": "Conectividade dos canais",
+  "version": 1,
+  "intent": "Estabelecer os requisitos de conectividade de cada combinação de canal, dispositivo e plataforma, identificando sua dependência de conexão e a necessidade de funcionamento durante períodos de indisponibilidade dessa conexão.",
+  "sufficiency": {
+    "sufficient": "A resposta deve estabelecer a modalidade de conectividade necessária para cada combinação de canal, dispositivo e plataforma pertencente à próxima entrega do produto. Deve indicar as diferenças entre dispositivos ou plataformas de um mesmo canal, quando existirem.\n\n**Online** — O funcionamento depende da disponibilidade contínua de conexão, inclusive quando o acesso se limita à rede local.\n\n**Offline** — O funcionamento deve ser possível de forma independente de conexão.\n\n**Intermitente** — O canal deve manter determinadas capacidades durante períodos de desconexão até o restabelecimento da conexão.\n\n**Não aplicável** — A combinação foi descartada ou o conceito de conectividade não se aplica.\n\nUma definição comum a todas as combinações previstas é suficiente quando não houver exceções. As funcionalidades disponíveis durante a desconexão, as estratégias de sincronização, o armazenamento local e a resolução de conflitos poderão ser detalhados posteriormente.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando omitir a modalidade de conectividade necessária para alguma combinação pertencente à próxima entrega ou deixar indefinida a necessidade de funcionamento durante períodos de desconexão.\n\nA descrição das condições de disponibilidade da rede no ambiente de utilização é insuficiente quando não esclarecer o comportamento esperado do sistema diante dessas condições.\n\nA resposta também deve ser considerada insuficiente quando confundir independência de acesso à internet com independência de qualquer conexão ou estabelecer uma modalidade incompatível com as necessidades de utilização já definidas, sem esclarecer essa divergência.",
+    "examples": [
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            {
+              "id": "channel", "title": "Canal", "values": ["desktop", "tui"],
+              "labels": { "desktop": "Aplicação desktop", "tui": "Interface textual interativa" }
+            },
+            { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
+            { "id": "platform", "title": "Plataforma", "values": ["windows", "linux"], "labels": { "windows": "Windows", "linux": "Linux" } }
+          ],
+          "cells": [
+            [["offline", "offline"]],
+            [["not-applicable", "offline"]]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A calculadora financeira deve realizar os cálculos sem conexão em todas as versões previstas. A aplicação desktop atende Windows e Linux. A interface textual foi prevista apenas para Linux e descartada no Windows."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            {
+              "id": "channel", "title": "Canal", "values": ["web", "mobile", "api"],
+              "labels": { "web": "Interface web", "mobile": "Aplicação móvel", "api": "API" }
+            },
+            {
+              "id": "device", "title": "Dispositivo", "values": ["computer", "smartphone", "independent"],
+              "labels": { "computer": "Computador", "smartphone": "Smartphone", "independent": "Independente" }
+            },
+            {
+              "id": "platform", "title": "Plataforma", "values": ["browser", "android", "ios", "independent"],
+              "labels": { "browser": "Navegador web", "android": "Android", "ios": "iOS", "independent": "Independente" }
+            }
+          ],
+          "cells": [
+            [
+              ["online", "not-applicable", "not-applicable", "not-applicable"],
+              ["not-applicable", "not-applicable", "not-applicable", "not-applicable"],
+              ["not-applicable", "not-applicable", "not-applicable", "not-applicable"]
+            ],
+            [
+              ["not-applicable", "not-applicable", "not-applicable", "not-applicable"],
+              ["not-applicable", "intermittent", "intermittent", "not-applicable"],
+              ["not-applicable", "not-applicable", "not-applicable", "not-applicable"]
+            ],
+            [
+              ["not-applicable", "not-applicable", "not-applicable", "not-applicable"],
+              ["not-applicable", "not-applicable", "not-applicable", "not-applicable"],
+              ["not-applicable", "not-applicable", "not-applicable", "online"]
+            ]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "No ERP, os funcionários do escritório usam a interface web conectados. Os vendedores externos precisam continuar registrando pedidos durante períodos sem sinal no Android e no iOS. As integrações pela API exigem conexão, independentemente do dispositivo e da plataforma."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["desktop"], "labels": { "desktop": "Aplicação desktop" } },
+            { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
+            { "id": "platform", "title": "Plataforma", "values": ["windows"], "labels": { "windows": "Windows" } }
+          ],
+          "cells": [[["online"]]]
+        },
+        "evaluation": "sufficient",
+        "reason": "A aplicação empresarial funciona sem acesso à internet, mas exige conexão permanente com o servidor da rede interna. Essa dependência caracteriza o funcionamento online."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["mobile"], "labels": { "mobile": "Aplicação móvel" } },
+            { "id": "device", "title": "Dispositivo", "values": ["smartphone"], "labels": { "smartphone": "Smartphone" } },
+            { "id": "platform", "title": "Plataforma", "values": ["android"], "labels": { "android": "Android" } }
+          ],
+          "cells": [[[null]]]
+        },
+        "evaluation": "insufficient",
+        "reason": "Os funcionários fazem coletas em regiões sem cobertura de internet. Ainda falta esclarecer se o aplicativo da próxima entrega deve continuar funcionando nessas circunstâncias."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["mobile"], "labels": { "mobile": "Aplicação móvel" } },
+            { "id": "device", "title": "Dispositivo", "values": ["smartphone"], "labels": { "smartphone": "Smartphone" } },
+            { "id": "platform", "title": "Plataforma", "values": ["android", "ios"], "labels": { "android": "Android", "ios": "iOS" } }
+          ],
+          "cells": [[["intermittent", null]]]
+        },
+        "evaluation": "insufficient",
+        "reason": "Android e iOS pertencem à próxima entrega. A necessidade de continuar trabalhando durante períodos de desconexão foi definida apenas para Android. A conectividade exigida no iOS permanece em aberto."
+      }
+    ]
+  },
+  "answer": {
+    "type": "matrix",
+    "dimensions": [
+      { "id": "channel", "title": "Canal", "type": "string", "openEnum": "interaction.channels" },
+      { "id": "device", "title": "Dispositivo", "type": "string", "openEnum": "interaction.devices" },
+      { "id": "platform", "title": "Plataforma", "type": "string", "openEnum": "interaction.platforms" }
+    ],
+    "cell": {
+      "type": "string",
+      "enum": "interaction.connectivity",
+      "description": "Modalidade de conectividade necessária para o funcionamento da combinação de canal, dispositivo e plataforma."
+    }
+  }
+}

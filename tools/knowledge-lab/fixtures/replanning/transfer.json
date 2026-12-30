@@ -1,0 +1,29 @@
+{
+  "transferencia": {
+    "opening": "Dou aulas de skate. Hoje eu filmo o treino inteiro com a câmera fixa da pista e perco um tempão procurando cada tentativa para mostrar ao aluno. Quero que o sistema grave cada tentativa automaticamente. No meu tablet quero uma lista com o nome do aluno e o horário de cada vídeo para escolher qual assistir.",
+    "focus": "/topics/priorities",
+    "finding": "O professor quer gravações individuais das tentativas para rever com o aluno no tablet.",
+    "gap": "O que precisa funcionar no primeiro treino com o sistema e o que pode ficar para depois?",
+    "impact": "Delimita a primeira entrega necessária para substituir a procura manual na gravação da aula.",
+    "question": "Como você gostaria de usar a primeira versão durante uma aula?",
+    "reply": "Eu escolho o aluno no tablet e ele faz várias tentativas seguidas, sozinho na pista. Toda vez que ele passar pelo sensor de saída da rampa, o sistema começa a gravar automaticamente com a câmera que já temos. Preciso conseguir abrir ali na aula um vídeo separado de cada tentativa, sem ter que cortar nada à mão. Compartilhar com a família pode ficar pra depois.",
+    "contexts": [
+      {
+        "id": "tablet",
+        "active": true,
+        "evidence": "No meu tablet quero uma lista com o nome do aluno e o horário de cada vídeo para escolher qual assistir.",
+        "facts": [
+          {
+            "branch": "humanAccess",
+            "applies": true
+          },
+          {
+            "branch": "humanText",
+            "applies": true
+          }
+        ],
+        "answers": []
+      }
+    ]
+  }
+}

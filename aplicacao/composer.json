@@ -8,8 +8,10 @@
     "php": "^8.5",
     "ext-gd": "*",
     "ext-pdo_mysql": "*",
+    "ext-zip": "*",
     "bigheads/executor": "dev-main",
     "laravel/framework": "^13.17",
+    "league/commonmark": "^2.11.5",
     "opis/json-schema": "^2.6"
   },
   "require-dev": {

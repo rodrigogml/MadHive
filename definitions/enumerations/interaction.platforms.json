@@ -1,0 +1,31 @@
+{
+  "id": "interaction.platforms",
+  "title": "Plataformas",
+  "version": 1,
+  "values": {
+    "windows": "Windows",
+    "linux": "Linux",
+    "macos": "macOS",
+    "android": "Android",
+    "ios": "iOS",
+    "ipados": "iPadOS",
+    "chromeos": "ChromeOS",
+    "bsd": "BSD",
+    "unix": "Unix",
+    "browser": "Navegador web",
+    "watchos": "watchOS",
+    "wearos": "Wear OS",
+    "android-tv": "Android TV",
+    "tvos": "tvOS",
+    "webos": "webOS",
+    "tizen": "Tizen",
+    "playstation": "PlayStation",
+    "xbox": "Xbox",
+    "nintendo-switch": "Nintendo Switch",
+    "embedded-os": "Sistema operacional embarcado",
+    "rtos": "Sistema operacional de tempo real",
+    "bare-metal": "Execução sem sistema operacional",
+    "independent": "Independente",
+    "not-applicable": "Não aplicável"
+  }
+}

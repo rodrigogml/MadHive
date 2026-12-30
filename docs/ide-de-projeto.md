@@ -17,7 +17,7 @@ O projeto ocupa o lugar da instância no modelo de navegação do RinosOne. A [�
 
 O [protótipo da área de trabalho](../prototipos/docs/index.md#área-de-trabalho) adapta o comportamento de `WorkspaceShell` e `WorkspaceStage` do RinosOne. Uma janela ocupa o centro por vez. A barra de tarefas permite retomar as demais. Um diálogo local, como a escolha de conversa ao revisar um cartão, acompanha sua janela mesmo quando o usuário consulta outra. Um diálogo global, como a troca de projeto, abrange a aplicação.
 
-A conversa pertence ao projeto e continua disponível ao alternar janelas. No desktop, o usuário ajusta a largura do chat e pode fixá-lo junto ao menu ou na borda direita. Ao trocar de projeto, cada um conserva suas janelas, conversas, referências e rascunhos durante a sessão. A posição e a largura do chat são preferências de exibição compartilhadas.
+O [Chat](conversas.md#chat-no-painel-de-ferramentas) é a primeira ferramenta na barra direita do desktop e do tablet. No celular, tem acesso direto pelo centro da barra inferior. A área de ferramentas controla a posição, a fixação e a largura. A lista e as mensagens das conversas corporativas e de projeto compartilham o mesmo painel e devem preservar seus respectivos contextos ao alternar janelas.
 
 > [!NOTE]
 > No celular e no tablet, um toque no logo abre o menu pela esquerda. A barra lateral recolhível e o mega menu de largura total ficam no desktop. O tablet compartilha a barra de tarefas do desktop. No celular, o ícone de janelas na barra inferior abre a lista de janelas. A cada alteração de layout, registrar [capturas de celular, tablet e desktop](../aplicacao/docs/configuracoes.md#capturas-para-validação) para acompanhamento do fundador.
@@ -30,7 +30,7 @@ O leitor mostra as respostas do projeto. O [navegador de repertórios](repertori
 
 ## Revisar um cartão
 
-1. No cartão, escolher **Revisar**. A interface oferece uma nova conversa ou uma das conversas existentes do projeto.
+1. No cartão do documento, escolher **Revisar**. O MadHive ativa o **Chat** e oferece uma nova conversa ou uma das conversas existentes do projeto.
 2. Ao escolher a conversa, o MadHive anexa a referência do cartão ao campo de mensagem. O título e o contexto identificam o assunto. A configuração do MadHive indica o curador do documento, o Discovery no caso do Briefing. Seu nome fica visível antes do envio.
 3. O usuário pode escrever livremente, retirar a referência ou desistir. O texto que já estava em preparação permanece disponível.
 4. **Enviar** entrega a mensagem e a referência ao curador. Até esse momento, a navegação e a preparação do pedido são locais. O documento permanece intacto.

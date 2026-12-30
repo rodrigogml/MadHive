@@ -15,8 +15,11 @@ svg {flex:none}
 svg.lucide {zoom:var(--icon-content-scale)}
 :root {--topbar-height:calc(54 * var(--size-unit))}
 #app, .document, .dock, .loading, .welcome {display:flex; flex-direction:column; min-height:0; min-width:0}
-#app {height:100dvh}
-.workspace {display:flex; flex:1; min-height:0}
+#app {height:100vh; height:100dvh}
+.workspace {
+  --rail-divider:linear-gradient(90deg, color-mix(in srgb, var(--primary) 35%, var(--line)), var(--line) 38%, transparent);
+  display:flex; flex:1; min-height:0;
+}
 .stage {flex:1; min-width:0; min-height:0; background:var(--bg)}
 .menu-launch {display:flex; align-items:center; padding:0; height:100%}
 .topbar, main, .bar, .author, .thread, .composer footer, .attachment, .choices, .option, .target {display:flex; align-items:center}

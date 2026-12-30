@@ -1,0 +1,88 @@
+{
+  "result": {
+    "status": "completed",
+    "outcome": "change_proposed",
+    "outputs": {
+      "revision": "620f8637f0821327aa050fc035a2bf0b590a210222de25f7f3e16bc28149b7ab",
+      "changes": [
+        {
+          "action": "create",
+          "scope": "extension",
+          "kind": "module",
+          "target": "madhive.briefing / madhive.technology",
+          "proposal": "Reunir em “Decisões técnicas do MadHive” os cartões madhive.application-stack e madhive.database. Usar engineering.context como ponto de partida para identificar decisões existentes e aproveitar respostas já disponíveis.",
+          "rationale": "O Briefing do MadHive mantém duas decisões técnicas independentes em tópicos próprios. O módulo atual da extensão trata da autonomia do Favo. O recorte não demonstra que outros produtos precisem dos mesmos tópicos.",
+          "evidence": [
+            "briefing.madhive",
+            "engineering",
+            "madhive.briefing",
+            "discovery-briefing"
+          ],
+          "impact": "Manter o módulo de coordenação e o repertório corporativo 0.2 intactos. Incluir o novo módulo e seus vínculos juntos em uma próxima versão compatível da extensão. Conferir os IDs no catálogo completo antes da publicação."
+        },
+        {
+          "action": "create",
+          "scope": "extension",
+          "kind": "card",
+          "target": "madhive.briefing / madhive.technology / madhive.application-stack",
+          "proposal": "Pergunta sugerida — “Quais tecnologias da aplicação já estão em uso, foram aprovadas ou são obrigatórias, e o que ainda está em avaliação?” O propósito é distinguir a base técnica aceita das opções em aberto. Aprofundar, se necessário, quem aprovou a decisão e a que parte da aplicação ela se aplica. Resposta suficiente — “O fundador aprovou PHP 8.5 e Laravel 13 para o backend. A interface ainda está em avaliação.” Insuficiente — “Talvez Laravel”, sem indicar o alcance da preferência ou as demais restrições conhecidas. Registrar a escolha do banco no cartão próprio.",
+          "rationale": "engineering.context cobre o contexto geral. A decisão registrada em applicationStack tem alcance e fonte próprios e pode mudar independentemente do banco.",
+          "evidence": [
+            "briefing.madhive",
+            "engineering",
+            "discovery-briefing",
+            "madhive.briefing"
+          ],
+          "impact": "Reaproveitar a confirmação existente e perguntar apenas sobre lacunas ou mudanças. Uma tecnologia em avaliação continua aberta ao planejamento. A menção ao MySQL como suporte da fila não determina por si só o banco de persistência da aplicação."
+        },
+        {
+          "action": "create",
+          "scope": "extension",
+          "kind": "card",
+          "target": "madhive.briefing / madhive.technology / madhive.database",
+          "proposal": "Verificar primeiro, com base nas respostas já disponíveis, se a aplicação precisa manter dados entre execuções. Se faltar evidência, perguntar “Que dados precisam ser preservados entre execuções, se houver?” Quando houver persistência, perguntar “Que decisões ou restrições já existem sobre onde e como guardar esses dados?” O propósito é identificar compromissos de armazenamento sem pressupor um banco próprio. Resposta suficiente — “A persistência usará MySQL 9, com schema e contas próprios na instalação local” ou “Precisamos guardar o histórico, mas a escolha do armazenamento está aberta”. Insuficiente — “Usar banco”, sem esclarecer o que já foi decidido.",
+          "rationale": "O MadHive tem uma decisão confirmada sobre persistência. A pergunta geral de contexto não distingue ausência de persistência, ausência de banco próprio e escolha tecnológica pendente.",
+          "evidence": [
+            "briefing.madhive",
+            "engineering",
+            "briefing.schema",
+            "madhive.briefing"
+          ],
+          "impact": "Se a pessoa confirmar que nada precisa persistir, dispensar a pergunta sobre banco e preservar a justificativa. Se houver persistência externa, registrar o limite de responsabilidade. Se a necessidade for desconhecida, mantê-la pendente. A triagem é uma orientação de entrevista. Uma condição automática exigiria evidência estruturada de aplicabilidade e verificação do contrato, ausentes no recorte."
+        },
+        {
+          "action": "create",
+          "scope": "extension",
+          "kind": "binding",
+          "target": "madhive.briefing / discovery-briefing / madhive.technology / madhive.application-stack → /topics/applicationStack",
+          "proposal": "Vincular, no trabalho discovery-briefing, o cartão madhive.application-stack do módulo madhive.technology ao caminho /topics/applicationStack. Preservar engineering.context em /topics/technicalContext para o contexto transversal.",
+          "rationale": "O tópico existe no artefato e seu nome é admitido pelo schema 0.1 como decisão textual adicional. Nenhum vínculo fornecido aponta para esse destino.",
+          "evidence": [
+            "briefing.madhive",
+            "briefing.schema",
+            "discovery-briefing",
+            "madhive.briefing",
+            "engineering"
+          ],
+          "impact": "Preservar valor, fonte e confirmação anteriores. O novo vínculo orienta leituras e entrevistas futuras e não comprova a origem histórica da resposta. Conferir a versão do módulo no vínculo e testar a leitura de documentos anteriores sem o tópico."
+        },
+        {
+          "action": "create",
+          "scope": "extension",
+          "kind": "binding",
+          "target": "madhive.briefing / discovery-briefing / madhive.technology / madhive.database → /topics/database",
+          "proposal": "Vincular, no trabalho discovery-briefing, o cartão madhive.database do módulo madhive.technology a /topics/database. Aplicar a triagem de persistência do cartão antes de solicitar detalhes. Manter o tópico adicional fora da lista de obrigatórios do schema.",
+          "rationale": "O destino textual já existe no MadHive e não aparece nos vínculos fornecidos. O recorte não mostra um indicador de aplicabilidade de persistência que possa sustentar uma condição when.",
+          "evidence": [
+            "briefing.madhive",
+            "briefing.schema",
+            "discovery-briefing",
+            "madhive.briefing"
+          ],
+          "impact": "Preservar os registros existentes. Antes de publicar, verificar como a cobertura required herdada aceita uma dispensa justificada e como o contrato completo de decisão representa pendências. Se o consumidor exigir uma resposta de banco em todos os casos, ajustar a cobertura ou implementar suporte à condição antes de ativar o vínculo. Não inferir dispensa pela ausência do tópico."
+        }
+      ]
+    }
+  },
+  "summary": "No MadHive, manteria as duas confirmações no Briefing, com suas fontes. A escolha de PHP e Laravel veio de uma comparação de arquitetura aprovada pelo fundador. O MySQL 9, o schema e as contas próprias também foram confirmados. São decisões do projeto já disponíveis para as próximas etapas. O Briefing distingue compromissos, preferências e incertezas. O planejamento compara alternativas ainda abertas. A Constituição só recebe princípios duradouros aceitos com alcance e força definidos. O recorte não demonstra que essas tecnologias ou a separação de credenciais tenham esse caráter.\n\nNo repertório discovery-briefing 0.2, engineering.context aponta para /topics/technicalContext. A extensão madhive.briefing 0.2 acrescenta apenas o vínculo de autonomia do Favo. Não encontrei vínculos para /topics/applicationStack ou /topics/database nesses dois recursos. O schema 0.1 admite ambos como decisões textuais adicionais. Isso explica como os tópicos podem existir sem demonstrar qual pergunta originou as respostas. A posição na árvore e os consumidores da Constituição e do planejamento não puderam ser conferidos.\n\nProponho dois cartões e vínculos na extensão do MadHive, preservando o contexto geral e evitando repetir perguntas já respondidas. Em produto sem persistência, a confirmação de que nada precisa ser guardado justifica dispensar a pergunta sobre banco. Se houver dados a preservar e nenhuma tecnologia definida, a escolha segue para o planejamento. Se faltar evidência, a necessidade fica pendente. A proposta depende da verificação da cobertura e da aprovação do fundador."
+}

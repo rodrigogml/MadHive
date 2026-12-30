@@ -104,7 +104,7 @@ async function prepareInstall() {
     const { version } = await codex.release()
     if (id !== request) return
     if (choices.value?.managed.some(item => item.version === version)) {
-      message.value = 'A versão ' + version + ' já está na lista de cópias do MadHive.'
+      message.value = 'A versão v' + version + ' já está na lista de cópias do MadHive.'
     } else {
       close()
       emit('install', version)
@@ -131,7 +131,7 @@ defineExpose({ open })
     <div class="body">
       <ContentLoading v-if="loading" :label="loading" :overlay="!!choices" />
       <div v-if="removal" :inert="!!loading">
-        <p>A cópia gerenciada da versão <strong>{{ removal.version }}</strong> será excluída do servidor.
+        <p>A cópia gerenciada da versão <strong>v{{ removal.version }}</strong> será excluída do servidor.
           A instalação em uso será preservada.</p>
         <footer>
           <button class="action" @click="removal = undefined">Cancelar</button>
@@ -152,7 +152,7 @@ defineExpose({ open })
         <section class="copies">
           <h3>Cópias do MadHive</h3>
           <div v-for="item in choices.managed" :key="item.id" class="copy">
-            <span>Versão {{ item.version }}</span>
+            <span>Versão v{{ item.version }}</span>
             <strong v-if="status.managedVersion === item.id">Em uso</strong>
             <div v-else class="action-row">
               <button class="action" @click="select(() => codex.useManaged(item))">Usar esta cópia</button>

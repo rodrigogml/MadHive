@@ -5,7 +5,7 @@
     "conversationId": "c14",
     "messageId": "m50",
     "revision": 1,
-    "authorId": "mh-sdd-discovery-briefing",
+    "authorId": "mh-flora-sdd-discovery-briefing",
     "blocks": [
       {
         "id": "origem",
@@ -65,7 +65,7 @@
   {
     "contractVersion": "0.1",
     "kind": "delivery",
-    "specialistId": "mh-sdd-discovery-briefing",
+    "specialistId": "mh-flora-sdd-discovery-briefing",
     "input": {
       "replyTo": { "conversationId": "c14", "messageId": "m50", "revision": 1, "groupId": "aparencia" },
       "references": [

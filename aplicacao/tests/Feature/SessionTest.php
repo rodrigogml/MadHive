@@ -52,6 +52,19 @@ final class SessionTest extends PilotTestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_restauracao_confere_a_sessao_da_pagina_sem_expor_dados(): void
+    {
+        $this->getJson('/api/session')->assertUnauthorized();
+        $this->actingAs($this->user);
+        $this->getJson('/api/session')->assertStatus(419);
+        $headers = ['X-CSRF-TOKEN' => session()->token()];
+        $this->getJson('/api/session', $headers)->assertNoContent()->assertHeader('Cache-Control', 'no-store, private');
+        session()->regenerateToken();
+        $this->getJson('/api/session', $headers)->assertStatus(419);
+        $this->post('/logout');
+        $this->getJson('/api/session', $headers)->assertUnauthorized();
+    }
+
     public function test_formulario_identifica_credenciais_e_oferece_persistencia_opcional(): void
     {
         $page = $this->get('/login')->assertOk()->assertSee('Manter-me conectado');

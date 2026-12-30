@@ -1,0 +1,1913 @@
+[
+  {
+    "id": "delete",
+    "title": "Excluir",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Trash2",
+    "tone": "danger",
+    "use": "Remover um registro ou recurso. Identifique no botão o que será removido.",
+    "avoid": "Fechar uma janela, cancelar uma edição ou desfazer alterações.",
+    "examples": [
+      "Excluir registro",
+      "Remover imagem"
+    ]
+  },
+  {
+    "id": "create",
+    "title": "Criar",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Plus",
+    "use": "Iniciar um novo item ou acrescentar uma entrada à coleção atual.",
+    "avoid": "Confirmar o salvamento de um item já preenchido.",
+    "examples": [
+      "Novo registro",
+      "Nova conversa"
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Buscar",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Search",
+    "use": "Localizar itens pelo nome, identificador ou conteúdo.",
+    "avoid": "Navegar pelas pastas do servidor ou validar um caminho.",
+    "examples": [
+      "Buscar por nome",
+      "Buscar documento"
+    ]
+  },
+  {
+    "id": "refresh",
+    "title": "Recarregar",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "RefreshCw",
+    "use": "Consultar novamente a fonte para exibir os dados mais recentes.",
+    "avoid": "Baixar ou instalar uma versão disponível.",
+    "examples": [
+      "Recarregar dados",
+      "Verificar atualização"
+    ]
+  },
+  {
+    "id": "reset",
+    "title": "Restaurar padrão",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "RotateCcw",
+    "use": "Repor os valores iniciais de uma preferência.",
+    "avoid": "Recarregar os valores salvos pelo usuário ou voltar à tela anterior.",
+    "examples": [
+      "Restaurar padrão de aparência"
+    ]
+  },
+  {
+    "id": "copy",
+    "title": "Copiar",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Copy",
+    "use": "Enviar o conteúdo indicado para a área de transferência.",
+    "avoid": "Duplicar um registro ou criar uma nova instalação.",
+    "examples": [
+      "Copiar código de acesso",
+      "Copiar endereço"
+    ]
+  },
+  {
+    "id": "clear-field",
+    "title": "Limpar campo",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "X",
+    "use": "Esvaziar o campo de texto mantendo o restante do formulário.",
+    "avoid": "Remover um registro permanente ou sair da tela.",
+    "examples": [
+      "Limpar busca"
+    ]
+  },
+  {
+    "id": "send",
+    "title": "Enviar mensagem",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Send",
+    "use": "Enviar a mensagem preparada ao interlocutor da conversa.",
+    "avoid": "Anexar um arquivo ou subir um nível em uma árvore.",
+    "examples": [
+      "Enviar mensagem"
+    ]
+  },
+  {
+    "id": "folder",
+    "title": "Pasta",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "Folder",
+    "use": "Identificar uma pasta do sistema de arquivos.",
+    "avoid": "Identificar um documento individual ou um comando de busca.",
+    "examples": [
+      "Diretório de trabalho",
+      "Subpasta"
+    ]
+  },
+  {
+    "id": "enter-folder",
+    "title": "Entrar na pasta",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "FolderEnterIcon",
+    "use": "Entrar na pasta indicada e listar suas subpastas.",
+    "avoid": "Confirmar a pasta como destino final.",
+    "examples": [
+      "Abrir uma subpasta"
+    ]
+  },
+  {
+    "id": "browse-folder",
+    "title": "Procurar pasta",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "FolderSearchIcon",
+    "use": "Abrir o navegador de pastas a partir de um campo de caminho.",
+    "avoid": "Verificar se o caminho digitado existe ou abrir a busca por texto.",
+    "examples": [
+      "Selecionar diretório de trabalho"
+    ]
+  },
+  {
+    "id": "document",
+    "title": "Documento",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "FileText",
+    "use": "Identificar um documento de texto individual.",
+    "avoid": "Representar uma pasta ou uma coleção de documentos.",
+    "examples": [
+      "Relatório",
+      "Documento de texto"
+    ]
+  },
+  {
+    "id": "open-document",
+    "title": "Abrir documento",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "Eye",
+    "use": "Consultar o conteúdo de um arquivo reconhecido em uma janela de leitura.",
+    "avoid": "Entrar em uma subpasta ou baixar uma cópia.",
+    "examples": ["Abrir um arquivo no resultado da busca"]
+  },
+  {
+    "id": "line-numbers",
+    "title": "Números de linha",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "ListOrdered",
+    "use": "Exibir ou ocultar a numeração ao lado do texto original.",
+    "avoid": "Ordenar itens do explorador.",
+    "examples": ["Linhas do arquivo TXT"]
+  },
+  {
+    "id": "wrap-lines",
+    "title": "Quebrar linhas",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "WrapText",
+    "use": "Ajustar a exibição das linhas longas à largura da janela.",
+    "avoid": "Inserir uma quebra no arquivo.",
+    "examples": ["Leitura do Markdown em Raw"]
+  },
+  {
+    "id": "choose-image",
+    "title": "Escolher imagem",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "ImageUp",
+    "use": "Selecionar uma imagem do dispositivo para associá-la a um cadastro.",
+    "avoid": "Exibir uma galeria ou baixar a imagem existente.",
+    "examples": [
+      "Escolher imagem de perfil",
+      "Selecionar logo"
+    ]
+  },
+  {
+    "id": "create-folder",
+    "title": "Criar pasta",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "FolderPlus",
+    "use": "Criar uma subpasta no diretório atual.",
+    "avoid": "Cadastrar um projeto existente.",
+    "examples": ["Criar uma pasta para os relatórios"]
+  },
+  {
+    "id": "rename-entry",
+    "title": "Renomear",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "TextCursorInput",
+    "use": "Alterar o nome de uma pasta ou arquivo no mesmo local.",
+    "avoid": "Editar o conteúdo ou mudar o diretório de destino.",
+    "examples": ["Renomear um arquivo"]
+  },
+  {
+    "id": "upload-files",
+    "title": "Enviar arquivos",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "Upload",
+    "use": "Enviar arquivos do dispositivo à pasta escolhida.",
+    "avoid": "Anexar arquivos existentes a uma conversa.",
+    "examples": ["Enviar fotos do celular para o projeto"]
+  },
+  {
+    "id": "file-details",
+    "title": "Detalhes",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "Info",
+    "use": "Consultar nome, localização, tamanho e data de modificação de um item.",
+    "avoid": "Abrir o conteúdo do documento.",
+    "examples": ["Ver detalhes da pasta"]
+  },
+  {
+    "id": "sort-files",
+    "title": "Ordenar",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "ArrowUpDown",
+    "use": "Escolher o critério e a direção da ordenação dos itens.",
+    "avoid": "Mover um item para outro diretório.",
+    "examples": ["Ordenar pela data de modificação"]
+  },
+  {
+    "id": "download",
+    "title": "Baixar",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "Download",
+    "use": "Iniciar um fluxo que obtém um arquivo ou pacote. Indique no texto se haverá instalação.",
+    "avoid": "Consultar a versão disponível ou recarregar o painel.",
+    "examples": [
+      "Baixar arquivo",
+      "Baixar atualização"
+    ]
+  },
+  {
+    "id": "back",
+    "title": "Voltar",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "ArrowLeft",
+    "use": "Retornar à etapa anterior mantendo o contexto de leitura.",
+    "avoid": "Desfazer uma edição ou recolher a barra lateral.",
+    "examples": [
+      "Voltar à lista",
+      "Voltar à página anterior"
+    ]
+  },
+  {
+    "id": "open-link",
+    "title": "Abrir em nova aba",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "ExternalLink",
+    "use": "Abrir um destino no navegador mantendo a tela de origem disponível.",
+    "avoid": "Seguir um vínculo dentro da ficha atual.",
+    "examples": [
+      "Abrir documentação externa",
+      "Abrir página de autorização"
+    ]
+  },
+  {
+    "id": "tree-view",
+    "title": "Árvore",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "ListTree",
+    "use": "Apresentar o índice hierárquico de um documento ou catálogo.",
+    "avoid": "Representar uma lista plana ou um seletor de arquivos.",
+    "examples": [
+      "Estrutura do documento",
+      "Hierarquia de pastas"
+    ]
+  },
+  {
+    "id": "list-view",
+    "title": "Lista",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "List",
+    "use": "Exibir a coleção em sequência, sem separar os itens por ramo.",
+    "avoid": "Identificar uma hierarquia ou abrir a gaveta do menu.",
+    "examples": [
+      "Todos os itens",
+      "Vista em lista"
+    ]
+  },
+  {
+    "id": "expand-down",
+    "title": "Expandir seção",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "ChevronDown",
+    "use": "Revelar opções sob um cabeçalho ou campo.",
+    "avoid": "Indicar download ou mover um registro na lista.",
+    "examples": [
+      "Expandir seção",
+      "Mostrar opções do campo"
+    ]
+  },
+  {
+    "id": "collapse-up",
+    "title": "Recolher seção",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "ChevronUp",
+    "use": "Recolher o conteúdo exibido abaixo do cabeçalho.",
+    "avoid": "Subir um nível na hierarquia ou enviar uma mensagem.",
+    "examples": [
+      "Recolher seção"
+    ]
+  },
+  {
+    "id": "expand-right",
+    "title": "Expandir à direita",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "ChevronRight",
+    "use": "Ampliar o menu lateral esquerdo para revelar os nomes das opções.",
+    "avoid": "Substituir o controle vertical das seções da barra lateral.",
+    "examples": [
+      "Expandir a barra lateral"
+    ]
+  },
+  {
+    "id": "collapse-left",
+    "title": "Recolher menu",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "ChevronLeft",
+    "use": "Reduzir a barra lateral esquerda para exibir apenas os ícones.",
+    "avoid": "Voltar à página anterior ou fechar a janela ativa.",
+    "examples": [
+      "Recolher menu no desktop"
+    ]
+  },
+  {
+    "id": "expand-group",
+    "title": "Expandir grupo",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "Plus",
+    "use": "Mostrar os itens de um grupo recolhido, junto ao nome do grupo.",
+    "avoid": "Indicar a criação de um registro.",
+    "examples": [
+      "Expandir grupo de menu"
+    ]
+  },
+  {
+    "id": "collapse-group",
+    "title": "Recolher grupo",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "Minus",
+    "use": "Ocultar os itens de um grupo expandido, junto ao nome do grupo.",
+    "avoid": "Minimizar a janela ou remover um item.",
+    "examples": [
+      "Recolher grupo de menu"
+    ]
+  },
+  {
+    "id": "closed-group",
+    "title": "Grupo recolhido",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "Folder",
+    "use": "Identificar um grupo cujos filhos estão ocultos em uma árvore.",
+    "avoid": "Identificar um arquivo ou item individual.",
+    "examples": [
+      "Grupo recolhido na árvore"
+    ]
+  },
+  {
+    "id": "open-folder",
+    "title": "Grupo expandido",
+    "scope": "general",
+    "category": "Navegação",
+    "symbol": "FolderOpen",
+    "use": "Marcar um grupo cujos itens estão visíveis na árvore.",
+    "avoid": "Sinalizar que o grupo está selecionado ou foi salvo.",
+    "examples": [
+      "Grupo expandido em uma árvore"
+    ]
+  },
+  {
+    "id": "switch-windows",
+    "title": "Alternar janelas",
+    "scope": "general",
+    "category": "Janelas e painéis",
+    "symbol": "WindowSwitcherIcon",
+    "use": "Abrir a lista de janelas em uso para escolher qual ficará visível.",
+    "avoid": "Criar uma janela ou navegar até a página anterior.",
+    "examples": [
+      "Escolher entre janelas abertas"
+    ]
+  },
+  {
+    "id": "workspace-tools",
+    "title": "Área de trabalho",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "identity": true,
+    "symbol": "Wrench",
+    "use": "Abrir a lista de ferramentas na barra inferior.",
+    "avoid": "Alternar entre janelas abertas.",
+    "examples": ["Botão Ferramentas no celular"]
+  },
+  {
+    "id": "project-files",
+    "title": "Arquivos do projeto",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "FolderTree",
+    "use": "Consultar a estrutura de pastas e arquivos do projeto selecionado.",
+    "avoid": "Alterar a pasta cadastrada ou abrir o conteúdo de um arquivo.",
+    "examples": ["Aba Arquivos do projeto no painel de ferramentas"]
+  },
+  {
+    "id": "file-selection-mode",
+    "title": "Seleção múltipla",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "ListChecks",
+    "use": "Alternar o modo de seleção múltipla no explorador.",
+    "avoid": "Marcar todos os itens de uma lista em um único comando.",
+    "examples": ["Selecionar itens em Arquivos do projeto"]
+  },
+  {
+    "id": "select-all-files",
+    "title": "Selecionar todos",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "SquareCheck",
+    "use": "Marcar todas as entradas da pasta ou da busca, inclusive as que ainda não aparecem na lista.",
+    "avoid": "Abrir uma pasta ou ativar o modo de seleção múltipla.",
+    "examples": ["Selecionar todos em Arquivos do projeto"]
+  },
+  {
+    "id": "clear-file-selection",
+    "title": "Limpar seleção",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "ListX",
+    "use": "Desmarcar os arquivos e pastas selecionados.",
+    "avoid": "Excluir os itens da pasta ou sair do modo de seleção.",
+    "examples": ["Limpar seleção em Arquivos do projeto"]
+  },
+  {
+    "id": "share-project-files",
+    "title": "Compartilhar arquivos",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "Share2",
+    "use": "Abrir o compartilhamento nativo do sistema com os arquivos selecionados na PWA.",
+    "avoid": "Anexar um arquivo a uma conversa.",
+    "examples": ["Compartilhar em Arquivos do projeto"]
+  },
+  {
+    "id": "send-files-to-chat",
+    "title": "Enviar para o Chat",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "Paperclip",
+    "use": "Preparar arquivos como anexos em um rascunho do Chat.",
+    "avoid": "Enviar uma mensagem ao especialista imediatamente.",
+    "examples": ["Enviar para o Chat em Arquivos do projeto"]
+  },
+  {
+    "id": "move-project-files",
+    "title": "Mover arquivos e pastas",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "FolderMoveIcon",
+    "use": "Mover os itens selecionados para uma pasta de destino.",
+    "avoid": "Abrir uma pasta para navegação ou criar uma cópia dos itens.",
+    "examples": ["Mover em Arquivos do projeto"]
+  },
+  {
+    "id": "file-parent-folder",
+    "title": "Subir um nível",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "ArrowUp",
+    "use": "Retornar à pasta que contém a pasta atual.",
+    "avoid": "Rolar ao topo da lista ou voltar à janela anterior.",
+    "examples": ["Subir um nível em Arquivos do projeto"]
+  },
+  {
+    "id": "file-child-folder",
+    "title": "Navegar à subpasta",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "ChevronRight",
+    "use": "Abrir a subpasta ou indicar a passagem de um nível ao próximo no caminho.",
+    "avoid": "Mover os itens selecionados para outro local.",
+    "examples": ["Seta à direita da linha de uma pasta", "Separador dos níveis no caminho"]
+  },
+  {
+    "id": "pin-tools",
+    "title": "Fixar painel de ferramentas",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "Pin",
+    "use": "Incorporar o painel aberto ao layout das janelas.",
+    "avoid": "Mudar o painel de lado.",
+    "examples": ["Primeiro botão da barra de ferramentas à direita"]
+  },
+  {
+    "id": "unpin-tools",
+    "title": "Desafixar painel de ferramentas",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "PinOff",
+    "use": "Voltar a sobrepor o painel à área das janelas enquanto houver foco.",
+    "avoid": "Fechar uma janela em uso.",
+    "examples": ["Botão de fixação com o painel aberto e fixado"]
+  },
+  {
+    "id": "minimize",
+    "title": "Minimizar",
+    "scope": "general",
+    "category": "Janelas e painéis",
+    "symbol": "Minus",
+    "use": "Ocultar uma janela mantendo seu conteúdo disponível para retomada.",
+    "avoid": "Encerrar uma janela ou excluir seu conteúdo.",
+    "examples": [
+      "Minimizar janela"
+    ]
+  },
+  {
+    "id": "close",
+    "title": "Fechar",
+    "scope": "general",
+    "category": "Janelas e painéis",
+    "symbol": "X",
+    "use": "Encerrar a visualização atual ou dispensar um elemento temporário.",
+    "avoid": "Excluir um registro, limpar um campo ou sair da conta.",
+    "examples": [
+      "Fechar diálogo",
+      "Fechar janela",
+      "Dispensar aviso"
+    ]
+  },
+  {
+    "id": "dock-left",
+    "title": "Fixar à esquerda",
+    "scope": "general",
+    "category": "Janelas e painéis",
+    "symbol": "PanelLeft",
+    "use": "Mover o painel lateral para a margem esquerda da área de trabalho.",
+    "avoid": "Abrir a navegação principal ou voltar à conversa anterior.",
+    "examples": [
+      "Fixar painel à esquerda"
+    ]
+  },
+  {
+    "id": "dock-right",
+    "title": "Fixar à direita",
+    "scope": "general",
+    "category": "Janelas e painéis",
+    "symbol": "PanelRight",
+    "use": "Mover o painel lateral para a margem direita da área de trabalho.",
+    "avoid": "Avançar na leitura ou expandir a barra de navegação.",
+    "examples": [
+      "Fixar painel à direita"
+    ]
+  },
+  {
+    "id": "sign-in",
+    "title": "Entrar",
+    "scope": "general",
+    "category": "Conta e configurações",
+    "symbol": "LogIn",
+    "use": "Iniciar a autenticação em uma conta ou serviço.",
+    "avoid": "Indicar uma sessão já ativa ou abrir um projeto.",
+    "examples": [
+      "Entrar na conta",
+      "Conectar serviço"
+    ]
+  },
+  {
+    "id": "sign-out",
+    "title": "Sair",
+    "scope": "general",
+    "category": "Conta e configurações",
+    "symbol": "LogOut",
+    "use": "Encerrar a sessão identificada pelo comando. Especifique o serviço quando houver várias contas.",
+    "avoid": "Fechar uma janela ou encerrar a edição de um registro.",
+    "examples": [
+      "Sair da conta",
+      "Desconectar serviço"
+    ]
+  },
+  {
+    "id": "settings",
+    "title": "Configurações",
+    "scope": "general",
+    "category": "Conta e configurações",
+    "symbol": "Settings",
+    "use": "Identificar as preferências e os ajustes disponíveis na aplicação.",
+    "avoid": "Representar uma operação específica, como salvar ou recarregar.",
+    "examples": [
+      "Abrir configurações"
+    ]
+  },
+  {
+    "id": "appearance",
+    "title": "Aparência",
+    "scope": "general",
+    "category": "Aparência",
+    "symbol": "SunMoon",
+    "use": "Abrir as preferências de tema, fonte, espaçamento e tamanho dos controles.",
+    "avoid": "Apontar para uma escolha específica de tema.",
+    "examples": [
+      "Preferências de aparência"
+    ]
+  },
+  {
+    "id": "system",
+    "title": "Tema do sistema",
+    "scope": "general",
+    "category": "Aparência",
+    "symbol": "Monitor",
+    "use": "Acompanhar automaticamente o tema definido no sistema operacional.",
+    "avoid": "Indicar que o tema claro ou escuro foi escolhido manualmente.",
+    "examples": [
+      "Usar a preferência do dispositivo"
+    ]
+  },
+  {
+    "id": "light-theme",
+    "title": "Tema claro",
+    "scope": "general",
+    "category": "Aparência",
+    "symbol": "Sun",
+    "use": "Escolher a paleta clara da aplicação.",
+    "avoid": "Representar o brilho da tela ou a seleção automática de tema.",
+    "examples": [
+      "Claro em Aparência"
+    ]
+  },
+  {
+    "id": "dark-theme",
+    "title": "Tema escuro",
+    "scope": "general",
+    "category": "Aparência",
+    "symbol": "Moon",
+    "use": "Escolher a paleta escura da aplicação.",
+    "avoid": "Indicar suspensão da sessão ou silenciamento de avisos.",
+    "examples": [
+      "Escuro em Aparência"
+    ]
+  },
+  {
+    "id": "font-size",
+    "title": "Tamanho da fonte",
+    "scope": "general",
+    "category": "Aparência",
+    "symbol": "Type",
+    "use": "Ajustar a escala tipográfica da interface.",
+    "avoid": "Indicar o tamanho dos controles ou a tradução de textos.",
+    "examples": [
+      "Tamanho da fonte em Aparência"
+    ]
+  },
+  {
+    "id": "spacing",
+    "title": "Espaçamento",
+    "scope": "general",
+    "category": "Aparência",
+    "symbol": "Space",
+    "use": "Ajustar as distâncias internas e externas entre elementos.",
+    "avoid": "Alterar o tamanho dos ícones ou a escala tipográfica.",
+    "examples": [
+      "Espaçamento em Aparência"
+    ]
+  },
+  {
+    "id": "interface",
+    "title": "Ícones e controles",
+    "scope": "general",
+    "category": "Aparência",
+    "symbol": "ControlScaleIcon",
+    "use": "Ajustar o tamanho dos controles e dos elementos gráficos que os acompanham.",
+    "avoid": "Ajustar somente a fonte ou somente o espaço entre componentes.",
+    "examples": [
+      "Tamanho dos ícones e controles"
+    ]
+  },
+  {
+    "id": "selected",
+    "title": "Selecionado",
+    "scope": "general",
+    "category": "Estados e avisos",
+    "symbol": "Check",
+    "use": "Marcar a opção atual ou a confirmação de uma escolha no próprio controle.",
+    "avoid": "Exibir o resultado de uma operação em uma notificação de sucesso.",
+    "examples": [
+      "Item atual da lista",
+      "Opção marcada"
+    ]
+  },
+  {
+    "id": "save",
+    "title": "Alterações salvas",
+    "scope": "general",
+    "category": "Estados e avisos",
+    "symbol": "Check",
+    "use": "Confirmar que o sistema salvou uma alteração.",
+    "avoid": "Usar a marca sozinha como comando para salvar.",
+    "examples": [
+      "Preferências salvas no navegador"
+    ]
+  },
+  {
+    "id": "success",
+    "title": "Sucesso",
+    "scope": "general",
+    "category": "Estados e avisos",
+    "symbol": "CircleCheck",
+    "use": "Confirmar que uma operação foi concluída com sucesso ou um recurso está pronto.",
+    "avoid": "Marcar o item selecionado em uma lista.",
+    "examples": [
+      "Operação concluída",
+      "Serviço pronto"
+    ]
+  },
+  {
+    "id": "error",
+    "title": "Erro",
+    "scope": "general",
+    "category": "Estados e avisos",
+    "symbol": "CircleAlert",
+    "use": "Sinalizar uma falha ou condição que impede o uso normal do recurso.",
+    "avoid": "Comunicar uma novidade que permite continuar o trabalho.",
+    "examples": [
+      "Falha ao salvar",
+      "Erro de conexão"
+    ]
+  },
+  {
+    "id": "warning",
+    "title": "Aviso",
+    "scope": "general",
+    "category": "Estados e avisos",
+    "symbol": "TriangleAlert",
+    "use": "Chamar atenção para uma situação que merece conferência ou uma nova tentativa.",
+    "avoid": "Confirmar o sucesso de uma operação ou identificar um botão destrutivo.",
+    "examples": [
+      "Atualização disponível",
+      "Atenção necessária"
+    ]
+  },
+  {
+    "id": "loading",
+    "title": "Carregando",
+    "scope": "general",
+    "category": "Estados e avisos",
+    "symbol": "LoaderCircle",
+    "use": "Acompanhar o texto que identifica o conteúdo em carregamento.",
+    "avoid": "Representar uma pendência de decisão ou um comando de recarga.",
+    "examples": [
+      "Carregando dados",
+      "Abrindo configurações"
+    ]
+  },
+  {
+    "id": "platform-desktop",
+    "title": "Desktop",
+    "scope": "general",
+    "category": "Plataformas",
+    "symbol": "Monitor",
+    "use": "Identificar uma aplicação para computador.",
+    "avoid": "Indicar que o tema segue o sistema operacional.",
+    "examples": [
+      "Aplicação desktop"
+    ]
+  },
+  {
+    "id": "platform-terminal",
+    "title": "Terminal",
+    "scope": "general",
+    "category": "Plataformas",
+    "symbol": "Terminal",
+    "use": "Identificar uma interface de linha de comando ou um ambiente de terminal.",
+    "avoid": "Iniciar uma execução ou representar a janela de configurações de uma ferramenta.",
+    "examples": [
+      "Terminal Linux",
+      "Aplicação de console"
+    ]
+  },
+  {
+    "id": "platform-web",
+    "title": "Web",
+    "scope": "general",
+    "category": "Plataformas",
+    "symbol": "WebGlobeIcon",
+    "use": "Identificar a interface de uma aplicação acessada pelo navegador.",
+    "avoid": "Indicar controles de escala ou tamanho da interface.",
+    "examples": [
+      "Aplicação web"
+    ]
+  },
+  {
+    "id": "text-document",
+    "title": "Texto simples",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "TextAlignStart",
+    "patterns": [".txt"],
+    "use": "Identificar notas, instruções e outros textos simples em TXT.",
+    "avoid": "Indicar um campo de edição ou um comando de alinhamento.",
+    "examples": ["notas.txt"]
+  },
+  {
+    "id": "markdown-document",
+    "title": "Markdown",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Markdown",
+    "patterns": [".md", ".markdown", ".mdown"],
+    "use": "Identificar documentação e outros textos escritos em Markdown.",
+    "avoid": "Representar um texto sem marcação ou o comando de alternar a visualização.",
+    "examples": ["README.md"]
+  },
+  {
+    "id": "pdf-document",
+    "title": "PDF",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "BookOpenText",
+    "patterns": [".pdf"],
+    "use": "Identificar um documento paginado em PDF.",
+    "avoid": "Indicar a ação de abrir um documento ou exportá-lo em PDF.",
+    "examples": ["manual.pdf"]
+  },
+  {
+    "id": "word-document",
+    "title": "Documento editável",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "NotebookPen",
+    "patterns": [".doc", ".docx", ".odt", ".rtf"],
+    "use": "Identificar textos formatados do Word, do Writer ou em RTF.",
+    "avoid": "Sugerir que o usuário tem permissão para editar o documento.",
+    "examples": ["proposta.docx"]
+  },
+  {
+    "id": "spreadsheet",
+    "title": "Planilha",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Sheet",
+    "patterns": [".xls", ".xlsx", ".xlsm", ".ods"],
+    "use": "Identificar uma pasta de trabalho do Excel ou uma planilha do Calc.",
+    "avoid": "Representar dados delimitados em CSV ou TSV.",
+    "examples": ["custos.xlsx"]
+  },
+  {
+    "id": "presentation",
+    "title": "Apresentação",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Presentation",
+    "patterns": [".ppt", ".pptx", ".odp"],
+    "use": "Identificar uma apresentação de slides do PowerPoint ou do Impress.",
+    "avoid": "Iniciar uma apresentação ou indicar o modo de tela cheia.",
+    "examples": ["demo.pptx"]
+  },
+  {
+    "id": "delimited-data",
+    "title": "Dados delimitados",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "TableColumnsSplit",
+    "patterns": [".csv", ".tsv"],
+    "use": "Identificar tabelas em texto com campos separados por delimitadores, como vírgulas ou tabulações.",
+    "avoid": "Indicar uma planilha com fórmulas ou o comando de dividir colunas.",
+    "examples": ["clientes.csv"]
+  },
+  {
+    "id": "latex-source",
+    "title": "LaTeX",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Sigma",
+    "patterns": [".tex", ".sty", ".cls"],
+    "use": "Identificar o texto-fonte, o estilo ou a classe de um documento LaTeX.",
+    "avoid": "Identificar o PDF gerado pela compilação do documento.",
+    "examples": ["artigo.tex"]
+  },
+  {
+    "id": "ebook",
+    "title": "Livro digital",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "BookBookmark",
+    "patterns": [".epub", ".mobi", ".azw3"],
+    "use": "Identificar livros digitais em EPUB, MOBI ou AZW3.",
+    "avoid": "Representar um livro distribuído em PDF.",
+    "examples": ["guia.epub"]
+  },
+  {
+    "id": "diagram",
+    "title": "Diagrama",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Workflow",
+    "patterns": [".drawio", ".mmd", ".mermaid", ".puml", ".vsdx"],
+    "use": "Identificar diagramas editáveis do draw.io ou Visio e descrições em Mermaid ou PlantUML.",
+    "avoid": "Identificar a imagem exportada de um diagrama.",
+    "examples": ["fluxo.drawio"]
+  },
+  {
+    "id": "html-source",
+    "title": "HTML",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "CodeXml",
+    "patterns": [".html", ".htm", ".xhtml"],
+    "use": "Identificar uma página ou um fragmento em HTML ou XHTML.",
+    "avoid": "Representar um link externo ou a plataforma web.",
+    "examples": ["index.html"]
+  },
+  {
+    "id": "css-source",
+    "title": "CSS",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Hash",
+    "patterns": [".css"],
+    "use": "Identificar uma folha de estilos CSS.",
+    "avoid": "Representar o código Sass ou Less que gera a folha de estilos.",
+    "examples": ["app.css"]
+  },
+  {
+    "id": "stylesheet-source",
+    "title": "Sass e Less",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Layers",
+    "patterns": [".scss", ".sass", ".less"],
+    "use": "Identificar folhas de estilos escritas em Sass, SCSS ou Less.",
+    "avoid": "Identificar o CSS resultante do processamento.",
+    "examples": ["tema.scss"]
+  },
+  {
+    "id": "javascript-source",
+    "title": "JavaScript",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "JsMark",
+    "patterns": [".js", ".mjs", ".cjs"],
+    "use": "Identificar scripts e módulos JavaScript, inclusive ES Modules e CommonJS.",
+    "avoid": "Identificar componentes JSX ou arquivos de teste com padrão próprio.",
+    "examples": ["app.js"]
+  },
+  {
+    "id": "typescript-source",
+    "title": "TypeScript",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "TsMark",
+    "patterns": [".ts", ".mts", ".cts", ".d.ts"],
+    "use": "Identificar módulos e declarações de tipos em TypeScript.",
+    "avoid": "Representar componentes TSX ou o JavaScript gerado pela compilação.",
+    "examples": ["routes.ts"]
+  },
+  {
+    "id": "vue-component",
+    "title": "Vue",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "VueMark",
+    "patterns": [".vue"],
+    "use": "Identificar um componente Vue definido em um arquivo .vue.",
+    "avoid": "Aplicar o ícone a todos os scripts de um projeto Vue.",
+    "examples": ["Workspace.vue"]
+  },
+  {
+    "id": "jsx-component",
+    "title": "JSX e TSX",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Atom",
+    "patterns": [".jsx", ".tsx"],
+    "use": "Identificar arquivos JavaScript ou TypeScript com sintaxe JSX.",
+    "avoid": "Marcar qualquer módulo JavaScript ou TypeScript de uma aplicação React.",
+    "examples": ["Card.jsx"]
+  },
+  {
+    "id": "blade-template",
+    "title": "Blade",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Feather",
+    "patterns": [".blade.php"],
+    "use": "Identificar modelos de página e fragmentos Blade do Laravel.",
+    "avoid": "Representar outros arquivos PHP do projeto.",
+    "examples": ["login.blade.php"]
+  },
+  {
+    "id": "xml-source",
+    "title": "XML",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "XmlMark",
+    "patterns": [".xml", ".xsd", ".xsl", ".xslt"],
+    "use": "Identificar documentos XML, esquemas XSD e transformações XSL ou XSLT.",
+    "avoid": "Identificar imagens SVG ou o manifesto pom.xml do Maven.",
+    "examples": ["layout.xml"]
+  },
+  {
+    "id": "web-manifest",
+    "title": "Manifesto web",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "PanelsTopLeft",
+    "patterns": [".webmanifest", "manifest.webmanifest"],
+    "use": "Identificar o manifesto de uma aplicação web instalável.",
+    "avoid": "Representar a ação de instalar a aplicação ou um manifesto de dependências.",
+    "examples": ["site.webmanifest"]
+  },
+  {
+    "id": "php-source",
+    "title": "PHP",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Elephant",
+    "patterns": [".php", ".phtml", "artisan"],
+    "use": "Identificar scripts PHP, páginas PHTML e a entrada artisan do Laravel.",
+    "avoid": "Identificar modelos Blade ou classes de teste com padrão próprio.",
+    "examples": ["Project.php"]
+  },
+  {
+    "id": "python-source",
+    "title": "Python",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "PythonMark",
+    "patterns": [".py", ".pyi", ".pyw"],
+    "use": "Identificar scripts, módulos e declarações de tipos do Python.",
+    "avoid": "Representar notebooks Jupyter ou arquivos de teste com padrão próprio.",
+    "examples": ["modelo.py"]
+  },
+  {
+    "id": "java-source",
+    "title": "Java",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Coffee",
+    "patterns": [".java"],
+    "use": "Identificar o código-fonte de uma classe, interface ou outro tipo Java.",
+    "avoid": "Representar classes compiladas ou pacotes JAR.",
+    "examples": ["Cliente.java"]
+  },
+  {
+    "id": "kotlin-source",
+    "title": "Kotlin",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "KotlinMark",
+    "patterns": [".kt", ".kts"],
+    "use": "Identificar código-fonte e scripts em Kotlin.",
+    "avoid": "Identificar o arquivo de compilação build.gradle.kts.",
+    "examples": ["Tela.kt"]
+  },
+  {
+    "id": "c-source",
+    "title": "C e cabeçalhos",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "CMark",
+    "patterns": [".c", ".h"],
+    "use": "Identificar código em C e cabeçalhos com extensão .h.",
+    "avoid": "Indicar que um cabeçalho .h só pode ser usado em C.",
+    "examples": ["main.c"]
+  },
+  {
+    "id": "cpp-source",
+    "title": "C++",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "CppMark",
+    "patterns": [".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx"],
+    "use": "Identificar código e cabeçalhos com extensões próprias de C++.",
+    "avoid": "Identificar arquivos objeto gerados pelo compilador.",
+    "examples": ["vetor.cpp"]
+  },
+  {
+    "id": "csharp-source",
+    "title": "C#",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "SharpMark",
+    "patterns": [".cs", ".csx"],
+    "use": "Identificar código-fonte e scripts em C#.",
+    "avoid": "Representar o arquivo de projeto .csproj ou a biblioteca compilada.",
+    "examples": ["Pedido.cs"]
+  },
+  {
+    "id": "go-source",
+    "title": "Go",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "GoMark",
+    "patterns": [".go"],
+    "use": "Identificar arquivos de código-fonte em Go.",
+    "avoid": "Identificar o manifesto de módulo go.mod.",
+    "examples": ["api.go"]
+  },
+  {
+    "id": "ruby-source",
+    "title": "Ruby",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Gem",
+    "patterns": [".rb", ".rake", "Rakefile"],
+    "use": "Identificar scripts Ruby e definições de tarefas do Rake.",
+    "avoid": "Identificar o Gemfile que declara as dependências do projeto.",
+    "examples": ["rotas.rb"]
+  },
+  {
+    "id": "rust-source",
+    "title": "Rust",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "RustMark",
+    "patterns": [".rs"],
+    "use": "Identificar módulos e pontos de entrada escritos em Rust.",
+    "avoid": "Representar o manifesto Cargo.toml ou o registro de versões Cargo.lock.",
+    "examples": ["lib.rs"]
+  },
+  {
+    "id": "swift-source",
+    "title": "Swift",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Bird",
+    "patterns": [".swift"],
+    "use": "Identificar arquivos de código-fonte em Swift.",
+    "avoid": "Identificar o aplicativo compilado ou seus recursos gráficos.",
+    "examples": ["Lista.swift"]
+  },
+  {
+    "id": "dart-source",
+    "title": "Dart",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "DartMark",
+    "patterns": [".dart"],
+    "use": "Identificar código-fonte em Dart, inclusive componentes Flutter.",
+    "avoid": "Marcar arquivos de configuração ou recursos de um projeto Flutter.",
+    "examples": ["home.dart"]
+  },
+  {
+    "id": "json-data",
+    "title": "JSON",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Braces",
+    "patterns": [".json", ".jsonc", ".jsonl", ".ndjson"],
+    "use": "Identificar dados em JSON, JSON com comentários ou JSON por linha.",
+    "avoid": "Identificar esquemas, manifestos ou registros de versões com padrão próprio.",
+    "examples": ["dados.json"]
+  },
+  {
+    "id": "json-schema",
+    "title": "JSON Schema",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "BracesSigma",
+    "patterns": [".schema.json"],
+    "use": "Identificar arquivos .schema.json que descrevem a estrutura e as restrições dos dados.",
+    "avoid": "Identificar um documento JSON que segue o esquema.",
+    "examples": ["user.schema.json"]
+  },
+  {
+    "id": "yaml-config",
+    "title": "YAML",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "ListTree",
+    "patterns": [".yml", ".yaml"],
+    "use": "Identificar dados e configurações escritos em YAML.",
+    "avoid": "Identificar arquivos do Docker Compose ou versões fixadas pelo pnpm.",
+    "examples": ["deploy.yml"]
+  },
+  {
+    "id": "toml-config",
+    "title": "TOML",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Brackets",
+    "patterns": [".toml"],
+    "use": "Identificar arquivos TOML com opções organizadas em tabelas e chaves.",
+    "avoid": "Marcar os manifestos de projeto Cargo.toml e pyproject.toml.",
+    "examples": ["specialist.toml"]
+  },
+  {
+    "id": "settings-file",
+    "title": "Configuração",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "SlidersHorizontal",
+    "patterns": [".ini", ".cfg", ".conf", ".properties", ".editorconfig", ".htaccess"],
+    "use": "Identificar configurações de aplicação, editor ou servidor, inclusive .editorconfig e .htaccess.",
+    "avoid": "Representar o comando de abrir as configurações do sistema.",
+    "examples": [".editorconfig"]
+  },
+  {
+    "id": "environment-file",
+    "title": "Variáveis de ambiente",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Variable",
+    "patterns": [".env", ".env.*"],
+    "use": "Identificar arquivos .env e suas variantes por ambiente ou exemplo.",
+    "avoid": "Sinalizar que o conteúdo é sigiloso ou seguro para compartilhar.",
+    "examples": [".env.example"]
+  },
+  {
+    "id": "sql-source",
+    "title": "SQL",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "QueryMark",
+    "patterns": [".sql", ".ddl", ".dml"],
+    "use": "Identificar consultas e scripts SQL de definição ou manipulação de dados.",
+    "avoid": "Representar o arquivo de um banco de dados local.",
+    "examples": ["schema.sql"]
+  },
+  {
+    "id": "local-database",
+    "title": "Banco local",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Database",
+    "patterns": [".db", ".sqlite", ".sqlite3", ".db3"],
+    "use": "Identificar um arquivo de banco de dados local, como uma base SQLite.",
+    "avoid": "Indicar uma conexão ativa ou um script de criação do banco.",
+    "examples": ["app.sqlite"]
+  },
+  {
+    "id": "graphql-source",
+    "title": "GraphQL",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "GraphMark",
+    "patterns": [".graphql", ".gql"],
+    "use": "Identificar esquemas, consultas e operações em GraphQL.",
+    "avoid": "Representar o endereço de uma API ou a resposta JSON de uma consulta.",
+    "examples": ["busca.gql"]
+  },
+  {
+    "id": "log-file",
+    "title": "Registro de eventos",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "ScrollText",
+    "patterns": [".log", ".log.*"],
+    "use": "Identificar registros de eventos e suas cópias geradas pela rotação de logs.",
+    "avoid": "Sinalizar que ocorreu um erro ou que existe um alerta pendente.",
+    "examples": ["app.log"]
+  },
+  {
+    "id": "shell-script",
+    "title": "Shell",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "SquareTerminal",
+    "patterns": [".sh", ".bash", ".zsh", ".fish"],
+    "use": "Identificar scripts de shell, como Bash, Zsh ou Fish.",
+    "avoid": "Abrir uma sessão de terminal ou executar o script.",
+    "examples": ["iniciar.sh"]
+  },
+  {
+    "id": "powershell-script",
+    "title": "PowerShell",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "PowerMark",
+    "patterns": [".ps1", ".psm1", ".psd1"],
+    "use": "Identificar scripts, módulos e arquivos de dados do PowerShell.",
+    "avoid": "Representar arquivos de lote do Windows ou o comando de execução.",
+    "examples": ["servidor.ps1"]
+  },
+  {
+    "id": "batch-script",
+    "title": "Lote do Windows",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "BatchMark",
+    "patterns": [".bat", ".cmd"],
+    "use": "Identificar arquivos de comandos em lote do Windows.",
+    "avoid": "Representar scripts PowerShell ou binários executáveis.",
+    "examples": ["build.cmd"]
+  },
+  {
+    "id": "git-file",
+    "title": "Git",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "GitGraph",
+    "patterns": [".gitignore", ".gitattributes", ".gitmodules", ".gitconfig"],
+    "use": "Identificar arquivos de configuração, regras de exclusão, atributos e submódulos do Git.",
+    "avoid": "Indicar o estado de versionamento de um arquivo.",
+    "examples": [".gitignore"]
+  },
+  {
+    "id": "container-file",
+    "title": "Docker",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Container",
+    "patterns": ["Dockerfile", "Dockerfile.*", ".dockerignore", "compose.yml", "compose.yaml", "docker-compose.yml", "docker-compose.yaml"],
+    "use": "Identificar instruções do Docker, regras de exclusão e definições do Docker Compose.",
+    "avoid": "Indicar que um contêiner está em execução.",
+    "examples": ["Dockerfile"]
+  },
+  {
+    "id": "build-file",
+    "title": "Compilação",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Hammer",
+    "patterns": ["Makefile", "CMakeLists.txt", "build.gradle", "build.gradle.kts", ".csproj"],
+    "use": "Identificar instruções de compilação e arquivos de projeto do Make, CMake, Gradle ou .NET.",
+    "avoid": "Executar a compilação ou indicar seu resultado.",
+    "examples": ["Makefile"]
+  },
+  {
+    "id": "dependency-manifest",
+    "title": "Dependências",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Package",
+    "patterns": ["package.json", "composer.json", "pom.xml", "requirements.txt", "pyproject.toml", "Cargo.toml", "go.mod", "Gemfile"],
+    "use": "Identificar manifestos de projeto e listas de dependências declaradas.",
+    "avoid": "Representar o registro das versões resolvidas pelo gerenciador de pacotes.",
+    "examples": ["composer.json"]
+  },
+  {
+    "id": "dependency-lock",
+    "title": "Versões fixadas",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "LockKeyhole",
+    "patterns": ["package-lock.json", "composer.lock", "pnpm-lock.yaml", "yarn.lock", "Cargo.lock", ".lock"],
+    "use": "Identificar arquivos que registram as versões de dependências resolvidas.",
+    "avoid": "Sugerir que o arquivo está protegido contra edição ou exige senha.",
+    "examples": ["composer.lock"]
+  },
+  {
+    "id": "test-source",
+    "title": "Teste automatizado",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "FlaskConical",
+    "patterns": [".test.js", ".test.mjs", ".test.ts", ".spec.ts", ".spec.tsx", "*Test.php", "*Test.java", "test_*.py"],
+    "use": "Identificar o código de testes automatizados pelas convenções de nome do arquivo.",
+    "avoid": "Indicar que os testes foram executados ou aprovados.",
+    "examples": ["ChatTest.php"]
+  },
+  {
+    "id": "patch-file",
+    "title": "Diferenças",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Diff",
+    "patterns": [".diff", ".patch"],
+    "use": "Identificar arquivos que descrevem as diferenças entre versões de código ou texto.",
+    "avoid": "Representar o comando de aplicar uma alteração ou aprovar uma proposta.",
+    "examples": ["ajuste.patch"]
+  },
+  {
+    "id": "notebook-file",
+    "title": "Notebook Jupyter",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "NotebookTabs",
+    "patterns": [".ipynb"],
+    "use": "Identificar um notebook Jupyter com células de código, texto ou resultados.",
+    "avoid": "Representar um script Python avulso ou iniciar a execução das células.",
+    "examples": ["analise.ipynb"]
+  },
+  {
+    "id": "raster-image",
+    "title": "Imagem",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Image",
+    "patterns": [".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".tif", ".tiff", ".heic"],
+    "use": "Identificar fotografias, capturas de tela e outras imagens em pixels.",
+    "avoid": "Representar um desenho vetorial SVG ou o comando de escolher uma imagem.",
+    "examples": ["capa.webp"]
+  },
+  {
+    "id": "svg-image",
+    "title": "Vetor SVG",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "PenTool",
+    "patterns": [".svg", ".svgz"],
+    "use": "Identificar ilustrações vetoriais SVG, inclusive na forma compactada SVGZ.",
+    "avoid": "Identificar a imagem em pixels exportada do desenho.",
+    "examples": ["logo.svg"]
+  },
+  {
+    "id": "icon-image",
+    "title": "Ícone",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Shapes",
+    "patterns": [".ico", ".icns"],
+    "use": "Identificar arquivos de ícones ICO ou ICNS para sites e aplicativos.",
+    "avoid": "Marcar qualquer imagem usada como ícone, como um logotipo em SVG.",
+    "examples": ["favicon.ico"]
+  },
+  {
+    "id": "font-file",
+    "title": "Fonte",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "CaseSensitive",
+    "patterns": [".woff", ".woff2", ".ttf", ".otf", ".eot"],
+    "use": "Identificar arquivos de fontes tipográficas para páginas web ou aplicativos.",
+    "avoid": "Abrir o seletor de fonte ou alterar o tamanho do texto.",
+    "examples": ["inter.woff2"]
+  },
+  {
+    "id": "audio-file",
+    "title": "Áudio",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "AudioLines",
+    "patterns": [".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac", ".opus"],
+    "use": "Identificar gravações, músicas e outros arquivos de áudio.",
+    "avoid": "Representar os comandos de gravar, reproduzir ou ajustar o volume.",
+    "examples": ["trilha.mp3"]
+  },
+  {
+    "id": "video-file",
+    "title": "Vídeo",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Film",
+    "patterns": [".mp4", ".webm", ".mov", ".avi", ".mkv", ".m4v"],
+    "use": "Identificar vídeos e gravações de tela.",
+    "avoid": "Iniciar a reprodução ou representar uma chamada de vídeo.",
+    "examples": ["demo.mp4"]
+  },
+  {
+    "id": "archive-file",
+    "title": "Compactado",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Archive",
+    "patterns": [".zip", ".7z", ".rar", ".tar", ".gz", ".tar.gz", ".tgz", ".bz2", ".xz"],
+    "use": "Identificar arquivos que agrupam ou compactam outros arquivos, como TAR e ZIP.",
+    "avoid": "Representar a ação de arquivar, extrair ou baixar itens.",
+    "examples": ["backup.zip"]
+  },
+  {
+    "id": "package-file",
+    "title": "Pacote de distribuição",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "PackageOpen",
+    "patterns": [".jar", ".war", ".apk", ".aab", ".deb", ".rpm", ".nupkg", ".whl"],
+    "use": "Identificar pacotes de aplicativos ou bibliotecas preparados para distribuição.",
+    "avoid": "Representar um manifesto de dependências ou o comando de instalação.",
+    "examples": ["app.jar"]
+  },
+  {
+    "id": "binary-file",
+    "title": "Binário ou executável",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Binary",
+    "patterns": [".exe", ".dll", ".so", ".dylib", ".bin", ".wasm", ".class", ".o"],
+    "use": "Identificar executáveis, bibliotecas compiladas, arquivos objeto e outros binários reconhecidos.",
+    "avoid": "Indicar que o arquivo pode ser executado no dispositivo atual.",
+    "examples": ["motor.wasm"]
+  },
+  {
+    "id": "certificate-file",
+    "title": "Certificado",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "Award",
+    "patterns": [".crt", ".cer", ".p7b", ".p12", ".pfx"],
+    "use": "Identificar certificados digitais e pacotes de certificados pelos formatos reconhecidos.",
+    "avoid": "Atestar a validade do certificado ou a confiança na origem do arquivo.",
+    "examples": ["site.crt"]
+  },
+  {
+    "id": "unknown-file",
+    "title": "Tipo desconhecido",
+    "scope": "general",
+    "category": "Tipos de arquivo",
+    "symbol": "CircleQuestionMark",
+    "patterns": [],
+    "use": "Identificar arquivos cujo nome e extensão não correspondem a nenhum tipo cadastrado.",
+    "avoid": "Sinalizar um erro de leitura ou indicar que o arquivo está corrompido.",
+    "examples": ["amostra.xyz"]
+  },
+  {
+    "id": "executor",
+    "title": "Executor",
+    "scope": "madhive",
+    "category": "Executor",
+    "identity": true,
+    "symbol": "Terminal",
+    "use": "Identificar o módulo que gerencia as instalações e configurações do executor de IA do MadHive.",
+    "avoid": "Abrir um console, executar um comando ou indicar que uma tarefa está em andamento.",
+    "examples": [
+      "Executor em Configurações",
+      "Janela de gestão do Codex CLI"
+    ]
+  },
+  {
+    "id": "projects",
+    "title": "Projetos",
+    "scope": "madhive",
+    "category": "Projetos",
+    "identity": true,
+    "symbol": "Folders",
+    "use": "Identificar o catálogo de projetos cadastrados e sua janela de gestão.",
+    "avoid": "Representar uma pasta individual do servidor.",
+    "examples": [
+      "Projetos em Configurações",
+      "Janela Projetos"
+    ]
+  },
+  {
+    "id": "project-picker",
+    "title": "Seleção de projeto",
+    "scope": "madhive",
+    "category": "Projetos",
+    "symbol": "Folder",
+    "use": "Identificar a lista que permite alternar o projeto em uso.",
+    "avoid": "Escolher uma pasta no servidor ou abrir a manutenção de projetos.",
+    "examples": [
+      "Seletor de projetos da barra superior"
+    ]
+  },
+  {
+    "id": "close-project",
+    "title": "Fechar projeto",
+    "scope": "madhive",
+    "category": "Projetos",
+    "symbol": "FolderClosed",
+    "use": "Encerrar o contexto do projeto atual e manter seu cadastro.",
+    "avoid": "Excluir o projeto ou encerrar a sessão do usuário.",
+    "examples": [
+      "Fechar projeto no menu lateral",
+      "Fechar projeto no seletor"
+    ]
+  },
+  {
+    "id": "knowledge",
+    "title": "Conhecimento",
+    "scope": "madhive",
+    "category": "Conhecimento",
+    "identity": true,
+    "symbol": "BookOpen",
+    "use": "Abrir o menu que reúne as ferramentas de consulta ao conhecimento da empresa.",
+    "avoid": "Indicar decisões já registradas no projeto aberto.",
+    "examples": [
+      "Conhecimento no menu Sistema"
+    ]
+  },
+  {
+    "id": "definition-cards",
+    "title": "Cartões de definição",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "identity": true,
+    "symbol": "DefinitionCardIcon",
+    "use": "Abrir o catálogo de perguntas e critérios que a empresa usa para especificar produtos.",
+    "avoid": "Indicar uma pasta do servidor ou o documento preenchido de um projeto.",
+    "examples": [
+      "Cartões de definição no menu Conhecimento",
+      "Janela Cartões de definição"
+    ]
+  },
+  {
+    "id": "dimension",
+    "title": "Dimensão",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "FolderTree",
+    "use": "Marcar a raiz de um assunto da árvore de definições.",
+    "avoid": "Identificar um diretório do servidor ou um cartão isolado.",
+    "examples": [
+      "Dimensão Interação humana"
+    ]
+  },
+  {
+    "id": "definition-entry",
+    "title": "Cartão na árvore",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "DefinitionCardIcon",
+    "use": "Identificar uma definição individual na árvore ou na lista de cartões.",
+    "avoid": "Identificar uma dimensão ou um grupo de cartões.",
+    "examples": [
+      "Canais",
+      "Marca em ASCII"
+    ]
+  },
+  {
+    "id": "module",
+    "title": "Módulo de cartões",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "Layers",
+    "use": "Identificar a coleção de origem que fornece a definição de um cartão.",
+    "avoid": "Indicar a posição do cartão na árvore ou a ordem de perguntas.",
+    "examples": [
+      "Módulo de origem na ficha de Canais"
+    ]
+  },
+  {
+    "id": "tree-positions",
+    "title": "Posições na árvore",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "Network",
+    "use": "Indicar a presença de uma definição em vários caminhos ou a ausência de posição.",
+    "avoid": "Representar a quantidade de cartões distintos ou a conexão com o servidor.",
+    "examples": [
+      "Contagem de posições em um ramo",
+      "Sem posição na árvore"
+    ]
+  },
+  {
+    "id": "conditions",
+    "title": "Condições e vínculos",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "GitBranch",
+    "use": "Mostrar como uma condição ou resposta conduz a outro ramo de definições.",
+    "avoid": "Indicar um endereço externo ou uma alteração de versão da ficha.",
+    "examples": [
+      "Condições e vínculos",
+      "Ramos ligados às alternativas"
+    ]
+  },
+  {
+    "id": "follow-reference",
+    "title": "Seguir vínculo",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "ArrowUpRight",
+    "use": "Levar à ficha relacionada dentro da mesma janela.",
+    "avoid": "Sinalizar uma página que será aberta em outra aba.",
+    "examples": [
+      "Condições de entrada",
+      "Revisar em caso de mudança"
+    ]
+  },
+  {
+    "id": "suggested-question",
+    "title": "Pergunta sugerida",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "MessageCircleQuestion",
+    "use": "Destacar a pergunta proposta para descobrir uma definição durante a entrevista.",
+    "avoid": "Sinalizar erro de validação ou abrir uma conversa.",
+    "examples": [
+      "Pergunta sugerida na ficha de Canais"
+    ]
+  },
+  {
+    "id": "guidance",
+    "title": "Aprofundamento",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "BookOpen",
+    "use": "Identificar as perguntas complementares e os critérios de suficiência de uma definição.",
+    "avoid": "Abrir o menu geral de conhecimento ou o documento de um projeto.",
+    "examples": [
+      "Aprofundamento e suficiência"
+    ]
+  },
+  {
+    "id": "source",
+    "title": "Origem",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "CodeXml",
+    "use": "Apresentar os arquivos e trechos de código que sustentam a definição.",
+    "avoid": "Indicar que o usuário pode editar ou executar o código exibido.",
+    "examples": [
+      "Origem do cartão",
+      "JSON da dimensão"
+    ]
+  },
+  {
+    "id": "iconography",
+    "title": "Iconografia",
+    "scope": "madhive",
+    "category": "Iconografia",
+    "identity": true,
+    "symbol": "Shapes",
+    "use": "Identificar o catálogo de símbolos e orientações de uso da interface.",
+    "avoid": "Abrir preferências de tema ou escolher uma imagem do projeto.",
+    "examples": [
+      "Iconografia em Padrões de interface",
+      "Janela Iconografia"
+    ]
+  },
+  {
+    "id": "artifacts",
+    "title": "Artefatos",
+    "scope": "madhive",
+    "category": "Artefatos",
+    "identity": true,
+    "symbol": "Files",
+    "use": "Agrupar os documentos produzidos para o projeto selecionado.",
+    "avoid": "Representar um único cartão ou o catálogo de projetos.",
+    "examples": [
+      "Artefatos no menu do projeto"
+    ]
+  },
+  {
+    "id": "briefing",
+    "title": "Discovery Briefing",
+    "scope": "madhive",
+    "category": "Discovery Briefing",
+    "identity": true,
+    "symbol": "BookOpenText",
+    "use": "Identificar o documento que reúne as decisões do Discovery para um projeto.",
+    "avoid": "Identificar o repertório corporativo de perguntas.",
+    "examples": [
+      "Discovery Briefing no menu Artefatos",
+      "Título do leitor de Briefing"
+    ]
+  },
+  {
+    "id": "product",
+    "title": "Produto",
+    "scope": "madhive",
+    "category": "Discovery Briefing",
+    "symbol": "Box",
+    "use": "Agrupar as definições que descrevem o produto como um todo.",
+    "avoid": "Representar uma plataforma específica ou um pacote para instalação.",
+    "examples": [
+      "Produto no índice do Briefing"
+    ]
+  },
+  {
+    "id": "pending",
+    "title": "Pendente",
+    "scope": "madhive",
+    "category": "Discovery Briefing",
+    "symbol": "CircleDashed",
+    "use": "Identificar uma definição que ainda depende de esclarecimento.",
+    "avoid": "Indicar processamento em curso ou decisão dispensada.",
+    "examples": [
+      "Cartão pendente no índice do Briefing"
+    ]
+  },
+  {
+    "id": "not-applicable",
+    "title": "Dispensado",
+    "scope": "madhive",
+    "category": "Discovery Briefing",
+    "symbol": "CircleMinus",
+    "use": "Identificar um assunto que não se aplica ao contexto do produto.",
+    "avoid": "Representar uma pergunta pendente ou um comando para excluir o cartão.",
+    "examples": [
+      "Cartão dispensado no Briefing"
+    ]
+  },
+  {
+    "id": "view-definition",
+    "title": "Ver cartão de definição",
+    "scope": "madhive",
+    "category": "Discovery Briefing",
+    "symbol": "DefinitionCardIcon",
+    "use": "Consultar o cartão do repertório atual vinculado a uma decisão do Briefing.",
+    "avoid": "Solicitar uma revisão ao especialista ou identificar a fonte histórica da resposta.",
+    "examples": [
+      "Ver cartão de uma decisão de idiomas"
+    ]
+  },
+  {
+    "id": "review",
+    "title": "Revisar",
+    "scope": "madhive",
+    "category": "Discovery Briefing",
+    "symbol": "MessageSquareText",
+    "use": "Preparar uma conversa com o especialista sobre a definição selecionada.",
+    "avoid": "Sugerir que a solicitação altera o documento imediatamente.",
+    "examples": [
+      "Revisar cartão no piloto do Briefing"
+    ]
+  },
+  {
+    "id": "review-proposal",
+    "title": "Proposta de revisão",
+    "scope": "madhive",
+    "category": "Discovery Briefing",
+    "symbol": "FileDiff",
+    "use": "Apresentar o que uma revisão propõe mudar e o que será mantido.",
+    "avoid": "Indicar que a mudança já foi aprovada ou aplicada.",
+    "examples": [
+      "Proposta de revisão do Discovery"
+    ]
+  },
+  {
+    "id": "conversations",
+    "title": "Conversas",
+    "scope": "madhive",
+    "category": "Conversas",
+    "identity": true,
+    "symbol": "MessageSquare",
+    "use": "Abrir o painel de conversas ou identificar uma conversa existente.",
+    "avoid": "Enviar a mensagem já escrita ou iniciar a revisão de um cartão.",
+    "examples": [
+      "Painel de conversas",
+      "Escolher conversa para revisão"
+    ]
+  },
+  {
+    "id": "discovery",
+    "title": "Discovery",
+    "scope": "madhive",
+    "category": "Conversas",
+    "symbol": "Compass",
+    "use": "Identificar o especialista Discovery como autor ou destinatário de mensagens.",
+    "avoid": "Representar todos os especialistas de forma indistinta.",
+    "examples": [
+      "Avatar do Discovery",
+      "Destinatário no campo de mensagem"
+    ]
+  },
+  {
+    "id": "creator",
+    "title": "Criador",
+    "scope": "madhive",
+    "category": "Conversas",
+    "symbol": "UserRound",
+    "use": "Marcar a participação da pessoa que conduz a conversa com o especialista.",
+    "avoid": "Identificar o especialista ou o projeto selecionado.",
+    "examples": [
+      "Avatar do criador em uma mensagem"
+    ]
+  },
+  {
+    "id": "compare-proposal",
+    "title": "Comparar proposta",
+    "scope": "madhive",
+    "category": "Conversas",
+    "symbol": "GitCompareArrows",
+    "use": "Conferir o conteúdo de origem e a sugestão de um especialista antes de decidir.",
+    "avoid": "Aprovar, aplicar ou publicar uma mudança.",
+    "examples": [
+      "Comparar uma proposta da Hexa com a pergunta do cartão"
+    ]
+  },
+  {
+    "id": "review-reference",
+    "title": "Referência ao cartão",
+    "scope": "madhive",
+    "category": "Conversas",
+    "symbol": "FileText",
+    "use": "Identificar um cartão do Briefing citado em uma mensagem ou em um pedido de revisão.",
+    "avoid": "Indicar um arquivo enviado pelo usuário.",
+    "examples": [
+      "Referência na conversa com o Discovery"
+    ]
+  },
+  {
+    "id": "remove-reference",
+    "title": "Retirar referência",
+    "scope": "madhive",
+    "category": "Conversas",
+    "symbol": "X",
+    "use": "Desvincular o cartão do próximo envio ao especialista sem modificar o Briefing.",
+    "avoid": "Remover o cartão do documento ou excluir a conversa.",
+    "examples": [
+      "Retirar referência do rascunho"
+    ]
+  }
+]

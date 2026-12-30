@@ -1,0 +1,110 @@
+{
+  "id": "users.primary-actors",
+  "title": "Atores principais",
+  "version": 1,
+  "intent": "Identificar os principais papéis desempenhados pelas pessoas ou sistemas que interagem com o produto e compreender quais atividades cada um realiza ou pretende realizar por meio dele.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar os principais atores que interagem diretamente com o produto e associar a cada um deles seu papel e suas atividades.\n\n**Papel** — A resposta deve indicar quem interage com o produto e em que função. Um papel pode representar uma pessoa, uma categoria de usuários, um profissional, um departamento, uma organização ou um sistema externo.\n\n**Atividades** — A resposta deve descrever as principais ações que cada ator realiza ou pretende realizar por meio do produto. As ações devem esclarecer a finalidade da interação de cada papel.\n\nUma pessoa pode desempenhar vários papéis, e várias pessoas podem compartilhar um papel. Um único papel basta para uso pessoal ou quando todos realizam as mesmas atividades principais. Não é preciso detalhar funcionalidades, fluxos operacionais, permissões, autenticação ou regras de negócio.",
+    "insufficient": "A resposta deve ser considerada insuficiente se indicar apenas o público-alvo, enumerar papéis sem esclarecer suas atividades ou listar atividades sem identificar quem as realiza quando houver papéis distintos.\n\nTambém deve ser considerada insuficiente se omitir um ator cuja participação direta já esteja estabelecida, agrupar responsabilidades distintas de modo que não se saiba a quem cabem ou usar descrições genéricas como “usar o sistema” ou “administrar a plataforma”.\n\nA ausência de detalhes sobre permissões, níveis de acesso ou procedimentos operacionais específicos, por si só, não torna a resposta insuficiente.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "role": "Usuário pessoal",
+            "activities": ["Calcular parcelas de financiamentos", "Comparar opções de crédito"]
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O produto tem um único usuário com atividades claramente identificadas. Não há necessidade de criar papéis adicionais."
+      },
+      {
+        "answer": [
+          {
+            "role": "Jogador",
+            "activities": ["Resolver quebra-cabeças", "Acompanhar sua pontuação", "Avançar pelas fases do jogo"]
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O público pode ser amplo e diversificado, mas seus integrantes desempenham o mesmo papel e realizam as mesmas atividades principais."
+      },
+      {
+        "answer": [
+          {
+            "role": "Paciente",
+            "activities": ["Consultar horários disponíveis", "Agendar e cancelar consultas"]
+          },
+          {
+            "role": "Recepcionista",
+            "activities": ["Gerenciar agendamentos", "Confirmar a presença dos pacientes"]
+          },
+          {
+            "role": "Médico",
+            "activities": ["Consultar sua agenda", "Definir sua disponibilidade"]
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Cada papel está associado às ações que realiza. É possível distinguir quem agenda, quem acompanha os agendamentos e quem define a disponibilidade."
+      },
+      {
+        "answer": [
+          {
+            "role": "Funcionários da empresa",
+            "activities": ["Utilizar o sistema"]
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A resposta identifica o público, mas não esclarece o que os funcionários fazem por meio do sistema."
+      },
+      {
+        "answer": [
+          {
+            "role": "Administrador",
+            "activities": ["Administrar o sistema"]
+          },
+          {
+            "role": "Operador",
+            "activities": ["Realizar operações"]
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "As atividades apenas repetem o significado dos papéis, sem esclarecer quais ações são realizadas."
+      },
+      {
+        "answer": [
+          {
+            "role": "Funcionários da clínica",
+            "activities": ["Recepcionar pacientes", "Realizar consultas médicas", "Autorizar pagamentos", "Gerenciar a agenda dos médicos"]
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A categoria genérica reúne atividades de naturezas distintas e deixa em aberto quais funcionários respondem por cada uma delas."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "activities"],
+      "properties": {
+        "role": {
+          "title": "Papel",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Papel desempenhado pelo ator no contexto do produto."
+        },
+        "activities": {
+          "title": "Atividades",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Principais atividades realizadas pelo ator no sistema.",
+          "items": { "type": "string", "pattern": "\\S" }
+        }
+      }
+    }
+  }
+}

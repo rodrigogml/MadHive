@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seed", "memory", "history"],
+  "properties": {
+    "seed": { "type": "string", "pattern": "\\S", "description": "Identificador aleatório para estimular diversidade na abertura. Mantenha o mesmo valor durante o ensaio." },
+    "memory": {
+      "type": "array",
+      "description": "Notas privadas acumuladas sobre o cliente. Nunca as exponha como material da simulação.",
+      "items": { "type": "string", "pattern": "\\S" }
+    },
+    "history": {
+      "type": "array",
+      "description": "Falas públicas em ordem cronológica, começando pela abertura do cliente.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "text"],
+        "properties": {
+          "role": { "type": "string", "enum": ["client", "discovery"] },
+          "text": { "type": "string", "pattern": "\\S" }
+        }
+      }
+    }
+  }
+}

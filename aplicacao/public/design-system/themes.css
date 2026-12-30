@@ -28,6 +28,8 @@
   --blue: var(--sky-300);
   --shadow-card: var(--elevation-dark);
   --shadow-float: var(--floating-dark);
+  --pdf-bg: var(--bg);
+  --pdf-page-shadow: var(--shadow-float);
   --backdrop: var(--veil-dark);
   --error-bg: color-mix(in srgb, var(--red) 9%, transparent);
   --user-bg: color-mix(in srgb, var(--blue) 14%, var(--surface));
@@ -60,6 +62,8 @@
   --blue: var(--sky-700);
   --shadow-card: var(--elevation-light);
   --shadow-float: var(--floating-light);
+  --pdf-bg: var(--surface);
+  --pdf-page-shadow: 0 2px 8px color-mix(in srgb, var(--text) 10%, transparent);
   --backdrop: var(--veil-light);
 }
 html { background: var(--bg); color: var(--text) }

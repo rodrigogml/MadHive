@@ -1,0 +1,65 @@
+{
+  "contractVersion": "0.2",
+  "kind": "module",
+  "id": "inventory",
+  "version": "0.1",
+  "title": "Estoque e recebimento de materiais",
+  "cards": [
+    {
+      "id": "inventory.balance-source",
+      "title": "Responsabilidade pelo saldo",
+      "intent": "Distinguir o controle do saldo pelo ERP da consulta a um saldo mantido fora dele.",
+      "question": "Na primeira entrega, quem mantém o saldo do estoque atualizado?",
+      "choices": [
+        { "value": "own", "label": "O próprio ERP controla o estoque" },
+        { "value": "external", "label": "O ERP apenas consulta o saldo de outro sistema" }
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica o sistema que registra as movimentações e responde pelo saldo.",
+        "insufficient": "“Precisamos ver o estoque.” Isso só indica a necessidade de consulta."
+      }
+    },
+    {
+      "id": "inventory.partial-receipt",
+      "title": "Recebimento parcial",
+      "intent": "Delimitar se a primeira entrega precisa manter um pedido aberto após a chegada de parte dos itens.",
+      "question": "Se só uma parte do pedido chegar hoje, o ERP já precisa registrar essa entrada e deixar o restante em aberto?",
+      "choices": [
+        { "value": true, "label": "Sim, registrar cada entrega parcial" },
+        { "value": false, "label": "Registrar apenas o pedido completo" }
+      ],
+      "sufficiency": {
+        "sufficient": "Define se o pedido pode receber mais de uma entrada desde a estreia.",
+        "insufficient": "“O fornecedor pode dividir a entrega.” Falta saber como o ERP deve tratar isso."
+      }
+    },
+    {
+      "id": "inventory.availability",
+      "title": "Entrada no saldo disponível",
+      "intent": "Determinar se a conferência coincide com o recebimento ou se há uma etapa posterior de liberação.",
+      "question": "Quando o material recebido pode ser usado ou reservado?",
+      "choices": [
+        { "value": "at-receipt", "label": "No recebimento, com conferência imediata" },
+        { "value": "after-check", "label": "Só após uma conferência posterior" }
+      ],
+      "sufficiency": {
+        "sufficient": "Identifica o evento que libera a quantidade recebida para uso.",
+        "insufficient": "“A caixa já está no depósito.” A localização não esclarece a disponibilidade."
+      }
+    },
+    {
+      "id": "inventory.discrepancy",
+      "title": "Liberação com divergência",
+      "intent": "Definir o efeito de uma divergência na liberação dos itens conferidos.",
+      "question": "Se a conferência encontrar uma divergência, o que pode ser liberado enquanto ela estiver em aberto?",
+      "choices": [
+        { "value": "hold-all", "label": "Manter todo o recebimento bloqueado" },
+        { "value": "release-accepted", "label": "Liberar somente os itens aprovados" }
+      ],
+      "sufficiency": {
+        "sufficient": "Distingue o que entra no saldo disponível do que aguarda a resolução.",
+        "insufficient": "“A equipe vai investigar.” Ainda falta decidir se os itens aprovados podem ser usados."
+      }
+    }
+  ]
+}

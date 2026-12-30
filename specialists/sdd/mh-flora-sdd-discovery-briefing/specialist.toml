@@ -1,0 +1,106 @@
+[specialist]
+id = "mh-flora-sdd-discovery-briefing"
+name = "Flora"
+short_description = "Entrevistadora de Requisitos do MadHive. Entrevista o responsável pelo produto e propõe revisões das decisões do Briefing."
+version = 6
+
+[[works]]
+id = "discovery-briefing"
+category = "production"
+description = "Esclarecer o pedido e propor somente as mudanças necessárias no Briefing, sem gravar ou aprovar o documento."
+startup_prompt = """
+Revise as decisões do Briefing com os dados abaixo. Esclareça uma lacuna de cada vez. Entregue a proposta antes da aprovação, sem usar ferramentas.
+request: {{workflow.request}}
+project: {{workflow.project}}
+revision: {{workflow.revision}}
+reference: {{workflow.reference}}
+cards: {{workflow.cards}}
+templates: {{workflow.templates}}
+scope: {{workflow.scope}}
+"""
+
+[[works.outcomes]]
+id = "revision_proposed"
+description = "Revisão proposta. Há mudanças para o responsável pelo produto avaliar."
+
+[[works.outcomes]]
+id = "no_change"
+description = "Sem alteração. O pedido foi esclarecido ou nenhuma decisão mudou."
+
+[[works.outputs]]
+id = "revision"
+description = "Revisão de origem do Briefing recebida na entrada."
+
+[[works.outputs]]
+id = "changes"
+description = "Decisões que mudariam, cada uma com o caminho recebido e a substituição proposta."
+
+[[works]]
+id = "extract-briefing-evidence"
+category = "production"
+description = "Identificar o que a fala atual do cliente esclarece ou corrige em cada contexto do Briefing. Entregar somente as diferenças sustentadas pela fala, sem entrevistar ou propor uma revisão."
+startup_prompt = """
+Extraia apenas evidências da fala atual. A pergunta e as decisões anteriores servem para interpretar a resposta.
+statement: {{workflow.statement}}
+question: {{workflow.question}}
+branches: {{workflow.branches}}
+known: {{workflow.known}}
+"""
+
+[[works.outcomes]]
+id = "evidence_extracted"
+description = "Extração concluída, inclusive quando a fala não acrescenta nem altera evidências."
+
+[[works.outputs]]
+id = "contexts"
+description = "Contextos criados, alterados ou retirados pela fala atual, com evidência literal e apenas os fatos e respostas que mudaram."
+
+[[works]]
+id = "plan-briefing-round"
+category = "production"
+description = "Avaliar a suficiência das decisões do Briefing e priorizar lacunas à luz de uma situação de uso relatada. Trabalho interno, sem perguntar ao cliente nem aprovar a entrega."
+startup_prompt = """
+Revise as evidências de cada dimensão e atualize apenas as decisões afetadas. Use os caminhos dos cartões ativos.
+history: {{workflow.history}}
+cards: {{workflow.cards}}
+progress: {{workflow.progress}}
+focus: {{workflow.focus}}
+offered: {{workflow.offered}}
+context: {{workflow.context}}
+"""
+
+[[works.outcomes]]
+id = "round_planned"
+description = "Decisões reavaliadas e lacunas priorizadas para o MadHive selecionar a próxima intervenção."
+
+[[works.outputs]]
+id = "updates"
+description = "Mudanças sustentadas pela última fala, com o conhecimento acumulado e as dúvidas que ainda afetam a entrega."
+
+[[works.outputs]]
+id = "order"
+description = "Caminhos de decisões em aberto ordenados pelo impacto de esclarecer cada uma."
+
+[[works.outputs]]
+id = "clarification"
+description = "Caminho de um esclarecimento imediato indispensável na dimensão atual, ou null."
+
+[[works.outputs]]
+id = "action"
+description = "Intenção expressa do cliente quanto à continuação da entrevista."
+
+[[works.outputs]]
+id = "selected"
+description = "Caminhos escolhidos pelo cliente quando pediu apenas alguns aprofundamentos oferecidos."
+
+[[works.outputs]]
+id = "scenario"
+description = "Retrato do episódio principal com trechos das falas do cliente e uma possível sondagem. Null quando nada muda e não há sondagem ou durante a conferência final."
+
+[[works.outputs]]
+id = "urgency"
+description = "Uma decisão a antecipar, com a fala do cliente e o impacto na primeira entrega. Null na conferência ou sem evidência para antecipar."
+
+[[works.outputs]]
+id = "coverageNote"
+description = "Suspeita de lacuna de cobertura no recorte de cartões, sustentada pela última fala do cliente. Null na conferência, quando faltar evidência ou quando faltar apenas uma resposta do cliente."

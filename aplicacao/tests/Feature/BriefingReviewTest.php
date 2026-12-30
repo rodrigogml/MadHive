@@ -136,6 +136,7 @@ final class BriefingReviewTest extends AuthenticatedPilotTestCase
         $thread = $this->send();
         self::assertSame('needs_creator', $thread['state']);
         $question = $thread['messages'][1];
+        self::assertSame('Flora', $question['authorName']);
         self::assertArrayNotHasKey('activity', $question);
         self::assertSame($blocks, $question['blocks']);
         self::assertSame("Traduções previstas.\n\nIncluir RTL?", $question['text']);
@@ -257,6 +258,7 @@ final class BriefingReviewTest extends AuthenticatedPilotTestCase
         $thread = $this->send();
         self::assertSame('invalid', $thread['state']);
         self::assertSame('system', $thread['messages'][1]['author']);
+        self::assertArrayNotHasKey('authorName', $thread['messages'][1]);
         self::assertStringNotContainsString('Síntese da entrevista.', $thread['messages'][1]['text']);
         self::assertArrayNotHasKey('proposal', $thread['messages'][1]);
         self::assertArrayNotHasKey('blocks', $thread['messages'][1]);

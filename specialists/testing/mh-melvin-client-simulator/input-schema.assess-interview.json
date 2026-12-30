@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["history", "memory", "reason"],
+  "properties": {
+    "reason": { "type": "string", "enum": ["completed", "limit", "stopped"], "description": "Entrevista concluída, limite atingido ou interrupção explícita." },
+    "memory": {
+      "type": "array",
+      "description": "Notas privadas acumuladas sobre o cliente. Nunca as exponha como material da simulação.",
+      "items": { "type": "string", "pattern": "\\S" }
+    },
+    "history": {
+      "type": "array",
+      "description": "Falas públicas em ordem cronológica, começando pela abertura do cliente.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "text"],
+        "properties": {
+          "role": { "type": "string", "enum": ["client", "discovery"] },
+          "text": { "type": "string", "pattern": "\\S" }
+        }
+      }
+    }
+  }
+}

@@ -16,6 +16,8 @@ O Codex CLI e os arquivos dos projetos ficam no servidor. Ao instalar uma versã
 
 O piloto reúne leitura do Briefing, conversas e execução de especialistas na mesma aplicação PHP. A dependência Composer `bigheads/executor` permite dispensar Python na instalação e na operação do MadHive. O transporte padrão é simulado. A configuração do Codex CLI fica no servidor.
 
+A [decisão para a busca híbrida](repertorios/busca-hibrida.md#decisão-de-persistência-e-comparação-no-piloto) mantém o MySQL Community como único banco e atribui ao PHP a comparação vetorial exata dos cartões. O índice ainda será implementado.
+
 A aplicação web recebe a mensagem, registra o pedido e devolve um recibo. Um processo PHP CLI do mesmo projeto executa um turno de cada vez. Os dois usam o mesmo código de aplicação e o schema `madhive` no MySQL 9. Isso permite continuar lendo o Briefing, trocar de conversa ou fechar a aba enquanto o especialista trabalha.
 
 ```mermaid

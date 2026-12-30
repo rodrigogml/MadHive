@@ -1,0 +1,27 @@
+{
+  "id": "interaction.devices",
+  "title": "Dispositivos",
+  "version": 1,
+  "values": {
+    "computer": "Computador",
+    "smartphone": "Smartphone",
+    "tablet": "Tablet",
+    "smartwatch": "Relógio inteligente",
+    "smart-tv": "Televisor inteligente",
+    "game-console": "Console de videogame",
+    "handheld-console": "Console portátil",
+    "kiosk": "Totem de autoatendimento",
+    "pos": "Terminal de ponto de venda",
+    "industrial-terminal": "Terminal industrial",
+    "data-collector": "Coletor de dados",
+    "embedded-device": "Equipamento embarcado",
+    "wearable": "Dispositivo vestível",
+    "vr-headset": "Visor de realidade virtual",
+    "ar-glasses": "Óculos de realidade aumentada",
+    "smart-speaker": "Assistente de voz inteligente",
+    "vehicle": "Sistema veicular",
+    "specialized-equipment": "Equipamento especializado",
+    "independent": "Independente",
+    "not-applicable": "Não aplicável"
+  }
+}

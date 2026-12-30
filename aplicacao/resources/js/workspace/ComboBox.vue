@@ -137,7 +137,8 @@ onBeforeUnmount(close)
         @mousedown.prevent @click="toggle">
         <ChevronDown :size="16" aria-hidden="true" />
       </button>
-      <div :id="id + '-list'" ref="list" popover="manual" role="listbox" aria-label="Opções disponíveis">
+      <div :id="id + '-list'" ref="list" popover="manual" role="listbox" aria-label="Opções disponíveis"
+        @toggle="expanded && !list?.matches(':popover-open') && close()">
         <div v-for="(item, index) in matches" :id="id + '-' + index" :key="item" role="option"
           :aria-selected="value === item" :class="{ active: index === active }" @mousedown.prevent @click="choose(item)">
           <span dir="auto"><template v-for="(part, i) in item.split(/(?<=[\\/])/)" :key="i">{{ part }}<wbr></template></span>

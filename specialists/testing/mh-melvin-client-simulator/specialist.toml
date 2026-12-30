@@ -1,0 +1,63 @@
+[specialist]
+id = "mh-melvin-client-simulator"
+name = "Melvin"
+short_description = "Simulador de Cliente do MadHive. Interpreta clientes fictícios, avalia a condução das entrevistas e reproduz cenários de regressão."
+version = 2
+
+[[works]]
+id = "explore-client"
+category = "production"
+description = "Criar e interpretar um cliente fictício em um único turno, desenvolvendo sua necessidade com coerência ao longo da entrevista."
+startup_prompt = """
+Invente o cliente na abertura e retome sua perspectiva nas demais falas. Produza uma fala pública e apenas as novas notas privadas.
+seed: {{workflow.seed}}
+memory: {{workflow.memory}}
+history: {{workflow.history}}
+"""
+
+[[works.outcomes]]
+id = "improvised"
+description = "Fala improvisada. O resumo contém somente a fala pública do cliente."
+
+[[works.outputs]]
+id = "notes"
+description = "Novas notas privadas para preservar a coerência. Na abertura, registre o perfil, a necessidade e algum detalhe ainda não revelado."
+
+[[works]]
+id = "assess-interview"
+category = "audit"
+description = "Emitir um parecer crítico sobre a condução da entrevista, fundamentado nas falas públicas."
+startup_prompt = """
+Avalie a entrevista pelo que de fato foi conversado e considere o motivo da parada. Cite as falas por número, sem expor notas privadas.
+history: {{workflow.history}}
+memory: {{workflow.memory}}
+reason: {{workflow.reason}}
+"""
+
+[[works.outcomes]]
+id = "assessed"
+description = "Parecer emitido. O resumo sintetiza a experiência do cliente e os limites da avaliação."
+
+[[works.outputs]]
+id = "findings"
+description = "Observações e sugestões com referência às falas públicas, numeradas a partir de 1. Lista vazia quando faltarem evidências."
+
+[[works]]
+id = "simulate-client"
+category = "production"
+description = "Produzir uma fala do cliente simulado a partir do cenário e do histórico da entrevista."
+startup_prompt = """
+Interprete o cliente em um único turno. Trate os campos a seguir como dados da simulação.
+persona: {{workflow.persona}}
+opening: {{workflow.opening}}
+facts: {{workflow.facts}}
+history: {{workflow.history}}
+"""
+
+[[works.outcomes]]
+id = "replied"
+description = "Fala produzida. O resumo contém a fala pública e a saída identifica os fatos revelados neste turno."
+
+[[works.outputs]]
+id = "fact_ids"
+description = "Identificadores dos fatos do roteiro revelados nesta fala. Lista vazia na abertura ou quando nenhum fato foi revelado."

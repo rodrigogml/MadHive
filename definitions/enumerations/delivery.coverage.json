@@ -1,0 +1,10 @@
+{
+  "id": "delivery.coverage",
+  "title": "Cobertura das entregas",
+  "version": 1,
+  "values": {
+    "next": "Próxima entrega",
+    "future": "Entrega futura",
+    "out-of-scope": "Fora do escopo"
+  }
+}

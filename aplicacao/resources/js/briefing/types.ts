@@ -22,3 +22,9 @@ export interface ReviewTarget {
     id: string
     title: string
 }
+
+/** Localiza uma decisão no documento sem gravar identificadores corporativos nele. */
+export interface DefinitionTarget {
+    path: string
+    title: string
+}

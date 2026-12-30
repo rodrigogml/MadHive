@@ -6,6 +6,14 @@ return [
     // Executáveis compartilhados de confiança do servidor, na sintaxe do PATH.
     'codex_executables' => explode(PATH_SEPARATOR, (string) env('MH_CODEX_EXECUTABLES', '')),
 
+    // Limites de leitura por arquivo, em bytes, independentes do Chat e do download.
+    'preview' => [
+        'text' => (int) env('MH_PREVIEW_TEXT_BYTES', 2 * 1024 * 1024),
+        'markdown' => (int) env('MH_PREVIEW_MARKDOWN_BYTES', 1024 * 1024),
+        'pdf' => (int) env('MH_PREVIEW_PDF_BYTES', 50 * 1024 * 1024),
+        'image' => (int) env('MH_PREVIEW_IMAGE_BYTES', 5 * 1024 * 1024),
+    ],
+
     // Arquivos exclusivos do piloto de conversas da calculadora.
     'briefing' => base_path('../mh-docs/discovery/exemplo-calculadora.json'),
     'calculator_workspace' => storage_path('app/private/calculadora'),

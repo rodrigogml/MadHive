@@ -1,0 +1,25 @@
+{
+  "id": "interaction.channels",
+  "title": "Canais de interação",
+  "version": 1,
+  "values": {
+    "desktop": "Aplicação desktop",
+    "web": "Interface web",
+    "mobile": "Aplicação móvel",
+    "cli": "Linha de comando",
+    "tui": "Interface textual interativa",
+    "voice": "Interface de voz",
+    "chat": "Interface conversacional",
+    "embedded": "Interface embarcada",
+    "vr": "Realidade virtual",
+    "ar": "Realidade aumentada",
+    "physical": "Interface física",
+    "api": "API",
+    "messaging": "Mensageria",
+    "webhook": "Webhooks",
+    "file-exchange": "Intercâmbio de arquivos",
+    "library": "Biblioteca de integração",
+    "socket": "Comunicação por sockets",
+    "none": "Sem interação externa"
+  }
+}

@@ -8,7 +8,7 @@
     {
       "id": "machine.authentication",
       "title": "Autenticação técnica",
-      "intent": "Identificar se os sistemas envolvidos precisam comprovar a própria identidade.",
+      "intent": "Identificar se os sistemas precisam comprovar a própria identidade, independentemente de quem usa o produto.",
       "question": "Esta integração precisa identificar o serviço que faz a chamada?",
       "choices": [
         {

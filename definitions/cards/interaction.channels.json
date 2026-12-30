@@ -1,0 +1,202 @@
+{
+  "id": "interaction.channels",
+  "title": "Canais e plataformas de interação",
+  "version": 1,
+  "intent": "Identificar os canais de interação disponibilizados pelo produto e estabelecer quais combinações de dispositivos e plataformas cada canal deverá suportar, inclusive em integrações entre sistemas e em produtos de operação autônoma.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar os canais pelos quais o produto poderá ser utilizado, acessado, operado, administrado ou integrado a outros sistemas. Deve incluir tanto as interfaces destinadas a pessoas quanto as integrações programáticas, inclusive os canais exclusivos de configuração e monitoramento.\n\nPara cada canal, a resposta deve estabelecer os dispositivos e ambientes de execução pertinentes e distinguir as combinações suportadas das descartadas. Uma única combinação basta quando representar toda a abrangência do produto. Combinações pouco usuais devem esclarecer o ambiente de utilização pretendido.\n\nQuando o dispositivo ou a plataforma puder variar livremente, a resposta deve indicar **“Independente”** nesse eixo. Quando o próprio conceito não se aplicar ao canal, deve indicar **“Não aplicável”**.\n\nSe o produto funcionar sem qualquer canal externo de interação, a resposta deve registrar **“Sem interação externa”** como único canal, com dispositivo e plataforma **“Não aplicável”** e a combinação confirmada.",
+    "insufficient": "A resposta deve ser considerada insuficiente se omitir algum canal previsto, apenas enumerar canais, dispositivos e plataformas sem relacioná-los ou deixar combinações pertinentes em aberto. Expressões como “multiplataforma” ou “qualquer dispositivo” são insuficientes quando o alcance pretendido permanecer ambíguo.\n\nA resposta também deve ser considerada insuficiente se declarar ausência de interação externa junto com outro canal, se tomar a ausência de interface humana como ausência de integração ou se tratar uma indefinição como descarte, independência ou inaplicabilidade.\n\nA ausência de detalhes sobre usuários de cada canal, funcionalidades, etapas de entrega, conectividade, paridade, versões, hardware, protocolos ou tecnologias de implementação não torna a resposta insuficiente por si só.",
+    "examples": [
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            {
+              "id": "channel",
+              "title": "Canal",
+              "values": ["desktop", "tui", "mobile"],
+              "labels": { "desktop": "Aplicação desktop", "tui": "Interface textual interativa", "mobile": "Aplicação móvel" }
+            },
+            {
+              "id": "device",
+              "title": "Dispositivo",
+              "values": ["computer", "smartphone", "tablet"],
+              "labels": { "computer": "Computador", "smartphone": "Smartphone", "tablet": "Tablet" }
+            },
+            {
+              "id": "platform",
+              "title": "Plataforma",
+              "values": ["windows", "linux", "android"],
+              "labels": { "windows": "Windows", "linux": "Linux", "android": "Android" }
+            }
+          ],
+          "cells": [
+            [[true, true, false], [false, false, false], [false, false, false]],
+            [[false, true, false], [false, false, false], [false, false, false]],
+            [[false, false, false], [false, false, true], [false, false, true]]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A calculadora terá aplicação desktop em computadores Windows e Linux, interface textual interativa apenas no Linux e aplicação móvel para smartphones e tablets Android. As demais combinações foram descartadas."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            {
+              "id": "channel",
+              "title": "Canal",
+              "values": ["web", "api", "messaging"],
+              "labels": { "web": "Interface web", "api": "API", "messaging": "Mensageria" }
+            },
+            {
+              "id": "device",
+              "title": "Dispositivo",
+              "values": ["computer", "independent"],
+              "labels": { "computer": "Computador", "independent": "Independente" }
+            },
+            {
+              "id": "platform",
+              "title": "Plataforma",
+              "values": ["browser", "independent"],
+              "labels": { "browser": "Navegador web", "independent": "Independente" }
+            }
+          ],
+          "cells": [
+            [[true, false], [false, false]],
+            [[false, false], [false, true]],
+            [[false, false], [false, true]]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O serviço automatizado oferece administração pelo navegador de um computador. A API e a mensageria independem do dispositivo e da plataforma de quem as consome."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["none"], "labels": { "none": "Sem interação externa" } },
+            { "id": "device", "title": "Dispositivo", "values": ["not-applicable"], "labels": { "not-applicable": "Não aplicável" } },
+            { "id": "platform", "title": "Plataforma", "values": ["not-applicable"], "labels": { "not-applicable": "Não aplicável" } }
+          ],
+          "cells": [[[true]]]
+        },
+        "evaluation": "sufficient",
+        "reason": "O processamento é exclusivamente interno e autônomo. A ausência de interação externa está confirmada e não há dispositivo ou plataforma de acesso a identificar."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["tui"], "labels": { "tui": "Interface textual interativa" } },
+            { "id": "device", "title": "Dispositivo", "values": ["smartphone"], "labels": { "smartphone": "Smartphone" } },
+            { "id": "platform", "title": "Plataforma", "values": [{ "other": "Termux no Android" }], "labels": {} }
+          ],
+          "cells": [[[true]]]
+        },
+        "evaluation": "sufficient",
+        "reason": "A interface textual será executada no ambiente de terminal Termux em smartphones Android. O ambiente específico esclarece a combinação pouco usual."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            {
+              "id": "channel",
+              "title": "Canal",
+              "values": ["desktop", "tui"],
+              "labels": { "desktop": "Aplicação desktop", "tui": "Interface textual interativa" }
+            },
+            { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
+            {
+              "id": "platform",
+              "title": "Plataforma",
+              "values": ["windows", "linux", "macos"],
+              "labels": { "windows": "Windows", "linux": "Linux", "macos": "macOS" }
+            }
+          ],
+          "cells": [
+            [[true, true, null]],
+            [[false, true, null]]
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O suporte a macOS permanece indefinido para os dois canais. A interface textual no Windows já foi descartada."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            {
+              "id": "channel",
+              "title": "Canal",
+              "values": ["none", "api"],
+              "labels": { "none": "Sem interação externa", "api": "API" }
+            },
+            {
+              "id": "device",
+              "title": "Dispositivo",
+              "values": ["not-applicable", "independent"],
+              "labels": { "not-applicable": "Não aplicável", "independent": "Independente" }
+            },
+            {
+              "id": "platform",
+              "title": "Plataforma",
+              "values": ["not-applicable", "independent"],
+              "labels": { "not-applicable": "Não aplicável", "independent": "Independente" }
+            }
+          ],
+          "cells": [
+            [[true, false], [false, false]],
+            [[false, false], [false, true]]
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A existência de uma API para outros sistemas contradiz a declaração de ausência de interação externa, mesmo que nenhuma pessoa interaja diretamente com o serviço."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "channel", "title": "Canal", "values": ["desktop"], "labels": { "desktop": "Aplicação desktop" } },
+            { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
+            { "id": "platform", "title": "Plataforma", "values": [{ "other": "Multiplataforma" }], "labels": {} }
+          ],
+          "cells": [[[true]]]
+        },
+        "evaluation": "insufficient",
+        "reason": "A expressão “Multiplataforma” deixa em aberto quais sistemas operacionais a aplicação desktop deverá suportar."
+      }
+    ]
+  },
+  "answer": {
+    "type": "matrix",
+    "dimensions": [
+      {
+        "id": "channel",
+        "title": "Canal",
+        "description": "Modalidade de interação disponibilizada pelo produto ou declaração exclusiva de ausência de interação externa.",
+        "type": "string",
+        "openEnum": "interaction.channels"
+      },
+      {
+        "id": "device",
+        "title": "Dispositivo",
+        "description": "Categoria de equipamento utilizado para interagir com o produto.",
+        "type": "string",
+        "openEnum": "interaction.devices"
+      },
+      {
+        "id": "platform",
+        "title": "Plataforma",
+        "description": "Sistema operacional ou ambiente de execução do canal.",
+        "type": "string",
+        "openEnum": "interaction.platforms"
+      }
+    ],
+    "cell": {
+      "type": "boolean",
+      "description": "Indica se a combinação deverá ser suportada. Para o canal “Sem interação externa”, o valor verdadeiro confirma a ausência de canais."
+    }
+  }
+}

@@ -1,0 +1,184 @@
+[
+  {
+    "name": "Origem do saldo ainda desconhecida",
+    "stage": "briefing",
+    "facts": {},
+    "answers": {},
+    "expected": {
+      "ask": ["inventory.balance-source"],
+      "use": [],
+      "wait": ["inventory.partial-receipt", "inventory.availability"],
+      "skip": [],
+      "observe": []
+    }
+  },
+  {
+    "name": "Consulta a saldo externo dispensa o recebimento próprio",
+    "stage": "briefing",
+    "facts": {},
+    "answers": {"inventory.balance-source": "external"},
+    "expected": {
+      "ask": [],
+      "use": ["inventory.balance-source"],
+      "wait": [],
+      "skip": ["inventory.partial-receipt", "inventory.availability"],
+      "observe": []
+    }
+  },
+  {
+    "name": "Estoque próprio com recebimento fora da primeira entrega",
+    "stage": "briefing",
+    "facts": {"receiving": false},
+    "answers": {"inventory.balance-source": "own"},
+    "expected": {
+      "ask": [],
+      "use": ["inventory.balance-source"],
+      "wait": [],
+      "skip": ["inventory.partial-receipt", "inventory.availability"],
+      "observe": []
+    }
+  },
+  {
+    "name": "Estoque próprio com recebimento ainda incerto",
+    "stage": "briefing",
+    "facts": {},
+    "answers": {"inventory.balance-source": "own"},
+    "expected": {
+      "ask": [],
+      "use": ["inventory.balance-source"],
+      "wait": ["inventory.partial-receipt", "inventory.availability"],
+      "skip": [],
+      "observe": []
+    }
+  },
+  {
+    "name": "Recebimento essencial abre a pergunta sobre entregas parciais",
+    "stage": "briefing",
+    "facts": {"receiving": true},
+    "answers": {"inventory.balance-source": "own"},
+    "expected": {
+      "ask": ["inventory.partial-receipt"],
+      "use": ["inventory.balance-source"],
+      "wait": [],
+      "skip": [],
+      "observe": ["inventory.availability"]
+    }
+  },
+  {
+    "name": "Pedido completo e conferência posterior já explicitados",
+    "stage": "briefing",
+    "facts": {"receiving": true},
+    "answers": {"inventory.balance-source": "own", "inventory.partial-receipt": false, "inventory.availability": "after-check"},
+    "expected": {
+      "ask": [],
+      "use": ["inventory.balance-source", "inventory.partial-receipt", "inventory.availability"],
+      "wait": [],
+      "skip": [],
+      "observe": []
+    }
+  },
+  {
+    "name": "Ramo incerto aguarda mesmo com uma resposta antecipada",
+    "stage": "specification",
+    "facts": {},
+    "answers": {"inventory.balance-source": "own", "inventory.partial-receipt": true, "inventory.availability": "at-receipt"},
+    "expected": {
+      "ask": [],
+      "use": [],
+      "wait": ["inventory.partial-receipt", "inventory.availability", "inventory.discrepancy"],
+      "skip": [],
+      "observe": []
+    }
+  },
+  {
+    "name": "Recebimento parcial sem regra de disponibilidade",
+    "stage": "specification",
+    "facts": {"receiving": true},
+    "answers": {"inventory.balance-source": "own", "inventory.partial-receipt": true},
+    "expected": {
+      "ask": ["inventory.availability"],
+      "use": ["inventory.partial-receipt"],
+      "wait": ["inventory.discrepancy"],
+      "skip": [],
+      "observe": []
+    }
+  },
+  {
+    "name": "Conferência imediata dispensa a liberação posterior",
+    "stage": "specification",
+    "facts": {"receiving": true},
+    "answers": {"inventory.balance-source": "own", "inventory.partial-receipt": true, "inventory.availability": "at-receipt"},
+    "expected": {
+      "ask": [],
+      "use": ["inventory.partial-receipt", "inventory.availability"],
+      "wait": [],
+      "skip": ["inventory.discrepancy"],
+      "observe": []
+    }
+  },
+  {
+    "name": "Conferência posterior exige a regra para divergências",
+    "stage": "specification",
+    "facts": {"receiving": true},
+    "answers": {"inventory.balance-source": "own", "inventory.partial-receipt": true, "inventory.availability": "after-check"},
+    "expected": {
+      "ask": ["inventory.discrepancy"],
+      "use": ["inventory.partial-receipt", "inventory.availability"],
+      "wait": [],
+      "skip": [],
+      "observe": []
+    }
+  },
+  {
+    "name": "Planejamento consome as regras já definidas",
+    "stage": "planning",
+    "facts": {"receiving": true},
+    "answers": {"inventory.balance-source": "own", "inventory.partial-receipt": true, "inventory.availability": "after-check", "inventory.discrepancy": "release-accepted"},
+    "expected": {
+      "ask": [],
+      "use": ["inventory.partial-receipt", "inventory.availability", "inventory.discrepancy"],
+      "wait": [],
+      "skip": [],
+      "observe": []
+    }
+  },
+  {
+    "name": "Testes aguardam a decisão pendente sem perguntar ao cliente",
+    "stage": "tests",
+    "facts": {"receiving": true},
+    "answers": {"inventory.balance-source": "own", "inventory.partial-receipt": true, "inventory.availability": "after-check"},
+    "expected": {
+      "ask": [],
+      "use": ["inventory.partial-receipt", "inventory.availability"],
+      "wait": ["inventory.discrepancy"],
+      "skip": [],
+      "observe": []
+    }
+  },
+  {
+    "name": "Testes preservam a regra de liberar somente itens aprovados",
+    "stage": "tests",
+    "facts": {"receiving": true},
+    "answers": {"inventory.balance-source": "own", "inventory.partial-receipt": true, "inventory.availability": "after-check", "inventory.discrepancy": "release-accepted"},
+    "expected": {
+      "ask": [],
+      "use": ["inventory.partial-receipt", "inventory.availability", "inventory.discrepancy"],
+      "wait": [],
+      "skip": [],
+      "observe": []
+    }
+  },
+  {
+    "name": "Saldo externo elimina o ramo inteiro na especificação",
+    "stage": "specification",
+    "facts": {},
+    "answers": {"inventory.balance-source": "external"},
+    "expected": {
+      "ask": [],
+      "use": [],
+      "wait": [],
+      "skip": ["inventory.partial-receipt", "inventory.availability", "inventory.discrepancy"],
+      "observe": []
+    }
+  }
+]

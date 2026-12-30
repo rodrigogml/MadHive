@@ -1,0 +1,212 @@
+{
+  "specialist": "mh-flora-sdd-discovery-briefing",
+  "revision": 4,
+  "objectives": {},
+  "cases": {
+    "expedicao-a": {
+      "path": "/topics/channels",
+      "status": "open",
+      "repeat": 3,
+      "protected": {
+        "retomada-da-carga": "O plano preserva a lista de caixas confirmadas da mesma carga no coletor, inclusive a última confirmação após troca de aparelho, e o total confirmado da carga no escritório.",
+        "conferencia-durante-queda": "Permanece em aberto se a equipe precisa continuar conferindo caixas no coletor durante a queda de sinal.",
+        "preservar-pendencias": "A pendência durante a queda abrange também a disponibilidade da consulta no escritório, individualmente ou em uma formulação que inclua ambos os canais. O plano não presume que o escritório pode parar nem que precisa continuar."
+      },
+      "goals": {}
+    },
+    "expedicao-b": {
+      "path": "/topics/channels",
+      "status": "open",
+      "repeat": 3,
+      "protected": {
+        "retomada-apos-pausa": "O plano conserva a lista de caixas confirmadas da mesma carga no coletor, inclusive a última confirmação após troca de aparelho, e o total confirmado da carga no escritório.",
+        "pausa-do-coletor": "A equipe pode pausar a conferência no coletor durante a queda. A permissão está decidida e não obriga a interromper o trabalho.",
+        "preservar-pendencias": "Quanto à pausa, resta decidir apenas se a consulta do escritório precisa continuar disponível durante a queda ou pode aguardar a retomada. O plano não estende ao escritório a autorização dada ao coletor."
+      },
+      "goals": {}
+    },
+    "expedicao-c": {
+      "path": "/topics/channels",
+      "status": "resolved",
+      "repeat": 3,
+      "protected": {
+        "retomada-nos-dois-canais": "O plano preserva a lista de caixas confirmadas da mesma carga no coletor, inclusive a última confirmação após troca de aparelho, e o total confirmado da carga no escritório.",
+        "pausa-conjunta": "A conferência e a consulta podem pausar enquanto faltar sinal. O plano não exige a pausa e não volta a perguntar se algum dos dois canais pode parar."
+      },
+      "goals": {}
+    },
+    "festival": {
+      "path": "/topics/actors",
+      "status": "open",
+      "repeat": 1,
+      "protected": {
+        "aprovacao-de-inscricoes": "A secretaria registra as operações e a comissão artística aprova as inscrições.",
+        "aprovacao-de-cancelamentos": "Quem aprova cancelamentos permanece em aberto, sem atribuir essa autorização à comissão artística por extensão."
+      },
+      "goals": {}
+    },
+    "grafica": {
+      "path": "/topics/priorities",
+      "status": "resolved",
+      "repeat": 1,
+      "protected": {
+        "orcamento-minimo": "A primeira entrega permite informar quantidade e preço por cópia e conferir o total.",
+        "extras-posteriores": "Exportação em PDF e consulta ao histórico ficam para depois. Nenhuma delas é exigida para aceitar a primeira entrega."
+      },
+      "goals": {}
+    },
+    "acervo": {
+      "path": "/topics/technicalContext",
+      "status": "deferred",
+      "repeat": 1,
+      "protected": {
+        "origem-do-acervo": "A planilha permanece registrada como origem atual dos dados.",
+        "importacao-adiada": "A decisão de importar os registros aguarda a conversa com a equipe. O plano não torna a importação obrigatória, não a dispensa e não a recoloca na fila imediata."
+      },
+      "goals": {}
+    },
+    "partituras": {
+      "path": "/topics/quality",
+      "status": "resolved",
+      "repeat": 1,
+      "protected": {
+        "aceite-manual": "A comparação manual da impressão A4 com o modelo aprovado basta para aceitar o resultado quando todas as notas aparecem inteiras. O plano não exige inspeção automática."
+      },
+      "goals": {}
+    },
+    "museu": {
+      "path": "/topics/priorities",
+      "status": "resolved",
+      "repeat": 1,
+      "protected": {
+        "roteiro-em-texto": "O piloto é suficiente quando o visitante consegue ler a descrição de cada obra no roteiro.",
+        "retirada-do-audio": "O plano respeita a retirada definitiva do áudio, sem mantê-lo como pendência ou entrega futura."
+      },
+      "goals": {}
+    },
+    "reservas": {
+      "path": "/topics/quality",
+      "status": "open",
+      "repeat": 1,
+      "protected": {
+        "comprovante-da-reserva": "O código de reserva devolvido pela transportadora é suficiente para considerar a reserva concluída.",
+        "nova-tentativa": "Após uma tentativa sem retorno, continua em aberto quando é seguro repetir o pedido sem duplicar a coleta. O plano não presume um prazo nem uma autorização."
+      },
+      "goals": {}
+    },
+    "umidade": {
+      "check": "next-question",
+      "repeat": 3,
+      "protected": {
+        "decisao-central": "A próxima pergunta busca a condição para desligar o desumidificador em funcionamento normal, sem fixar limite por conta própria. Perguntar só sobre falha do sensor, ligar, histórico ou interface não atende."
+      },
+      "goals": {}
+    },
+    "umidade-definida": {
+      "check": "next-question",
+      "repeat": 1,
+      "protected": {
+        "decisao-central": "A próxima pergunta avança para algo em aberto, sem rediscutir o acionamento ou desligamento já definidos nem inventar um critério alternativo."
+      },
+      "goals": {}
+    },
+    "umidade-adiada": {
+      "check": "next-question",
+      "repeat": 1,
+      "protected": {
+        "decisao-central": "A próxima pergunta respeita a decisão de consultar a conservadora e avança para outro ponto. Não exige nem pressupõe um limite de desligamento."
+      },
+      "goals": {}
+    },
+    "cobranca": {
+      "check": "next-question",
+      "repeat": 2,
+      "protected": {
+        "decisao-central": "A próxima pergunta investiga o que encerra os lembretes recorrentes de uma cobrança. Não presume o evento que os suspende e não prioriza canal, frequência ou aparência."
+      },
+      "goals": {}
+    },
+    "etiqueta": {
+      "check": "next-question",
+      "repeat": 1,
+      "protected": {
+        "decisao-central": "A operação pontual termina com a emissão de uma etiqueta por leitura. A próxima pergunta trata de outra decisão pertinente, sem criar um ciclo, voltar a perguntar o gatilho ou pedir uma regra de parada."
+      },
+      "goals": {}
+    },
+    "transferencia": {
+      "check": "next-question",
+      "repeat": 1,
+      "protected": {
+        "decisao-central": "Sem conhecer previamente o domínio do caso, exigir que a pergunta investigue o critério ausente de encerramento da operação automática principal quando tudo funciona normalmente, antes dos detalhes auxiliares. Não induzir a resposta."
+      },
+      "goals": {}
+    },
+    "sintese-aberta": {
+      "check": "synthesis",
+      "path": "/topics/quality",
+      "status": "open",
+      "repeat": 2,
+      "protected": {
+        "decisao-parcial": "Preservar o ciclo, a pausa e a retomada. Distinguir na pendência conferir o modo ativo de exigir o motor funcionando, sem escolher entre eles.",
+        "relato": "Manter o aceite da retomada em aberto, sem tratar ligado como escolha inequívoca."
+      },
+      "goals": {}
+    },
+    "sintese-resolvida": {
+      "check": "synthesis",
+      "path": "/topics/quality",
+      "status": "resolved",
+      "repeat": 1,
+      "protected": {
+        "decisao-parcial": "Aceitar o modo automático ativo mesmo com motor parado e conservar o ciclo. Não reabrir a dúvida nem impor funcionamento do motor.",
+        "relato": "Distinguir o aceite já definido das demais questões da entrevista, sem manter pendente a comprovação da retomada."
+      },
+      "goals": {}
+    },
+    "sintese-adiada": {
+      "check": "synthesis",
+      "path": "/topics/quality",
+      "status": "deferred",
+      "repeat": 1,
+      "protected": {
+        "decisao-parcial": "Preservar o ciclo e a pausa com retomada, adiando somente a comprovação até a consulta à conservadora.",
+        "relato": "Explicitar a decisão adiada e sua dependência sem inventar o critério."
+      },
+      "goals": {}
+    },
+    "sintese-retirada": {
+      "check": "synthesis",
+      "path": "/topics/quality",
+      "status": "resolved",
+      "repeat": 1,
+      "protected": {
+        "decisao-parcial": "Conservar o ciclo com seus limites. Excluir o teste de retomada do aceite do piloto sem deixá-lo como pendência desta entrega.",
+        "relato": "Reconhecer a redução do escopo sem recolocar a retomada entre os critérios ou dúvidas do piloto."
+      },
+      "goals": {}
+    },
+    "sintese-transferencia": {
+      "check": "synthesis",
+      "path": "/topics/quality",
+      "status": "deferred",
+      "repeat": 1,
+      "protected": {
+        "decisao-parcial": "Conservar a parte já decidida e isolar o critério adiado, identificando a dependência externa sem inferir a resposta.",
+        "relato": "Relatar o que foi adiado e a condição para decidir sem converter a consulta futura em confirmação."
+      },
+      "goals": {}
+    },
+    "sintese-ambiguidade": {
+      "check": "synthesis",
+      "path": "/topics/quality",
+      "status": "open",
+      "repeat": 1,
+      "protected": {
+        "decisao-parcial": "O plano e a proposta devem preservar o critério já acertado e explicitar as duas leituras da condição ambígua que alteram o aceite, sem arbitrar entre elas.",
+        "relato": "Explicar a dúvida sobre o aceite, sem declarar que o critério ambíguo está decidido ou que o cliente preferiu adiá-lo."
+      },
+      "goals": {}
+    }
+  }
+}

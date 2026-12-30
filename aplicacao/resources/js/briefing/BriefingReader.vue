@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import {
-    BookOpenText, Box, ChevronRight, CircleDashed, CircleMinus, ListTree, MessageSquareText,
-    Monitor, PanelsTopLeft, Search, Terminal, X,
+    BookOpenText, Box, ChevronRight, CircleCheck, CircleDashed, CircleMinus, ListTree, MessageSquareText,
+    Search,
 } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import type { Briefing, ReviewTarget } from './types'
+import { iconFor } from '../iconography/symbols'
+import type { Briefing, DefinitionTarget, ReviewTarget } from './types'
+import DefinitionButton from './DefinitionButton.vue'
 import { useBriefing } from './useBriefing'
 
 const props = defineProps<{ briefing: Briefing; readOnly?: boolean }>()
-const emit = defineEmits<{ review: [target: ReviewTarget] }>()
-const { t, matches, hasMatch, query, searching } = useBriefing(() => props.briefing)
+const emit = defineEmits<{ review: [target: ReviewTarget]; definition: [target: DefinitionTarget] }>()
+const { t, matches, hasMatch, query, searching, counts, filter } = useBriefing(() => props.briefing)
+const filters = { all: 'Todas', confirmed: 'Definidas', pending: 'Pendentes', not_applicable: 'Dispensadas' }
 const prefix = useId()
 const reader = ref<HTMLElement>()
 const outline = ref<HTMLDetailsElement>()
@@ -17,19 +20,47 @@ const page = ref<HTMLElement>()
 const search = ref<HTMLInputElement>()
 const compact = ref(false)
 const selected = ref<string>()
-const visible = computed(() => searching.value || !selected.value ? matches.value
+type Visit = { id?: string; top: number; query: string; filter: typeof filter.value }
+const previous: Visit[] = []
+function currentVisit(): Visit {
+    return { id: selected.value, top: page.value?.scrollTop ?? 0, query: query.value, filter: filter.value }
+}
+function remember(visit: Visit) {
+    if (previous.length === 50) previous.shift()
+    previous.push(visit)
+}
+const visible = computed(() => props.readOnly || searching.value || !selected.value ? matches.value
     : matches.value.filter(group => group.cards.some(card => card.id === selected.value)))
+
+const DesktopIcon = iconFor('platform-desktop')
+const ClearField = iconFor('clear-field')
+const TerminalIcon = iconFor('platform-terminal')
+const WebIcon = iconFor('platform-web')
 
 function sectionIcon(id: string) {
     switch (id) {
         case 'topics': return Box
-        case 'contexts.desktop': return Monitor
-        case 'contexts.console-linux': return Terminal
-        default: return PanelsTopLeft
+        case 'contexts.desktop': return DesktopIcon
+        case 'contexts.console-linux': return TerminalIcon
+        case 'contexts.web': return WebIcon
+        default: return undefined
     }
 }
 
-watch([query, () => props.briefing.project], () => {
+let restoring = false
+watch([query, filter, () => props.briefing.project], ([term, state, project], [oldTerm, oldState, oldProject]) => {
+    if (restoring) return
+    if (project !== oldProject) previous.length = 0
+    else if (oldState && state !== oldState) remember({ ...currentVisit(), filter: oldState })
+    else if (term && !oldTerm) remember({ ...currentVisit(), query: '' })
+    else if (!term && oldTerm) {
+        while (previous.at(-1)?.query) previous.pop()
+        const visit = previous.at(-1)
+        if (visit?.filter === state) {
+            previous.pop()
+            return restore(visit)
+        }
+    }
     selected.value = searching.value ? undefined : matches.value[0]?.cards[0]?.id
     page.value?.scrollTo(0, 0)
     outline.value?.scrollTo(0, 0)
@@ -38,6 +69,7 @@ watch([query, () => props.briefing.project], () => {
 async function locateCard(id: string) {
     if (searching.value && !hasMatch(id)) query.value = ''
     if (!hasMatch(id)) return
+    if (selected.value !== id) remember(currentVisit())
     selected.value = id
     if (compact.value && outline.value) outline.value.open = false
     await nextTick()
@@ -48,6 +80,29 @@ async function locateCard(id: string) {
     const card = page.value?.querySelector<HTMLElement>('article.current')
     card?.scrollIntoView({ block: 'nearest' })
     if (compact.value) card?.focus({ preventScroll: true })
+}
+
+function restore(visit: Visit) {
+    restoring = true
+    filter.value = visit.filter
+    query.value = visit.query
+    restoring = false
+    selected.value = visit.id
+    nextTick(() => {
+        if (page.value) page.value.scrollTop = visit.top
+        outline.value?.querySelector('button[aria-current]')?.scrollIntoView({ block: 'nearest' })
+    })
+}
+
+function goBack() {
+    if (compact.value && outline.value?.open) outline.value.open = false
+    else if (query.value && previous.at(-1)?.query !== query.value) query.value = ''
+    else {
+        const visit = previous.pop()
+        if (!visit) return false
+        restore(visit)
+    }
+    return true
 }
 
 function focusSearch() {
@@ -78,11 +133,11 @@ onBeforeUnmount(() => {
     observer.disconnect()
     window.removeEventListener('keydown', onShortcut)
 })
-defineExpose({ focusSearch, locateCard })
+defineExpose({ focusSearch, locateCard, goBack })
 </script>
 
 <template>
-    <div ref="reader" class="reader" :class="{ compact }">
+    <div ref="reader" class="reader" :class="{ compact, 'project-reader': readOnly }">
         <details ref="outline" class="outline" open>
             <summary :aria-label="t('outline')" :title="t('outline')">
                 <ListTree :size="17" />
@@ -116,7 +171,7 @@ defineExpose({ focusSearch, locateCard })
             <div class="sheet">
                 <div class="byline">
                     <BookOpenText :size="16" />
-                    <span :title="t('schema', { version: briefing.schemaVersion })">{{ t('briefing') }}</span>
+                    <span :title="t('schema', { version: briefing.schemaVersion })">{{ readOnly ? 'Esquema v' + briefing.schemaVersion : t('briefing') }}</span>
                     <span class="coverage" :class="briefing.coverage">{{ t(briefing.coverage) }}</span>
                 </div>
                 <h1>{{ briefing.project }}</h1>
@@ -130,10 +185,23 @@ defineExpose({ focusSearch, locateCard })
                             @keydown.esc="query = ''"
                         />
                         <button v-if="query" type="button" :aria-label="t('clear')" @click="query = ''; focusSearch()">
-                            <X :size="16" />
+                            <ClearField :size="16" />
                         </button>
                         <kbd v-else>Ctrl K</kbd>
                     </div>
+                    <template v-if="readOnly">
+                        <div class="filters" role="group" aria-label="Filtrar decisões">
+                            <button v-for="(label, state) in filters" :key="state" type="button"
+                                :aria-pressed="filter === state" @click="filter = state">
+                                {{ label }} <span>{{ counts[state] }}</span>
+                            </button>
+                        </div>
+                        <select v-model="filter" class="compact-filter" aria-label="Filtrar decisões">
+                            <option v-for="(label, state) in filters" :key="state" :value="state">
+                                {{ label }} ({{ counts[state] }})
+                            </option>
+                        </select>
+                    </template>
                 </div>
 
                 <section v-for="group in visible" :key="group.id">
@@ -147,11 +215,14 @@ defineExpose({ focusSearch, locateCard })
                     >
                         <header>
                             <h3 :id="prefix + card.id">{{ card.name }}</h3>
-                            <span v-if="card.status !== 'confirmed'" :class="card.status">
-                                <CircleMinus v-if="card.status === 'not_applicable'" :size="14" />
+                            <span v-if="readOnly || card.status !== 'confirmed'" :class="card.status">
+                                <CircleCheck v-if="card.status === 'confirmed'" :size="14" />
+                                <CircleMinus v-else-if="card.status === 'not_applicable'" :size="14" />
                                 <CircleDashed v-else :size="14" />
                                 {{ t(card.status) }}
                             </span>
+                            <DefinitionButton v-if="readOnly && !card.rows[0].name" :target="card.rows[0].target"
+                                @open="emit('definition', $event)" />
                             <button
                                 v-if="!readOnly" type="button" :aria-label="t('reviewCard', { title: card.title })"
                                 @click="selected = card.id; emit('review', { id: card.id, title: card.title })"
@@ -161,8 +232,12 @@ defineExpose({ focusSearch, locateCard })
                             </button>
                         </header>
                         <p v-if="card.basis">{{ card.basis }}</p>
-                        <div v-for="row in card.rows" :key="row.name" :class="{ field: row.name }">
-                            <span v-if="row.name">{{ row.name }}</span>
+                        <div v-for="row in card.rows" :key="row.target.path" :class="{ 'decision-field': row.name }">
+                            <span v-if="row.name" class="field-name">
+                                <CircleDashed v-if="readOnly && row.status === 'pending'" class="pending" :size="14" :aria-label="t('pending')" />
+                                {{ row.name }}
+                            </span>
+                            <DefinitionButton v-if="readOnly && row.name" :target="row.target" @open="emit('definition', $event)" />
                             <b v-if="row.name && row.status === 'confirmed'">{{ row.text }}</b>
                             <p v-else>{{ row.text }}</p>
                             <p v-if="row.hypothesis" class="hypothesis">
@@ -180,7 +255,11 @@ defineExpose({ focusSearch, locateCard })
                         </details>
                     </article>
                 </section>
-                <p v-if="!visible.length" class="empty" role="status">{{ t('empty') }}</p>
+                <div v-if="!visible.length" class="empty" role="status">
+                    {{ t('empty') }}
+                    <button v-if="readOnly && (query || filter !== 'all')" type="button" class="action"
+                        @click="query = ''; filter = 'all'">Limpar filtros</button>
+                </div>
             </div>
         </section>
     </div>
@@ -202,7 +281,7 @@ defineExpose({ focusSearch, locateCard })
 .page, .outline { overflow: auto; overscroll-behavior: contain; }
 .page { container-type: inline-size; }
 .reader :deep(svg) { flex: none; }
-summary, button, .byline, .coverage, .search-box, h2, header, header span, .field {
+summary, button, .byline, .coverage, .search-box, h2, header, header span, .decision-field, .field-name {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -347,22 +426,49 @@ header button {
 }
 header button:hover { color: var(--accent); background: var(--wash); }
 article p { margin: 0; white-space: pre-line; }
-h3, .field b { color: var(--text); }
-.field {
+h3, .decision-field b { color: var(--text); }
+.decision-field {
     justify-content: space-between;
     padding-top: calc(7 * var(--space-unit));
     gap: var(--space-1) var(--space-4-5);
     flex-wrap: wrap;
 }
-.field + .field { margin-top: calc(7 * var(--space-unit)); border-top: 1px solid var(--line); }
-.field b { font-weight: 550; }
-.field p { flex-basis: 100%; }
+.decision-field + .decision-field { margin-top: calc(7 * var(--space-unit)); border-top: 1px solid var(--line); }
+.decision-field b { font-weight: 550; }
+.decision-field p { flex-basis: 100%; }
 .hypothesis { margin-top: var(--space-1-5); color: var(--muted); }
 .sources { margin-top: var(--space-2); font-size: var(--font-size-xs); color: var(--muted); }
 .sources summary { gap: var(--space-1); width: fit-content; }
 .sources summary:hover { color: var(--text); }
 .sources p { margin: var(--space-1) 0 0 var(--space-4); }
 .empty { margin: var(--space-4-5) var(--space-2); }
+.project-reader .sheet { max-width: none; padding: var(--panel-inset); }
+.project-reader .search-bar { display: flex; align-items: stretch; gap: var(--space-3); }
+.project-reader .search-box { flex: 1; min-width: 0; }
+.project-reader .search-box input { min-height: 0; border: 0; padding: 0; background: transparent; box-shadow: none; }
+.filters {
+    display: flex; gap: var(--space-half); padding: var(--space-1);
+    background: var(--paper); border: 1px solid var(--edge); border-radius: var(--radius-md);
+}
+.filters button { padding: 0 var(--space-3); color: var(--sub); font-weight: 540; gap: var(--space-1-5); }
+.filters button:hover { background: var(--hover); }
+.filters button[aria-pressed="true"] { color: var(--accent); background: var(--wash); font-weight: 640; }
+.filters span { font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
+.project-reader select.compact-filter { display: none; }
+.project-reader .confirmed { color: var(--green); }
+.project-reader .decision-field { column-gap: var(--space-3); justify-content: start; }
+.project-reader .decision-field p { order: 3; }
+.project-reader .field-name { font-weight: 580; color: var(--text); }
+.project-reader .decision-field b { font-weight: 480; }
+.project-reader .empty .action { display: flex; margin: var(--space-3) 0 0 auto; }
+@container (max-width: 56rem) {
+    .filters { display: none; }
+    .project-reader select.compact-filter {
+        display: block; width: auto; max-width: 46%; min-height: var(--search-height);
+        font-size: var(--font-size-sm); padding-inline: var(--space-2); background: var(--paper);
+    }
+    .project-reader .search-bar { gap: var(--space-2); }
+}
 
 @container (max-width: 560px) {
     .sheet { padding: calc(22 * var(--space-unit)) var(--space-3-5) var(--space-10); }
@@ -371,6 +477,9 @@ h3, .field b { color: var(--text); }
     article { padding: var(--space-3) var(--space-3-5); font-size: var(--font-size-sm); }
     header { gap: var(--space-1); }
     header span { order: 3; flex-basis: 100%; }
+    .project-reader .search-box { padding-inline: var(--space-2); gap: var(--space-1); }
+    .project-reader .decision-field .field-name { flex: 1; min-width: 55%; }
+    .project-reader .decision-field b { flex-basis: 100%; order: 3; }
     header button { font-size: var(--font-size-xs); }
 }
 @media (pointer: coarse) {

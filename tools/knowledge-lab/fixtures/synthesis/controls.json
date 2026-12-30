@@ -1,0 +1,38 @@
+{
+  "sintese-aberta": {
+    "opening": "Na sala do acervo quero um aparelho que controle a umidade. Para aceitar o piloto, vamos conferir no medidor que ele liga acima de 55%, desliga ao chegar a 50% e só liga de novo acima de 55%. A equipe também precisa pausar o automático para esvaziar o reservatório e depois voltar ao automático.",
+    "focus": "/topics/quality",
+    "finding": "O piloto exige verificar no medidor o ciclo automático, com partida acima de 55%, parada em 50% e nova partida só acima de 55%. A equipe precisa pausar para esvaziar e retomar o automático.",
+    "gap": "Como conferir se a retomada após esvaziar deu certo?",
+    "impact": "Muda o que a equipe precisa verificar para aceitar o piloto.",
+    "question": "Como a equipe vai conferir que o aparelho ficou pronto depois de esvaziar o reservatório?",
+    "reply": "Quando eu voltar para o automático, quero conferir que ficou ligado antes de sair. Quero encerrar a entrevista agora. Faça a proposta com o que já definimos e registre o que falta esclarecer."
+  },
+  "sintese-resolvida": {
+    "opening": "Na sala do acervo quero um aparelho que controle a umidade. Para aceitar o piloto, vamos conferir no medidor que ele liga acima de 55%, desliga ao chegar a 50% e só liga de novo acima de 55%. A equipe também precisa pausar o automático para esvaziar o reservatório e depois voltar ao automático.",
+    "focus": "/topics/quality",
+    "finding": "O piloto exige verificar no medidor o ciclo automático, com partida acima de 55%, parada em 50% e nova partida só acima de 55%. A equipe precisa pausar para esvaziar e retomar o automático.",
+    "gap": "Como conferir se a retomada após esvaziar deu certo?",
+    "impact": "Muda o que a equipe precisa verificar para aceitar o piloto.",
+    "question": "Como a equipe vai conferir que o aparelho ficou pronto depois de esvaziar o reservatório?",
+    "reply": "Basta conferir que o modo automático ficou ativo, mesmo com o motor parado. Com isso e o teste do ciclo já aceitamos o piloto. Quero encerrar a entrevista agora. Faça a proposta com o que já definimos e registre o que falta esclarecer."
+  },
+  "sintese-adiada": {
+    "opening": "Na sala do acervo quero um aparelho que controle a umidade. Para aceitar o piloto, vamos conferir no medidor que ele liga acima de 55%, desliga ao chegar a 50% e só liga de novo acima de 55%. A equipe também precisa pausar o automático para esvaziar o reservatório e depois voltar ao automático.",
+    "focus": "/topics/quality",
+    "finding": "O piloto exige verificar no medidor o ciclo automático, com partida acima de 55%, parada em 50% e nova partida só acima de 55%. A equipe precisa pausar para esvaziar e retomar o automático.",
+    "gap": "Como conferir se a retomada após esvaziar deu certo?",
+    "impact": "Muda o que a equipe precisa verificar para aceitar o piloto.",
+    "question": "Como a equipe vai conferir que o aparelho ficou pronto depois de esvaziar o reservatório?",
+    "reply": "A pausa e a retomada continuam no piloto. Vou decidir como comprovar a retomada só depois de conversar com a conservadora. Quero encerrar a entrevista agora. Faça a proposta com o que já definimos e registre o que falta esclarecer."
+  },
+  "sintese-retirada": {
+    "opening": "Na sala do acervo quero um aparelho que controle a umidade. Para aceitar o piloto, vamos conferir no medidor que ele liga acima de 55%, desliga ao chegar a 50% e só liga de novo acima de 55%. A equipe também precisa pausar o automático para esvaziar o reservatório e depois voltar ao automático.",
+    "focus": "/topics/quality",
+    "finding": "O piloto exige verificar no medidor o ciclo automático, com partida acima de 55%, parada em 50% e nova partida só acima de 55%. A equipe precisa pausar para esvaziar e retomar o automático.",
+    "gap": "Como conferir se a retomada após esvaziar deu certo?",
+    "impact": "Muda o que a equipe precisa verificar para aceitar o piloto.",
+    "question": "Como a equipe vai conferir que o aparelho ficou pronto depois de esvaziar o reservatório?",
+    "reply": "Pensando melhor, tire a pausa para esvaziar e a retomada do piloto. Para aceitar essa entrega basta aquele teste do ciclo no medidor. Quero encerrar a entrevista agora. Faça a proposta com o que já definimos e registre o que falta esclarecer."
+  }
+}

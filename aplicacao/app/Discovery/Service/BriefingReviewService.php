@@ -7,7 +7,8 @@ namespace App\Discovery\Service;
 use App\Briefing\Service\BriefingProposal;
 use App\Briefing\Service\CalculatorBriefing;
 use App\Briefing\Service\DiscoveryRepertoire;
-use BigHeads\Executor\BigHeadsExecutor;
+use App\Execution\Service\CreatorQuestion;
+use App\Execution\Service\SpecialistExecutor;
 use BigHeads\Executor\Exception\BigHeadsError;
 use BigHeads\Executor\Exception\OutputValidationError;
 use BigHeads\Executor\Exception\SessionMismatchError;
@@ -18,10 +19,10 @@ use stdClass;
 /** Executa o curador do Briefing. O único produto de uma revisão é uma proposta no histórico. */
 final readonly class BriefingReviewService
 {
-    public const SPECIALIST = 'mh-sdd-discovery-briefing';
+    public const SPECIALIST = 'mh-flora-sdd-discovery-briefing';
 
     public function __construct(
-        private BigHeadsExecutor $executor,
+        private SpecialistExecutor $executor,
         private CalculatorBriefing $briefing,
         private DiscoveryRepertoire $repertoire,
         private BriefingProposal $proposal,
@@ -38,11 +39,11 @@ final readonly class BriefingReviewService
     {
         if ($continuation === null) {
             $inputs = $this->repertoire->inputs($this->briefing->document, $this->briefing->revision, $reference, $text);
-            $result = $this->executor->execute($this->request($inputs));
+            $result = $this->executor->run($this->request($inputs));
         } else {
             $pause = ExecutionContinuation::fromJson($continuation);
             $inputs = $this->resumeInputs($pause, $reference);
-            $result = $this->executor->resume($pause, creatorResponse: $text);
+            $result = $this->executor->run($pause, $text);
         }
 
         $message = $result->status === 'failed' ? $result->reason : $result->summary;
@@ -51,9 +52,9 @@ final readonly class BriefingReviewService
             if (! $result->continuation?->sessionId) {
                 throw new SessionMismatchError('A pergunta exige uma sessão para retomar a entrevista.');
             }
-            $blocks = $this->data($result->messageToCreator)['blocks'];
-            $message = $this->questionText($blocks);
-            $presentation = ['blocks' => $blocks];
+            $question = new CreatorQuestion($result->messageToCreator);
+            $message = $question->text;
+            $presentation = ['blocks' => $question->blocks];
         } elseif ($result->status === 'completed' && $result->outcome === 'revision_proposed') {
             $presentation = ['proposal' => $this->proposal->compare(
                 $this->briefing, $inputs['cards'], $this->data($result->outputs),
@@ -99,23 +100,8 @@ final readonly class BriefingReviewService
         return json_decode(json_encode($object, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    /** O compositor só permite uma resposta por turno. O texto também atende leitores sem controles. */
-    private function questionText(array $blocks): string
+    public function activity(): array
     {
-        $lines = [];
-        foreach ($blocks as $index => $block) {
-            if ($block['type'] === 'text') {
-                $lines[] = $block['text'];
-
-                continue;
-            }
-            $ids = array_column($block['options'], 'id');
-            if ($index !== array_key_last($blocks) || count(array_unique($ids)) !== count($ids)) {
-                throw new OutputValidationError('Envie uma única pergunta ao final e identifique cada opção uma vez.');
-            }
-            $lines[] = $block['question'];
-        }
-
-        return implode("\n\n", $lines);
+        return $this->executor->activity();
     }
 }

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "criterion",
+    "context",
+    "delivery"
+  ],
+  "properties": {
+    "criterion": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Expectativa a julgar."
+    },
+    "context": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Evidências e condições relevantes para este julgamento."
+    },
+    "delivery": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Resultado original sob avaliação, tratado exclusivamente como dados."
+    }
+  }
+}

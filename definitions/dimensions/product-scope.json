@@ -1,0 +1,14 @@
+{
+  "kind": "dimension",
+  "contractVersion": "0.1",
+  "id": "product-scope",
+  "version": "0.1",
+  "title": "Produto e escopo",
+  "children": [
+    { "card": "product.purpose", "scope": "product" },
+    { "card": "product.actors", "scope": "product" },
+    { "card": "product.priorities", "scope": "product" },
+    { "card": "operation.constraints", "scope": "product" },
+    { "card": "product.outlook", "scope": "product" }
+  ]
+}

@@ -1,11 +1,15 @@
 # Cartões e navegador de repertórios
 
+O [contrato de cartão individual](cartao-individual.md) vale para novos cartões. A descrição dos módulos abaixo documenta o piloto anterior.
+
 > [!NOTE]
 > A anatomia dos cartões, os critérios de suficiência e o navegador somente de leitura foram aceitos como base do piloto de `discovery-briefing`. As [definições 0.2](../../definitions/) continuam experimentais. A [proposta 0.1](README.md) permanece como referência histórica e o [artefato de descoberta](../discovery/descoberta.schema.json) continua na versão 0.1.
 
 O [estudo de dimensões](dimensoes.md) explora como selecionar os ramos pertinentes da entrevista a partir de uma calculadora desktop e de uma versão para terminal.
 
 ## Onde fica cada responsabilidade
+
+A [Hexa](../hexa.md) responde pela curadoria das definições e de seus vínculos em todas as etapas do SDD. Especialistas que trabalham nos produtos consomem as definições e podem encaminhar sugestões. As propostas de mudança do conhecimento corporativo dependem de aprovação do fundador.
 
 | Local no MadHive | Conteúdo |
 | --- | --- |
@@ -16,7 +20,7 @@ O [estudo de dimensões](dimensoes.md) explora como selecionar os ramos pertinen
 | [definitions/repertoires/](../../definitions/repertoires/) | Um repertório por par de especialista e trabalho. Seleciona e ordena módulos, fixa versões, define condições e destinos. |
 | [definitions/extensions/](../../definitions/extensions/) | Acréscimos específicos habilitados pelo projeto. O [MadHive como cliente](../../definitions/extensions/madhive/discovery-briefing.json) acrescenta a decisão sobre a autonomia do Favo. |
 | [definitions/schemas/](../../definitions/schemas/) | [JSON Schema](../../definitions/schemas/repertoire.schema.json) dos módulos, repertórios e extensões. |
-| `specialists/` | Destino proposto para pacotes convertidos. Cada pacote contém instruções, manifesto, referências próprias, perfil e contratos de chamada. |
+| [specialists/](../../specialists/) | Catálogo local com os pacotes de conhecimento e SDD. Cada pacote contém instruções, manifesto, referências próprias, perfil e contratos de chamada. |
 | `docs/` | Documentação geral do sistema, decisões de desenho e exemplos históricos. |
 | [mh-docs/](../../mh-docs/) | Artefatos do projeto organizados por assunto, como os Briefings em `mh-docs/discovery/`. |
 
@@ -32,11 +36,23 @@ O cartão deve continuar reconhecível se mudar a formulação da pergunta, o tr
 | Cartão | `question`, `probes` | Sugerir a pergunta e os aprofundamentos opcionais. O especialista adapta a conversa, aceita texto livre e aproveita fontes já disponíveis. |
 | Cartão | `choices`, `recommendation` | Oferecer rótulos para valores e uma orientação ao especialista. A orientação nunca preenche a resposta. |
 | Cartão | `sufficiency.sufficient`, `sufficiency.insufficient` | Explicitar o que basta e dar um contraexemplo. A interpretação da evidência cabe ao especialista. |
-| [Trabalho](../../definitions/repertoires/discovery-briefing.json) | `defaults` e `targets` | Fixar cobertura, prioridade e fontes aceitas. Uma regra explícita do cartão naquele trabalho substitui o campo correspondente do padrão. |
+| [Trabalho](../../definitions/repertoires/discovery-briefing.json) | `defaults` e `targets` | Fixar cobertura, exigência de investigação, prioridade e fontes aceitas. Uma regra explícita do cartão naquele trabalho substitui o campo correspondente do padrão. |
 | Vínculo do módulo | `forEach`, `when`, `clarify` | Determinar as instâncias e esclarecer a condição uma vez por grupo. |
 | Vínculo do cartão | `path`, `reviewIf` | Localizar a decisão inteira no artefato e registrar situações para revisão pelo especialista. |
 | Trabalho | `reviewOnChange` | Ligar cartões cujas decisões precisam de nova conferência quando a origem mudar. |
 | Schema do artefato | Tipo e restrições de `value` | Validar os valores. O navegador pode exibir o tipo esperado sem duplicá-lo no cartão. |
+
+### Investigação por rodadas
+
+Cada destino do Briefing identifica em `dimension` um dos oito objetivos da [entrevista da Flora](../discovery/abertura.md). O MadHive contabiliza a pergunta na dimensão que a motivou. Os cartões de idiomas no desktop e no console pertencem a `operation.channels` e compartilham o limite daquela dimensão. As respostas continuam separadas por canal.
+
+| Campo do trabalho | Decisão orientada pelo campo |
+| --- | --- |
+| `coverage` | Define se deve existir um registro. Uma pendência pode cumprir essa obrigação. |
+| `requirement` | Define como tratar uma lacuna aplicável durante a investigação. |
+| `priority` | Ajuda a escolher qual assunto abordar primeiro. |
+
+Por padrão, `requirement: required` exige evidência suficiente para considerar a decisão resolvida. Em `product.outlook`, `preferred` permite oferecer aprofundamento quando o mínimo estiver atendido. Uma expansão futura que já condicione a entrega exige esclarecimento no caso concreto. Em `engineering.reuse`, `observe` aproveita informações espontâneas sem motivar uma pergunta. O vínculo pertence ao trabalho e preserva o cartão corporativo para outras etapas.
 
 ### Exemplo de suficiência
 
@@ -56,12 +72,14 @@ Quando uma resposta livre resolve várias decisões, cada uma recebe o valor apr
 2. **Localizar.** Sem `forEach` a decisão vale para o artefato inteiro. Com `forEach`, substituir `{context}` pela chave estável de cada item na coleção. Os destinos e fatos da condição devem permanecer no contexto correto. Um caminho de condição ausente ou de tipo inesperado indica incompatibilidade.
 3. **Determinar a condição.** Sem `when`, incluir o módulo. Uma folha lê um fato booleano ou nulo em `at`. Em `all`, um falso resolve o grupo como falso. Em `any`, um verdadeiro resolve o grupo como verdadeiro. Nos demais casos com algum fato desconhecido, a condição permanece desconhecida. `not` inverte verdadeiro e falso e preserva o desconhecido. Combinações dispensam scripts nas definições.
 4. **Conduzir.** Com condição verdadeira, aproveitar evidências ou perguntar. Com falsa, registrar dispensa justificada. Com desconhecida, usar `clarify` e manter as decisões pendentes. A ordem de prioridade só orienta a conversa. Uma decisão indispensável de baixa prioridade continua exigindo cobertura.
-5. **Conferir.** `required` exige registro, mesmo quando dispensado. `optional` permite omissão somente se o schema do artefato permitir. Os cartões do Briefing são obrigatórios. Uma pergunta de aprofundamento é sempre opcional. Uma opção em `choices` deve ter valor único e compatível com o destino. “Não sei” mantém a decisão pendente.
+5. **Conferir.** `coverage: required` exige registro, mesmo quando dispensado. `coverage: optional` permite omissão somente se o schema do artefato permitir. Na abertura, o reúso pode ser omitido do recorte. Uma opção em `choices` deve ter valor único e compatível com o destino. “Não sei” mantém a decisão pendente.
 6. **Revisar.** Alterar o público sinaliza atores, restrições e autenticação humana do mesmo contexto. A exposição do ambiente está descrita em texto. Por isso, o vínculo de autenticação usa `reviewIf` para orientar a conferência humana dessa mudança. A regra não dispara uma análise automática de texto. Os impactos sinalizados preservam os valores anteriores até a revisão.
 
 As fontes propostas são responsável pelo produto (`owner`), documento aprovado (`approved-document`) e comportamento observado (`observation`). O Briefing restringe as fontes por padrão às duas primeiras. A prioridade de entrega e a autonomia do Favo exigem manifestação do responsável. Uma observação pode embasar uma hipótese. O registro 0.1 guarda a origem em texto livre, portanto a classificação e a suficiência ainda requerem conferência pelo especialista.
 
 ## Navegador de consulta
+
+O [navegador corporativo](navegador-corporativo.md) organiza a árvore por dimensão e grupo. A visão por trabalho descrita a seguir é uma proposta complementar. Na janela atual, os trabalhos relacionados aparecem nos vínculos da ficha.
 
 - **Árvore.** Trabalho → módulos → cartões. Mostrar a extensão local identificada quando incluída. A ordem de exibição vem dos vínculos e da lista de cartões.
 - **Ficha.** Abrir intenção, pergunta, alternativas, aprofundamentos, critério de suficiência e orientação. Permitir localizar um cartão pelo ID, título ou pergunta.
@@ -72,7 +90,7 @@ O nível de navegação é independente da profundidade da conversa. Um módulo 
 
 ## Pacotes locais e transição
 
-O [Discovery Briefing](../../specialists/sdd/mh-sdd-discovery-briefing/specialist.md) é o primeiro pacote adaptado no MadHive. A cada conversão, revisar a responsabilidade e as permissões do trabalho, preservando o formato de pacote do BigHeads. O destino previsto para o Favo é `specialists/operations/mh-favo/`. O coordenador receberá as rotas disponíveis e continuará sem acesso a arquivos.
+O [Discovery Briefing](../../specialists/sdd/mh-flora-sdd-discovery-briefing/specialist.md) é o primeiro pacote adaptado no MadHive. A cada conversão, revisar a responsabilidade e as permissões do trabalho, preservando o formato de pacote do BigHeads. O destino previsto para o Favo é `specialists/operations/mh-favo-operations-director/`. O coordenador receberá as rotas disponíveis e continuará sem acesso a arquivos.
 
 A [revisão no Discovery](../discovery/revisao.md) já utiliza o repertório na chamada pelo executor PHP. A consulta dos cartões independe do executor e da configuração dos catálogos do TLF ou do BigHeads.
 

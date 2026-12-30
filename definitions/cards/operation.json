@@ -11,22 +11,23 @@
       "intent": "Delimitar superfícies, ambientes e contextos que podem ter respostas diferentes.",
       "question": "Quais canais e ambientes serão usados para operar o produto?",
       "probes": [
-        "Há diferenças entre o portal público e o console administrativo?",
-        "Quais dispositivos, condições de conexão e funcionalidades precisam ser atendidos em cada canal?"
+        "O que cada público pode ver e fazer em cada canal?",
+        "Se houver interrupção, o que pode parar e o que precisa ser retomado ou descartado?"
       ],
       "sufficiency": {
-        "sufficient": "Identifica as superfícies e os ambientes em uso. Se as condições de acesso divergirem, separa os contextos.",
-        "insufficient": "“É um sistema”, sem especificar como será usado."
-      }
+        "sufficient": "Distingue o dispositivo, o ambiente, a conectividade e as funções de cada público por canal. Se uma interrupção altera o uso, delimita o que pode parar, o que deve continuar e como retomar em cada canal afetado. Decisões de identificação e multiplicidade de usuários são avaliadas nos respectivos cartões por contexto, sem reabrir funções já esclarecidas.",
+        "insufficient": "Citar um equipamento já existente sem dizer se haverá interação com ele no produto."
+      },
+      "recommendation": "Diferencie o que precisa ser comunicado da forma de apresentação. Números e símbolos podem bastar. Uma rotina automática pode dispensar interação humana."
     },
     {
       "id": "operation.constraints",
       "title": "Restrições",
-      "intent": "Registrar limites de negócio, prazo, orçamento e operação que condicionam a entrega.",
+      "intent": "Identificar limites de negócio e operação que mudam o que pode ser entregue.",
       "question": "Quais limites e condições de operação precisam ser preservados?",
       "sufficiency": {
-        "sufficient": "Delimita ao menos uma restrição e onde ela vale ou justifica a dispensa.",
-        "insufficient": "Uma preferência ainda sem confirmação de obrigatoriedade."
+        "sufficient": "Delimita as restrições aplicáveis e seus efeitos, inclusive infraestrutura, licenças e custo de operação quando pertinentes, ou justifica a dispensa. Só investiga prazo se houver compromisso ou conflito relevante.",
+        "insufficient": "Uma preferência sem confirmação de obrigatoriedade. Preço do desenvolvimento e composição da equipe de produção ficam fora da investigação."
       }
     }
   ]

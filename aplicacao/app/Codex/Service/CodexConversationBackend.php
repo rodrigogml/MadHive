@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Codex\Service;
 
+use App\Discovery\Service\BriefingReviewService;
+use App\Knowledge\Service\HexaService;
 use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\CodexCli;
 use BigHeads\Executor\Exception\ConfigurationError;
@@ -16,11 +18,12 @@ use BigHeads\Executor\ExecutorConfig;
 use BigHeads\Executor\PreparedCall;
 use BigHeads\Executor\Transport\CodexCommand;
 use BigHeads\Executor\Transport\CodexEvents;
+use stdClass;
 use Symfony\Component\Process\Exception\ExceptionInterface;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 
-/** Aplica os padrões da conversa sem alterar o contrato de saída do BigHeads. */
+/** Aplica os padrões da conversa à chamada do CLI. O BigHeads valida a saída pelo contrato original. */
 final class CodexConversationBackend implements ExecutionBackend
 {
     private array $activity = [];
@@ -28,6 +31,7 @@ final class CodexConversationBackend implements ExecutionBackend
     public function __construct(
         private readonly array $preferences,
         private readonly ?ExecutionBackend $backend = null,
+        private readonly bool $training = false,
     ) {}
 
     /** @return list<array{kind: 'comment'|'execution'|'summary', text: string}> */
@@ -46,6 +50,9 @@ final class CodexConversationBackend implements ExecutionBackend
         $options = $this->options();
         $pending = [];
         $observe = function (ExecutionEvent $event) use (&$pending, $onEvent): void {
+            if ($this->training && str_starts_with($event->type, 'tool.')) {
+                throw new ExecutionError('Uso de ferramenta durante o treinamento isolado.');
+            }
             if (count($pending) < 100 && ($entry = $this->describe($event)) !== null) {
                 $pending[] = $entry;
             }
@@ -54,10 +61,11 @@ final class CodexConversationBackend implements ExecutionBackend
             }
         };
 
-        $backend = $this->backend ?? ($options === [] ? new CodexCli : null);
+        $schema = $this->schemaForWork($call);
+        $backend = $this->backend ?? ($options === [] && $schema === null ? new CodexCli : null);
         $result = $backend !== null
             ? $backend->run($call, $config, $observe, $isCancelled)
-            : $this->configured($call, $config, $options, new CodexEvents($call, $observe), $isCancelled);
+            : $this->configured($call, $config, $options, new CodexEvents($call, $observe), $isCancelled, $schema);
 
         // Algumas versões do CLI repetem a resposta final em agent.message sem indicar a fase.
         $final = trim($result->rawResponse);
@@ -66,12 +74,51 @@ final class CodexConversationBackend implements ExecutionBackend
         return $result;
     }
 
+    /** Restringe a cópia para o CLI ao trabalho atual, preservando os blocos e o contrato original do BigHeads. */
+    private function schemaForWork(PreparedCall $call): ?stdClass
+    {
+        $allowed = null;
+        if ($call->specialistId === HexaService::SPECIALIST && $call->workId === HexaService::WORK) {
+            // Só uma revisão na entrada atual autoriza a Hexa a propor uma mudança.
+            $input = $call->request->inputs();
+            if (isset($input->focus, $input->revision, $input->resources)) {
+                return null;
+            }
+            $allowed = static fn ($branch) => ($branch->properties->outcome->const ?? null) !== 'change_proposed';
+        } elseif ($call->specialistId === BriefingReviewService::SPECIALIST) {
+            $internal = [
+                'extract-briefing-evidence' => 'evidence_extracted',
+                'plan-briefing-round' => 'round_planned',
+            ];
+            $allowed = match (true) {
+                isset($internal[$call->workId]) => static fn ($branch) => ($branch->properties->status->const ?? null) === 'failed'
+                    || (($branch->properties->status->const ?? null) === 'completed'
+                        && ($branch->properties->outcome->const ?? null) === $internal[$call->workId]),
+                $call->workId === 'discovery-briefing' => static fn ($branch) => ! in_array($branch->properties->outcome->const ?? null, $internal, true),
+                default => null,
+            };
+        }
+        if ($allowed === null) {
+            return null;
+        }
+
+        $schema = $call->outputSchema();
+        $branches = $schema->properties->result->anyOf ?? null;
+        $selected = is_array($branches) ? array_filter($branches, $allowed) : [];
+        if (! array_any($selected, static fn ($branch) => ($branch->properties->status->const ?? null) === 'completed')) {
+            throw new ConfigurationError("O contrato não oferece uma conclusão para o trabalho {$call->workId}.");
+        }
+        $schema->properties->result->anyOf = array_values($selected);
+
+        return $schema;
+    }
+
     /** O modelo e seus níveis são conferidos em CodexSettings antes da reserva do turno. */
     private function options(): array
     {
         $tier = $this->preferences['serviceTier'] ?? null;
         $summary = $this->preferences['reasoningSummary'] ?? 'none';
-        $options = [];
+        $options = $this->training ? $this->trainingOptions() : [];
         if ($tier !== null) {
             if (! is_string($tier) || $tier === 'default' || ! preg_match('/\A[a-z0-9][a-z0-9_-]{0,39}\z/', $tier)) {
                 throw new ConfigurationError('Nível de serviço do Codex inválido.');
@@ -84,6 +131,30 @@ final class CodexConversationBackend implements ExecutionBackend
                 throw new ConfigurationError('Modo de resumo do Codex inválido.');
             }
             array_push($options, '-c', "model_reasoning_summary='$summary'");
+        }
+
+        return $options;
+    }
+
+    /**
+     * O sandbox de leitura ainda permitiria consultar arquivos privados pelo shell.
+     * Mantém a autenticação do CLI, mas exclui configurações, integrações e contexto de outras sessões.
+     */
+    private function trainingOptions(): array
+    {
+        $options = [
+            '--ephemeral', '--ignore-user-config', '--ignore-rules', '--strict-config',
+            '--no-read-memories', '--no-subagents', '--web-search', 'disabled',
+            '-c', "approval_policy='never'", '-c', 'mcp_servers={}',
+            '-c', 'project_root_markers=[]', '-c', 'project_doc_max_bytes=0',
+            '-c', 'skills.include_instructions=false',
+        ];
+        foreach ([
+            'shell_tool', 'unified_exec', 'shell_snapshot', 'view_image', 'image_generation',
+            'apps', 'plugins', 'hooks', 'browser_use', 'computer_use', 'code_mode', 'multi_agent_v2',
+            'skill_mcp_dependency_install', 'tool_suggest', 'sleep_tool', 'goals',
+        ] as $feature) {
+            array_push($options, '--disable', $feature);
         }
 
         return $options;
@@ -135,6 +206,7 @@ final class CodexConversationBackend implements ExecutionBackend
         array $options,
         CodexEvents $events,
         ?callable $isCancelled,
+        ?stdClass $schema,
     ): BackendResult {
         if ($isCancelled !== null && $isCancelled()) {
             throw new ExecutionCancelledError('Execução cancelada antes de iniciar o Codex.');
@@ -155,9 +227,23 @@ final class CodexConversationBackend implements ExecutionBackend
             }
             $env = array_replace($env, $overrides);
             $args = CodexCommand::build($call, $config, $directory, $env);
+            if ($schema !== null) {
+                $index = array_search('--output-schema', $args, true);
+                $path = $directory.DIRECTORY_SEPARATOR.'output-schema.json';
+                $json = json_encode($schema, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                if ($index === false || ($args[$index + 1] ?? null) !== $path || @file_put_contents($path, $json) !== strlen($json)) {
+                    throw new ExecutionError('Não foi possível preparar o contrato de saída do trabalho.');
+                }
+            }
             array_splice($args, 2, 0, $options);
-            $env += array_fill_keys(array_keys($_ENV + getenv()), false);
-            $exitCode = $this->invoke($call, $args, $env, $events, $isCancelled);
+            if (PHP_OS_FAMILY === 'Windows') {
+                $exitCode = (new WindowsCodexProcess)->run(
+                    $call, $args, $env, $directory, $events, fn (string $line) => $this->accept($events, $line), $isCancelled,
+                );
+            } else {
+                $env += array_fill_keys(array_keys($_ENV + getenv()), false);
+                $exitCode = $this->invoke($call, $args, $env, $events, $isCancelled);
+            }
             $result = new BackendResult(
                 rawResponse: $this->response($directory.'/response.json'),
                 sessionId: $events->sessionId(),
@@ -166,7 +252,10 @@ final class CodexConversationBackend implements ExecutionBackend
                 temporaryDirectory: $config->keepTemporaryFiles ? $directory : null,
             );
         } finally {
-            $files = $config->keepTemporaryFiles ? ['history.json'] : ['history.json', 'response.json', 'output-schema.json'];
+            $files = ['history.json', 'prompt.txt', 'events.jsonl', 'stderr.log'];
+            if (! $config->keepTemporaryFiles) {
+                array_push($files, 'response.json', 'output-schema.json');
+            }
             $clean = true;
             foreach ($files as $name) {
                 $path = $directory.'/'.$name;
@@ -234,13 +323,19 @@ final class CodexConversationBackend implements ExecutionBackend
     private function accept(CodexEvents $events, string $line): void
     {
         $events->accept($line);
-        if (($this->preferences['reasoningSummary'] ?? 'none') === 'none') {
+        $summary = ($this->preferences['reasoningSummary'] ?? 'none') !== 'none';
+        if (! $this->training && ! $summary) {
             return;
         }
         $event = json_decode($line, true);
         $type = $event['type'] ?? null;
         $item = $event['item'] ?? [];
-        if (! $this->visible($event) || ! $this->visible($item)) {
+        // O CLI pode introduzir ferramentas ainda não reconhecidas pelo BigHeads.
+        if ($this->training && is_string($type) && str_starts_with($type, 'item.')
+            && ! in_array($item['type'] ?? null, ['agent_message', 'reasoning', 'reasoning_summary'], true)) {
+            throw new ExecutionError('O treinamento recebeu uma atividade não permitida do Codex.');
+        }
+        if (! $summary || ! $this->visible($event) || ! $this->visible($item)) {
             return;
         }
         if ($type === 'response.reasoning_summary_text.done' && is_string($event['text'] ?? null)) {

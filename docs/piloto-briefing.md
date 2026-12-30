@@ -19,7 +19,7 @@ O [ensaio em Python](conversas/executor.md) permanece disponível como referênc
 
 O [cadastro de projetos](../aplicacao/docs/configuracoes.md#projetos) mantém o catálogo no MySQL. A área de trabalho permite abrir o MadHive e ler seu Briefing. As rotas de conversa do piloto continuam usando o identificador `calculadora` e uma cópia de trabalho própria. A abertura do projeto na área principal ainda não conecta o chat ao documento.
 
-O [roadmap de conversas e Discovery](roadmap.md) propõe começar com uma revisão em leitura no projeto real e reaproveitar a calculadora como cenário de regressão. A escolha do formato de histórico e do momento de publicação continua aberta.
+O [roadmap](roadmap.md) prioriza os navegadores da empresa e do projeto. Ao retomar as conversas, a proposta é testar uma revisão em leitura no projeto real e reaproveitar a calculadora como cenário de regressão. A escolha do formato de histórico e do momento de publicação continua aberta.
 
 ## Critério de demonstração da futura revisão de artefatos
 

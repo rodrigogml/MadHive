@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowUp, ChevronDown, Compass, FileText, MessageSquare, PanelLeft, PanelRight, Plus, UserRound, X } from '@lucide/vue'
+import { ChevronDown, Compass, MessageSquare, PanelLeft, PanelRight, Plus, UserRound, X } from '@lucide/vue'
+import { iconFor } from '../iconography/symbols'
 import { messageLimit, useConversation } from './store'
 import DiscoveryQuestion from './DiscoveryQuestion.vue'
 import ReviewProposal from './ReviewProposal.vue'
@@ -8,6 +9,9 @@ import labels from '../briefing/pt-BR'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import FloatingNotice from '../workspace/FloatingNotice.vue'
 
+const ReviewReference = iconFor('review-reference')
+const RemoveReference = iconFor('remove-reference')
+const SendIcon = iconFor('send')
 defineProps<{ side: 'left' | 'right' }>()
 const emit = defineEmits<{ close: []; flip: []; locate: [id: string] }>()
 const store = useConversation()
@@ -15,6 +19,8 @@ const input = ref<HTMLTextAreaElement>()
 const list = ref<HTMLElement>()
 const limitDismissed = ref(false)
 const simulated = computed(() => store.project?.transport === 'simulated')
+const flora = computed(() => !simulated.value && (store.history.state !== 'needs_creator'
+  || store.history.messages.at(-1)?.authorName === 'Flora'))
 const languages = { id: 'contexts.desktop.humanText', title: 'Desktop · Idiomas e escrita' }
 
 function cardTitle(id: string) {
@@ -105,10 +111,10 @@ defineExpose({ focus: () => input.value?.focus() })
         <article v-for="msg in store.history.messages" :key="msg.id" class="message" :class="msg.author">
           <div class="author">
             <span class="avatar"><UserRound v-if="msg.author === 'creator'" :size="14" /><Compass v-else :size="16" /></span>
-            <strong>{{ { creator: 'Você', discovery: 'Discovery', system: 'MadHive' }[msg.author] }}</strong>
+            <strong>{{ msg.authorName ?? { creator: 'Você', discovery: 'Discovery', system: 'MadHive' }[msg.author] }}</strong>
             <time>{{ clock(msg.createdAt) }}</time>
           </div>
-          <button v-if="msg.reference" class="attached" @click="emit('locate', msg.reference)"><FileText :size="14" />{{ cardTitle(msg.reference) }}</button>
+          <button v-if="msg.reference" class="attached" @click="emit('locate', msg.reference)"><ReviewReference :size="14" />{{ cardTitle(msg.reference) }}</button>
           <details v-if="msg.author === 'discovery' && msg.activity?.length" class="activity">
             <summary>Atividade do especialista</summary>
             <p v-for="(item, index) in msg.activity" :key="index">
@@ -129,7 +135,7 @@ defineExpose({ focus: () => input.value?.focus() })
         <div v-if="simulated && store.history.state === 'needs_creator' && !store.question && !store.draft.text" class="choices">
           <button v-for="choice in ['Compacto', 'Confortável']" :key="choice" class="suggest" @click="suggest(choice)">{{ choice }}</button>
         </div>
-        <p v-if="store.waiting && !store.error" class="waiting">Aguardando o Discovery…</p>
+        <p v-if="store.waiting && !store.error" class="waiting">Aguardando {{ flora ? 'a Flora' : 'o Discovery' }}…</p>
         <p v-if="!simulated && store.history.state === 'continue'" class="waiting">Execução pausada. O Briefing permanece intacto. Outra mensagem inicia uma nova entrevista.</p>
         <p v-if="!simulated && store.history.state === 'completed'" class="waiting">Outra mensagem inicia uma nova entrevista.</p>
       </section>
@@ -142,15 +148,18 @@ defineExpose({ focus: () => input.value?.focus() })
     </div>
     <form class="composer" @submit.prevent="store.send">
       <div v-if="store.draft.reference" class="attachment">
-        <button type="button" class="attached" @click="emit('locate', store.draft.reference.id)"><FileText :size="14" />{{ store.draft.reference.title }}</button>
-        <button type="button" class="icon" aria-label="Remover referência" :disabled="store.sending" @click="store.draft.reference = undefined"><X :size="14" /></button>
+        <button type="button" class="attached" @click="emit('locate', store.draft.reference.id)"><ReviewReference :size="14" />{{ store.draft.reference.title }}</button>
+        <button type="button" class="icon" aria-label="Remover referência" :disabled="store.sending" @click="store.draft.reference = undefined"><RemoveReference :size="14" /></button>
       </div>
       <textarea ref="input" v-model="store.draft.text" rows="3" :maxlength="messageLimit" :disabled="store.sending"
-        aria-label="Mensagem para Discovery" :placeholder="store.history.state === 'needs_creator' ? 'Responda ao Discovery…' : 'Escreva para o Discovery…'" @keydown="key"></textarea>
+        :aria-label="flora ? 'Mensagem para Flora' : 'Mensagem para Discovery'"
+        :placeholder="store.history.state === 'needs_creator'
+          ? (flora ? 'Responda à Flora…' : 'Responda ao Discovery…')
+          : (flora ? 'Escreva para a Flora…' : 'Escreva para o Discovery…')" @keydown="key"></textarea>
       <footer>
-        <Compass :size="15" class="highlight" />Discovery
+        <Compass :size="15" class="highlight" />{{ flora ? 'Flora' : 'Discovery' }}
         <span class="transport">{{ simulated ? 'Simulação' : 'Codex · leitura' }}</span>
-        <button class="send" :disabled="!store.canSend" aria-label="Enviar mensagem" title="Enviar (Enter)"><ArrowUp :size="18" /></button>
+        <button class="send" :disabled="!store.canSend" aria-label="Enviar mensagem" title="Enviar (Enter)"><SendIcon :size="18" /></button>
       </footer>
     </form>
   </aside>

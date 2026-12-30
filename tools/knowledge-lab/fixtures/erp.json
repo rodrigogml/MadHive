@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "0.1",
+  "project": "ERP de distribuição",
+  "scope": "Consultar pedidos pela API legada e por leitura direta das tabelas do MySQL durante a migração do ERP.",
+  "coverage": "partial",
+  "topics": {
+    "purpose": { "status": "confirmed", "value": "Manter a consulta de pedidos durante a migração.", "source": "Entrevista inicial" },
+    "actors": { "status": "confirmed", "value": "Serviços de integração do ERP.", "source": "Entrevista inicial" },
+    "channels": { "status": "confirmed", "value": "API legada e leitura direta das tabelas de pedidos.", "source": "Entrevista inicial" },
+    "priorities": { "status": "confirmed", "value": "Consultar pedidos em ambos os canais.", "source": "Entrevista inicial" },
+    "constraints": { "status": "confirmed", "value": "A migração do banco é permitida. A integração só pode ler os pedidos.", "source": "Entrevista inicial" },
+    "technicalContext": { "status": "confirmed", "value": "O ERP atual usa MySQL.", "source": "Entrevista inicial" },
+    "quality": { "status": "confirmed", "value": "Os dois canais devem retornar o mesmo estado para cada pedido.", "source": "Entrevista inicial" },
+    "outlook": { "status": "confirmed", "value": "Desativar a leitura direta ao concluir a migração.", "source": "Entrevista inicial" },
+    "reuse": { "status": "confirmed", "value": "Manter o contrato da API legada.", "source": "Entrevista inicial" }
+  },
+  "contexts": {
+    "api": {
+      "humanText": {
+        "applies": false,
+        "basis": "A API só devolve dados estruturados para outros serviços.",
+        "decisions": {
+          "languages": { "status": "not_applicable", "reason": "Sem texto para pessoas." },
+          "multilingual": { "status": "not_applicable", "reason": "Sem texto para pessoas." },
+          "rtl": { "status": "not_applicable", "reason": "Sem texto para pessoas." }
+        }
+      },
+      "humanAccess": {
+        "applies": false,
+        "basis": "Apenas serviços consomem a API.",
+        "decisions": {
+          "multipleUsers": { "status": "not_applicable", "reason": "Sem acesso humano." },
+          "authenticationRequired": { "status": "not_applicable", "reason": "Sem acesso humano." }
+        }
+      },
+      "machineAccess": {
+        "applies": true,
+        "basis": "A integração consulta a API legada.",
+        "decisions": {
+          "authenticationRequired": { "status": "confirmed", "value": true, "source": "A API legada exige a identificação do serviço chamador." }
+        }
+      }
+    },
+    "leitura": {
+      "humanText": {
+        "applies": false,
+        "basis": "O serviço processa os registros internamente.",
+        "decisions": {
+          "languages": { "status": "not_applicable", "reason": "Sem texto para pessoas." },
+          "multilingual": { "status": "not_applicable", "reason": "Sem texto para pessoas." },
+          "rtl": { "status": "not_applicable", "reason": "Sem texto para pessoas." }
+        }
+      },
+      "humanAccess": {
+        "applies": false,
+        "basis": "A consulta direta é automatizada.",
+        "decisions": {
+          "multipleUsers": { "status": "not_applicable", "reason": "Sem acesso humano." },
+          "authenticationRequired": { "status": "not_applicable", "reason": "Sem acesso humano." }
+        }
+      },
+      "machineAccess": {
+        "applies": true,
+        "basis": "Um serviço lê diretamente as tabelas de pedidos no MySQL.",
+        "decisions": {
+          "authenticationRequired": { "status": "pending", "question": "O serviço precisa comprovar a própria identidade para ler diretamente as tabelas de pedidos?" }
+        }
+      }
+    }
+  }
+}

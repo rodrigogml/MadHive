@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Discovery\Service;
 
 use App\Discovery\Component\SimulatedDiscoveryBackend;
-use BigHeads\Executor\BigHeadsExecutor;
-use BigHeads\Executor\CodexCli;
+use App\Execution\Service\SpecialistExecutor;
 use BigHeads\Executor\Exception\BigHeadsError;
 use BigHeads\Executor\Exception\ConfigurationError;
 use BigHeads\Executor\Exception\InputValidationError;
@@ -15,14 +14,13 @@ use BigHeads\Executor\Exception\SessionMismatchError;
 use BigHeads\Executor\ExecutionBackend;
 use BigHeads\Executor\ExecutionContinuation;
 use BigHeads\Executor\ExecutionRequest;
-use BigHeads\Executor\ExecutorConfig;
 
 /** Conduz a entrevista textual do piloto em modo de leitura, um turno por chamada. */
 final readonly class DiscoveryService
 {
     public const SPECIALIST = 'tlf-sdd-1-discovery-briefing';
 
-    private BigHeadsExecutor $executor;
+    private SpecialistExecutor $executor;
 
     /**
      * @param  string  $catalogPath  Raiz do BigHeads que contém a pasta catalog.
@@ -41,22 +39,15 @@ final readonly class DiscoveryService
         int $timeout = 120,
         ?ExecutionBackend $backend = null,
     ) {
-        $this->executor = new BigHeadsExecutor(
-            new ExecutorConfig(
-                catalogPaths: [$catalogPath.'/catalog'],
-                executable: $executable ?? (PHP_OS_FAMILY === 'Windows' ? 'codex.exe' : 'codex'),
-                model: $model,
-                reasoningEffort: $effort,
-                sandbox: 'read-only',
-                timeoutSeconds: $timeout,
-                skipGitRepoCheck: true,
-                developerInstructions: [
-                    'Conduza a entrevista em português do Brasil, uma pergunta textual por vez.',
-                    'Use somente o Briefing fornecido e o pedido da conversa. Restrinja a revisão ao cartão solicitado. Não execute comandos nem use integrações externas.',
-                    'Este ensaio autoriza somente leitura. Não altere arquivos. Esclareça uma lacuna com needs_creator. Quando houver informação suficiente, pare antes de salvar e devolva continue com um resumo da proposta para o criador.',
-                ],
-            ),
-            backend: $simulate ? new SimulatedDiscoveryBackend : ($backend ?? new CodexCli),
+        $this->executor = new SpecialistExecutor(
+            catalog: $catalogPath.'/catalog', backend: $simulate ? new SimulatedDiscoveryBackend : $backend,
+            executable: $executable, model: $model, effort: $effort, timeout: $timeout,
+            instructions: [
+                'Conduza a entrevista em português do Brasil, uma pergunta textual por vez.',
+                'Use somente o Briefing fornecido e o pedido da conversa. Restrinja a revisão ao cartão solicitado. Não execute comandos nem use integrações externas.',
+                'Este ensaio autoriza somente leitura. Não altere arquivos. Esclareça uma lacuna com needs_creator. Quando houver informação suficiente, pare antes de salvar e devolva continue com um resumo da proposta para o criador.',
+            ],
+            blocks: ['text'],
         );
     }
 
@@ -74,12 +65,12 @@ final readonly class DiscoveryService
     public function turn(string $text, ?string $continuation): array
     {
         if ($continuation === null) {
-            $result = $this->executor->execute($this->request($text));
+            $result = $this->executor->run($this->request($text));
         } else {
             $pause = ExecutionContinuation::fromJson($continuation);
             $this->checkPause($pause);
             $answer = $pause->status === 'continue' && $text === '' ? null : $text;
-            $result = $this->executor->resume($pause, creatorResponse: $answer);
+            $result = $this->executor->run($pause, $answer);
         }
 
         if ($result->status === 'needs_creator' && ! $result->continuation?->sessionId) {
@@ -100,6 +91,11 @@ final readonly class DiscoveryService
             'status' => $result->status,
             'continuation' => $result->continuation?->toJson(),
         ];
+    }
+
+    public function activity(): array
+    {
+        return $this->executor->activity();
     }
 
     private function request(string $text): ExecutionRequest

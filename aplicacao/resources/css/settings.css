@@ -35,19 +35,19 @@
 .settings-window :is(input, select):focus {
   outline: none; border-color: var(--focus-border); box-shadow: 0 0 0 3px var(--focus-ring);
 }
-.settings-window .action {
+:is(.settings-window, .workspace-dialog) .action {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
   padding: var(--space-2) var(--space-3); min-height: var(--control-md); font-weight: 570;
   border: 1px solid var(--edge); background: var(--paper); color: var(--text);
   text-decoration: none; border-radius: var(--radius-md); line-height: 1.4; text-align: center;
 }
-.settings-window .action:hover:not(:disabled) { background: var(--hover) }
-.settings-window .action.primary { background: var(--primary); color: var(--on-primary); border-color: transparent }
-.settings-window .action.primary:hover:not(:disabled) { background: var(--primary-hover) }
-.settings-window .action.quiet { background: transparent; border-color: transparent; color: var(--sub) }
-.settings-window .action.danger { color: var(--red) }
-.settings-window .action.danger:hover:not(:disabled) { background: var(--error-bg) }
-.settings-window :is(.settings-actions, .action-row, .confirm footer) {
+:is(.settings-window, .workspace-dialog) .action:hover:not(:disabled) { background: var(--hover) }
+:is(.settings-window, .workspace-dialog) .action.primary { background: var(--primary); color: var(--on-primary); border-color: transparent }
+:is(.settings-window, .workspace-dialog) .action.primary:hover:not(:disabled) { background: var(--primary-hover) }
+:is(.settings-window, .workspace-dialog) .action.quiet { background: transparent; border-color: transparent; color: var(--sub) }
+:is(.settings-window, .workspace-dialog) .action.danger { color: var(--red) }
+:is(.settings-window, .workspace-dialog) .action.danger:hover:not(:disabled) { background: var(--error-bg) }
+:is(.settings-window, .workspace-dialog) :is(.settings-actions, .action-row, .confirm footer) {
   display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; justify-content: flex-end;
 }
 .settings-window .settings-actions {
@@ -57,7 +57,7 @@
 .settings-window .confirm { padding: var(--space-5) }
 .settings-window .confirm strong { overflow-wrap: anywhere }
 @media (pointer: coarse) {
-  .settings-window :is(.action, input, select) { min-height: 44px }
+  .settings-window :is(.action, input, select), .workspace-dialog .action { min-height: 44px }
   .settings-window :is(input, select) { font-size: max(16px, var(--font-size-md)) }
 }
 @container stage (max-width: 34rem) {

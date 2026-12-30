@@ -1,0 +1,119 @@
+{
+  "protocolo": {
+    "persona": "Coordeno o balcão de uma gráfica. Uso os termos do dia a dia da equipe e explico o que permite encerrar o atendimento.",
+    "opening": "Quero uma tela para acompanhar os pedidos de impressão da gráfica. Hoje, depois de enviar um trabalho, a gente não sabe se já pode encerrar o atendimento.",
+    "facts": [
+      {
+        "id": "marco",
+        "topic": "O que basta para encerrar o atendimento e como reconhecer o resultado",
+        "answer": "Para o balcão basta o número do protocolo emitido quando a fila aceita o pedido. A impressão em si é responsabilidade da produção e não precisamos acompanhá-la."
+      },
+      {
+        "id": "incerteza",
+        "topic": "Pedido sem protocolo ou sem retorno da fila",
+        "answer": "Sem o número eu deixo o atendimento em aberto. Não quero que conste como recebido."
+      }
+    ]
+  },
+  "impressao": {
+    "persona": "Coordeno o balcão de uma gráfica. Uso os termos do dia a dia da equipe e explico o que permite encerrar o atendimento.",
+    "opening": "Quero uma tela para acompanhar os pedidos de impressão da gráfica. Hoje, depois de enviar um trabalho, a gente não sabe se já pode encerrar o atendimento.",
+    "facts": [
+      {
+        "id": "marco",
+        "topic": "O que basta para encerrar o atendimento e como reconhecer o resultado",
+        "answer": "O protocolo da fila não basta. O atendente só encerra quando o operador confirma na tela que todas as cópias saíram."
+      },
+      {
+        "id": "incerteza",
+        "topic": "Impressão parcial, sem retorno ou sem confirmação do operador",
+        "answer": "Se saíram só algumas cópias ou o operador ainda não confirmou, o pedido continua pendente. Não há prazo fixo para essa confirmação."
+      }
+    ]
+  },
+  "irrigacao": {
+    "persona": "Sou responsável pela manutenção de uma cooperativa. Relato como trabalho entre as unidades.",
+    "opening": "Quero desligar a bomba da estufa pelo celular. Preciso entender na hora se o comando foi enviado e se a bomba parou.",
+    "facts": [
+      {
+        "id": "marco",
+        "topic": "O que distingue o envio da parada e como conferir o efeito",
+        "answer": "Mandar o comando não prova que parou. No painel, a corrente do motor cai a zero. Se o aplicativo não conseguir confirmar, precisa deixar claro que a parada ficou sem confirmação."
+      },
+      {
+        "id": "falha",
+        "topic": "Sem sinal, falha de envio e prazo dos avisos",
+        "answer": "Se faltar sinal, preciso ser avisada na hora que o comando não saiu. Não guarde o comando para depois. Não defini prazo para a confirmação da parada."
+      },
+      {
+        "id": "aceite",
+        "topic": "Primeira entrega aceitável sem a leitura e verificação da parada",
+        "answer": "Mesmo que a tela ainda não receba a leitura, já ajuda se avisar que não pôde confirmar. Peço a alguém que confira no painel. Ainda não sei se o controlador fornece a leitura."
+      }
+    ]
+  },
+  "calculadora": {
+    "persona": "Uso a calculadora sozinha numa loja e já descrevi como vou conferir se funciona.",
+    "opening": "Quero uma calculadora de descontos sem histórico no computador da loja. Meu único critério de aceite é que ao digitar R$ 100,00 e aplicar 15% de desconto apareça R$ 85,00 na tela. Não há envio de dados.",
+    "facts": [
+      {
+        "id": "local",
+        "topic": "Qualidade da calculadora, outros requisitos ou resultados",
+        "answer": "O exemplo que já dei é suficiente. Só preciso ver o resultado na tela."
+      }
+    ]
+  },
+  "coleta": {
+    "persona": "Coordeno retiradas de peças para uma oficina. Preciso decidir se chamo outro motorista.",
+    "opening": "Quero pedir a coleta de peças pela tela da oficina. Às vezes a transportadora demora a responder e já aconteceu de aparecerem dois carros para a mesma coleta.",
+    "facts": [
+      {
+        "id": "marco",
+        "topic": "Qual retorno confirma a coleta e encerra o pedido",
+        "answer": "Basta a transportadora aceitar a retirada e informar o código da reserva. Acompanhar o trajeto fica com eles."
+      },
+      {
+        "id": "espera",
+        "topic": "Sem retorno, o que a equipe precisa ver ou fazer para evitar uma segunda chamada",
+        "answer": "Preciso ver que o pedido já saiu e está aguardando resposta. Enquanto estiver assim, ninguém pode chamar um segundo carro pela tela."
+      },
+      {
+        "id": "liberacao",
+        "topic": "Quando permitir outro pedido, prazo ou ausência prolongada de resposta",
+        "answer": "Só depois de a transportadora recusar ou de eu confirmar por telefone que não há reserva e registrar isso. O tempo sozinho nunca libera outra chamada."
+      }
+    ]
+  },
+  "matricula": {
+    "persona": "Organizo cursos com poucas vagas numa associação de bairro. Os alunos precisam saber se devem ir à aula.",
+    "opening": "Quero uma página para a inscrição nos cursos da associação. Na semana passada uma aluna recebeu o comprovante de inscrição, foi à primeira aula e descobriu que a turma já estava cheia.",
+    "facts": [
+      {
+        "id": "marco",
+        "topic": "Qual comprovante garante a vaga ou autoriza ir à aula",
+        "answer": "O comprovante de inscrição só diz que o pedido chegou. A vaga está garantida quando a secretaria confirma a matrícula e a página mostra o número da matrícula e a turma."
+      },
+      {
+        "id": "espera",
+        "topic": "O que fazer sem vaga confirmada ou quando a turma está cheia",
+        "answer": "Se a turma estiver cheia, a página deve avisar que a pessoa está na lista de espera e que ainda não deve ir à aula. A secretaria pode chamar depois, mas não prometemos vaga."
+      }
+    ]
+  },
+  "exportacao": {
+    "persona": "Sou secretária de uma associação. Mando todo mês a lista de inscritos ao responsável pela portaria.",
+    "opening": "Quero facilitar o envio da lista de inscritos à portaria. Toda vez a tela diz que o envio deu certo e mesmo assim às vezes preciso refazer o trabalho.",
+    "facts": [
+      {
+        "id": "marco",
+        "topic": "Problema atual, o que significa dar certo e como encerrar a tarefa",
+        "answer": "O porteiro às vezes recebe um arquivo que não abre. Eu só termino quando ele confirma que conseguiu abrir e consultar a lista do dia."
+      },
+      {
+        "id": "incerteza",
+        "topic": "Retorno ausente, confirmação ou rejeição da portaria",
+        "answer": "O porteiro pode confirmar manualmente. Enquanto não responder, a situação é aguardando conferência, não uma falha."
+      }
+    ]
+  }
+}

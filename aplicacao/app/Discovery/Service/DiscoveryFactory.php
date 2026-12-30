@@ -9,15 +9,14 @@ use App\Briefing\Service\CalculatorBriefing;
 use App\Briefing\Service\DiscoveryRepertoire;
 use App\Codex\Service\CodexConversationBackend;
 use App\Codex\Service\CodexSettings;
-use BigHeads\Executor\BigHeadsExecutor;
+use App\Execution\Service\SpecialistExecutor;
 use BigHeads\Executor\ExecutionBackend;
-use BigHeads\Executor\ExecutorConfig;
 use Composer\InstalledVersions;
 use RuntimeException;
 
 final class DiscoveryFactory
 {
-    private ?CodexConversationBackend $conversation = null;
+    private DiscoveryService|BriefingReviewService|null $conversation = null;
 
     public function __construct(
         private CodexSettings $settings,
@@ -45,29 +44,20 @@ final class DiscoveryFactory
         }
 
         $preferences = json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR);
-        $executable = $this->settings->executable($preferences);
-        if ($executable === null) {
-            throw new RuntimeException('A instalação selecionada do Codex está indisponível.');
-        }
-        $this->conversation = new CodexConversationBackend($preferences, $this->backend);
-
         if ($specialist === BriefingReviewService::SPECIALIST) {
-            $config = new ExecutorConfig(
-                catalogPaths: [base_path('../specialists')],
-                supportedBlockTypes: ['text', 'question'],
-                executable: $executable, model: $preferences['model'], reasoningEffort: $preferences['effort'],
-                timeoutSeconds: $preferences['timeout'], sandbox: 'read-only', skipGitRepoCheck: true,
-            );
-
-            return new BriefingReviewService(
-                new BigHeadsExecutor($config, $this->conversation), $briefing, $this->repertoire, $this->proposal, $workspace,
+            return $this->conversation = new BriefingReviewService(
+                SpecialistExecutor::forConversation($this->settings, $preferences, $this->backend),
+                $briefing, $this->repertoire, $this->proposal, $workspace,
             );
         }
 
-        return new DiscoveryService(
+        $executable = $this->settings->executable($preferences)
+            ?? throw new RuntimeException('A instalação selecionada do Codex está indisponível.');
+
+        return $this->conversation = new DiscoveryService(
             $catalog, $workspace, simulate: false, executable: $executable,
             model: $preferences['model'], effort: $preferences['effort'], timeout: $preferences['timeout'],
-            backend: $this->conversation,
+            backend: new CodexConversationBackend($preferences, $this->backend),
         );
     }
 

@@ -1,0 +1,155 @@
+# Cartões de definição
+
+> [!NOTE]
+> O catálogo reúne os conhecimentos que a empresa precisa registrar sobre os produtos. Para ler as decisões de um produto específico, selecione o projeto e abra **Artefatos → Especificações → Discovery Briefing**.
+
+## Acesso e organização
+
+Abra **Sistema → Base de Conhecimento → Especificação de software → Cartões de definição**. O [menu Base de Conhecimento](../../aplicacao/docs/navegacao.md#menu) reúne as ferramentas de consulta da empresa. **Configurações** permanece como último item da seção Sistema.
+
+A consulta exige a sessão do MadHive e funciona mesmo sem projeto aberto ou Codex configurado. Minimizar a janela e trocar de projeto preservam a seleção, a pesquisa e os ramos abertos. Fechar e abrir a janela lê novamente as definições do servidor.
+
+Na ficha de um cartão, **Revisar** permite [preparar uma conversa com a Hexa](../../aplicacao/docs/chat.md#revisar-um-cartão). A ficha e a posição na árvore ficam abertas. A ação pertence ao catálogo corporativo. A ficha de origem acessível por **Ver cartão** no Briefing permanece de consulta.
+
+## Navegação atual
+
+A janela abre a [dimensão Visão e Propósito](../../definitions/navigation/vision-purpose.json). Dimensões e grupos abrem na aba **Cartões**, que lista os cartões e subgrupos do nível selecionado. Selecione **Função ou propósito do projeto** para consultar a ficha de um cartão.
+
+Na aba **Origem**, expanda **Arquivo da dimensão** para consultar o JSON completo da dimensão. Ao navegar para um grupo, **Trecho do grupo** mostra só o objeto desse grupo e seus descendentes. O caminho e a versão no cabeçalho pertencem ao arquivo da dimensão.
+
+O navegador mantém **Visão e Propósito** em primeiro lugar. Em [Usuários e Responsáveis](../../definitions/navigation/users.json), **Atores principais** mostra como registrar vários papéis e suas respectivas atividades em uma única resposta. Em seguida, [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json) apresenta **Canais e plataformas de interação**, **Atores por canal**, **Cobertura dos canais**, [Conectividade dos canais](../../definitions/cards/interaction.channel-connectivity.json) e [Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json). A ordem visual da árvore não determina a sequência de perguntas da entrevista.
+
+### Abas da ficha de cartão
+
+| Aba | Conteúdo |
+| --- | --- |
+| Cartão | Objetivo, formato resumido, condições, instruções, posições na árvore e critérios de suficiência. |
+| Exemplos de avaliação | [Respostas de exemplo](cartao-individual.md#exemplos-de-avaliação), classificação e justificativa. |
+| Origem | Caminhos e versões dos arquivos, definição completa do cartão e trecho de navegação selecionado. |
+
+Em **Origem**, expanda **Arquivo do cartão** para consultar a definição original, incluindo o formato da resposta em `answer` e os IDs das enumerações compartilhadas. **Referência na árvore** mostra apenas o item `{"card": {...}}` da posição selecionada, com o ID e as condições e instruções declaradas nesse vínculo. Se o cartão aparecer em vários caminhos, cada posição mostra sua própria referência. Os dois blocos começam recolhidos e podem ficar abertos ao mesmo tempo.
+
+As abas ocupam uma única linha. Quando faltar espaço, deslize a faixa horizontalmente para revelar as demais abas. Com foco em uma aba, use as setas esquerda e direita para trocar a seleção e Home ou End para ir aos extremos. Cada cartão abre na aba **Cartão**. **Voltar à ficha anterior** recupera a aba e a posição de leitura.
+
+Nos [exemplos de matriz](exemplos/calculadora.matriz.json), **Linhas** e **Colunas** escolhem os eixos da tabela. Cada outro eixo tem um seletor para fixar um valor. A visualização começa pelos dois últimos eixos e preserva o recorte ao alternar as abas do mesmo cartão. Os títulos dos eixos vêm da resposta e os das células vêm do formato declarado. Se o exemplo estiver incompleto a ponto de impedir a montagem da tabela, o navegador mostra o JSON recebido.
+
+Em **Exemplos de avaliação**, listas de objetos aparecem como tabelas. Expanda a legenda acima da primeira tabela para consultar as descrições das colunas. Campos ausentes aparecem com um traço. Campos extras permanecem visíveis, inclusive em exemplos insuficientes.
+
+O componente `FormattedText` usa o analisador de tokens do Marked e monta apenas os elementos permitidos pela [formatação da ficha](cartao-individual.md#formatação-na-ficha). O Vue recebe texto e elementos explícitos. As referências internas navegam entre fichas. Links externos têm ícone próprio, `target="_blank"` e `rel="noopener noreferrer external"` para preservar a ficha e isolar a página aberta. Em uma PWA instalada, [a plataforma decide](https://web.dev/learn/pwa/windows) se abre outro navegador ou uma janela sobreposta.
+
+### Arquivos e versões
+
+Cada dimensão ocupa um arquivo em `definitions/navigation/<id>.json`. O [schema de navegação](../../definitions/schemas/navigation.schema.json) exige `version` na raiz como inteiro positivo, começando em `1`. Cada item de `children` contém apenas um grupo recursivo ou uma referência de cartão. Os grupos internos e as referências não recebem versão. A ordem do arquivo determina a ordem dos filhos.
+
+A ficha mostra a versão do item selecionado. Em **Origem**, cada arquivo aparece com sua própria versão. Até nova orientação, mantenha as [definições em elaboração na v1](cartao-individual.md#arquivo-e-identidade). A revisão enviada ao chat identifica mudanças de conteúdo mesmo quando o número da versão permanece igual.
+
+A rota autenticada `GET /api/knowledge/navigation` usa `NavigationCatalog` para validar as dimensões e resolver os cartões por ID. Uma referência inválida gera um aviso e preserva o restante do catálogo válido. A revisão considera o conteúdo do cartão, seus caminhos e os IDs, versões e valores das enumerações compartilhadas. Se uma dependência mudar, reabra o cartão antes de enviar a revisão. O adaptador `navigation.ts` compartilha a árvore e a pesquisa com o navegador anterior. A ficha atual é renderizada por `NavigationDetails.vue`.
+
+### Condições de navegação
+
+A dimensão, cada grupo interno e cada referência de cartão podem declarar `conditions`. Omita o objeto se não houver critérios locais. Para um cartão sempre obrigatório dentro de seu ramo, use `"conditions": { "requiredWhen": true }`.
+
+| Campo | Significado | Padrão local |
+| --- | --- | --- |
+| `applicableWhen` | O assunto pertence ao escopo do projeto? | `true` |
+| `requiredWhen` | É necessário obter essa definição? | `false` |
+| `preferredWhen` | É desejável aprofundar essa definição? | `false` |
+
+Cada campo aceita um booleano ou uma lista não vazia de textos. Basta uma alternativa satisfeita. Escreva na mesma frase os requisitos que devem ocorrer juntos. O exemplo a seguir ilustra uma condição de grupo.
+
+```json
+{
+  "conditions": {
+    "applicableWhen": [
+      "A resposta de {{card:interaction.channels}} confirmar uma interface de linha de comando.",
+      "O produto oferecer uma interface textual interativa em terminal."
+    ],
+    "preferredWhen": [
+      "As definições de {{group:users}} indicarem que os operadores usarão o terminal diariamente."
+    ]
+  }
+}
+```
+
+O especialista interpreta as frases com as informações do projeto. Uma alternativa confirmada basta para satisfazer a condição. Se todas forem descartadas, a condição é falsa. Se nenhuma estiver confirmada e alguma continuar em aberto, a condição permanece indeterminada.
+
+O escopo dos grupos delimita os descendentes. Em um caminho aplicável, uma exigência de preenchimento tem precedência sobre uma preferência. Na ausência de ambas, o assunto é opcional. Uma referência sem condições próprias conserva as do caminho. A mesma [definição individual](cartao-individual.md) pode ocupar vários caminhos e aparece uma vez na busca. Descartar um caminho preserva os demais.
+
+O navegador mantém todos os ramos disponíveis para consulta. A indicação **Condicional** sinaliza texto a interpretar. A seção **Condições de navegação** identifica onde cada regra foi declarada. `{{card:id}}` abre a ficha do cartão e `{{group:id}}` aponta para um grupo ou dimensão. Referências sem destino e IDs de grupo ambíguos permanecem visíveis como texto. **Origem** conserva a redação original.
+
+> [!IMPORTANT]
+> O MadHive verifica o formato das condições e permite consultar as referências. A interpretação de cada frase cabe ao especialista. A base corporativa não registra decisões de escopo de um projeto.
+
+### Instruções de preenchimento
+
+Use `instructions` para orientar como preencher a resposta naquele contexto. A propriedade é opcional na dimensão, em cada grupo e na referência de cartão. Quando presente, deve conter uma lista não vazia de textos preenchidos. As orientações se somam na ordem do caminho, da dimensão até o cartão, preservando a ordem das frases em cada lista. Elas independem da presença de `conditions`.
+
+A ficha identifica a origem das orientações e permite abrir as referências `{{card:id}}` e `{{group:id}}`. Ao mudar de caminho, o navegador exibe somente as instruções desse caminho. A resposta do projeto continua única por cartão. Se houver várias posições, as orientações devem ser compatíveis.
+
+Em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json), as instruções de [Atores por canal](../../definitions/cards/interaction.channel-actors.json) indicam de onde vêm os papéis e os canais. O cartão descreve o conhecimento esperado, os critérios de suficiência e o formato da matriz. Procedimentos de manutenção de outras respostas ficam fora das instruções de preenchimento.
+
+## Consulta da estrutura anterior
+
+O catálogo anterior preserva seus módulos e só incorpora cartões individuais referenciados pelo índice antigo. Novos cartões como `users.primary-actors` ficam na navegação atual.
+
+**Consultar estrutura anterior** carrega o catálogo anterior sob demanda, sem a ação **Revisar**. Use **Voltar à estrutura atual** para sair da consulta. A rota `GET /api/knowledge` e a ficha `KnowledgeDetails.vue` permanecem separadas. As imagens e os vínculos descritos a seguir documentam a estrutura anterior.
+
+![Árvore de conhecimento no celular, tablet e desktop](../../aplicacao/docs/conhecimento/inicio.png)
+
+A vista **Árvore** segue a ordem do [índice corporativo](../../definitions/knowledge.json), das dimensões e de seus filhos. Em **Visão e Propósito**, a ficha **Função ou propósito do projeto** mostra a cobertura obrigatória do Discovery Briefing em **Condições e vínculos**. A seta expande ou recolhe o ramo. Selecione o nome para ler o resumo da dimensão, conhecer um grupo ou consultar a ficha de um cartão.
+
+A vista **Todos os cartões** apresenta o catálogo em ordem alfabética, com uma linha por definição. Inclui módulos que ainda não têm posição em uma dimensão. O [repertório de um trabalho](../../definitions/repertoires/discovery-briefing.json) seleciona apenas parte desses cartões. Seus vínculos aparecem na ficha e preservam a organização da árvore corporativa.
+
+Use **Ctrl+K** ou **⌘K** na janela ativa para pesquisar por título, identificador ou texto da pergunta. A [busca](../../aplicacao/docs/conhecimento/pesquisa.png) ignora acentos e maiúsculas e também encontra os grupos. Use as setas verticais para percorrer as entradas, as horizontais para expandir ou recolher e Enter para selecionar.
+
+Em uma janela com ao menos 680 px de largura, árvore e conteúdo têm rolagem independente. Com menos espaço, a [árvore ocupa a janela](../../aplicacao/docs/conhecimento/celular-arvore.png). O comando **Voltar à árvore** recupera a navegação. A trilha da ficha leva aos ancestrais. **Voltar à ficha anterior** recupera a posição de leitura após seguir um vínculo.
+
+## Explorar uma ficha
+
+Abra **Interação humana → Operação direta → Terminal → Modo de uso do terminal**. A pergunta e suas alternativas vêm do [módulo de terminal](../../definitions/cards/terminal-modes.json). Os links para menus interativos e comandos seguem as condições da [dimensão](../../definitions/dimensions/human-interaction.json). É possível percorrer os dois caminhos sem responder à pergunta ou alterar qualquer arquivo.
+
+![Pergunta e alternativas ligadas a ramos do terminal](../../aplicacao/docs/conhecimento/cartao.png)
+
+- **Aprofundamento e suficiência** reúne perguntas complementares, exemplos suficientes e insuficientes e a recomendação do autor, quando disponível.
+- **Condições e vínculos** mostra o escopo e as condições herdadas ao longo do caminho. Inclui os vínculos com trabalhos, destinos declarados, revisões relacionadas e exemplos de respostas disponíveis para a definição. Os [templates](fatos-e-templates.md) são sugestões.
+- **Origem** mostra o módulo, as versões, os caminhos relativos e os trechos JSON pertinentes.
+
+### Como ler os vínculos de Canais
+
+Abra **Interação humana → Canais → Condições e vínculos**. O cartão se aplica ao produto inteiro. **Trabalho** identifica o Discovery Briefing e a versão do repertório usado na entrevista. **Especialista** identifica quem conduz esse trabalho. **Módulo** indica a coleção que fornece a pergunta.
+
+O repertório combina suas definições gerais com as particularidades do cartão. Em Canais, a prioridade alta orienta quando abordar a pergunta. A cobertura obrigatória indica que a entrevista deve esclarecer o assunto. O responsável pelo produto e os documentos aprovados são fontes aceitas. **Tipo de artefato** identifica o documento e a versão do esquema. **Destino no artefato** aponta para `/topics/channels`, onde a decisão será registrada.
+
+![Vínculos do cartão Canais nas três larguras](../../aplicacao/docs/conhecimento/canais.png)
+
+No celular, o [Voltar do sistema](../../aplicacao/docs/navegacao.md#voltar-e-retomar-a-aplicação) percorre os vínculos na ordem inversa e retorna à navegação.
+
+### Exemplos para conferência
+
+| Busca | O que conferir |
+| --- | --- |
+| `ui.recovery` | [Correção após erro](../../aplicacao/docs/conhecimento/catalogo.png) aparece uma vez no catálogo. Alterne entre Desktop, Menus interativos e Comandos e argumentos para conferir as condições de cada posição. |
+| `tui.ascii-mark` | Em [Condições e vínculos](../../aplicacao/docs/conhecimento/condicoes.png), acompanhe o caminho até a marca textual e volte à pergunta que determina o modo do terminal. |
+| `language.rtl` | [Direção de escrita](../../aplicacao/docs/conhecimento/vinculos.png) mostra o destino da decisão no Discovery e o template de traduções futuras do desktop. |
+| `operation.constraints` | A ficha de Restrições informa **Sem posição na árvore**. A pergunta continua disponível no catálogo e no repertório. |
+
+## Integração e validação
+
+A rota autenticada `GET /api/knowledge` entrega índice de versão, dimensões, módulos corporativos, repertórios, templates e avisos. O [serviço PHP](../../aplicacao/app/Knowledge/Service/KnowledgeCatalog.php) lê os arquivos em [definitions/](../../definitions/) e verifica os contratos e as referências. A consulta não recebe caminhos do navegador, não abre diretórios de projetos e não chama agentes. Extensões específicas de um projeto ficam fora do catálogo geral.
+
+O [índice da interface](../../aplicacao/resources/js/knowledge/catalog.ts) distingue a definição identificada pelo ID do cartão de suas ocorrências, identificadas pelo caminho da dimensão até a folha. A janela calcula contagens e relações a partir da resposta. Na primeira entrega são 34 cartões em 22 módulos, dos quais 20 ocupam 24 posições em 9 grupos da dimensão Interação humana. As quatro posições adicionais vêm da repetição de `ui.coverage` e `ui.recovery` em três superfícies.
+
+> [!IMPORTANT]
+> Se o índice for ilegível ou incompatível, a API responde HTTP 422 e a janela permite repetir a consulta. Falhas locais resultam em avisos com a origem do problema. O serviço omite vínculos ambíguos e conserva os dados que podem ser consultados.
+
+A [suíte PHP](../../aplicacao/tests/Feature/KnowledgeTest.php) verifica leitura e recuperação de falhas. Os [testes da árvore](../../aplicacao/tests/Unit/knowledgeCatalog.test.mjs) e os [testes de navegador](../../aplicacao/tests/Browser/knowledge.test.mjs) usam as definições reais. Consulte os [comandos de validação](../../aplicacao/docs/index.md#verificar-a-instalação).
+
+## Capturas por dispositivo
+
+| Estado | Celular | Tablet | Desktop |
+| --- | --- | --- | --- |
+| Abertura | [Celular](../../aplicacao/docs/conhecimento/celular-inicio.png) | [Tablet](../../aplicacao/docs/conhecimento/tablet-inicio.png) | [Desktop](../../aplicacao/docs/conhecimento/desktop-inicio.png) |
+| Ficha do terminal | [Celular](../../aplicacao/docs/conhecimento/celular-cartao.png) | [Tablet](../../aplicacao/docs/conhecimento/tablet-cartao.png) | [Desktop](../../aplicacao/docs/conhecimento/desktop-cartao.png) |
+| Tema escuro | [Celular](../../aplicacao/docs/conhecimento/celular-escuro.png) | [Tablet](../../aplicacao/docs/conhecimento/tablet-escuro.png) | [Desktop](../../aplicacao/docs/conhecimento/desktop-escuro.png) |
+| Catálogo completo | [Celular](../../aplicacao/docs/conhecimento/celular-catalogo.png) | [Tablet](../../aplicacao/docs/conhecimento/tablet-catalogo.png) | [Desktop](../../aplicacao/docs/conhecimento/desktop-catalogo.png) |
+| Condições herdadas | [Celular](../../aplicacao/docs/conhecimento/celular-condicoes.png) | [Tablet](../../aplicacao/docs/conhecimento/tablet-condicoes.png) | [Desktop](../../aplicacao/docs/conhecimento/desktop-condicoes.png) |

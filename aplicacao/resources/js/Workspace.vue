@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, h, onMounted, onUnmounted, ref } from 'vue'
 import { LogOut, RefreshCw, SunMoon } from '@lucide/vue'
 import { checkSession } from './access/session'
+import { useChat } from './chat/store'
 import AppearanceSettings from './appearance/AppearanceSettings.vue'
 import SettingsWindows from './settings/SettingsWindows.vue'
 import BrandLogo from './workspace/BrandLogo.vue'
@@ -10,6 +11,7 @@ import ProjectSelector from './workspace/ProjectSelector.vue'
 import WorkspaceNavigation, { type Destination } from './workspace/WorkspaceNavigation.vue'
 import type { Project } from './workspace/project'
 import { usePullToRefresh } from './workspace/usePullToRefresh'
+import { useWorkspaceBack } from './workspace/useWorkspaceBack'
 
 function loadingScreen(label: string) {
   return {
@@ -31,23 +33,32 @@ const ProjectBriefing = defineAsyncComponent({
 })
 const pilot = ['/piloto', '/discovery'].includes(location.pathname.replace(/\/+$/, ''))
 const pilotView = ref<InstanceType<typeof DiscoveryPilot>>()
+const briefingView = ref<InstanceType<typeof ProjectBriefing>>()
 const settings = ref<InstanceType<typeof SettingsWindows>>()
 const navigation = ref<InstanceType<typeof WorkspaceNavigation>>()
 const desktop = matchMedia('(min-width: 1024px)')
 const tablet = matchMedia('(min-width: 640px)')
 const layout = ref(getLayout())
+const viewport = window.visualViewport
+const workspaceLimit = ref<string>()
 const useDrawer = computed(() => layout.value !== 'desktop')
 const drawer = ref(false)
+const chat = useChat()
 const projects = ref<Project[]>()
 const projectId = ref(pilot ? null : new URLSearchParams(location.search).get('project'))
 const project = computed(() => projects.value?.find(item => item.id === projectId.value))
-const briefingRevision = ref(0)
-const showBriefing = ref(false)
+const projectRevision = ref(0)
 const failed = ref(false)
 const reloading = ref(false)
 
+useWorkspaceBack(() => {
+  if (settings.value?.toolBack()) return
+  if (settings.value?.active === 'briefing' && briefingView.value?.goBack()) return
+  if (!settings.value?.goBack()) pilotView.value?.goBack()
+}, () => !!settings.value?.toolHandlesBack)
+
 function discardDrafts() {
-  return (!pilotView.value?.hasDrafts && !settings.value?.hasDrafts)
+  return (!chat.hasDrafts && !pilotView.value?.hasDrafts && !settings.value?.hasDrafts)
     || window.confirm('Sair desta página e descartar as alterações pendentes?')
 }
 const { progress, start, move, end, cancel } = usePullToRefresh(() => {
@@ -75,41 +86,44 @@ function select(id: string | null) {
     if (discardDrafts()) location.assign(url)
     return
   }
-  showBriefing.value = false
   projectId.value = id
-  history.replaceState(null, '', url)
+  history.replaceState(history.state, '', url)
 }
 
 function updateCatalog(entries: Project[], moved?: string) {
   projects.value = entries
   if (projectId.value && !project.value) select(null)
-  else if (moved && moved === projectId.value) briefingRevision.value++
+  else if (moved && moved === projectId.value) projectRevision.value++
 }
 
 function navigate(destination: Destination) {
-  switch (destination) {
-    case 'projects':
-    case 'executor': settings.value?.open(destination); break
-    case 'briefing':
-      settings.value?.minimize()
-      showBriefing.value = true
-      break
-    case 'closeProject': select(null); break
-  }
+  if (destination === 'closeProject') select(null)
+  else settings.value?.open(destination)
 }
 
 function getLayout(): 'phone' | 'tablet' | 'desktop' {
   return desktop.matches ? 'desktop' : tablet.matches ? 'tablet' : 'phone'
 }
-function resize() { layout.value = getLayout() }
+function resize() {
+  layout.value = getLayout()
+  // No celular, a área visível pode ser menor que 100dvh. Preserve o zoom por gesto.
+  workspaceLimit.value = layout.value === 'phone' && viewport?.scale === 1 && viewport.height > 0
+    ? `calc(${viewport.height}px - var(--topbar-height))`
+    : undefined
+}
 onMounted(() => {
+  resize()
   loadProjects()
   desktop.addEventListener('change', resize)
   tablet.addEventListener('change', resize)
+  viewport?.addEventListener('resize', resize)
+  window.addEventListener('pageshow', resize)
 })
 onUnmounted(() => {
   desktop.removeEventListener('change', resize)
   tablet.removeEventListener('change', resize)
+  viewport?.removeEventListener('resize', resize)
+  window.removeEventListener('pageshow', resize)
 })
 </script>
 
@@ -134,11 +148,14 @@ onUnmounted(() => {
     {{ reloading ? 'Recarregando…' : progress === 1 ? 'Solte para recarregar' : 'Puxe para recarregar' }}
   </div>
   <AppearanceSettings />
-  <div class="workspace">
+  <div class="workspace" :style="{ maxHeight: workspaceLimit }">
     <WorkspaceNavigation ref="navigation" :use-drawer="useDrawer" :project="project"
-      :document-open="showBriefing" :settings-open="!!settings?.active" @drawer="drawer = $event" @navigate="navigate" />
+      :window-category="settings?.category" @drawer="drawer = $event" @navigate="navigate" />
     <SettingsWindows ref="settings" :layout="layout" :projects="projects" :current-project="project?.id"
-      :pilot="pilot" :failed="failed" @retry="loadProjects" @catalog="updateCatalog">
+      :project-revision="projectRevision" :pilot="pilot" :failed="failed" @retry="loadProjects" @catalog="updateCatalog">
+      <template #briefing>
+        <ProjectBriefing v-if="project" ref="briefingView" :key="project.id + ':' + projectRevision" :project="project" />
+      </template>
       <DiscoveryPilot v-if="pilot" ref="pilotView" />
       <main v-else aria-label="Área de trabalho">
         <div v-if="failed" class="loading" role="alert">
@@ -146,7 +163,6 @@ onUnmounted(() => {
           <button class="suggest" @click="loadProjects">Tentar novamente</button>
         </div>
         <ContentLoading v-else-if="!projects" label="Carregando projetos…" />
-        <ProjectBriefing v-else-if="project && showBriefing" :key="project.id + ':' + briefingRevision" :project="project" @close="showBriefing = false" />
       </main>
     </SettingsWindows>
   </div>

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, Folder, FolderClosed, X } from '@lucide/vue'
+import { Check, X } from '@lucide/vue'
+import { iconFor } from '../iconography/symbols'
 import ProjectAvatar from './ProjectAvatar.vue'
 import type { Project } from './project'
 
+const ProjectPicker = iconFor('project-picker')
+const CloseProject = iconFor('close-project')
 const props = defineProps<{ projects: Project[]; pending: boolean; selected?: Project }>()
 const emit = defineEmits<{ select: [id: string | null] }>()
 const trigger = ref<HTMLButtonElement>()
@@ -46,7 +49,7 @@ defineExpose({ open })
     <dialog id="project-selector" ref="panel" aria-labelledby="project-title" @click.self="panel?.close()" @close="closed">
       <div class="panel">
         <header>
-          <Folder :size="18" aria-hidden="true" class="highlight" />
+          <ProjectPicker :size="18" aria-hidden="true" class="highlight" />
           <h2 id="project-title">Projetos</h2>
           <button class="icon" type="button" aria-label="Fechar seletor de projetos" @click="panel?.close()">
             <X :size="17" />
@@ -64,7 +67,7 @@ defineExpose({ open })
         <p v-else>{{ projects.length ? 'Nenhum projeto encontrado.' : 'Nenhum projeto disponível.' }}</p>
         <footer v-if="selected">
           <button type="button" @click="select(null)">
-            <FolderClosed :size="16" aria-hidden="true" /> Fechar projeto
+            <CloseProject :size="16" aria-hidden="true" /> Fechar projeto
           </button>
         </footer>
       </div>

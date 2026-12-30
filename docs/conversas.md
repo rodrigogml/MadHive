@@ -1,9 +1,36 @@
 # Uma conversa com vários especialistas
 
-O histórico pertence ao projeto. Quem conduz uma entrevista, quem recebe o próximo envio e quem assina uma resposta podem ser pessoas diferentes. Mostrar o destinatário antes do envio permite falar diretamente com o especialista certo. O [Favo](favo.md) coordena quando necessário.
+O histórico pertence ao contexto em que a conversa foi aberta. Quem conduz uma entrevista, quem recebe o próximo envio e quem assina uma resposta podem ser pessoas diferentes. Mostrar o destinatário antes do envio permite falar diretamente com o especialista certo. O [Favo](favo.md) coordena quando necessário.
 
 > [!NOTE]
 > O [protótipo](../prototipos/index.html#conversas) simula os participantes. Cada conversa conserva seu histórico, destinatário e rascunho ao trocar de janela ou projeto. Os dados ficam em memória até recarregar a página. O envio de uma mensagem preserva o documento vigente. O [roteiro de teste](../prototipos/docs/index.md#conversar-com-vários-especialistas) permite reproduzir as trocas.
+
+## Chat no painel de ferramentas
+
+O [painel de ferramentas](../aplicacao/docs/navegacao.md#painel-de-ferramentas) oferece uma única entrada **Chat**. Ela é a primeira aba no desktop e no tablet. No celular, o botão central da barra inferior abre o Chat diretamente e a lista de ferramentas reúne apenas as demais opções.
+
+O [Chat corporativo](../aplicacao/docs/chat.md) já reúne lista, histórico, destinatária e campo de mensagem. A Hexa é a única destinatária disponível nesta etapa. A área de trabalho mantém um único ícone de Chat, independentemente do número de conversas ou especialistas.
+
+| Responsável | Comportamento previsto |
+| --- | --- |
+| [Área de ferramentas](../aplicacao/resources/js/workspace/WorkspaceTools.vue) | Seleciona a ferramenta, controla a abertura, a fixação e a largura no desktop e no tablet e apresenta a lista de ferramentas no celular. |
+| Chat | Organiza a lista e as mensagens conforme a largura disponível, permite criar e retomar conversas, identifica o contexto e o destinatário e prepara o envio. |
+| Estado das conversas | Guarda por conversa o rascunho, as referências, o destinatário e as respostas pendentes. A execução permanece associada ao turno original mesmo quando o painel está recolhido. |
+
+O Chat funciona sem projeto aberto. O estado da conversa fica fora do componente visual e sobrevive à troca de projeto, ferramenta e tamanho de tela. Mensagens enviadas são persistidas no servidor. Os rascunhos ficam em memória até o encerramento ou a recarga da página.
+
+**Exemplo de validação.** Comece uma conversa corporativa com a Hexa, escreva um rascunho, consulte **Arquivos do projeto** e retorne ao **Chat**. A conversa e o texto continuam disponíveis. Ao escolher **Revisar** em um cartão corporativo, a interface ativa esse mesmo Chat para escolher ou criar uma conversa e preparar a referência. O envio continua explícito.
+
+## Contextos de conversa
+
+| Contexto | Referências | Primeiro uso |
+| --- | --- | --- |
+| Corporativo | A conversa pertence à empresa e pode começar sem projeto aberto. Pode receber uma referência à árvore ou um recorte autorizado de um produto. | Consultar a [Hexa](hexa.md) sobre a qualidade de uma definição. |
+| Projeto | O projeto de origem acompanha a conversa, as mensagens, as execuções e as propostas. É possível conversar antes da criação do primeiro documento. | Solicitar ao Discovery a revisão de uma decisão do Briefing. |
+
+A troca de projeto na barra superior preserva o contexto de cada conversa e das perguntas que aguardam resposta. Abrir uma conversa corporativa com um projeto selecionado não inclui automaticamente arquivos desse projeto. Os dois contextos compartilham o mesmo mecanismo de histórico, envio e retomada.
+
+A primeira integração é direta com a Hexa. A ação [Revisar](../aplicacao/docs/chat.md#revisar-um-cartão) em uma definição corporativa prepara o anexo para a curadora. No Briefing do projeto, **Ver cartão** permanece uma consulta. A futura ação **Revisar** sobre uma resposta terá como destinatário o curador do documento.
 
 ## O que aproveitar do Onmyōji
 

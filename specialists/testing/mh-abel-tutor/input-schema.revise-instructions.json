@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "revision",
+    "instructions",
+    "diagnosis"
+  ],
+  "properties": {
+    "revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Identificador imutável da cópia."
+    },
+    "instructions": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Instruções operacionais originais."
+    },
+    "diagnosis": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Falha de condução demonstrada e comportamento necessário."
+    }
+  }
+}

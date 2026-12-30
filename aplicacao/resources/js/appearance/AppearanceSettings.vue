@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
-import { Check, Monitor, Moon, PanelsTopLeft, RotateCcw, Space, Sun, SunMoon, Type, X } from '@lucide/vue'
+import { Moon, RotateCcw, Space, Sun, SunMoon, Type, X } from '@lucide/vue'
+import { iconFor } from '../iconography/symbols'
 
 type Scale = 'compact' | 'default' | 'comfortable'
 type Preferences = {
@@ -22,8 +23,9 @@ declare global {
 const appearance = window.madHiveAppearance
 const preferences = ref(appearance.read())
 const stored = ref<boolean>()
+const SavedIcon = iconFor('save')
 const themes = [
-  { value: 'system', label: 'Sistema', icon: Monitor },
+  { value: 'system', label: 'Sistema', icon: iconFor('system') },
   { value: 'light', label: 'Claro', icon: Sun },
   { value: 'dark', label: 'Escuro', icon: Moon },
 ] as const
@@ -31,7 +33,7 @@ const sizes = ['compact', 'default', 'comfortable'] as const
 const groups = [
   { field: 'fontScale', title: 'Tamanho da fonte', icon: Type, labels: ['Menor', 'Padrão', 'Maior'] },
   { field: 'spacingScale', title: 'Espaçamento', icon: Space, labels: ['Compacto', 'Padrão', 'Amplo'] },
-  { field: 'componentScale', title: 'Ícones e controles', icon: PanelsTopLeft, labels: ['Menores', 'Padrão', 'Maiores'] },
+  { field: 'componentScale', title: 'Ícones e controles', icon: iconFor('interface'), labels: ['Menores', 'Padrão', 'Maiores'] },
 ] as const
 
 function sync() {
@@ -81,7 +83,7 @@ onUnmounted(() => window.removeEventListener('madhive:appearance', sync))
       <button type="button" class="reset" @click="save({})"><RotateCcw :size="14" />Restaurar padrão</button>
       <span role="status">
         <template v-if="stored === undefined">Preferências deste navegador</template>
-        <template v-else-if="stored"><Check :size="14" />Salvo neste navegador</template>
+        <template v-else-if="stored"><SavedIcon :size="14" />Salvo neste navegador</template>
         <template v-else>Válido só nesta página</template>
       </span>
     </footer>

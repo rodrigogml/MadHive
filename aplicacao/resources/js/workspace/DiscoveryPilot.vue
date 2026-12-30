@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { ArrowLeft, FileText, MessageSquare, Plus, Search, X } from '@lucide/vue'
+import { iconFor } from '../iconography/symbols'
 import BriefingReader from '../briefing/BriefingReader.vue'
 import type { ReviewTarget } from '../briefing/types'
 import ConversationDock from '../conversation/ConversationDock.vue'
@@ -8,6 +9,7 @@ import { useConversation } from '../conversation/store'
 import { readSetting, writeSetting } from '../preferences/browserSettings'
 import ContentLoading from './ContentLoading.vue'
 
+const ReviewReference = iconFor('review-reference')
 const store = useConversation()
 const stage = ref<HTMLElement>()
 const reader = ref<InstanceType<typeof BriefingReader>>()
@@ -74,7 +76,12 @@ function locate(id: string) {
   if (narrow.matches) opened.value = false
   reader.value?.locateCard(id)
 }
-defineExpose({ hasDrafts: computed(() => store.hasDrafts) })
+function goBack() {
+  if (!narrow.matches || !opened.value) return reader.value?.goBack() ?? false
+  void toggleDock()
+  return true
+}
+defineExpose({ goBack, hasDrafts: computed(() => store.hasDrafts) })
 </script>
 
 <template>
@@ -111,10 +118,10 @@ defineExpose({ hasDrafts: computed(() => store.hasDrafts) })
   </main>
   <dialog ref="modal" aria-labelledby="review-heading">
     <header class="bar">
-      <h2 id="review-heading">Revisar com o Discovery</h2><div class="spacer"></div>
+      <h2 id="review-heading">Revisar com {{ store.project?.transport === 'codex' ? 'a Flora' : 'o Discovery' }}</h2><div class="spacer"></div>
       <button class="icon" aria-label="Cancelar" @click="modal?.close()"><X :size="17" /></button>
     </header>
-    <p class="target"><FileText :size="16" />{{ target?.title }}</p>
+    <p class="target"><ReviewReference :size="16" />{{ target?.title }}</p>
     <p>Escolha onde anexar a referência. Você poderá escrever a mensagem antes de enviar.</p>
     <button class="option" :disabled="store.sending" @click="attach()"><Plus :size="16" />Nova conversa</button>
     <button v-for="thread in store.project?.conversations" :key="thread.id" class="option" :disabled="store.sending" @click="attach(thread.id)">

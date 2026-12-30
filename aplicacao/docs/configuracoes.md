@@ -2,7 +2,7 @@
 
 Na [área de trabalho](navegacao.md), abra **Sistema → Configurações → Geral**. As duas janelas estão disponíveis mesmo sem um projeto aberto. No celular e no tablet, toque no logo para abrir o menu.
 
-Para [alternar entre janelas](navegacao.md#alternar-entre-janelas), use a barra de tarefas no tablet e no desktop ou o botão de janelas no celular. Minimizar devolve a área central ao conteúdo anterior, inclusive ao Briefing, e mantém os formulários. Um ponto no ícone da barra de tarefas ou um aviso na lista do celular indica alterações pendentes. Ao fechar uma janela com alterações, confirme se deseja descartá-las.
+Para [alternar entre janelas](navegacao.md#alternar-entre-janelas), use a barra de tarefas no tablet e no desktop ou o botão de janelas no celular. Minimizar libera a área central e mantém os formulários. Para retomar um Briefing aberto, selecione a janela dele. Um ponto no ícone da barra de tarefas ou um aviso na lista do celular indica alterações pendentes. Ao fechar uma janela com alterações, confirme se deseja descartá-las.
 
 ## Projetos
 

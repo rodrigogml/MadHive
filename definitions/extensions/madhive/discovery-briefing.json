@@ -3,7 +3,7 @@
   "kind": "extension",
   "id": "madhive.briefing",
   "version": "0.2",
-  "specialist": "mh-sdd-discovery-briefing",
+  "specialist": "mh-flora-sdd-discovery-briefing",
   "work": "discovery-briefing",
   "extendsVersion": "0.2",
   "modules": [

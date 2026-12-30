@@ -10,19 +10,23 @@
       "title": "Contexto técnico",
       "intent": "Separar requisitos técnicos já impostos de escolhas que cabem ao planejamento.",
       "question": "Quais tecnologias, integrações ou padrões já são obrigatórios?",
+      "probes": [
+        "O que já existe e o que a equipe pode escolher ou substituir?",
+        "Na transição, o que precisa ser preservado, o que fica para trás e como conferir o resultado?"
+      ],
       "sufficiency": {
-        "sufficient": "Distingue tecnologia existente, decisão mandatória e preferência em avaliação.",
-        "insufficient": "Uma sugestão de ferramenta tratada como obrigação."
+        "sufficient": "Separa ambiente atual, obrigação, preferência e escolha livre. Identifica dependências, dados disponíveis e responsabilidades de cada integração. Em mudanças, delimita a continuidade necessária.",
+        "insufficient": "Tratar a tecnologia atual como obrigatória ou pressupor acesso aos dados de que o produto depende."
       }
     },
     {
       "id": "engineering.quality",
       "title": "Qualidade",
-      "intent": "Registrar resultados de qualidade relevantes e como reconhecê-los.",
+      "intent": "Obter um exemplo de aceite com situação, resultado esperado e evidência que o cliente considera suficiente.",
       "question": "Quais comportamentos e padrões de qualidade precisam ser demonstrados?",
       "sufficiency": {
-        "sufficient": "Relaciona uma expectativa de qualidade ao comportamento que a demonstraria.",
-        "insufficient": "“Deve ter qualidade.”"
+        "sufficient": "Explica como verificar o resultado e as garantias essenciais. Quando pertinente, distingue conclusão de espera, êxito parcial de total e condição para repetir sem duplicar o efeito. Respeita o ponto em que termina a responsabilidade do produto.",
+        "insufficient": "Descrever a função sem explicar o que comprova o sucesso. Saber lidar com uma falha pode deixar em aberto quando é seguro voltar a agir."
       }
     },
     {

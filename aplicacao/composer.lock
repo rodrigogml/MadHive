@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "63b59b2b9943f18e7783383245325ba2",
+    "content-hash": "9e0ba4ef9f8bc06ac0a1455b6e690876",
     "packages": [
         {
             "name": "bigheads/executor",
@@ -8319,7 +8319,8 @@
     "platform": {
         "php": "^8.5",
         "ext-gd": "*",
-        "ext-pdo_mysql": "*"
+        "ext-pdo_mysql": "*",
+        "ext-zip": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"

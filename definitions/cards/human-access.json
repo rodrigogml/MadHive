@@ -26,7 +26,8 @@
       "sufficiency": {
         "sufficient": "Identifica se mais de uma pessoa está autorizada a usar o mesmo canal, mesmo em horários distintos.",
         "insufficient": "“Só um por vez” descreve concorrência, mas pode haver vários usuários."
-      }
+      },
+      "recommendation": "Distinga acesso por várias pessoas, acesso simultâneo e identificação individual. Uma dessas condições não determina as outras."
     },
     {
       "id": "access.authentication",

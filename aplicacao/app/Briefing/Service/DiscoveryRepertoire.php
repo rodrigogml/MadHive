@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Briefing\Service;
 
+use App\Knowledge\Service\DefinitionFiles;
 use InvalidArgumentException;
 use JsonException;
 use UnexpectedValueException;
@@ -12,6 +13,177 @@ use UnexpectedValueException;
 final readonly class DiscoveryRepertoire
 {
     public function __construct(private string $root = __DIR__.'/../../../../definitions') {}
+
+    /**
+     * Antes de conhecer os canais, oferece somente os objetivos globais escolhidos para a abertura.
+     * Uma associação nova no mesmo módulo não ganha espaço na entrevista por proximidade.
+     *
+     * @param  list<string>  $objectives  IDs de cartões do trabalho, sem condições nem contexto.
+     * @param  list<string>  $observations  Cartões que aceitam somente evidências espontâneas.
+     *
+     * @throws UnexpectedValueException Se um objetivo faltar, for ambíguo ou depender de uma condição.
+     */
+    public function opening(string $request, array $objectives, array $observations = []): array
+    {
+        $work = $this->read('repertoires/discovery-briefing.json');
+        $required = array_fill_keys($objectives, 'decide') + array_fill_keys($observations, 'observe');
+        if (count($required) !== count($objectives) + count($observations)) {
+            throw new UnexpectedValueException('Um cartão só pode aparecer uma vez na abertura.');
+        }
+        $work['bindings'] = array_filter($work['bindings'], static fn (array $binding) => ! isset($binding['forEach']) && ! isset($binding['when'])
+            && array_intersect_key($binding['targets'], $required) !== []);
+
+        $cards = [];
+        $seen = [];
+        foreach ($this->groups($work, [], null) as $group) {
+            foreach ($group['cards'] as $card) {
+                $id = $card['id'];
+                if (! isset($required[$id])) {
+                    continue;
+                }
+                if (isset($seen[$id]) || isset($cards[$card['path']])
+                    || ! preg_match('~^/topics/[a-z][a-zA-Z0-9]*$~D', $card['path'])) {
+                    throw new UnexpectedValueException('O objetivo da abertura exige um tópico global inequívoco.');
+                }
+                $seen[$id] = true;
+                $entry = [
+                    'investigationRole' => $required[$id],
+                    'current' => ['status' => 'pending', 'question' => 'A esclarecer na abertura.'],
+                ];
+                if ($required[$id] === 'observe') {
+                    $entry['coverage'] = 'optional';
+                }
+                $cards[$card['path']] = $entry + $card;
+            }
+        }
+        if (! $cards || array_diff_key($required, $seen)) {
+            throw new UnexpectedValueException('A abertura exige objetivos do Briefing independentes de condições ou canais.');
+        }
+
+        return [
+            'request' => $request, 'project' => 'Projeto em definição', 'reference' => null,
+            'revision' => hash('sha256', json_encode([$request, $work['version'], $cards], JSON_THROW_ON_ERROR)),
+            'cards' => array_values($cards), 'templates' => [],
+            'scope' => 'Primeira entrevista sobre o produto. A entrega e os canais ainda serão definidos.',
+        ];
+    }
+
+    /**
+     * Expõe os gatilhos da entrevista sem carregar as definições dos módulos.
+     *
+     * @return list<array{id: string, clarify: string, cards: list<string>}>
+     */
+    public function branches(): array
+    {
+        return $this->channelIndex()['branches'];
+    }
+
+    /** As pistas de extração e as regras de conflito não fazem parte das perguntas públicas. */
+    public function channelIndex(): array
+    {
+        $work = $this->read('repertoires/discovery-briefing.json');
+        $branches = $hints = $conflicts = [];
+        foreach ($this->channelBindings($work) as $id => $binding) {
+            $targets = $binding['targets'];
+            $branches[] = ['id' => $id, 'clarify' => $binding['clarify'], 'cards' => array_keys($targets)];
+            if (isset($binding['evidenceHint'])) {
+                $hints[$id] = $binding['evidenceHint'];
+            }
+            foreach ($binding['conflicts'] ?? [] as $rule) {
+                if (! isset($targets[$rule['list'] ?? ''], $targets[$rule['card'] ?? ''])
+                    || $rule['card'] === $rule['list'] || ! is_bool($rule['equals'] ?? null)
+                    || ! is_int($rule['minItems'] ?? null) || $rule['minItems'] < 1 || trim($rule['message'] ?? '') === '') {
+                    throw new UnexpectedValueException("Regra de conflito inválida no ramo {$id}.");
+                }
+                $conflicts[] = ['path' => $targets[$rule['card']]['path']] + $rule;
+            }
+        }
+
+        return compact('branches', 'hints', 'conflicts');
+    }
+
+    /**
+     * Cada canal conserva as próprias respostas. Só abre o módulo quando ao menos um canal
+     * confirmar o fato, mesmo se houver respostas anteriores em um ramo agora dispensado.
+     *
+     * @param  list<array{id: string, facts: list<array{branch: string, applies: ?bool}>, answers: list<array{card: string, value: bool|list<string>|null}>}>  $known
+     * @return list<array>
+     */
+    public function channelCards(array $known): array
+    {
+        $work = $this->read('repertoires/discovery-briefing.json');
+        $bindings = $this->channelBindings($work);
+        $active = [];
+        $answers = [];
+        foreach ($known as $channel) {
+            $context = $channel['id'];
+            $facts = array_column($channel['facts'], 'applies', 'branch');
+            $values = array_column($channel['answers'], 'value', 'card');
+            if (isset($answers[$context]) || count($facts) !== count($channel['facts']) || count($values) !== count($channel['answers'])) {
+                throw new InvalidArgumentException('Canal, fato ou resposta repetida na entrevista.');
+            }
+            $answers[$context] = $values;
+            foreach ($facts as $id => $applies) {
+                if (! isset($bindings[$id])) {
+                    throw new InvalidArgumentException("Ramo desconhecido no canal {$context}.");
+                }
+                if ($applies === true) {
+                    $active[$id][$context][$id] = ['applies' => true];
+                }
+            }
+        }
+
+        $cards = [];
+        foreach ($bindings as $id => $binding) {
+            if (! isset($active[$id])) {
+                continue;
+            }
+            $work['bindings'] = [$binding];
+            foreach ($this->groups($work, ['contexts' => $active[$id]], null) as $group) {
+                foreach ($group['cards'] as $card) {
+                    $value = $answers[$card['context']][$card['id']] ?? null;
+                    $card['current'] = $value === null
+                        ? ['status' => 'pending', 'question' => $card['question']]
+                        : ['status' => 'confirmed', 'value' => $value, 'source' => 'Declaração do cliente na entrevista.'];
+                    $cards[] = $card;
+                }
+            }
+        }
+
+        return $cards;
+    }
+
+    /** Um fato simples por ramo e um único destino por cartão dentro de cada canal. */
+    private function channelBindings(array $work): array
+    {
+        $bindings = [];
+        $cards = [];
+        $paths = [];
+        foreach ($work['bindings'] as $binding) {
+            if (($binding['forEach'] ?? null) !== '/contexts') {
+                continue;
+            }
+            if (! preg_match('~^/contexts/\{context\}/([a-z][a-zA-Z0-9]*)/applies$~D', $binding['when']['at'] ?? '', $match)
+                || trim($binding['clarify'] ?? '') === '' || empty($binding['targets'])) {
+                throw new UnexpectedValueException('O ramo de canal exige um fato de aplicabilidade, um esclarecimento e cartões.');
+            }
+            $id = $match[1];
+            if (isset($bindings[$id])) {
+                throw new UnexpectedValueException("Ramo de canal repetido: {$id}.");
+            }
+            foreach ($binding['targets'] as $card => $target) {
+                $path = $target['path'] ?? '';
+                if (! preg_match('~^/contexts/\{context\}/'.$id.'/decisions/[a-z][a-zA-Z0-9]*$~D', $path)
+                    || isset($cards[$card]) || isset($paths[$path])) {
+                    throw new UnexpectedValueException("Vínculo incompatível ou repetido para {$card} no ramo {$id}.");
+                }
+                $cards[$card] = $paths[$path] = true;
+            }
+            $bindings[$id] = $binding;
+        }
+
+        return $bindings;
+    }
 
     /**
      * Sem referência, inclui todas as decisões aplicáveis. Uma referência seleciona um tópico ou
@@ -37,6 +209,10 @@ final readonly class DiscoveryRepertoire
         $cards = [];
         $scope = [];
         foreach ($this->groups($work, $document, $reference) as $path => $group) {
+            // A revisão geral só pode propor mudanças em decisões existentes naquela revisão.
+            if ($reference === null && $this->absentOptionalTopic($document, $path)) {
+                continue;
+            }
             if ($group['applies'] === null) {
                 $scope[] = $group['label'].'. '.$group['clarify'];
 
@@ -80,6 +256,20 @@ final readonly class DiscoveryRepertoire
             'templates' => $this->templates($cards, $work['suggestions'] ?? []),
             'scope' => implode("\n", [$document['scope'], ...$scope]),
         ];
+    }
+
+    /** Tópicos acrescentados ao contrato podem estar ausentes em documentos anteriores. */
+    private function absentOptionalTopic(array $document, string $path): bool
+    {
+        if (! preg_match('~^/topics/([a-z][a-zA-Z0-9]*)$~D', $path, $topic)
+            || ! is_array($document['topics'] ?? null) || array_key_exists($topic[1], $document['topics'])) {
+            return false;
+        }
+
+        $schema = json_decode(file_get_contents(__DIR__.'/../../../../docs/discovery/descoberta.schema.json'), true, flags: JSON_THROW_ON_ERROR);
+        $topics = $schema['properties']['topics'];
+
+        return isset($topics['properties'][$topic[1]]) && ! in_array($topic[1], $topics['required'], true);
     }
 
     /** Agrupa os destinos pela referência pública para esclarecer cada condição uma única vez. */
@@ -193,6 +383,11 @@ final readonly class DiscoveryRepertoire
             throw new UnexpectedValueException('Identificador de módulo inválido.');
         }
         $module = $this->read("cards/{$name}.json");
+        if (! isset($module['kind'])) {
+            $module = (new DefinitionFiles($this->root))->read("cards/{$name}.json", 'module');
+            // O contrato de entrada anterior da Flora exige question. Envie o objetivo, sem roteiro fixo.
+            $module['cards'][0]['question'] = $module['cards'][0]['intent'];
+        }
         $ids = array_column($module['cards'], 'id');
         if ($module['id'] !== $name || $module['version'] !== $binding['moduleVersion']
             || count($ids) !== count($binding['targets']) || array_diff(array_keys($binding['targets']), $ids)) {

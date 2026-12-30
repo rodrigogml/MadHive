@@ -14,8 +14,8 @@
         "Como essa pessoa resolve o problema hoje?"
       ],
       "sufficiency": {
-        "sufficient": "Identifica beneficiário, problema e mudança esperada.",
-        "insufficient": "Uma lista de tecnologias sem descrever o problema."
+        "sufficient": "Distingue o problema de hoje, quem é afetado e o que muda para essa pessoa quando o produto cumpre seu papel.",
+        "insufficient": "Uma lista de funcionalidades sem o problema ou o resultado esperado."
       }
     },
     {
@@ -23,9 +23,12 @@
       "title": "Atores e responsabilidades",
       "intent": "Identificar quem usa, quem decide e quais sistemas participam.",
       "question": "Quem participa do processo e o que cabe a cada pessoa ou sistema?",
+      "probes": [
+        "Quem define as prioridades e como será feita a avaliação da entrega?"
+      ],
       "sufficiency": {
-        "sufficient": "Identifica quem opera, quem decide e os sistemas que interagem com o produto.",
-        "insufficient": "Uma lista de cargos sem atribuições."
+        "sufficient": "Distingue quem opera, quem depende do resultado, quais sistemas atuam e quem prioriza, testa e aceita a entrega. Os papéis podem coincidir.",
+        "insufficient": "Aprovar uma operação ou usar o produto não basta para atribuir o aceite da entrega."
       }
     },
     {
@@ -34,11 +37,12 @@
       "intent": "Delimitar o resultado mínimo e o que pode ficar para outra entrega.",
       "question": "Qual resultado precisa ser alcançado para considerar a primeira entrega útil?",
       "probes": [
-        "Se o prazo encurtar, o que pode ficar de fora?"
+        "O que pode esperar e o que fica fora do produto?",
+        "Diante desse conflito, o que pode ceder e qual garantia deve ser mantida?"
       ],
       "sufficiency": {
-        "sufficient": "Distingue o resultado mínimo verificável das entregas que podem esperar.",
-        "insufficient": "“Tudo é prioridade.”"
+        "sufficient": "Delimita o fluxo essencial, o que fica para depois e as exclusões. Havendo conflito real, registra o que prevalece.",
+        "insufficient": "“Tudo é prioridade.” O silêncio sobre uma função também não confirma sua exclusão."
       }
     },
     {
@@ -46,8 +50,11 @@
       "title": "Evolução",
       "intent": "Identificar mudanças previsíveis que precisam ser consideradas agora.",
       "question": "Que mudanças relevantes você prevê para o produto?",
+      "probes": [
+        "O que pode mudar nos próximos seis a doze meses e afetar a primeira entrega?"
+      ],
       "sufficiency": {
-        "sufficient": "Identifica mudanças previsíveis e o horizonte relevante ou justifica a dispensa.",
+        "sufficient": "Situa as mudanças previstas, riscos e efeitos na entrega atual, ou justifica a dispensa. Uma possibilidade futura não é compromisso.",
         "insufficient": "Uma previsão genérica de crescimento sem indicar o que muda."
       }
     }

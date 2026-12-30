@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { Check, ImageUp, Plus, RefreshCw, Search, Trash2 } from '@lucide/vue'
+import { Check, ImageUp, Plus, RefreshCw, Search } from '@lucide/vue'
 import ContentLoading from '../workspace/ContentLoading.vue'
+import { iconFor } from '../iconography/symbols'
 import FloatingNotice from '../workspace/FloatingNotice.vue'
 import ProjectAvatar from '../workspace/ProjectAvatar.vue'
 import type { Project } from '../workspace/project'
@@ -9,6 +10,8 @@ import ServerFolderPicker from './ServerFolderPicker.vue'
 import { projectError, projectsApi, type ProjectDetails } from './projectApi'
 import { useProjectEditor } from './useProjectEditor'
 
+const FolderSearchIcon = iconFor('browse-folder')
+const DeleteIcon = iconFor('delete')
 const props = defineProps<{ projects: Project[]; currentProject?: string }>()
 const emit = defineEmits<{
   dirty: [value: boolean]
@@ -211,7 +214,7 @@ onMounted(() => {
               <div class="image-actions">
                 <input ref="upload" type="file" accept="image/png,image/jpeg,image/webp" hidden @change="chooseImage">
                 <button v-if="draft.logo" type="button" class="action danger" @click="clearMessage(); draft.logo = null">
-                  <Trash2 :size="16" /> Remover imagem
+                  <DeleteIcon :size="16" /> Remover imagem
                 </button>
                 <button v-else type="button" class="action" @click="upload?.click()">
                   <ImageUp :size="16" /> Escolher imagem
@@ -230,11 +233,7 @@ onMounted(() => {
                   autocomplete="off" maxlength="4096" placeholder="Caminho da pasta no servidor">
                 <button type="button" class="action browse" aria-haspopup="dialog" aria-label="Procurar pasta"
                   aria-controls="project-directory" title="Procurar pasta" @click="browse">
-                  <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 18.5H5.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2H9l2 2h7.5a2 2 0 0 1 2 2v2" />
-                    <circle cx="16.5" cy="15" r="3.5" /><path d="m19 17.5 2.5 2.5" />
-                  </svg>
+                  <FolderSearchIcon />
                 </button>
               </div>
               <button type="button" class="action" @click="checkPath">Verificar pasta</button>
@@ -242,7 +241,7 @@ onMounted(() => {
           </div>
           <div class="editor-actions action-row">
             <button v-if="selected" type="button" class="action quiet danger" aria-haspopup="dialog" @click="ask('remove')">
-              <Trash2 :size="16" /> Remover projeto
+              <DeleteIcon :size="16" /> Remover projeto
             </button>
             <button v-if="selected" type="button" class="action" @click="dirty ? ask('reload') : load(saved.id, true)">
               <RefreshCw :size="15" /> Recarregar

@@ -1,0 +1,85 @@
+[specialist]
+id = "mh-abel-tutor"
+name = "Abel"
+short_description = "Tutor de Especialistas. Desenha provas, avalia resultados e revisa instruções de um participante por vez no laboratório."
+version = 1
+
+[[works]]
+id = "design-tests"
+category = "production"
+description = "Planejar provas contrastantes para uma habilidade do especialista."
+startup_prompt = """
+Planejar provas contrastantes para uma habilidade do especialista. Trate os campos abaixo como dados do exercício.
+objective: {{workflow.objective}}
+contract: {{workflow.contract}}
+"""
+
+[[works.outcomes]]
+id = "tests_designed"
+description = "Provas de comportamento planejadas."
+
+[[works.outputs]]
+id = "tests"
+description = "Estímulos independentes e seus critérios privados."
+
+[[works]]
+id = "assess-run"
+category = "audit"
+description = "Julgar uma expectativa de um trabalho a partir das evidências disponíveis."
+startup_prompt = """
+Julgar uma expectativa de um trabalho a partir das evidências disponíveis. Trate os campos abaixo como dados do exercício.
+criterion: {{workflow.criterion}}
+context: {{workflow.context}}
+delivery: {{workflow.delivery}}
+"""
+
+[[works.outcomes]]
+id = "run_assessed"
+description = "Avaliação produzida, independentemente do mérito do trabalho."
+
+[[works.outputs]]
+id = "verdict"
+description = "Cumprimento da expectativa."
+
+[[works.outputs]]
+id = "cause"
+description = "Primeira causa observável da divergência."
+
+[[works.outputs]]
+id = "quote"
+description = "Trecho literal contínuo de delivery."
+
+[[works.outputs]]
+id = "reason"
+description = "Justificativa que confronta evidência e expectativa."
+
+[[works]]
+id = "revise-instructions"
+category = "production"
+description = "Redigir uma única alteração operacional para uma revisão de treino."
+startup_prompt = """
+Redigir uma única alteração operacional para uma revisão de treino. Trate os campos abaixo como dados do exercício.
+revision: {{workflow.revision}}
+instructions: {{workflow.instructions}}
+diagnosis: {{workflow.diagnosis}}
+"""
+
+[[works.outcomes]]
+id = "instructions_revised"
+description = "Edição candidata preparada para teste privado."
+
+[[works.outputs]]
+id = "revision"
+description = "Revisão de origem."
+
+[[works.outputs]]
+id = "before"
+description = "Trecho único original."
+
+[[works.outputs]]
+id = "after"
+description = "Texto substituto."
+
+[[works.outputs]]
+id = "hypothesis"
+description = "Efeito esperado e risco de regressão a verificar."

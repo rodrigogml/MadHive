@@ -1,0 +1,23 @@
+{
+  "kind": "dimension",
+  "contractVersion": "0.1",
+  "id": "technology-architecture",
+  "version": "0.1",
+  "title": "Tecnologia e arquitetura",
+  "facts": {
+    "machine-access": "Há comunicação entre sistemas."
+  },
+  "children": [
+    { "card": "engineering.context", "scope": "product" },
+    {
+      "group": "integrations",
+      "title": "Integrações",
+      "when": { "fact": "machine-access" },
+      "children": [
+        { "card": "machine.authentication" }
+      ]
+    },
+    { "card": "engineering.quality", "scope": "product" },
+    { "card": "engineering.reuse", "scope": "product" }
+  ]
+}

@@ -3,10 +3,11 @@ import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import '../css/app.css'
 import Workspace from './Workspace.vue'
+import { revalidateSession } from './access/session'
 
 // Revalida a sessão se o navegador restaurar uma tela anterior à saída.
 window.addEventListener('pageshow', event => {
-  if (event.persisted) window.location.reload()
+  if (event.persisted) void revalidateSession()
 })
 
 createApp(Workspace)

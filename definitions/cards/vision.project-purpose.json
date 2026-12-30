@@ -1,0 +1,46 @@
+{
+  "id": "vision.project-purpose",
+  "title": "Função ou propósito do projeto",
+  "version": 1,
+  "intent": "Compreender a essência do projeto, sua razão de existir, o problema que procura resolver e a quem se destina.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer os três aspectos a seguir. Uma única frase ou informação pode esclarecer mais de um deles.\n\n**Função ou motivação** — A resposta deve explicar o que o projeto faz, para que serve ou por que surgiu. A categoria do produto pode comunicar seu propósito, sem detalhar funcionalidades, módulos ou operações.\n\n**Problema ou necessidade** — A resposta deve indicar qual dificuldade, necessidade, desejo ou situação motiva a criação do projeto. A motivação pode ser operacional, comercial, pessoal, educacional, experimental, recreativa ou de outra natureza.\n\n**Público-alvo** — A resposta deve identificar quem utilizará o produto ou se beneficiará dele. Basta indicar o público em termos gerais, como uso pessoal, público em geral, funcionários de uma empresa ou determinado segmento profissional. Não é preciso detalhar perfis, permissões ou responsabilidades individuais.",
+    "insufficient": "A resposta deve ser considerada insuficiente se deixar qualquer um dos três aspectos desconhecido, ambíguo ou genérico demais para compreender a essência do projeto. A menção isolada da categoria do produto, de suas funcionalidades, da tecnologia empregada ou do público pretendido não basta.",
+    "examples": [
+      {
+        "answer": "Um aplicativo de gestão de fotos.",
+        "evaluation": "insufficient",
+        "reason": "A categoria indica a função do aplicativo, mas faltam a necessidade e o público-alvo."
+      },
+      {
+        "answer": "Um aplicativo de gestão de fotos para fotógrafos profissionais.",
+        "evaluation": "insufficient",
+        "reason": "A função e o público estão claros. Falta explicar qual necessidade dos fotógrafos motivou o projeto."
+      },
+      {
+        "answer": "Um aplicativo para fotógrafos profissionais organizarem e localizarem fotografias espalhadas por diferentes dispositivos.",
+        "evaluation": "sufficient",
+        "reason": "A dispersão das fotos entre dispositivos explica por que os fotógrafos precisam de uma ferramenta para organizá-las e encontrá-las."
+      },
+      {
+        "answer": "Uma calculadora financeira para meu uso pessoal, pois preciso comparar diferentes opções de financiamento.",
+        "evaluation": "sufficient",
+        "reason": "A categoria identifica a função, a comparação de financiamentos explica a necessidade e o uso pessoal identifica o usuário."
+      },
+      {
+        "answer": "Um jogo de quebra-cabeças para entretenimento do público em geral.",
+        "evaluation": "sufficient",
+        "reason": "O tipo de jogo e o público estão claros. O entretenimento é uma motivação válida e suficiente para a existência do produto."
+      },
+      {
+        "answer": "Um compilador experimental para que eu possa estudar a construção de linguagens de programação.",
+        "evaluation": "sufficient",
+        "reason": "O projeto é um compilador, a finalidade é aprender como se constroem linguagens e o próprio autor será o usuário."
+      }
+    ]
+  },
+  "answer": {
+    "type": "string",
+    "pattern": "\\S"
+  }
+}

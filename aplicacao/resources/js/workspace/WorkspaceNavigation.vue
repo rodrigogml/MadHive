@@ -1,55 +1,61 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type Component } from 'vue'
-import {
-  BookOpenText, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Files, FolderClosed,
-  Folders, Minus, Plus, Settings, Terminal, X,
-} from '@lucide/vue'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from '@lucide/vue'
+import { iconFor } from '../iconography/symbols'
 import { readSetting, writeSetting } from '../preferences/browserSettings'
 import type { Project } from './project'
 import BrandLogo from './BrandLogo.vue'
+import { useDrawerEdge } from './useDrawerEdge'
+import { projectMenu, systemMenu, type WindowCategory, type WindowId } from './systemWindows'
 
-export type Destination = 'projects' | 'executor' | 'briefing' | 'closeProject'
+export type Destination = WindowId | 'closeProject'
 type Section = 'system' | 'project'
 type Item = { id: Destination; label: string; icon: Component }
-type Subgroup = { name: string; items: Item[] }
-type Category = Item | { id: 'settings' | 'artifacts'; label: string; icon: Component; sections: Subgroup[] }
-type Group = { id: Section; label: string; categories: Category[] }
+type Subgroup = { name: string; items: readonly Item[] }
+type Category = Item | { id: WindowCategory; label: string; menuTitle?: string; icon: Component; sections: readonly Subgroup[] }
+type Group = { id: Section; label: string; categories: readonly Category[] }
 
-const props = defineProps<{ useDrawer: boolean; project?: Project; documentOpen: boolean; settingsOpen: boolean }>()
+const props = defineProps<{ useDrawer: boolean; project?: Project; windowCategory?: WindowCategory | 'document' }>()
 const emit = defineEmits<{ navigate: [destination: Destination]; drawer: [open: boolean] }>()
 const container = ref<HTMLElement>()
 const compact = ref(readSetting('madhive.navigation.compact') === '1')
 const collapsed = computed(() => !props.useDrawer && compact.value)
-const currentCategory = computed(() => props.settingsOpen ? 'settings' : props.documentOpen ? 'artifacts' : undefined)
 const folded = ref({ system: false, project: false })
 const active = ref<Category['id']>()
 const groups = computed<Group[]>(() => {
   return [
-    { id: 'system', label: 'Sistema', categories: [
-      { id: 'settings', label: 'Configurações', icon: Settings, sections: [
-        { name: 'Geral', items: [
-          { id: 'executor', label: 'Executor', icon: Terminal },
-          { id: 'projects', label: 'Projetos', icon: Folders },
-        ] },
-      ] },
-    ] },
+    { id: 'system', label: 'Sistema', categories: systemMenu },
     { id: 'project', label: props.project?.name ?? 'Projeto', categories: props.project ? [
-      { id: 'artifacts', label: 'Artefatos', icon: Files, sections: [
-        { name: 'Especificações', items: [{ id: 'briefing', label: 'Discovery Briefing', icon: BookOpenText }] },
-      ] },
-      { id: 'closeProject', label: 'Fechar projeto', icon: FolderClosed },
+      ...projectMenu,
+      { id: 'closeProject', label: 'Fechar projeto', icon: iconFor('close-project') },
     ] : [] },
   ]
 })
 const railAction = computed(() => collapsed.value ? 'Expandir menu' : 'Recolher menu')
+const ExpandGroup = iconFor('expand-group')
+const CollapseGroup = iconFor('collapse-group')
+const { preview, start: startDrag, cancel: cancelDrag } = useDrawerEdge(open)
+const openingFrom = ref(0)
 
-function open() {
+function startEdge(event: TouchEvent) {
+  if (event.touches.length !== 1) return cancelDrag()
+  if (!props.useDrawer || window.innerWidth >= 640 || !(event.target instanceof Element)) return
+  if (event.target.closest('.topbar, .bottom-bar, input, textarea, select, [contenteditable], a')
+    || document.querySelector('dialog[open]') || ('popover' in HTMLElement.prototype && document.querySelector(':popover-open'))) return
+  startDrag(event, window.innerWidth * 0.8)
+}
+
+function open(revealed = 0) {
+  cancelDrag()
   if (container.value instanceof HTMLDialogElement) {
+    container.value.inert = false
+    openingFrom.value = revealed
     container.value.showModal()
     emit('drawer', true)
   }
 }
 function close() {
+  cancelDrag()
   active.value = undefined
   if (container.value instanceof HTMLDialogElement) container.value.close()
 }
@@ -109,21 +115,28 @@ watch(() => props.project?.id, () => {
   close()
   folded.value.project = false
 })
-watch(() => props.documentOpen || props.settingsOpen, value => {
+watch(() => !!props.windowCategory, value => {
   if (!props.useDrawer) compact.value = value || readSetting('madhive.navigation.compact') === '1'
 })
 watch(() => props.useDrawer, enabled => {
-  if (!enabled) compact.value = props.documentOpen || props.settingsOpen || readSetting('madhive.navigation.compact') === '1'
+  if (!enabled) compact.value = !!props.windowCategory || readSetting('madhive.navigation.compact') === '1'
   close()
   emit('drawer', false)
 })
 onMounted(() => {
   window.addEventListener('resize', alignPanel)
+  window.addEventListener('resize', cancelDrag)
+  document.addEventListener('visibilitychange', cancelDrag)
+  document.addEventListener('touchstart', startEdge, { capture: true, passive: true })
   document.addEventListener('pointerdown', dismissOutside)
   document.addEventListener('focusin', dismissOutside)
 })
 onUnmounted(() => {
+  cancelDrag()
   window.removeEventListener('resize', alignPanel)
+  window.removeEventListener('resize', cancelDrag)
+  document.removeEventListener('visibilitychange', cancelDrag)
+  document.removeEventListener('touchstart', startEdge, true)
   document.removeEventListener('pointerdown', dismissOutside)
   document.removeEventListener('focusin', dismissOutside)
 })
@@ -132,6 +145,7 @@ defineExpose({ open })
 
 <template>
   <component :is="useDrawer ? 'dialog' : 'aside'" ref="container" id="navigation" aria-label="Menu principal"
+    :inert="preview > 0" :style="useDrawer ? { '--drawer-offset': (preview || openingFrom) + 'px' } : undefined"
     :class="{ compact: collapsed }" @click="clickNavigation" @close="drawerClosed"
     @keydown.esc="!useDrawer && restoreFocus()">
     <div class="menu">
@@ -150,18 +164,19 @@ defineExpose({ open })
           <div v-show="!folded[group.id]" :id="'group-' + group.id" class="categories">
             <template v-for="category in group.categories" :key="category.id">
               <button class="category" :title="category.label" :aria-label="category.label"
+                :aria-current="category.id === windowCategory || undefined"
                 :aria-expanded="'sections' in category ? active === category.id : undefined"
                 :aria-controls="active === category.id ? 'category-' + category.id : undefined"
-                :class="{ current: category.id === currentCategory }" @click="activate(category)">
-                <component :is="category.icon" :size="18" aria-hidden="true" />
+                :class="{ current: category.id === windowCategory }" @click="activate(category)">
+                <component :is="category.icon" :size="20" aria-hidden="true" />
                 <span v-if="!collapsed">{{ category.label }}</span>
-                <component v-if="useDrawer && 'sections' in category" :is="active === category.id ? Minus : Plus" :size="16" />
+                <component v-if="useDrawer && 'sections' in category" :is="active === category.id ? CollapseGroup : ExpandGroup" :size="16" />
               </button>
               <div v-if="'sections' in category && active === category.id" :id="'category-' + category.id"
-                class="submenu" role="group" :aria-label="category.label">
+                class="submenu" role="group" :aria-label="useDrawer ? category.label : category.menuTitle ?? category.label">
                 <header v-if="!useDrawer">
                   <div>{{ group.label }}</div>
-                  <h2>{{ category.label }}</h2>
+                  <h2>{{ category.menuTitle ?? category.label }}</h2>
                 </header>
                 <div class="columns">
                   <div v-for="section in category.sections" :key="section.name" class="destinations">
@@ -202,7 +217,7 @@ nav { min-height: 0; overflow-y: auto; overscroll-behavior: contain; flex: 1 }
 section { padding: var(--space-1) 0 var(--space-2) }
 section + section::before {
   display: block; content: ''; height: 1px; margin-bottom: var(--space-2);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 35%, var(--line)), var(--line) 38%, transparent);
+  background: var(--rail-divider);
 }
 button {
   display: flex; width: 100%; align-items: center; gap: var(--space-3);
@@ -249,6 +264,10 @@ dialog {
   width: 80vw; height: 100dvh; max-height: none; max-width: none; border: none; border-radius: 0;
   overflow: hidden; box-shadow: var(--shadow-float);
 }
+dialog[inert]:not([open]) {
+  display: block; pointer-events: none; z-index: 4;
+  transform: translateX(calc(-100% + var(--drawer-offset)));
+}
 dialog .menu { padding: 0 0 env(safe-area-inset-bottom); gap: 0 }
 dialog header {
   display: flex; align-items: center; justify-content: space-between; background: var(--topbar-bg);
@@ -263,6 +282,6 @@ dialog .destinations h3 { font-size: var(--font-size-2xs) }
 @media (prefers-reduced-motion: no-preference) {
   aside { transition: width .16s ease-out }
   dialog[open] { animation: slide-in .18s ease-out }
-  @keyframes slide-in { from { transform: translateX(-100%) } }
+  @keyframes slide-in { from { transform: translateX(calc(-100% + var(--drawer-offset))) } }
 }
 </style>

@@ -1,0 +1,67 @@
+# Roteiro de entrevista da Flora
+
+> [!NOTE]
+> Rascunho para revisão conjunta. Reúne as decisões sobre a condução do Discovery Briefing.
+
+## 1. Recepção e visão do projeto
+
+Quando a Flora é chamada sem uma descrição inicial da solicitação, ela recebe o cliente, apresenta-se e convida a pessoa a contar sua ideia livremente. Se o cliente já descreveu a solicitação, a Flora aproveita o relato sem pedir que ele o repita.
+
+### Fala de abertura sugerida
+
+> Olá! Sou a Flora, do MadHive. Vou ajudar você a organizar sua ideia e entender o que precisa.
+>
+> Pode me contar o que você tem em mente? Descreva o projeto com o máximo de detalhes que puder, incluindo tudo o que lembrar. Imagine que está explicando a ideia para alguém que nunca ouviu falar dela.
+>
+> Quero entender o que o projeto deve fazer, qual problema ele resolve e para quem.
+>
+> Por exemplo, um sistema de gestão de pedidos que permite a pequenos lojistas acompanhar as vendas em tempo real e emitir notas automaticamente. Assim, eles conseguem saber o que está acontecendo na loja ao longo do dia.
+>
+> Fique à vontade para escrever com suas próprias palavras, sem precisar resumir a ideia.
+
+## 2. Dimensão Visão e Propósito
+
+**Visão e Propósito** é a primeira dimensão da [árvore de navegação](../../definitions/navigation/vision-purpose.json). A navegação indica a obrigatoriedade de cada cartão.
+
+A pergunta de apresentação fica fora da árvore de cartões. A Flora formula as perguntas de acordo com o que ainda falta esclarecer. Pode aproveitar a descrição inicial e as respostas anteriores, verificar a coerência entre elas e tratar inferências.
+
+### Cartão 1 — Função ou propósito do projeto
+
+O [primeiro cartão](../../definitions/cards/vision.project-purpose.json) é obrigatório. A resposta deve esclarecer a função ou motivação do projeto, o problema ou necessidade e o público-alvo. Uma única frase pode cobrir os três aspectos. Os critérios e exemplos de avaliação ficam no cartão. A proposta de valor será tratada em cartão próprio.
+
+## 3. Dimensão Usuários e Responsáveis
+
+### Cartão 2 — Atores principais
+
+O cartão [Atores principais](../../definitions/cards/users.primary-actors.json) é obrigatório na [nova árvore](../../definitions/navigation/users.json). A resposta deve associar cada papel às suas atividades principais. Se a descrição inicial já identificar o público, o aprofundamento deve se concentrar nas atividades e na distribuição de responsabilidades que ainda estejam em aberto.
+
+## 4. Dimensão Interfaces e Canais
+
+### Cartão 3 — Canais e plataformas de interação
+
+O cartão [Canais e plataformas de interação](../../definitions/cards/interaction.channels.json) é obrigatório em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json). A matriz cruza canal, dispositivo e plataforma. Abrange interfaces humanas e integrações entre sistemas. Um serviço com API tem um canal mesmo que opere sem interface humana.
+
+“Sem interação externa” registra a ausência confirmada de qualquer canal. “Independente” indica que a escolha do dispositivo ou da plataforma é livre. “Não aplicável” indica que aquele eixo não tem significado para o canal. Uma combinação pendente conserva o valor `null`.
+
+### Cartão 4 — Atores por canal
+
+[Atores por canal](../../definitions/cards/interaction.channel-actors.json) é obrigatório quando houver pelo menos um canal de interação com pessoas ou sistemas externos. Suas [instruções de preenchimento](../../definitions/navigation/interfaces-channels.json) relacionam os papéis de **Atores principais** aos canais confirmados em **Canais e plataformas de interação**. Cada célula registra o uso direto do canal pelo ator. Por exemplo, o uso de uma API nos bastidores de um aplicativo não implica que a pessoa que utiliza o aplicativo interaja diretamente com a API.
+
+### Cartão 5 — Cobertura dos canais
+
+[Cobertura dos canais](../../definitions/cards/interaction.channel-coverage.json) é obrigatório quando houver um canal externo confirmado. A matriz mantém as coordenadas de **Canais e plataformas de interação**. O suporte confirmado pode integrar a próxima entrega ou uma entrega futura. Uma combinação descartada fica fora do escopo e uma decisão pendente permanece indefinida.
+
+> [!IMPORTANT]
+> A próxima entrega inclui o que já existe e deve continuar disponível, mesmo sem alterações. Para um produto novo, ela é a primeira entrega. A classificação descreve a cobertura pretendida e dispensa o histórico de entregas.
+
+O cruzamento com **Atores por canal** permite identificar se alguma atividade necessária na próxima entrega ficou sem um meio de execução. Um papel cuja participação começa mais adiante pode utilizar apenas canais futuros.
+
+### Cartão 6 — Conectividade dos canais
+
+[Conectividade dos canais](../../definitions/cards/interaction.channel-connectivity.json) aplica-se quando há interação com pessoas ou sistemas externos. É obrigatório quando **Cobertura dos canais** inclui pelo menos uma combinação na próxima entrega. A matriz conserva os eixos de canal, dispositivo e plataforma e registra a [modalidade de conectividade](../../definitions/enumerations/interaction.connectivity.json) exigida em cada combinação. As decisões já conhecidas sobre entregas futuras também podem ser registradas. Pendências exclusivamente futuras não impedem a conclusão do cartão.
+
+Uma aplicação que depende de um servidor da rede local é online mesmo que dispense internet. Já a existência de regiões sem sinal deixa em aberto se o produto deve continuar funcionando nesses locais. O comportamento esperado determina a modalidade. O detalhamento das funcionalidades disponíveis durante a desconexão e da sincronização fica para o aprofundamento posterior.
+
+### Cartão 7 — Interfaces e diferenciação funcional
+
+[Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json) é obrigatório quando houver ao menos um canal confirmado de interação com pessoas ou sistemas externos. A resposta contém uma linha por interface, com canal, nome e descrição funcional. No canal web, por exemplo, o Portal do cliente pode oferecer compras e acompanhamento de pedidos, enquanto o Painel administrativo reúne gestão de preços e relatórios. Quando um único portal oferece as mesmas funções com permissões diferentes, a distinção de papéis por si só não exige outra linha.

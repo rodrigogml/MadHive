@@ -86,6 +86,7 @@
       "type": "object",
       "properties": {
         "coverage": { "enum": ["required", "optional"] },
+        "requirement": { "enum": ["required", "preferred", "observe"] },
         "priority": { "enum": ["high", "normal", "low"] },
         "sources": {
           "type": "array", "minItems": 1, "uniqueItems": true,
@@ -99,9 +100,22 @@
       "required": ["path"],
       "properties": {
         "path": { "$ref": "#/$defs/path" },
+        "dimension": { "$ref": "#/$defs/id" },
         "reviewIf": { "$ref": "#/$defs/text" }
       },
       "unevaluatedProperties": false
+    },
+    "conflict": {
+      "description": "Reabre a decisão indicada se a lista do mesmo ramo atingir o mínimo de elementos e a resposta coincidir com o valor em conflito.",
+      "type": "object", "additionalProperties": false,
+      "required": ["list", "minItems", "card", "equals", "message"],
+      "properties": {
+        "list": { "$ref": "#/$defs/id" },
+        "minItems": { "type": "integer", "minimum": 1 },
+        "card": { "$ref": "#/$defs/id" },
+        "equals": { "type": "boolean" },
+        "message": { "$ref": "#/$defs/text" }
+      }
     },
     "bindings": {
       "type": "array", "minItems": 1,
@@ -109,13 +123,21 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["module", "moduleVersion", "targets"],
-        "dependentRequired": { "when": ["clarify"], "clarify": ["when"] },
+        "dependentRequired": {
+          "when": ["clarify"], "clarify": ["when"],
+          "evidenceHint": ["when", "forEach"], "conflicts": ["when", "forEach"]
+        },
         "properties": {
           "module": { "$ref": "#/$defs/id" },
           "moduleVersion": { "$ref": "#/$defs/version" },
           "forEach": { "type": "string", "pattern": "^(/[a-zA-Z][a-zA-Z0-9_-]*)+$" },
           "when": { "$ref": "#/$defs/condition" },
           "clarify": { "$ref": "#/$defs/text" },
+          "evidenceHint": { "$ref": "#/$defs/text" },
+          "conflicts": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": { "$ref": "#/$defs/conflict" }
+          },
           "targets": {
             "type": "object", "minProperties": 1,
             "propertyNames": { "$ref": "#/$defs/id" },
@@ -132,7 +154,19 @@
         "specialist": { "$ref": "#/$defs/id" },
         "work": { "$ref": "#/$defs/id" },
         "version": { "$ref": "#/$defs/version" },
-        "bindings": { "$ref": "#/$defs/bindings" },
+        "conflict": {
+      "description": "Reabre a decisão indicada se a lista do mesmo ramo atingir o mínimo de elementos e a resposta coincidir com o valor em conflito.",
+      "type": "object", "additionalProperties": false,
+      "required": ["list", "minItems", "card", "equals", "message"],
+      "properties": {
+        "list": { "$ref": "#/$defs/id" },
+        "minItems": { "type": "integer", "minimum": 1 },
+        "card": { "$ref": "#/$defs/id" },
+        "equals": { "type": "boolean" },
+        "message": { "$ref": "#/$defs/text" }
+      }
+    },
+    "bindings": { "$ref": "#/$defs/bindings" },
         "reviewOnChange": {
           "type": "object", "minProperties": 1,
           "propertyNames": { "$ref": "#/$defs/id" },

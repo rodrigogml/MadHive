@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MadHive · Navegação de uma dimensão",
+  "type": "object",
+  "required": ["id", "title", "version", "children"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "$ref": "#/$defs/title" },
+    "version": { "type": "integer", "minimum": 1 },
+    "conditions": { "$ref": "#/$defs/conditions" },
+    "instructions": { "$ref": "#/$defs/instructions" },
+    "children": { "$ref": "#/$defs/children" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "maxLength": 250,
+      "pattern": "^(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\\.|$))[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?![\\s\\S])"
+    },
+    "title": { "type": "string", "pattern": "\\S" },
+    "instructions": {
+      "description": "Orientações de preenchimento cumulativas, da dimensão até a referência do cartão. Cada texto pode referenciar {{card:id}} e {{group:id}}.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "\\S" }
+    },
+    "condition": {
+      "description": "Booleano ou alternativas em linguagem natural. Basta uma alternativa satisfeita. O especialista interpreta o texto, que pode referenciar {{card:id}} e {{group:id}}.",
+      "oneOf": [
+        { "type": "boolean" },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "\\S" }
+        }
+      ]
+    },
+    "conditions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "applicableWhen": {
+          "$ref": "#/$defs/condition",
+          "description": "Determina se este cartão ou ramo é pertinente ao projeto.",
+          "default": true
+        },
+        "requiredWhen": {
+          "$ref": "#/$defs/condition",
+          "description": "Determina quando é necessário obter a definição dentro do escopo aplicável.",
+          "default": false
+        },
+        "preferredWhen": {
+          "$ref": "#/$defs/condition",
+          "description": "Determina quando é desejável aprofundar uma definição aplicável e não obrigatória.",
+          "default": false
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "card": { "$ref": "#/$defs/card" },
+          "group": { "$ref": "#/$defs/group" }
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "conditions": { "$ref": "#/$defs/conditions" },
+        "instructions": { "$ref": "#/$defs/instructions" }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": ["id", "title", "children"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/title" },
+        "conditions": { "$ref": "#/$defs/conditions" },
+        "instructions": { "$ref": "#/$defs/instructions" },
+        "children": { "$ref": "#/$defs/children" }
+      }
+    }
+  }
+}

@@ -102,7 +102,7 @@ async function checkRelease(manual: boolean) {
     available.value = version
     if (manual) {
       warning.value = isNewer(version, current.version)
-      notice.value = warning.value ? 'Atualização disponível · ' + version : 'A instalação está atualizada · ' + current.version
+      notice.value = warning.value ? 'Atualização disponível · v' + version : 'A instalação está atualizada · v' + current.version
     }
   } catch (e) {
     if (id !== consultId) return
@@ -189,11 +189,11 @@ onMounted(refresh)
             </header>
             <dl :inert="!!busy">
               <template v-if="status.source !== 'missing'">
-                <div><dt>Versão</dt><dd>{{ status.version || 'Desconhecida' }}</dd></div>
+                <div><dt>Versão</dt><dd>{{ status.version ? 'v' + status.version : 'Desconhecida' }}</dd></div>
                 <div class="available">
                   <dt>Versão disponível</dt>
                   <dd :aria-busy="checking">
-                    <span>{{ available || (checking ? '…' : 'Indisponível') }}</span>
+                    <span>{{ available ? 'v' + available : checking ? '…' : 'Indisponível' }}</span>
                     <button class="icon check-version" type="button" title="Verificar atualização" aria-label="Verificar atualização"
                       :disabled="checking || !!busy" @click="checkRelease(true)">
                       <RefreshCw :size="16" aria-hidden="true" />
