@@ -5,7 +5,7 @@
 A Hexa mantém a qualidade dos cartões da empresa e dos repertórios usados em todas as etapas do SDD. É a primeira destinatária do [Chat corporativo](../aplicacao/docs/chat.md). A conversa pode começar com uma dúvida geral, inclusive sem projeto aberto.
 
 > [!NOTE]
-> O [Chat](../aplicacao/docs/chat.md#comparar-e-decidir) permite comparar, aprovar e publicar a pergunta de um cartão do modelo anterior. A Hexa continua trabalhando em modo de leitura. Consulte a [validação da navegação atual e a proposta de ferramentas MCP](curadoria/validacao-da-base.md) para a curadoria dos cartões individuais.
+> O [Chat](../aplicacao/docs/chat.md#comparar-e-decidir) permite comparar, aprovar e publicar a pergunta de um cartão do modelo anterior. A Hexa continua trabalhando em modo de leitura. Para os cartões individuais, o [desenho previsto](curadoria/validacao-da-base.md#integração-proposta-para-a-hexa) mantém as propostas e decisões no Chat e reserva o MCP à consulta e à validação sem gravação.
 
 ## Quem decide o quê
 

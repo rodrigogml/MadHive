@@ -47,6 +47,9 @@ Ao enviar a mensagem, o servidor guarda uma cópia cifrada do conteúdo selecion
 
 ## Comparar e decidir
 
+> [!NOTE]
+> O fluxo abaixo atende às perguntas do modelo anterior. Para os cartões individuais, o [desenho dos blocos de consulta e proposta](../../docs/curadoria/validacao-da-base.md#a-proposta-pertence-à-conversa) mantém a comparação e a decisão na mensagem de origem. Essa extensão ainda será implementada.
+
 Na resposta da Hexa, clique em **Comparar**. O diálogo recupera a pergunta da revisão enviada, inclusive quando a conversa teve pausas. No celular, os dois textos aparecem um abaixo do outro. No tablet e no desktop, ficam lado a lado. **Onde o cartão é usado** mostra os trabalhos e destinos da época da revisão. Expanda **Justificativa e impacto** para ver a explicação e as evidências.
 
 ![Comparação de uma pergunta em três larguras, com resposta de teste](ferramentas/comparar-pergunta.png)
