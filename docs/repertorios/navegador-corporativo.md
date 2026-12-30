@@ -27,7 +27,7 @@ Na mesma dimensão, [Prioridades em caso de conflito](../../definitions/cards/sc
 
 | Aba | Conteúdo |
 | --- | --- |
-| Cartão | Objetivo, formato resumido, condições, instruções, posições na árvore e critérios de suficiência. |
+| Cartão | Objetivo, formato resumido, condições, dependências diretas, instruções, posições na árvore e critérios de suficiência. |
 | Exemplos de avaliação | [Respostas de exemplo](cartao-individual.md#exemplos-de-avaliação), classificação e justificativa. |
 | Origem | Caminhos e versões dos arquivos, definição completa do cartão e trecho de navegação selecionado. |
 
@@ -83,6 +83,27 @@ O navegador mantém todos os ramos disponíveis para consulta. A indicação **C
 
 > [!IMPORTANT]
 > O MadHive verifica o formato das condições e permite consultar as referências. A interpretação de cada frase cabe ao especialista. A base corporativa não registra decisões de escopo de um projeto.
+
+### Dependências diretas
+
+Na referência de um cartão, `dependsOn` lista os IDs dos cartões cujo conhecimento é necessário antes da investigação dirigida ou da consolidação da resposta naquela posição. Omita o campo quando não houver pré-requisitos. A lista exige IDs distintos, em qualquer ordem. Grupos e definições individuais não recebem esse campo.
+
+Trecho de [Prioridades em caso de conflito](../../definitions/navigation/scope-priorities.json) com as dependências da posição.
+
+```json
+{
+  "card": {
+    "id": "scope.decision-priorities",
+    "dependsOn": ["vision.project-purpose", "users.primary-actors", "scope.functional-scope"]
+  }
+}
+```
+
+Cada pré-requisito aplicável precisa de resposta suficiente. Um pré-requisito comprovadamente fora do escopo em todos os caminhos é dispensado. A aplicabilidade indeterminada permanece pendente. O especialista escolhe qual dos cartões disponíveis investigar em seguida. A ordem da árvore e as menções como `{{card:id}}` no texto não criam dependências.
+
+Um cartão compartilhado pode ter pré-requisitos diferentes em cada posição. Basta um caminho aplicável e liberado para investigar a resposta única do projeto. As informações antecipadas pelo cliente podem ser aproveitadas mesmo durante a espera, conforme o [esboço dos rascunhos](../discovery/rascunhos-de-respostas.md).
+
+Na ficha, selecione um nome em **Dependências diretas** para consultar o cartão. **Voltar à ficha anterior** recupera o caminho de origem. A aba **Origem** mostra a lista no JSON daquela posição. A [validação da navegação](../curadoria/validacao-da-base.md) sinaliza dependências quebradas e ciclos. A interpretação das respostas do projeto será tratada na migração da entrevista.
 
 ### Instruções de preenchimento
 

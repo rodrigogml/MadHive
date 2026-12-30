@@ -6,6 +6,7 @@
     {
       "card": {
         "id": "scope.functional-scope",
+        "dependsOn": ["vision.project-purpose", "users.primary-actors", "interaction.channel-interfaces"],
         "conditions": { "requiredWhen": true },
         "instructions": [
           "Considere o propósito e as necessidades estabelecidas em {{card:vision.project-purpose}}.",
@@ -27,6 +28,7 @@
     {
       "card": {
         "id": "scope.decision-priorities",
+        "dependsOn": ["vision.project-purpose", "users.primary-actors", "scope.functional-scope"],
         "conditions": {
           "applicableWhen": [
             "O produto apresentar objetivos, características ou expectativas cuja satisfação simultânea possa exigir escolhas relevantes entre alternativas concorrentes.",

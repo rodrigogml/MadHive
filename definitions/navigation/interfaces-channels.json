@@ -12,6 +12,7 @@
     {
       "card": {
         "id": "interaction.channel-actors",
+        "dependsOn": ["users.primary-actors", "interaction.channels"],
         "conditions": {
           "applicableWhen": [
             "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."
@@ -30,6 +31,7 @@
     {
       "card": {
         "id": "interaction.channel-coverage",
+        "dependsOn": ["interaction.channels", "interaction.channel-actors"],
         "conditions": {
           "applicableWhen": [
             "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."
@@ -49,6 +51,7 @@
     {
       "card": {
         "id": "interaction.channel-connectivity",
+        "dependsOn": ["interaction.channels", "interaction.channel-actors", "interaction.channel-coverage"],
         "conditions": {
           "applicableWhen": [
             "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."
@@ -71,6 +74,7 @@
     {
       "card": {
         "id": "interaction.channel-interfaces",
+        "dependsOn": ["interaction.channels", "interaction.channel-actors"],
         "conditions": {
           "applicableWhen": [
             "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."

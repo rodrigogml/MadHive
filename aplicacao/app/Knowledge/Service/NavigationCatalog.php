@@ -13,6 +13,35 @@ final readonly class NavigationCatalog
 
     public function read(): array
     {
+        ['dimensions' => $dimensions, 'cards' => $cards, 'issues' => $issues] = $this->inspect();
+
+        return ['dimensions' => $dimensions, 'cards' => $cards, 'warnings' => array_column($issues, 'message')];
+    }
+
+    /** O comando e o navegador consultam o mesmo conjunto de arquivos e diagnósticos. */
+    public function validate(): array
+    {
+        try {
+            $result = $this->inspect();
+        } catch (UnexpectedValueException $error) {
+            $result = ['dimensions' => [], 'cards' => [], 'issues' => [self::invalid($error->getMessage())]];
+        }
+
+        return [
+            'valid' => ! in_array('error', array_column($result['issues'], 'severity'), true),
+            'dimensions' => count($result['dimensions']),
+            'cards' => count($result['cards']),
+            'issues' => $result['issues'],
+        ];
+    }
+
+    private static function invalid(string $message): array
+    {
+        return ['severity' => 'error', 'code' => 'definition.invalid', 'message' => $message];
+    }
+
+    private function inspect(): array
+    {
         $files = new DefinitionFiles($this->root);
         [$dimensions, $paths, $warnings] = $this->index($files);
         $cards = [];
@@ -27,7 +56,15 @@ final readonly class NavigationCatalog
             }
         }
 
-        return compact('dimensions', 'cards', 'warnings');
+        if (! $dimensions && ! $warnings) {
+            $warnings[] = 'navigation · Nenhuma dimensão encontrada.';
+        }
+        $issues = [
+            ...array_map(self::invalid(...), $warnings),
+            ...(new NavigationDependencies)->check($paths, $cards),
+        ];
+
+        return compact('dimensions', 'cards', 'issues');
     }
 
     /** Resolve apenas IDs vindos dos arquivos validados, mesmo no reenvio de um anexo do chat. */

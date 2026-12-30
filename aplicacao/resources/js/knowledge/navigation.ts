@@ -20,14 +20,15 @@ export const conditionTitles = {
   preferredWhen: 'Preferencial',
 }
 type Conditions = Partial<Record<keyof typeof conditionTitles, boolean | string[]>>
-type Reference = { id: string; conditions?: Conditions; instructions?: string[] }
-type Group = Reference & { title: string; children: ({ card: Reference } | { group: Group })[] }
+type Item = { id: string; conditions?: Conditions; instructions?: string[] }
+type Reference = Item & { dependsOn?: string[] }
+type Group = Item & { title: string; children: ({ card: Reference } | { group: Group })[] }
 type Root = Group & { version: number }
 type Card = Knowledge['modules'][number]['cards'][number] & { version: number; answer: Record<string, unknown> }
 type Navigation = { dimensions: Root[]; cards: Card[]; warnings: string[] }
 
 // A estrutura original permanece disponível na ficha. Só a projeção visual usa o índice comum.
-const sources = new WeakMap<object, Reference>()
+const sources = new WeakMap<object, Reference | Group>()
 
 export function sourceOf(entry: Entry) {
   return sources.get(entry.leaf ?? entry.group ?? entry.dimension ?? {})
@@ -47,6 +48,19 @@ export function instructionPath(entry: Entry) {
   })
 }
 
+function cardTarget(catalog: ReturnType<typeof buildCatalog>, id: string) {
+  return catalog.positions.get(id)?.[0]
+}
+
+// Cada posição do cartão declara seus próprios pré-requisitos.
+export function directDependencies(entry: Entry, catalog: ReturnType<typeof buildCatalog>) {
+  const source = sourceOf(entry)
+  if (!source || !('dependsOn' in source)) return []
+  return (source.dependsOn ?? []).map(id => ({
+    id, target: id === source.id ? undefined : cardTarget(catalog, id),
+  }))
+}
+
 // A ficha descreve o caminho na base corporativa, sem inferir respostas do projeto.
 export function conditionBadge(entry: Entry) {
   const path = conditionPath(entry)
@@ -64,7 +78,7 @@ export function referenceParts(text: string, catalog: ReturnType<typeof buildCat
     if (match.index > start) parts.push({ text: text.slice(start, match.index) })
     // Um cartão tem uma ficha com várias posições. Grupos homônimos podem ter conteúdos distintos.
     const groups = kind === 'group' ? catalog.branches.filter(group => sourceOf(group)?.id === id) : []
-    const target = kind === 'card' ? catalog.positions.get(id)?.[0] : groups.length === 1 ? groups[0] : undefined
+    const target = kind === 'card' ? cardTarget(catalog, id) : groups.length === 1 ? groups[0] : undefined
     parts.push({ text: reference, target })
     start = match.index + reference.length
   }

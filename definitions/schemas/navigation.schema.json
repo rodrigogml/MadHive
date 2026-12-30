@@ -77,6 +77,13 @@
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/id" },
+        "dependsOn": {
+          "description": "IDs dos cartões que devem estar resolvidos, quando aplicáveis, antes de investigar ou consolidar a resposta neste caminho. A ordem da lista é livre e a coleta antecipada de informações continua permitida.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
         "conditions": { "$ref": "#/$defs/conditions" },
         "instructions": { "$ref": "#/$defs/instructions" }
       }

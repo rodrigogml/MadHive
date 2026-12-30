@@ -39,6 +39,49 @@ final class NavigationTest extends TestCase
         self::assertSame('array', $card['answer']['type']);
     }
 
+    public function test_briefing_cards_declare_their_direct_prerequisites_in_navigation(): void
+    {
+        $dimensions = array_column((new NavigationCatalog)->read()['dimensions'], null, 'id');
+        $expected = [
+            'vision-purpose' => ['vision.project-purpose' => null],
+            'users' => ['users.primary-actors' => null],
+            'interfaces-channels' => [
+                'interaction.channels' => null,
+                'interaction.channel-actors' => ['users.primary-actors', 'interaction.channels'],
+                'interaction.channel-coverage' => ['interaction.channels', 'interaction.channel-actors'],
+                'interaction.channel-connectivity' => ['interaction.channels', 'interaction.channel-actors', 'interaction.channel-coverage'],
+                'interaction.channel-interfaces' => ['interaction.channels', 'interaction.channel-actors'],
+            ],
+            'scope-priorities' => [
+                'scope.functional-scope' => ['vision.project-purpose', 'users.primary-actors', 'interaction.channel-interfaces'],
+                'scope.decision-priorities' => ['vision.project-purpose', 'users.primary-actors', 'scope.functional-scope'],
+            ],
+        ];
+        foreach ($expected as $dimension => $cards) {
+            $references = array_column(array_column($dimensions[$dimension]['children'], 'card'), null, 'id');
+            foreach ($cards as $id => $dependencies) {
+                self::assertArrayHasKey($id, $references);
+                self::assertSame($dependencies, $references[$id]['dependsOn'] ?? null, $id);
+            }
+        }
+    }
+
+    public function test_dependencies_belong_to_each_card_reference_and_are_independent_of_textual_links(): void
+    {
+        $root = [
+            'id' => 'root', 'title' => 'Raiz', 'version' => 1,
+            'children' => [
+                ['card' => ['id' => 'source']],
+                ['card' => ['id' => 'target', 'instructions' => ['Considere {{card:source}}.']]],
+                ['group' => ['id' => 'inside', 'title' => 'Grupo', 'children' => [
+                    ['card' => ['id' => 'target', 'dependsOn' => ['source']]],
+                ]]],
+            ],
+        ];
+        $files = new DefinitionFiles(base_path('../definitions'));
+        self::assertSame($root, $files->parse('navigation/root.json', 'navigation', json_encode($root)));
+    }
+
     public function test_nested_references_share_a_card_and_keep_all_review_paths_without_the_old_catalog(): void
     {
         $disk = Storage::fake('navigation');
@@ -204,6 +247,16 @@ final class NavigationTest extends TestCase
     #[TestWith(['children.0.group.instructions', ['Ação' => 'Oriente o preenchimento.']])]
     #[TestWith(['children.0.group.children.0.card.instructions', ['Primeira.', false]])]
     #[TestWith(['children.0.group.children.0.card.instructions', [['card' => 'users.primary-actors']]])]
+    #[TestWith(['dependsOn', ['source']])]
+    #[TestWith(['children.0.group.dependsOn', ['source']])]
+    #[TestWith(['children.0.group.children.0.card.conditions', ['dependsOn' => ['source']]])]
+    #[TestWith(['children.0.group.children.0.card.dependsOn', null])]
+    #[TestWith(['children.0.group.children.0.card.dependsOn', 'source'])]
+    #[TestWith(['children.0.group.children.0.card.dependsOn', []])]
+    #[TestWith(['children.0.group.children.0.card.dependsOn', ['source', 'source']])]
+    #[TestWith(['children.0.group.children.0.card.dependsOn', ['source', false]])]
+    #[TestWith(['children.0.group.children.0.card.dependsOn', ['{{card:source}}']])]
+    #[TestWith(['children.0.group.children.0.card.dependsOn', ['con.source']])]
     #[TestWith(['children.0.group.children.0.card.bindings', ['role' => ['card' => 'users.primary-actors']]])]
     #[TestWith(['children.0.group.children.0.card.id', 'con.test'])]
     #[TestWith(['id', 'other'])]

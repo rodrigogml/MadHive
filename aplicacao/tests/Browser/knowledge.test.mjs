@@ -507,6 +507,14 @@ test('prioridades mantêm a ordem das escolhas e permitem consultar o contexto d
   await item(frame, 'Escopo e Prioridades').locator('.twisty').click()
   await item(frame, 'Prioridades em caso de conflito').click()
   await sheet(frame, 'Prioridades em caso de conflito').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Função ou propósito do projeto', 'Atores principais', 'Escopo funcional do produto'])
+  await click(dependencies, 'Atores principais')
+  await sheet(frame, 'Atores principais').waitFor()
+  assert.equal(await dependencies.count(), 0)
+  await click(frame, 'Voltar à ficha anterior')
+  await sheet(frame, 'Prioridades em caso de conflito').waitFor()
   const instructions = frame.locator('#knowledge-instructions')
   assert.deepEqual(await instructions.locator('button').allTextContents(),
     ['Função ou propósito do projeto', 'Atores principais', 'Escopo funcional do produto'])
@@ -520,6 +528,37 @@ test('prioridades mantêm a ordem das escolhas e permitem consultar o contexto d
   await selectCardTab(frame, 'Cartão')
   await click(instructions, 'Escopo funcional do produto')
   await sheet(frame, 'Escopo funcional do produto').waitFor()
+})
+
+test('dependências pertencem à posição do cartão, preservam IDs sem destino e não se confundem com referências', async t => {
+  const card = navigation.cards.find(card => card.id === 'scope.decision-priorities')
+  const actor = navigation.cards.find(card => card.id === 'users.primary-actors')
+  const direct = { card: { id: card.id, instructions: ['Considere {{card:users.primary-actors}}.'] } }
+  const nested = { card: { id: card.id, dependsOn: [actor.id, 'missing.card'] } }
+  const group = { id: 'group', title: 'Grupo', children: [nested] }
+  const root = { id: 'root', title: 'Raiz', version: 1, children: [direct, { card: { id: actor.id } }, { group }] }
+  const tree = { dimensions: [root], cards: [card, actor], warnings: [] }
+  const { frame } = await workspace(t, { current: true, tree, width: 320, height: 740 })
+  await item(frame, card.title).click()
+  await sheet(frame, card.title).waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.equal(await dependencies.count(), 0)
+  assert.equal(await frame.locator('#knowledge-instructions button').innerText(), actor.title)
+  await click(frame.locator('article'), 'Raiz › Grupo')
+  await dependencies.waitFor()
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), [actor.title])
+  assert.equal(await dependencies.locator('code').innerText(), 'missing.card')
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  const source = await selectCardTab(frame, 'Origem')
+  assert.deepEqual(await expandSource(source, 'Referência na árvore'), nested)
+  await selectCardTab(frame, 'Cartão')
+  await click(dependencies, actor.title)
+  await sheet(frame, actor.title).waitFor()
+  await click(frame, 'Voltar à ficha anterior')
+  await dependencies.waitFor()
+  await click(frame, 'Voltar à ficha anterior')
+  await frame.locator('#knowledge-instructions').waitFor()
+  assert.equal(await dependencies.count(), 0)
 })
 
 test('formatação preserva busca, referências e JSON, com links externos isolados da ficha', async t => {

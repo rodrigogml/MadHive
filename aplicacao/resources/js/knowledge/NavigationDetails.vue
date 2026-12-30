@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ChevronRight, Folder, FileText } from '@lucide/vue'
 import { iconFor } from '../iconography/symbols'
 import { branchStats, pathLabel, type Catalog, type Entry } from './catalog'
-import { conditionBadge, instructionPath, sourceOf, type NavigationTab } from './navigation'
+import { conditionBadge, directDependencies, instructionPath, sourceOf, type NavigationTab } from './navigation'
 import NavigationConditions from './NavigationConditions.vue'
 import FormattedText from './FormattedText.vue'
 import NavigationTabs from './NavigationTabs.vue'
@@ -13,6 +13,7 @@ defineEmits<{ follow: [entry: Entry]; selectTab: [tab: NavigationTab] }>()
 const DefinitionIcon = iconFor('definition-entry')
 const card = computed(() => props.entry.definition?.card)
 const badge = computed(() => conditionBadge(props.entry))
+const dependencies = computed(() => directDependencies(props.entry, props.catalog))
 const guidance = computed(() => instructionPath(props.entry))
 const children = computed(() => props.entry.children.map(child => ({ child, badge: conditionBadge(child) })))
 const paths = computed(() => props.catalog.positions.get(card.value?.id ?? '') ?? [])
@@ -44,6 +45,15 @@ const format = computed(() => {
       <span v-if="card"><FileText :size="15" /> Resposta · {{ format }}</span>
     </div>
     <NavigationConditions :entry="entry" :catalog="catalog" @follow="$emit('follow', $event)" />
+    <section v-if="dependencies.length" id="knowledge-dependencies" aria-labelledby="knowledge-dependencies-title">
+      <h3 id="knowledge-dependencies-title">Dependências diretas</h3>
+      <ul class="dependencies">
+        <li v-for="{ id, target } in dependencies" :key="id">
+          <button v-if="target" type="button" :title="id" @click="$emit('follow', target)">{{ target.title }}</button>
+          <code v-else>{{ id }}</code>
+        </li>
+      </ul>
+    </section>
     <section v-if="guidance.length" id="knowledge-instructions">
       <h3>Instruções de preenchimento</h3>
       <div v-for="{ item, instructions } in guidance" :key="item.key">
@@ -89,9 +99,17 @@ h3, .label { font-size: var(--font-size-base); font-weight: 620 }
 p, small, .criteria { line-height: 1.6; margin-top: var(--space-2) }
 .criteria { color: var(--sub) }
 ol { margin-block: var(--space-2); padding-inline-start: 1.4em; color: var(--sub); line-height: 1.6 }
-li { padding-inline-start: var(--space-1); white-space: pre-line; overflow-wrap: anywhere }
-li + li { margin-top: var(--space-2) }
-li::marker { color: var(--accent); font-weight: 620 }
+ol li { padding-inline-start: var(--space-1); white-space: pre-line; overflow-wrap: anywhere }
+ol li + li { margin-top: var(--space-2) }
+ol li::marker { color: var(--accent); font-weight: 620 }
+.dependencies {
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none;
+  margin: var(--space-1) 0 0; padding: 0;
+}
+.dependencies li { display: flex; align-items: center; min-width: 0; overflow-wrap: anywhere }
+.dependencies button {
+  min-height: var(--control-sm); color: var(--accent); text-decoration: underline; text-underline-offset: .15em;
+}
 .tags, section { margin-block: var(--space-4) var(--space-6) }
 .tags strong, .child strong { color: var(--accent); background: var(--wash); padding: var(--space-1) var(--space-3); font-size: var(--font-size-xs); border-radius: 2rem }
 .contents { display: flex; flex-direction: column; gap: var(--space-2) }
