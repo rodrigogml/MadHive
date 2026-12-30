@@ -40,7 +40,7 @@ O [percurso de abertura](../../definitions/investigations/discovery-briefing.jso
 | Usuários e partes interessadas | `product.actors` | Quem opera, quem decide prioridades e quem aceita a entrega. |
 | Interfaces e canais | `operation.channels` | Por canal, públicos, dispositivos, conexão, versão de estreia e diferenças funcionais. |
 | Escopo e prioridades | `product.priorities` | Essencial agora, posterior, explicitamente excluído e, em caso de conflito, o que pode ceder. |
-| Restrições | `operation.constraints` | Limites de negócio e operação, infraestrutura e custos recorrentes pertinentes. Datas apenas diante de compromisso ou conflito real. Verba de desenvolvimento e composição da equipe ficam fora da entrevista. |
+| Restrições | `operation.constraints` | Limites de negócio e operação, infraestrutura e custos de uso pertinentes. Na [revisão para a nova árvore](roteiro-flora.md#critério-para-adaptar-a-skill-do-sapient), prazos de entrega, verba de desenvolvimento e gestão da equipe ficam fora dos cartões. |
 | Contexto técnico | `engineering.context` | Ambiente em uso, infraestrutura, integrações, escolhas obrigatórias e preferências. |
 | Qualidade e padrões | `engineering.quality` | Como demonstrar qualidade, incluindo desempenho, acessibilidade, testes, segurança, conformidade e observabilidade quando pertinentes. |
 | Visão de futuro | `product.outlook` | Próximos seis a doze meses, riscos e mudanças que afetem decisões de hoje. |

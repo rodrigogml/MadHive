@@ -3,6 +3,14 @@
 > [!NOTE]
 > Rascunho para revisão conjunta. Reúne as decisões sobre a condução do Discovery Briefing.
 
+## Critério para adaptar a skill do Sapient
+
+Os cartões de definição descrevem o produto. Ao revisar cada assunto da skill, explicite o que a pergunta original cobre, o que fica de fora e qual conhecimento sobre o software vale preservar. O escopo funcional identifica capacidades, limites e perspectivas de evolução que orientam a especificação e a arquitetura.
+
+Ficam fora dos cartões a negociação do escopo contratual, o orçamento de desenvolvimento, a composição e gestão da equipe, o cronograma, os prazos de entrega e o aceite gerencial. Se o próprio produto administra orçamentos, equipes ou prazos, essas funções pertencem ao escopo do sistema.
+
+Quando um relato mistura gestão e produto, preserve a regra que o software deve cumprir. Por exemplo, em “precisamos lançar em janeiro e encerrar as inscrições automaticamente às 18h do último dia”, o encerramento automático é um requisito funcional. A data de lançamento pertence à gestão do desenvolvimento.
+
 ## 1. Recepção e visão do projeto
 
 Quando a Flora é chamada sem uma descrição inicial da solicitação, ela recebe o cliente, apresenta-se e convida a pessoa a contar sua ideia livremente. Se o cliente já descreveu a solicitação, a Flora aproveita o relato sem pedir que ele o repita.
@@ -81,3 +89,9 @@ Mesmo quando o relato inicial se limita ao presente, a sondagem deve cobrir o qu
 As [dependências diretas](../repertorios/navegador-corporativo.md#dependências-diretas) desta posição exigem que o especialista resolva propósito, atores e escopo, quando aplicáveis, antes de investigar ou consolidar prioridades. A escolha entre os cartões disponíveis continua livre. Uma referência no texto permite consultar outro cartão e por si só não bloqueia a entrevista. Se o cliente antecipar uma preferência, o especialista pode aproveitá-la e esclarecer somente o que faltar. O [esboço dos rascunhos](rascunhos-de-respostas.md) registra como preservar essas informações para a modelagem futura das respostas.
 
 O especialista escolhe quantos critérios sugerir, de **um a cinco**, conforme o contexto. A resposta preserva a ordem de importância confirmada pelo cliente. A [enumeração extensível](../../definitions/enumerations/product.priorities.json) admite critérios próprios do produto sem exigir que o cliente classifique a lista inteira.
+
+## 6. Dimensão Restrições
+
+Na pergunta 5.1, o guia do Sapient reúne prazo, equipe, orçamento e restrições técnicas. A proposta de cartão **Prazos e marcos do produto** foi descartada. A nova árvore deixa de investigar prazos de entrega mesmo diante de um compromisso externo. Essa decisão substitui a orientação anterior de sondar datas em caso de conflito.
+
+Da parte financeira, interessa apenas uma condição que limite a operação ou as escolhas técnicas do produto, como a proibição de serviços cobrados por uso. Também cabem aqui tecnologias obrigatórias ou proibidas. A preferência por reduzir custos, sem um limite obrigatório, continua no campo das prioridades.
