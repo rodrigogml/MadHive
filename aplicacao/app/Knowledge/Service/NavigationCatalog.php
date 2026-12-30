@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Knowledge\Service;
 
+use App\Knowledge\ValueObject\NavigationStage;
 use UnexpectedValueException;
 
 /** Lê as dimensões recursivas sem consultar índices, módulos ou repertórios. */
@@ -11,11 +12,45 @@ final readonly class NavigationCatalog
 {
     public function __construct(private string $root = __DIR__.'/../../../../definitions') {}
 
-    public function read(): array
+    /** A revisão continua identificando todas as posições, inclusive quando a consulta escolhe uma fase. */
+    public function read(?NavigationStage $stage = null): array
     {
         ['dimensions' => $dimensions, 'cards' => $cards, 'issues' => $issues] = $this->inspect();
+        if ($stage !== null) {
+            $ids = $selected = [];
+            foreach ($dimensions as $dimension) {
+                $group = $this->selectGroup($dimension, [], $stage, $ids);
+                if ($group !== null) {
+                    $selected[] = $group;
+                }
+            }
+            $dimensions = $selected;
+            $cards = array_values(array_filter($cards, static fn (array $card) => isset($ids[$card['id']])));
+        }
 
         return ['dimensions' => $dimensions, 'cards' => $cards, 'warnings' => array_column($issues, 'message')];
+    }
+
+    /** Um grupo com padrão de outra fase ainda pode conter uma exceção aplicável. */
+    private function selectGroup(array $group, array $parents, NavigationStage $stage, array &$ids): ?array
+    {
+        $children = $group['children'];
+        unset($group['children']);
+        $parents[] = $group;
+        $selected = [];
+        foreach ($children as $child) {
+            if (isset($child['group'])) {
+                $nested = $this->selectGroup($child['group'], $parents, $stage, $ids);
+                if ($nested !== null) {
+                    $selected[] = ['group' => $nested];
+                }
+            } elseif (NavigationStage::forPosition($parents, $child['card']) === $stage) {
+                $selected[] = $child;
+                $ids[$child['card']['id']] = true;
+            }
+        }
+
+        return $selected ? $group + ['children' => $selected] : null;
     }
 
     /** O comando e o navegador consultam o mesmo conjunto de arquivos e diagnósticos. */

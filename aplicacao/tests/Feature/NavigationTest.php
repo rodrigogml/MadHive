@@ -132,7 +132,7 @@ final class NavigationTest extends TestCase
         $leaf = ['card' => ['id' => 'vision.project-purpose']];
         $group = ['group' => ['id' => 'inside', 'title' => 'Grupo', 'children' => [$leaf]]];
         $disk->put('navigation/root.json', json_encode([
-            'id' => 'root', 'version' => 7, 'title' => 'Raiz',
+            'id' => 'root', 'version' => 7, 'title' => 'Raiz', 'stage' => 'briefing',
             'children' => [$leaf, $group, ['card' => ['id' => 'missing']]],
         ]));
         $catalog = (new NavigationCatalog($disk->path('')))->read();
@@ -186,7 +186,7 @@ final class NavigationTest extends TestCase
             'preferredWhen' => false,
         ];
         $root = [
-            'id' => 'root', 'title' => 'Raiz', 'version' => 2, 'conditions' => $rootConditions,
+            'id' => 'root', 'title' => 'Raiz', 'version' => 2, 'stage' => 'briefing', 'conditions' => $rootConditions,
             'children' => [
                 ['group' => ['id' => 'purpose', 'title' => 'Propósito', 'children' => [
                     ['card' => ['id' => 'vision.project-purpose']],
@@ -222,7 +222,7 @@ final class NavigationTest extends TestCase
             $disk->put("cards/$cardId.json", file_get_contents(base_path("../definitions/cards/$cardId.json")));
         }
         $root = [
-            'id' => 'root', 'title' => 'Raiz', 'version' => 1,
+            'id' => 'root', 'title' => 'Raiz', 'version' => 1, 'stage' => 'briefing',
             'instructions' => ['Use o público definido em {{card:vision.project-purpose}}.', 'Preserve as denominações.'],
             'children' => [
                 ['group' => ['id' => 'purpose', 'title' => 'Propósito', 'children' => [
@@ -270,6 +270,11 @@ final class NavigationTest extends TestCase
     #[TestWith(['version', -1])]
     #[TestWith(['children.0.group.version', 1])]
     #[TestWith(['children.0.group.children.0.card.version', 1])]
+    #[TestWith(['stage', null])]
+    #[TestWith(['stage', 'technical-specification'])]
+    #[TestWith(['children.0.group.stage', ['briefing', 'planning']])]
+    #[TestWith(['children.0.group.children.0.card.stage', 'unknown'])]
+    #[TestWith(['children.0.group.conditions', ['stage' => 'briefing']])]
     #[TestWith(['children.0.card', ['id' => 'test']])]
     #[TestWith(['conditions', new \stdClass])]
     #[TestWith(['conditions', ['applicableWhen' => null]])]

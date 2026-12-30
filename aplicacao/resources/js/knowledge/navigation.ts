@@ -19,8 +19,14 @@ export const conditionTitles = {
   requiredWhen: 'Obrigatório',
   preferredWhen: 'Preferencial',
 }
+const stageTitles = {
+  briefing: 'Briefing',
+  constitution: 'Constituição',
+  specification: 'Especificação',
+  planning: 'Planejamento',
+}
 type Conditions = Partial<Record<keyof typeof conditionTitles, boolean | string[]>>
-type Item = { id: string; conditions?: Conditions; instructions?: string[] }
+type Item = { id: string; stage?: keyof typeof stageTitles; conditions?: Conditions; instructions?: string[] }
 type Reference = Item & { dependsOn?: string[] }
 type Group = Item & { title: string; children: ({ card: Reference } | { group: Group })[] }
 type Root = Group & { version: number }
@@ -32,6 +38,13 @@ const sources = new WeakMap<object, Reference | Group>()
 
 export function sourceOf(entry: Entry) {
   return sources.get(entry.leaf ?? entry.group ?? entry.dimension ?? {})
+}
+
+export function stageTitle(entry: Entry) {
+  for (const item of [...entry.parents, entry].reverse()) {
+    const stage = sourceOf(item)?.stage
+    if (stage) return stageTitles[stage]
+  }
 }
 
 export function conditionPath(entry: Entry) {

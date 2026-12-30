@@ -25,6 +25,8 @@ Na mesma dimensão, [Prioridades em caso de conflito](../../definitions/cards/sc
 
 A quinta dimensão, [Restrições](../../definitions/navigation/constraints.json), começa por [Custos de operação e distribuição](../../definitions/cards/constraints.operating-cost.json). A aba **Exemplos de avaliação** mostra a resposta **Sim** com uma tabela de limites e exceções e a resposta **Não** para a ausência confirmada de restrições.
 
+Na mesma dimensão, [Restrições técnicas](../../definitions/cards/constraints.technical.json) pertence à Constituição. O cabeçalho apresenta a **Fase** efetiva na posição do cartão e a **Fase padrão** nas dimensões e grupos que a definem ou herdam. A árvore corporativa exibe todas as fases juntas. O [filtro da API](fases-da-navegacao.md#contrato-implementado) seleciona uma fase por vez.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

@@ -2,6 +2,7 @@
   "id": "vision-purpose",
   "title": "Visão e Propósito",
   "version": 1,
+  "stage": "briefing",
   "children": [
     {
       "card": {

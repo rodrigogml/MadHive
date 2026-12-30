@@ -100,8 +100,8 @@ Na pergunta 5.1, o guia do Sapient reúne prazo, equipe, orçamento e restriçõ
 
 A ausência confirmada de restrições é uma resposta completa. O desconhecimento permanece pendente. O formato exige o booleano `hasRestrictions` e admite a tabela `restrictions`. Os critérios de suficiência exigem a tabela preenchida quando houver limites e sua omissão quando a ausência estiver confirmada.
 
-### Assuntos reservados para outras fases
+### Cartão 11 — Restrições técnicas na Constituição
 
-O cartão 11, **Restrições técnicas**, fica reservado à especificação técnica. Deve reunir exigências e proibições do produto, como compatibilidade obrigatória com o banco de dados existente ou proibição de serviços em nuvem pública. Na abertura, uma exigência técnica espontânea deve ser preservada para essa etapa. A Flora não conduz essa investigação no Briefing.
+O cartão [Restrições técnicas](../../definitions/cards/constraints.technical.json) pertence à **Constituição**, a fase seguinte ao Briefing. Cabe a essa fase esclarecer imposições duradouras do produto, como compatibilidade obrigatória com o banco de dados existente ou proibição de serviços em nuvem pública. Na abertura, uma exigência técnica espontânea deve ser preservada para essa etapa. A Flora não conduz essa investigação no Briefing.
 
-O cartão 10 pode registrar a proibição de gastos com licenças. A análise de permissões de uso, distribuição e demais condições de licenciamento fica para a escolha das ferramentas, em decisões próprias. Consulte o [esboço de navegação por fase](../repertorios/fases-da-navegacao.md).
+O cartão 10 pode registrar a proibição de gastos com licenças. A análise de permissões de uso, distribuição e demais condições de licenciamento fica para a escolha das ferramentas, em decisões próprias. Consulte os [limites das quatro fases](../repertorios/fases-da-navegacao.md#como-escolher-a-fase).

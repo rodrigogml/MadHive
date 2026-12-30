@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ChevronRight, Folder, FileText } from '@lucide/vue'
 import { iconFor } from '../iconography/symbols'
 import { branchStats, pathLabel, type Catalog, type Entry } from './catalog'
-import { conditionBadge, directDependencies, instructionPath, sourceOf, type NavigationTab } from './navigation'
+import { conditionBadge, directDependencies, instructionPath, sourceOf, stageTitle, type NavigationTab } from './navigation'
 import NavigationConditions from './NavigationConditions.vue'
 import FormattedText from './FormattedText.vue'
 import NavigationTabs from './NavigationTabs.vue'
@@ -12,6 +12,7 @@ const props = defineProps<{ entry: Entry; catalog: Catalog; tab: NavigationTab }
 defineEmits<{ follow: [entry: Entry]; selectTab: [tab: NavigationTab] }>()
 const DefinitionIcon = iconFor('definition-entry')
 const card = computed(() => props.entry.definition?.card)
+const stage = computed(() => stageTitle(props.entry))
 const badge = computed(() => conditionBadge(props.entry))
 const dependencies = computed(() => directDependencies(props.entry, props.catalog))
 const guidance = computed(() => instructionPath(props.entry))
@@ -36,6 +37,7 @@ const format = computed(() => {
     <code>{{ sourceOf(entry)?.id }}</code>
     <span v-if="card">v{{ card.version }}</span>
     <span v-else-if="!entry.parents.length">v{{ entry.dimension?.version }}</span>
+    <span v-if="stage" class="stage-title">{{ card ? 'Fase' : 'Fase padrão' }} · {{ stage }}</span>
   </div>
   <div class="heading"><h2>{{ entry.title }}</h2><slot name="actions" /></div>
   <NavigationTabs :entry="entry" :active="tab" @select="$emit('selectTab', $event)">
@@ -91,6 +93,7 @@ const format = computed(() => {
 .meta, .heading, .tags { flex-wrap: wrap; gap: var(--space-3) }
 .meta, small, p, .tags span, code { color: var(--sub) }
 .meta { color: var(--accent); font-size: var(--font-size-xs); font-weight: 650 }
+.stage-title { color: var(--sub); font-weight: 500 }
 code { font: var(--font-size-xs) var(--mono); overflow-wrap: anywhere }
 .heading { margin-block: var(--space-2) }
 h2 { font-size: var(--font-size-2xl); letter-spacing: -.035em; line-height: 1.2 }

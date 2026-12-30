@@ -18,7 +18,7 @@ O [roadmap do MadHive](roadmap.md) reúne a visão da software house e as etapas
 | Curadoria corporativa, responsabilidades, contrato e primeiro ensaio | [Hexa, Curadora de Conhecimento](hexa.md) |
 | Validar dependências, entender ciclos e planejar propostas da Hexa no Chat e consultas por MCP | [Validação da Base de Conhecimento](curadoria/validacao-da-base.md) |
 | Retomar o pré-preenchimento depois da revisão dos cartões da skill | [Esboço dos rascunhos de respostas](discovery/rascunhos-de-respostas.md) |
-| Delimitar o Briefing e a especificação técnica na árvore de cartões | [Proposta de navegação por fase](repertorios/fases-da-navegacao.md) |
+| Distinguir Briefing, Constituição, Especificação e Planejamento e filtrar a árvore de cartões | [Fases do SDD e navegação dos cartões](repertorios/fases-da-navegacao.md) |
 | Registro local das observações da Flora, triagem pela Hexa e proposta para várias instâncias | [Curadoria assíncrona dos cartões de entrevista](curadoria/cobertura-da-entrevista.md) |
 | Conferir uma suspeita da Flora e avaliar uma sondagem sugerida pela Hexa | [Continuidade na calculadora e na expedição](curadoria/continuidade.md) |
 | Verificar se a Flora percebe quando uma resposta cobre só um canal | [Expedição com respostas restritas do Melvin](curadoria/expedicao.md) |

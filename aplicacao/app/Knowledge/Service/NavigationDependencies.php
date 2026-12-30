@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Knowledge\Service;
 
+use App\Knowledge\ValueObject\NavigationStage;
+
 /** Verifica os vínculos explícitos da navegação sem interpretar as condições de um projeto. */
 final class NavigationDependencies
 {
@@ -11,16 +13,24 @@ final class NavigationDependencies
     public function check(array $paths, array $cards): array
     {
         $available = array_fill_keys(array_column($cards, 'id'), true);
-        $issues = $edges = $options = [];
+        $issues = $edges = $options = $stages = [];
         foreach ($paths as $id => $positions) {
             $options[$id] = [];
             foreach ($positions as $path) {
                 $leaf = array_pop($path)['card'];
                 $dependencies = $leaf['dependsOn'] ?? [];
                 $place = implode(' › ', [...array_column($path, 'id'), $id]);
+                $stage = NavigationStage::forPosition($path, $leaf);
+                if ($stage === null) {
+                    $issues[] = ['severity' => 'error', 'code' => 'stage.missing',
+                        'message' => "$place · Defina a fase do cartão, do grupo ou da dimensão."];
+                }
                 $excluded = array_any([...$path, $leaf], static fn (array $node) => ($node['conditions']['applicableWhen'] ?? true) === false);
                 if (! $excluded) {
                     $options[$id][] = $dependencies;
+                    if ($stage !== null) {
+                        $stages[$stage->value][] = compact('id', 'place', 'dependencies');
+                    }
                 }
                 foreach ($dependencies as $target) {
                     if ($id === $target) {
@@ -52,13 +62,49 @@ final class NavigationDependencies
             }
         }
 
+        return [...$issues, ...$this->stageIssues($stages, $options)];
+    }
+
+    /** Só uma posição liberada até a fase atual pode satisfazer o pré-requisito de outra. */
+    private function stageIssues(array $stages, array $options): array
+    {
+        $ready = $pending = $issues = [];
+        foreach ($options as $id => $positions) {
+            if (! $positions) {
+                $ready[$id] = true;
+            }
+        }
+        foreach (NavigationStage::cases() as $stage) {
+            $positions = $stages[$stage->value] ?? [];
+            $current = [];
+            foreach ($positions as $position) {
+                $current[$position['id']][] = $position['dependencies'];
+            }
+            $ready = $this->reachable($current, $ready);
+            foreach ($positions as $position) {
+                foreach ($position['dependencies'] as $target) {
+                    if (! isset($ready[$target])) {
+                        $pending[$target][] = $position['place'].' ('.$stage->value.')';
+                    }
+                }
+            }
+            // Um impedimento permanente já recebe diagnóstico de ciclo ou de definição inválida.
+            foreach (array_intersect_key($pending, $ready) as $target => $locations) {
+                foreach ($locations as $location) {
+                    $issues[] = ['severity' => 'error', 'code' => 'dependency.future',
+                        'message' => "$location · A dependência $target só pode ser resolvida na fase posterior {$stage->value}."];
+                }
+                unset($pending[$target]);
+            }
+        }
+
         return $issues;
     }
 
     /** Em cada posição todos os pré-requisitos são cumulativos. Entre posições basta uma alternativa. */
-    private function reachable(array $options): array
+    private function reachable(array $options, array $ready = []): array
     {
-        $ready = $waiting = $remaining = [];
+        $waiting = $remaining = [];
         foreach ($options as $id => $positions) {
             // Se todas as posições forem explicitamente inaplicáveis, o pré-requisito é dispensado.
             if (! $positions) {

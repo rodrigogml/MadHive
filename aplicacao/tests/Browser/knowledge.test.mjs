@@ -538,6 +538,7 @@ test('Restrições apresenta custos de operação, as três dependências e a au
   await item(frame, 'Restrições').locator('.twisty').click()
   await item(frame, 'Custos de operação e distribuição').click()
   await sheet(frame, 'Custos de operação e distribuição').waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
   const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
   assert.deepEqual(await dependencies.locator('button').allTextContents(),
     ['Função ou propósito do projeto', 'Canais e plataformas de interação', 'Escopo funcional do produto'])
@@ -550,6 +551,52 @@ test('Restrições apresenta custos de operação, as três dependências e a au
   assert.equal(await exempt.locator('dd').first().innerText(), 'Não')
   assert.equal(await exempt.getByRole('table').count(), 0)
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
+test('Restrições técnicas usa Constituição enquanto a fase padrão da dimensão continua sendo Briefing', async t => {
+  assert.equal(navigation.dimensions.find(root => root.id === 'constraints').stage, 'briefing')
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Restrições').locator('.twisty').click()
+  await item(frame, 'Restrições técnicas').click()
+  await sheet(frame, 'Restrições técnicas').waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Constituição')
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  const source = await selectCardTab(frame, 'Origem')
+  const reference = await expandSource(source, 'Referência na árvore')
+  assert.equal(reference.card.id, 'constraints.technical')
+  assert.equal(reference.card.stage, 'constitution')
+  assert.ok(!Object.hasOwn(await expandSource(source, 'Arquivo do cartão'), 'stage'))
+})
+
+test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
+  const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
+  const inherited = { card: { id: card.id } }
+  const subgroup = { id: 'modules', title: 'Módulos', children: [inherited] }
+  const group = { id: 'product', title: 'Produto', stage: 'specification',
+    children: [{ card: { id: card.id, stage: 'planning' } }, { group: subgroup }] }
+  const root = { id: 'root', title: 'Raiz', version: 1, stage: 'briefing', children: [inherited, { group }] }
+  const tree = { dimensions: [root], cards: [card], warnings: [] }
+  const { frame } = await workspace(t, { current: true, tree })
+  const article = frame.locator('article')
+  const stage = article.locator('.meta .stage-title')
+  await sheet(frame, 'Raiz').waitFor()
+  assert.equal(await stage.innerText(), 'Fase padrão · Briefing')
+  await item(frame, 'Produto').click()
+  await sheet(frame, 'Produto').waitFor()
+  assert.equal(await stage.innerText(), 'Fase padrão · Especificação')
+  await frame.getByRole('tabpanel').getByRole('button', { name: 'Módulos' }).click()
+  await sheet(frame, 'Módulos').waitFor()
+  assert.equal(await stage.innerText(), 'Fase padrão · Especificação')
+  await frame.getByRole('tabpanel').getByRole('button', { name: card.title }).click()
+  await sheet(frame, card.title).waitFor()
+  assert.equal(await stage.innerText(), 'Fase · Especificação')
+  const source = await selectCardTab(frame, 'Origem')
+  assert.deepEqual(await expandSource(source, 'Referência na árvore'), inherited)
+  await selectCardTab(frame, 'Cartão')
+  await click(article, 'Raiz › Produto')
+  await article.getByText('Fase · Planejamento', { exact: true }).waitFor()
+  await click(article, 'Raiz')
+  await article.getByText('Fase · Briefing', { exact: true }).waitFor()
 })
 
 test('dependências pertencem à posição do cartão, preservam IDs sem destino e não se confundem com referências', async t => {

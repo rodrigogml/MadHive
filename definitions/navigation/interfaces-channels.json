@@ -2,6 +2,7 @@
   "id": "interfaces-channels",
   "title": "Interfaces e Canais",
   "version": 1,
+  "stage": "briefing",
   "children": [
     {
       "card": {

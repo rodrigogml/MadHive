@@ -1,0 +1,147 @@
+{
+  "id": "constraints.technical",
+  "title": "Restrições técnicas",
+  "version": 1,
+  "intent": "Identificar as exigências, proibições e condições técnicas que o produto deve respeitar de forma duradoura, delimitando seu alcance e as exceções admitidas para orientar a especificação e o planejamento.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se existem restrições técnicas obrigatórias** para o produto. A ausência confirmada de restrições é suficiente por si só.\n\nQuando houver restrições, a resposta deve identificar, para cada uma, a parte do produto afetada, a natureza da regra e o limite a respeitar. A redação deve permitir verificar se uma solução proposta cumpre a regra.\n\nA resposta deve explicitar as condições de aplicação quando a regra depender do ambiente, canal ou forma de uso. Deve preservar o motivo conhecido e as exceções admitidas, quando existirem.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando a existência de restrições permanecer desconhecida ou quando a indicação geral contradisser as regras descritas.\n\nTambém é insuficiente quando ocorrer uma das seguintes situações.\n\n- Uma tecnologia existente ou preferida é apresentada sem esclarecer se seu uso é obrigatório.\n- A exigência é vaga demais para verificar seu cumprimento ou identificar as partes do produto afetadas.\n- Uma condição ou exceção altera o alcance da regra e permanece indefinida.\n- Duas exigências são incompatíveis e falta esclarecer qual deve prevalecer ou em que situação cada uma se aplica.",
+    "examples": [
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Dados das unidades",
+              "nature": "required",
+              "restriction": "Cada unidade deve conseguir instalar e operar o produto usando o servidor MySQL 9 que já possui, sem exigir a instalação de outro banco."
+            },
+            {
+              "scope": "Processamento de documentos",
+              "nature": "forbidden",
+              "restriction": "É proibido enviar documentos de clientes ou o texto extraído deles para processamento fora da rede da empresa."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta distingue a obrigação de compatibilidade de uma proibição de envio de dados. É possível verificar ambas antes de aprovar uma solução."
+      },
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Atualizações do aplicativo desktop",
+              "nature": "conditional",
+              "restriction": "A atualização deve poder ser concluída sem privilégios de administrador.",
+              "application": "Estações de uso compartilhado nas filiais.",
+              "exceptions": "A instalação inicial pode exigir a presença de um administrador."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O ambiente, a operação afetada e a exceção estão delimitados. O mecanismo de atualização permanece em aberto para o planejamento."
+      },
+      {
+        "answer": {
+          "hasRestrictions": false
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente confirmou que a tecnologia do protótipo pode ser substituída e que o produto está livre de imposições técnicas."
+      },
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Banco de dados",
+              "nature": "required",
+              "restriction": "Hoje usamos PostgreSQL."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A resposta descreve o ambiente existente. Falta confirmar se a compatibilidade precisa ser mantida ou se a migração é permitida."
+      },
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Hospedagem",
+              "nature": "conditional",
+              "restriction": "Pode usar nuvem em alguns casos."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta esclarecer quais cargas, dados ou ambientes podem utilizar a nuvem e quais devem permanecer na infraestrutura própria."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Restrições técnicas do produto",
+    "additionalProperties": false,
+    "required": [
+      "hasRestrictions"
+    ],
+    "properties": {
+      "hasRestrictions": {
+        "type": "boolean",
+        "title": "Há restrições técnicas?",
+        "description": "A ausência de restrições exige confirmação."
+      },
+      "restrictions": {
+        "type": "array",
+        "title": "Restrições",
+        "description": "Detalhe as regras quando houver restrições. Omita a lista quando não houver.",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "nature",
+            "restriction"
+          ],
+          "properties": {
+            "scope": {
+              "title": "Abrangência",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Parte do produto ou recurso ao qual se aplica a regra."
+            },
+            "nature": {
+              "title": "Natureza",
+              "type": "string",
+              "enum": {
+                "required": "Obrigatória",
+                "forbidden": "Proibida",
+                "conditional": "Condicionada"
+              }
+            },
+            "restriction": {
+              "title": "Restrição",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Limite verificável e motivo, quando conhecido."
+            },
+            "application": {
+              "title": "Aplicação",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Circunstâncias em que a regra é válida."
+            },
+            "exceptions": {
+              "title": "Exceções",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Situações em que se admite uma exceção à regra."
+            }
+          }
+        }
+      }
+    }
+  }
+}

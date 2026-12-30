@@ -2,6 +2,7 @@
   "id": "constraints",
   "title": "Restrições",
   "version": 1,
+  "stage": "briefing",
   "children": [
     {
       "card": {
@@ -17,6 +18,23 @@
           "Diferencie os recursos já contratados das despesas adicionais admitidas. Considere pagamentos únicos, cobranças recorrentes e valores por consumo. Registre limites conjuntos sem repeti-los como limites individuais.",
           "Distinga preferências por economia de restrições obrigatórias. Registre `hasRestrictions` como `false` somente quando estiver confirmada a ausência de restrições. Quando for `true`, detalhe cada restrição e suas eventuais exceções.",
           "Limite o levantamento aos custos de operação e distribuição. A análise das permissões de uso das licenças fica para a seleção das ferramentas."
+        ]
+      }
+    },
+    {
+      "card": {
+        "id": "constraints.technical",
+        "stage": "constitution",
+        "dependsOn": ["vision.project-purpose", "interaction.channels", "scope.functional-scope", "constraints.operating-cost"],
+        "conditions": { "requiredWhen": true },
+        "instructions": [
+          "Considere o propósito em {{card:vision.project-purpose}}, os canais e plataformas em {{card:interaction.channels}} e as capacidades de {{card:scope.functional-scope}} para identificar as restrições técnicas relevantes ao produto.",
+          "Aproveite os limites registrados em {{card:constraints.operating-cost}}. Um limite financeiro pode restringir as alternativas sem impor uma tecnologia específica.",
+          "Verifique se as tecnologias, integrações, equipamentos e ambientes existentes precisam ser preservados, se podem ser substituídos ou se representam apenas preferências.",
+          "Conforme o contexto, investigue compatibilidade, restrições de plataforma e infraestrutura, dependência de fornecedores, comunicação externa, localização do processamento, recursos de hardware ou outras imposições reveladas pelo cliente.",
+          "Registre apenas compromissos técnicos duradouros e verificáveis. Preserve o alcance, o motivo conhecido e as exceções de cada regra. Explicite quando uma condição se aplica.",
+          "Reserve o comportamento detalhado de cada funcionalidade para a Especificação e as escolhas de implementação ainda abertas para o Planejamento.",
+          "Registre `hasRestrictions` como `false` somente quando a ausência de restrições estiver confirmada. Quando for `true`, detalhe cada regra na tabela."
         ]
       }
     }

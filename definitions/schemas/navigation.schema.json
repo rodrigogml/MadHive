@@ -8,6 +8,7 @@
     "id": { "$ref": "#/$defs/id" },
     "title": { "$ref": "#/$defs/title" },
     "version": { "type": "integer", "minimum": 1 },
+    "stage": { "$ref": "#/$defs/stage" },
     "conditions": { "$ref": "#/$defs/conditions" },
     "instructions": { "$ref": "#/$defs/instructions" },
     "children": { "$ref": "#/$defs/children" }
@@ -19,6 +20,11 @@
       "pattern": "^(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\\.|$))[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?![\\s\\S])"
     },
     "title": { "type": "string", "pattern": "\\S" },
+    "stage": {
+      "description": "Fase de preenchimento. Cada posição de cartão deve ter uma fase efetiva. A referência pode herdar a fase da dimensão ou de um grupo. Prevalece a declaração mais próxima do cartão.",
+      "type": "string",
+      "enum": ["briefing", "constitution", "specification", "planning"]
+    },
     "instructions": {
       "description": "Orientações de preenchimento cumulativas, da dimensão até a referência do cartão. Cada texto pode referenciar {{card:id}} e {{group:id}}.",
       "type": "array",
@@ -77,6 +83,7 @@
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/id" },
+        "stage": { "$ref": "#/$defs/stage" },
         "dependsOn": {
           "description": "IDs dos cartões que devem estar resolvidos, quando aplicáveis, antes de investigar ou consolidar a resposta neste caminho. A ordem da lista é livre e a coleta antecipada de informações continua permitida.",
           "type": "array",
@@ -95,6 +102,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "title": { "$ref": "#/$defs/title" },
+        "stage": { "$ref": "#/$defs/stage" },
         "conditions": { "$ref": "#/$defs/conditions" },
         "instructions": { "$ref": "#/$defs/instructions" },
         "children": { "$ref": "#/$defs/children" }

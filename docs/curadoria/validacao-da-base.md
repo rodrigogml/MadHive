@@ -16,6 +16,8 @@ O relatório em JSON contém `valid`, contagens de `dimensions` e `cards` único
 | Diagnóstico | Interpretação |
 | --- | --- |
 | `definition.invalid` | A navegação está ausente ou falhou a leitura ou validação de uma definição referenciada. |
+| `stage.missing` | A posição do cartão precisa declarar uma fase ou herdá-la de um grupo ou dimensão. |
+| `dependency.future` | A posição requer um cartão que só fica disponível em fase posterior. Confira o caminho e as fases indicadas. |
 | `dependency.missing` | O pré-requisito precisa de uma posição na árvore e de um cartão válido. |
 | `dependency.self` | A posição exige a própria resposta como pré-requisito. |
 | `dependency.cycle` | O encadeamento indicado não tem saída estrutural. Corrija ao menos um dos vínculos envolvidos e valide novamente. |
@@ -25,6 +27,8 @@ Em `A → B → A`, uma segunda posição de A sem pré-requisitos permite come�
 
 > [!IMPORTANT]
 > A validação estrutural não comprova a suficiência das perguntas, a compatibilidade semântica de duas posições nem que uma alternativa condicional será aplicável a um projeto. Se todas as saídas forem descartadas durante a entrevista, o especialista deverá registrar o impedimento para curadoria.
+
+O validador percorre as [quatro fases](../repertorios/fases-da-navegacao.md) na ordem de preenchimento. Cada fase pode consumir respostas alcançáveis nas anteriores e resolver seus próprios cartões em qualquer ordem permitida pelas dependências. Se a única saída de um ciclo no Briefing depender de uma posição no Planejamento, o relatório registra o bloqueio de fase mesmo havendo uma alternativa na árvore completa. A API também valida o catálogo inteiro antes de retornar um recorte por fase.
 
 ## Integração proposta para a Hexa
 
