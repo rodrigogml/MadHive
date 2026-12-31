@@ -110,14 +110,14 @@ O cartão 10 pode registrar a proibição de gastos com licenças. A análise de
 
 ## 7. Dimensão Contexto Técnico
 
-Na pergunta 6.1, o Sapient reúne tecnologias, infraestrutura e integrações com orientações para examinar o projeto. No Briefing do MadHive, a proposta é separar dois conhecimentos.
+Na pergunta 6.1, o Sapient reúne tecnologias, infraestrutura e integrações com orientações para examinar o projeto. A dimensão [Contexto Técnico](../../definitions/navigation/technical-context.json) separa as indicações tecnológicas das interações do produto com outros sistemas. A imposição de regras de compatibilidade cabe à Constituição.
 
-- **Cartão 12 — Recursos tecnológicos do sistema.** Identificar os recursos tecnológicos que o cliente já usa ou prefere para o sistema e a finalidade de cada um no produto.
-- **Cartão 13 — Integrações do sistema.** Identificar os sistemas, serviços ou equipamentos com os quais o produto deve interagir e a finalidade de cada integração.
+### Cartão 12 — Recursos tecnológicos do sistema (em avaliação)
 
-Por exemplo, uma loja pode utilizar um ERP para controlar o estoque. Para o cartão 13, importa saber se o produto deve consultar o saldo nesse ERP, enviar as vendas para baixa ou realizar ambas as operações. A descoberta de um conector no código, por si só, deixa essa definição em aberto.
+A proposta cobre os recursos indicados para cada parte do produto, da linguagem e da tecnologia de interface ao ambiente de execução, dados, hospedagem e equipamentos. Por exemplo, “TypeScript no portal e Java com WildFly nos serviços de pedidos” delimita dois usos. As demais escolhas podem ficar abertas. Quando o cartão for aprovado, sua posição também será uma dependência direta do cartão 11.
 
-Os dois cartões dispensam classificações como “existente”, “preferido” ou “a migrar”. A indicação de um recurso ou de uma integração no Briefing, por si só, não estabelece uma imposição técnica.
+### Cartão 13 — Integrações do sistema
 
-> [!NOTE]
-> Quando as duas posições forem incluídas na árvore, acrescentar os cartões 12 e 13 às dependências diretas do cartão 11. Assim, a Constituição poderá esclarecer as restrições aplicáveis aos recursos e às integrações definidos no Briefing.
+[Integrações do sistema](../../definitions/cards/technology.integrations.json) é obrigatório no Briefing e depende dos canais e do escopo funcional. Uma loja pode usar um ERP para controlar o estoque. O cartão deve esclarecer se o produto consultará o saldo, enviará as vendas para baixa ou realizará ambas as operações. A descoberta de um conector no código, por si só, deixa essa definição em aberto.
+
+Uma integração exclusivamente futura conserva essa indicação na descrição e conta como integração prevista. A ausência confirmada de integrações resolve o cartão. O cartão 11 consulta essa resposta para esclarecer eventuais restrições técnicas.

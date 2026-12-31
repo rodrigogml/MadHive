@@ -22,6 +22,7 @@ final class TechnicalConstraintsTest extends TestCase
         self::assertSame(['requiredWhen' => true], $link['conditions']);
         self::assertEqualsCanonicalizing([
             'vision.project-purpose', 'interaction.channels', 'scope.functional-scope', 'constraints.operating-cost',
+            'technology.integrations',
         ], $link['dependsOn']);
     }
 

@@ -25,11 +25,12 @@
       "card": {
         "id": "constraints.technical",
         "stage": "constitution",
-        "dependsOn": ["vision.project-purpose", "interaction.channels", "scope.functional-scope", "constraints.operating-cost"],
+        "dependsOn": ["vision.project-purpose", "interaction.channels", "scope.functional-scope", "constraints.operating-cost", "technology.integrations"],
         "conditions": { "requiredWhen": true },
         "instructions": [
           "Considere o propósito em {{card:vision.project-purpose}}, os canais e plataformas em {{card:interaction.channels}} e as capacidades de {{card:scope.functional-scope}} para identificar as restrições técnicas relevantes ao produto.",
           "Aproveite os limites registrados em {{card:constraints.operating-cost}}. Um limite financeiro pode restringir as alternativas sem impor uma tecnologia específica.",
+          "Considere as interações de {{card:technology.integrations}} para esclarecer se há exigências de compatibilidade ou comunicação. Preserve o caráter das previsões futuras.",
           "Verifique se as tecnologias, integrações, equipamentos e ambientes existentes precisam ser preservados, se podem ser substituídos ou se representam apenas preferências.",
           "Conforme o contexto, investigue compatibilidade, restrições de plataforma e infraestrutura, dependência de fornecedores, comunicação externa, localização do processamento, recursos de hardware ou outras imposições reveladas pelo cliente.",
           "Registre apenas compromissos técnicos duradouros e verificáveis. Preserve o alcance, o motivo conhecido e as exceções de cada regra. Explicite quando uma condição se aplica.",

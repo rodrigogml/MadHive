@@ -568,6 +568,23 @@ test('Restrições técnicas usa Constituição enquanto a fase padrão da dimen
   assert.ok(!Object.hasOwn(await expandSource(source, 'Arquivo do cartão'), 'stage'))
 })
 
+test('Restrições técnicas permite consultar as integrações do Briefing em Contexto Técnico', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Contexto Técnico').waitFor()
+  const roots = frame.locator('[role="treeitem"][aria-level="1"]')
+  assert.equal(await roots.nth(5).textContent(), 'Contexto Técnico')
+  await item(frame, 'Restrições').locator('.twisty').click()
+  await item(frame, 'Restrições técnicas').click()
+  await click(frame.getByRole('region', { name: 'Dependências diretas' }), 'Integrações do sistema')
+  await sheet(frame, 'Integrações do sistema').waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const balance = examples.locator('.examples > li').filter({ hasText: 'Balança do balcão' })
+  assert.equal(await balance.locator('dd').first().innerText(), 'Sim')
+  assert.ok((await balance.getByRole('table').innerText()).includes('peso do produto'))
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

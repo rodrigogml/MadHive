@@ -1,0 +1,27 @@
+{
+  "id": "technical-context",
+  "title": "Contexto Técnico",
+  "version": 1,
+  "stage": "briefing",
+  "children": [
+    {
+      "card": {
+        "id": "technology.integrations",
+        "dependsOn": [
+          "interaction.channels",
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Considere as funcionalidades e previsões de {{card:scope.functional-scope}} e os canais de {{card:interaction.channels}}. Um produto pode consumir serviços externos mesmo sem oferecer uma API.",
+          "Registre cada integração com um sistema, serviço, equipamento ou outro participante externo. Utilize o nome conhecido ou uma identificação funcional quando o fornecedor estiver em aberto.",
+          "Descreva a finalidade da interação e as informações, comandos ou ações relevantes. Reúna na mesma linha as operações relacionadas. Separe finalidades independentes quando isso facilitar a leitura.",
+          "Preserve as previsões futuras de {{card:scope.functional-scope}} como possibilidades na descrição. Exclua o que foi definido como fora do escopo. Reserve protocolos, contratos e mecanismos de comunicação para o Planejamento.",
+          "Use `hasIntegrations` igual a `true` com a lista `integrations` quando houver integrações previstas, inclusive exclusivamente futuras. Use `false` e omita a lista somente quando a ausência estiver confirmada."
+        ]
+      }
+    }
+  ]
+}

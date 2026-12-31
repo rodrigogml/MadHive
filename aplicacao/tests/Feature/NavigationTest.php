@@ -61,6 +61,9 @@ final class NavigationTest extends TestCase
             'constraints' => [
                 'constraints.operating-cost' => ['vision.project-purpose', 'interaction.channels', 'scope.functional-scope'],
             ],
+            'technical-context' => [
+                'technology.integrations' => ['interaction.channels', 'scope.functional-scope'],
+            ],
         ];
         foreach ($expected as $dimension => $cards) {
             $references = array_column(array_column($dimensions[$dimension]['children'], 'card'), null, 'id');

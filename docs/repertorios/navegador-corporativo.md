@@ -27,6 +27,8 @@ A quinta dimensão, [Restrições](../../definitions/navigation/constraints.json
 
 Na mesma dimensão, [Restrições técnicas](../../definitions/cards/constraints.technical.json) pertence à Constituição. O cabeçalho apresenta a **Fase** efetiva na posição do cartão e a **Fase padrão** nas dimensões e grupos que a definem ou herdam. A árvore corporativa exibe todas as fases juntas. O [filtro da API](fases-da-navegacao.md#contrato-implementado) seleciona uma fase por vez.
 
+A sexta dimensão, [Contexto Técnico](../../definitions/navigation/technical-context.json), reúne as definições técnicas do Briefing. Em [Integrações do sistema](../../definitions/cards/technology.integrations.json), cada linha associa um participante externo à interação esperada. A ficha também pode ser aberta pelas dependências diretas de **Restrições técnicas**.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

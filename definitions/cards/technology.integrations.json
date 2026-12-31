@@ -1,0 +1,131 @@
+{
+  "id": "technology.integrations",
+  "title": "Integrações do sistema",
+  "version": 1,
+  "intent": "Identificar os sistemas, serviços, equipamentos e demais recursos externos com os quais o produto deverá interagir, esclarecendo a finalidade de cada integração.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se o produto prevê integrações externas**. A ausência confirmada de integrações é suficiente por si só.\n\nPara cada integração, a resposta deve identificar o participante externo e descrever a interação de modo que se compreenda sua finalidade. Deve esclarecer o que o produto envia, recebe, consulta ou aciona, conforme o caso. Quando houver mais de uma operação relevante com o mesmo participante, a resposta deve contemplar todas elas.\n\nA identificação pelo tipo de sistema, serviço ou equipamento é suficiente quando o fornecedor ainda estiver em aberto. Uma previsão futura deve conservar esse caráter e pode ser descrita apenas até o limite do que já se conhece.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando a existência de integrações permanecer desconhecida, quando omitir uma interação prevista ou quando a declaração geral contradisser as interações descritas.\n\nTambém é insuficiente quando citar apenas um canal, uma tecnologia ou o nome de outro sistema, deixar ambígua a finalidade da integração ou apresentar uma possibilidade futura como compromisso do escopo atual.",
+    "examples": [
+      {
+        "answer": {
+          "hasIntegrations": true,
+          "integrations": [
+            {
+              "external": "ERP da rede",
+              "interaction": "Consultar o saldo de cada produto antes da venda e enviar as vendas confirmadas para baixa no estoque."
+            },
+            {
+              "external": "Operadora de pagamentos",
+              "interaction": "Solicitar a cobrança do pedido e receber a confirmação para liberar a venda."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "As interações e as finalidades estão claras. A operadora pode ser escolhida posteriormente."
+      },
+      {
+        "answer": {
+          "hasIntegrations": true,
+          "integrations": [
+            {
+              "external": "Balança do balcão",
+              "interaction": "Receber o peso do produto para calcular o valor da venda."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A interação com o equipamento está definida sem exigir modelo ou protocolo de comunicação."
+      },
+      {
+        "answer": {
+          "hasIntegrations": true,
+          "integrations": [
+            {
+              "external": "Sistema de emissão fiscal",
+              "interaction": "Como previsão futura, enviar vendas para emissão de notas fiscais."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A única integração imaginada está identificada como possibilidade futura. O produto dispensa integrações no escopo atual."
+      },
+      {
+        "answer": {
+          "hasIntegrations": false
+        },
+        "evaluation": "sufficient",
+        "reason": "A calculadora executa as operações localmente e foi confirmado que dispensa trocas com sistemas, serviços ou equipamentos externos."
+      },
+      {
+        "answer": {
+          "hasIntegrations": true,
+          "integrations": [
+            {
+              "external": "ERP da rede",
+              "interaction": "Integrar com o ERP."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta esclarecer se haverá consulta de produtos, envio de vendas, atualização de estoque ou outra interação."
+      },
+      {
+        "answer": {
+          "hasIntegrations": true,
+          "integrations": [
+            {
+              "external": "API",
+              "interaction": "Usar uma API para a comunicação."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O canal de comunicação foi indicado, mas o participante externo e a finalidade continuam desconhecidos."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Integrações do sistema",
+    "additionalProperties": false,
+    "required": [
+      "hasIntegrations"
+    ],
+    "properties": {
+      "hasIntegrations": {
+        "type": "boolean",
+        "title": "Há integrações previstas?",
+        "description": "Inclui as integrações do escopo atual e as identificadas como previsão futura."
+      },
+      "integrations": {
+        "type": "array",
+        "title": "Integrações previstas",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "external",
+            "interaction"
+          ],
+          "properties": {
+            "external": {
+              "title": "Sistema, serviço ou equipamento externo",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Nome ou tipo que identifica o participante externo."
+            },
+            "interaction": {
+              "title": "Interação e finalidade",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "O que o produto troca ou realiza com o participante externo e para quê. Preserve o caráter de previsão futura quando pertinente."
+            }
+          }
+        }
+      }
+    }
+  }
+}
