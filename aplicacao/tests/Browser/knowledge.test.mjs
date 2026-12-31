@@ -446,28 +446,33 @@ test('a árvore abre em Visão e Propósito e mostra papéis e atividades em Usu
   await frame.getByText('Nenhum resultado para esta busca.').waitFor()
 })
 
-test('Interfaces e diferenciação funcional mostra as três colunas, múltiplos acessos e os seis exemplos no celular', async t => {
+test('Interfaces e diferenciação funcional distingue a disponibilidade por dispositivo dentro do mesmo canal no celular', async t => {
   const { frame } = await workspace(t, { width: 390, height: 844, current: true })
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, 'Interfaces e diferenciação funcional').click()
   const instructions = frame.locator('#knowledge-instructions')
   await instructions.getByText('reutilize a mesma identificação', { exact: true }).waitFor()
   assert.ok(await instructions.locator('em').getByText('Portal principal').isVisible())
+  assert.match(await instructions.innerText(), /exceções de disponibilidade/)
   const panel = await selectCardTab(frame, 'Exemplos de avaliação')
   await panel.locator('summary').click()
   assert.deepEqual(await panel.locator('dt').allTextContents(), ['Canal', 'Interface', 'Descrição funcional'])
   assert.equal(await panel.locator('dd').nth(1).innerText(), 'Nome que identifica a interface dentro do canal.')
   const tables = panel.getByRole('table')
-  assert.equal(await tables.count(), 6)
+  const original = JSON.parse(await readFile('../definitions/cards/interaction.channel-interfaces.json', 'utf8'))
+  assert.equal(await tables.count(), original.sufficiency.examples.length)
   assert.deepEqual(await tables.first().locator('th').allTextContents(), ['Canal', 'Interface', 'Descrição funcional'])
   const rows = tables.nth(1).locator('tbody tr')
   assert.deepEqual(await rows.locator('td:first-child').allTextContents(),
     ['Interface web', 'Interface web', 'Aplicação móvel', 'Aplicação móvel'])
   assert.deepEqual(await rows.locator('td:nth-child(2)').allTextContents(),
     ['Portal do cliente', 'Painel administrativo', 'Aplicativo do cliente', 'Aplicativo do entregador'])
+  const web = tables.filter({ hasText: 'Disponível exclusivamente em computadores e tablets' })
+  assert.deepEqual(await web.locator('tbody tr td:first-child').allTextContents(), ['Interface web', 'Interface web'])
+  assert.match(await web.getByRole('row').filter({ hasText: 'Portal do cliente' }).innerText(), /computadores, tablets e smartphones/)
+  assert.match(await web.getByRole('row').filter({ hasText: 'Painel administrativo' }).innerText(), /exclusivamente em computadores e tablets/)
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
   const source = await selectCardTab(frame, 'Origem')
-  const original = JSON.parse(await readFile('../definitions/cards/interaction.channel-interfaces.json', 'utf8'))
   assert.deepEqual(await expandSource(source, 'Arquivo do cartão'), original)
 })
 

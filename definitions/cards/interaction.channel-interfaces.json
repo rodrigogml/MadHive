@@ -95,6 +95,22 @@
         "answer": [
           {
             "channel": "web",
+            "interface": "Portal do cliente",
+            "description": "Disponível em computadores, tablets e smartphones, com todas as funcionalidades do cliente."
+          },
+          {
+            "channel": "web",
+            "interface": "Painel administrativo",
+            "description": "Disponível exclusivamente em computadores e tablets. Permite administrar produtos, pedidos e relatórios."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta esclarece a abrangência de cada interface, incluindo as diferenças de disponibilidade dentro do mesmo canal."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
             "interface": "Portal principal",
             "description": "Completa."
           },

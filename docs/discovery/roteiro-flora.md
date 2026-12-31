@@ -76,6 +76,8 @@ Uma aplicação que depende de um servidor da rede local é online mesmo que dis
 
 [Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json) é obrigatório quando houver ao menos um canal confirmado de interação com pessoas ou sistemas externos. A resposta contém uma linha por interface, com canal, nome e descrição funcional. No canal web, por exemplo, o Portal do cliente pode oferecer compras e acompanhamento de pedidos, enquanto o Painel administrativo reúne gestão de preços e relatórios. Quando um único portal oferece as mesmas funções com permissões diferentes, a distinção de papéis por si só não exige outra linha.
 
+A matriz do [cartão 3](../../definitions/cards/interaction.channels.json) indica os dispositivos e plataformas atendidos pelo canal. Um portal e um painel podem compartilhar o canal web e ter disponibilidades diferentes. Se apenas o portal funcionar em smartphones, registre essa diferença nas descrições das interfaces. Aprofunde somente as exceções ou dúvidas que ainda restarem.
+
 ## 5. Dimensão Escopo e Prioridades
 
 ### Cartão 8 — Escopo funcional do produto

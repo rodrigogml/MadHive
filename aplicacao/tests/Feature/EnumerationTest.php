@@ -191,8 +191,13 @@ final class EnumerationTest extends TestCase
 
         $validator = new Validator;
         $examples = $card['sufficiency']['examples'];
-        self::assertSame(['sufficient', 'sufficient', 'sufficient', 'sufficient', 'insufficient', 'insufficient'],
+        self::assertSame(['sufficient', 'sufficient', 'sufficient', 'sufficient', 'sufficient', 'insufficient', 'insufficient'],
             array_column($examples, 'evaluation'));
+        $web = $examples[4]['answer'];
+        self::assertSame(['web', 'web'], array_column($web, 'channel'));
+        self::assertSame(['Portal do cliente', 'Painel administrativo'], array_column($web, 'interface'));
+        self::assertStringContainsString('smartphones', $web[0]->description);
+        self::assertStringContainsString('exclusivamente em computadores e tablets', $web[1]->description);
         foreach ($examples as $example) {
             self::assertTrue($validator->validate($example['answer'], $schema)->isValid(), $example['reason']);
         }
