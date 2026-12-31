@@ -125,3 +125,14 @@ Os cartões 12 e 13 podem ser resolvidos em qualquer ordem. Ambos são dependên
 [Integrações do sistema](../../definitions/cards/technology.integrations.json) é obrigatório no Briefing e depende dos canais e do escopo funcional. Uma loja pode usar um ERP para controlar o estoque. O cartão deve esclarecer se o produto consultará o saldo, enviará as vendas para baixa ou realizará ambas as operações. A descoberta de um conector no código, por si só, deixa essa definição em aberto.
 
 Uma integração exclusivamente futura conserva essa indicação na descrição e conta como integração prevista. A ausência confirmada de integrações resolve o cartão. O cartão 11 consulta essa resposta para esclarecer eventuais restrições técnicas.
+
+## 8. Dimensão Qualidade e Padrões
+
+### Testes
+
+Na pergunta 7.1 do Sapient, a opção A reúne TDD, cobertura e integração contínua. A software house responde pela estratégia de testes. Esses itens ficam fora da entrevista de Briefing e não geram um cartão nesta fase.
+
+Preserve as expectativas do cliente sobre o comportamento do produto. Por exemplo, se uma venda for reenviada após uma queda de conexão, o cliente espera uma única cobrança. Esse resultado pode orientar um critério de aceite e, mais tarde, um teste.
+
+> [!NOTE]
+> Ao revisar as [fases seguintes](../repertorios/fases-da-navegacao.md), retomar a definição do mínimo corporativo de testes e das possíveis adaptações por projeto. Avaliar o fim da Constituição ou uma etapa posterior. A intenção é ligar os testes aos requisitos e critérios de aceite e, nas interfaces, usar também os protótipos para esclarecer o comportamento a validar.
