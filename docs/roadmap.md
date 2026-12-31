@@ -5,7 +5,7 @@ O objetivo é operar uma [software house com especialistas de IA](analise-inicia
 O MadHive é o software que controla acesso, contexto, chamadas e registros. O [Favo](favo.md), Diretor de Operações, coordenará os encaminhamentos. Os especialistas produzem ou revisam as entregas. O BigHeads fornece os contratos, o executor e o catálogo de origem. O The Last Fool (TLF) orquestrará os processos com várias atividades. A empresa adapta os pacotes em [specialists/](../specialists/) à medida que precisar de cada competência.
 
 > [!IMPORTANT]
-> **Prioridade atual · Etapa 9.** O [treinamento individual da Flora com Abel](curadoria/aula-flora.md) já usa a suíte completa em cópias privadas. Confrontar as falhas de condução com os sinais de cobertura antes de ampliar os cartões. A Hexa terá uma aula separada. O próximo marco na aplicação é conversar com a Flora no projeto selecionado. A interface da Academia pode esperar.
+> **Prioridade atual · Etapa 9.** Prosseguir da [auditoria do Briefing](discovery/auditoria-cobertura-briefing.md) para a [análise dos conhecimentos da Constituição](discovery/analise-constituicao.md). Depois, definir as respostas por cartão, a montagem da árvore do projeto e a síntese. Adaptar a Flora a esse modelo, validar a cobertura de Discovery e só então retirar a estrutura anterior. O [treinamento com Abel](curadoria/aula-flora.md) permanece como referência para a evolução posterior dos especialistas.
 
 ## Situação atual
 
@@ -149,7 +149,7 @@ Manter a entrevista em andamento no projeto. O [contrato atual](discovery/descob
 
 | Funções a incorporar | Entrega a demonstrar |
 | --- | --- |
-| SDD 1 e 2 · Briefing e Constituição | Partir do Briefing aceito da Flora, definir princípios e restrições do produto e preservar as questões ainda sem decisão. |
+| SDD 1 e 2 · Briefing e Constituição | A Flora conduzirá as duas fases de Discovery. A partir do Briefing aceito, esclarecerá os princípios e as restrições do produto na Constituição. Cada fase terá seu recorte de cartões, critérios de conclusão e artefato. |
 | SDD 3 e 4 · Especificação e esclarecimento | Detalhar uma funcionalidade com critérios de aceite e resolver ambiguidades com o responsável. |
 | SDD 5 a 7 · Plano, desenho de interface e checklist | Relacionar decisões técnicas, fluxos de uso e verificações aos requisitos. Aplicar também os padrões de interface e acessibilidade à própria IDE. |
 | SDD 8 e 9 · Criação e análise de tarefas | Obter um backlog revisado e conferir dependências, requisitos sem tarefa e tarefas sem justificativa. |

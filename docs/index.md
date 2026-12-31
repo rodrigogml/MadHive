@@ -5,7 +5,7 @@ Para retomar a definição do MadHive, comece pelo [Briefing em andamento](../mh
 O [roadmap do MadHive](roadmap.md) reúne a visão da software house e as etapas para levar uma demanda da entrevista à entrega, revisão e manutenção do produto. Os navegadores de [Cartões de definição](repertorios/navegador-corporativo.md) e de [Briefing do projeto](../aplicacao/docs/navegacao.md#decisões-e-cartões-de-definição) já permitem consultar os dois lados de uma definição. O [Chat corporativo](../aplicacao/docs/chat.md) funciona com a Hexa.
 
 > [!IMPORTANT]
-> O próximo incremento é o [treinamento individual com Abel](curadoria/workflow-do-tutor.md) no laboratório. Preservar a entrevista da Flora com Melvin quando o caso exigir e treinar a Hexa em chamadas diretas separadas. A [curadoria assíncrona dos cartões](curadoria/cobertura-da-entrevista.md), a integração da Flora e do Favo ao Chat de projeto e a interface da Academia seguem como trabalhos distintos.
+> A prioridade é [revisar os conhecimentos da Constituição](discovery/analise-constituicao.md) na ordem da segunda skill do Sapient. A definição das instâncias de resposta e da árvore do projeto vem em seguida. A adaptação da Flora e o [treinamento com Abel](curadoria/workflow-do-tutor.md) ficam para depois dessa definição.
 
 **Nomenclatura.** MadHive designa o software e seus serviços programáticos. Os [IDs dos especialistas](execucao-de-especialistas.md#identidade-dos-especialistas) combinam nome e função. Flora conduz a entrevista de Discovery Briefing. Hexa cuida da Base de Conhecimento. Melvin representa o cliente nas simulações. Abel é o Tutor de Especialistas. Favo será o Diretor de Operações, responsável por encaminhar solicitações.
 
@@ -18,6 +18,7 @@ O [roadmap do MadHive](roadmap.md) reúne a visão da software house e as etapas
 | Curadoria corporativa, responsabilidades, contrato e primeiro ensaio | [Hexa, Curadora de Conhecimento](hexa.md) |
 | Validar dependências, entender ciclos e planejar propostas da Hexa no Chat e consultas por MCP | [Validação da Base de Conhecimento](curadoria/validacao-da-base.md) |
 | Comparar os cartões com a entrevista, a síntese e o documento do Sapient e acompanhar as correções | [Auditoria de cobertura do Briefing](discovery/auditoria-cobertura-briefing.md) |
+| Acompanhar a análise da segunda skill de Discovery e classificar cada conhecimento por fase | [Constituição no Sapient e no MadHive](discovery/analise-constituicao.md) |
 | Retomar o pré-preenchimento depois da revisão dos cartões da skill | [Esboço dos rascunhos de respostas](discovery/rascunhos-de-respostas.md) |
 | Distinguir Briefing, Constituição, Especificação e Planejamento e filtrar a árvore de cartões | [Fases do SDD e navegação dos cartões](repertorios/fases-da-navegacao.md) |
 | Registro local das observações da Flora, triagem pela Hexa e proposta para várias instâncias | [Curadoria assíncrona dos cartões de entrevista](curadoria/cobertura-da-entrevista.md) |
