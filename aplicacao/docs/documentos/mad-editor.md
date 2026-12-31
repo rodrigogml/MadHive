@@ -86,6 +86,27 @@ Quando o servidor autoriza a edição, **Editar** aparece à esquerda dos modos 
 
 O [ponto vermelho](../iconografia.md) no canto superior direito marca o arquivo na faixa e na lista de abas. A tarefa e o caderno permanecem marcados enquanto houver ao menos um arquivo alterado. No [celular](celular-edicao.png), a marca também aparece no seletor de janelas. Minimizar ou mudar de aba mantém texto, cursor e histórico em memória.
 
+### Atalhos de edição no Windows
+
+Com o cursor no texto, use os atalhos abaixo. Os comandos de linha também funcionam sobre as linhas selecionadas.
+
+| Ação | Atalho atual |
+| --- | --- |
+| Selecionar a linha inteira | Alt+L |
+| Mover linhas para cima ou para baixo | Alt+↑ / Alt+↓ |
+| Duplicar linhas acima ou abaixo | Alt+Shift+↑ / Alt+Shift+↓ |
+| Apagar linhas | Ctrl+Shift+K |
+| Inserir uma linha abaixo | Ctrl+Enter |
+| Aumentar ou diminuir o recuo | Tab / Shift+Tab |
+| Alternar entre recuar e navegar pelos controles com Tab | Ctrl+M |
+| Comentar ou descomentar, conforme a linguagem | Ctrl+/ |
+| Ampliar a seleção pela sintaxe, inclusive expressões e parênteses | Ctrl+I |
+| [Buscar ou ir para uma linha](../documentos.md#modos-e-estrutura) | Ctrl+F / Ctrl+G |
+
+O recuo segue a primeira indentação reconhecida no início do arquivo, inclusive se usar tabulações. Sem uma referência, o editor usa quatro espaços em Java, PHP, Python e Rust e dois nos demais casos.
+
+Consulte a [comparação com os editores de desktop e a proposta de evolução](evolucao-da-edicao.md) para conhecer os comandos avaliados e a proposta de seleção direta de blocos.
+
 ### Salvar todos
 
 Na faixa de abas do MadEditor, ao lado de **Novo arquivo**, clique no ícone dos dois disquetes para **Salvar todos**. O botão fica disponível quando há alterações pendentes, inclusive se a aba ativa estiver em leitura.
