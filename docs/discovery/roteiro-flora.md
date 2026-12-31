@@ -9,6 +9,8 @@ Os cartões de definição descrevem o produto. Ao revisar cada assunto da skill
 
 Ficam fora dos cartões a negociação do escopo contratual, o orçamento de desenvolvimento, a composição e gestão da equipe, o cronograma, os prazos de entrega e o aceite gerencial. Se o próprio produto administra orçamentos, equipes ou prazos, essas funções pertencem ao escopo do sistema.
 
+Os cartões de Briefing e Constituição descrevem o produto pretendido. O mesmo critério vale para um produto novo e para a evolução de um sistema em funcionamento. Cabe às instruções dos especialistas orientar como obter, inferir e confirmar esse conhecimento. O Planejamento compara a definição com a implementação atual e avalia o que aproveitar, construir, adaptar ou migrar.
+
 Quando um relato mistura gestão e produto, preserve a regra que o software deve cumprir. Por exemplo, em “precisamos lançar em janeiro e encerrar as inscrições automaticamente às 18h do último dia”, o encerramento automático é um requisito funcional. A data de lançamento pertence à gestão do desenvolvimento.
 
 ## 1. Recepção e visão do projeto
@@ -105,3 +107,17 @@ A ausência confirmada de restrições é uma resposta completa. O desconhecimen
 O cartão [Restrições técnicas](../../definitions/cards/constraints.technical.json) pertence à **Constituição**, a fase seguinte ao Briefing. Cabe a essa fase esclarecer imposições duradouras do produto, como compatibilidade obrigatória com o banco de dados existente ou proibição de serviços em nuvem pública. Na abertura, uma exigência técnica espontânea deve ser preservada para essa etapa. A Flora não conduz essa investigação no Briefing.
 
 O cartão 10 pode registrar a proibição de gastos com licenças. A análise de permissões de uso, distribuição e demais condições de licenciamento fica para a escolha das ferramentas, em decisões próprias. Consulte os [limites das quatro fases](../repertorios/fases-da-navegacao.md#como-escolher-a-fase).
+
+## 7. Dimensão Contexto Técnico
+
+Na pergunta 6.1, o Sapient reúne tecnologias, infraestrutura e integrações com orientações para examinar o projeto. No Briefing do MadHive, a proposta é separar dois conhecimentos.
+
+- **Cartão 12 — Recursos tecnológicos do sistema.** Identificar os recursos tecnológicos que o cliente já usa ou prefere para o sistema e a finalidade de cada um no produto.
+- **Cartão 13 — Integrações do sistema.** Identificar os sistemas, serviços ou equipamentos com os quais o produto deve interagir e a finalidade de cada integração.
+
+Por exemplo, uma loja pode utilizar um ERP para controlar o estoque. Para o cartão 13, importa saber se o produto deve consultar o saldo nesse ERP, enviar as vendas para baixa ou realizar ambas as operações. A descoberta de um conector no código, por si só, deixa essa definição em aberto.
+
+Os dois cartões dispensam classificações como “existente”, “preferido” ou “a migrar”. A indicação de um recurso ou de uma integração no Briefing, por si só, não estabelece uma imposição técnica.
+
+> [!NOTE]
+> Quando as duas posições forem incluídas na árvore, acrescentar os cartões 12 e 13 às dependências diretas do cartão 11. Assim, a Constituição poderá esclarecer as restrições aplicáveis aos recursos e às integrações definidos no Briefing.
