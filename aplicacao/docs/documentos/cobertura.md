@@ -1,5 +1,7 @@
 # Cobertura de leitura por extensão
 
+Consulte também a [revisão das lacunas do MadEditor](lacunas-de-leitura.md), que separa bloqueios, abertura manual, consulta hexadecimal e limitações dos leitores.
+
 Em 31/12/2026, entre 15h07min23s e 15h14min58s (Brasília), o censo de `C:\x` encontrou **1.049.137 arquivos regulares**. Foram 1.195 arquivos a mais que os 1.047.942 itens da base. A árvore estava em uso durante as duas coletas.
 
 > [!IMPORTANT]

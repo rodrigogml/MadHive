@@ -52,7 +52,7 @@ Nos pacotes, planilhas e catálogos, **Filtrar nesta página** busca apenas nos 
 > [!TIP]
 > Use **Hexadecimal** na barra dos leitores binários, inclusive quando o formato divergir ou exceder o limite. Para arquivos desconhecidos, textos e PDFs, escolha **Abrir em hexadecimal** no menu do arquivo. Para voltar ao leitor original, use **Abrir** ou **Abrir como texto**. A aba do mesmo caminho é reutilizada. As restrições a nomes sensíveis valem em todos os modos.
 
-O [relatório de cobertura](documentos/cobertura.md) separa os resultados das amostras testadas da projeção por arquivo e indica os formatos que precisam de abertura manual.
+Consulte as [lacunas de leitura do MadEditor](documentos/lacunas-de-leitura.md) para identificar formatos com abertura manual, bloqueios e limites por extensão. O [relatório da fase 3](documentos/cobertura.md) preserva a comparação com o inventário original.
 
 ## Modos e estrutura
 
