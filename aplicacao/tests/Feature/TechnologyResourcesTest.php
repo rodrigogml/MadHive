@@ -14,7 +14,7 @@ final class TechnologyResourcesTest extends TestCase
 {
     private const ID = 'technology.resources';
 
-    public function test_briefing_examples_distinguish_delegated_choices_from_pending_confirmation(): void
+    public function test_briefing_examples_distinguish_confirmed_absence_of_indications_from_pending_confirmation(): void
     {
         $briefing = (new NavigationCatalog)->read(NavigationStage::Briefing);
         $dimension = array_column($briefing['dimensions'], null, 'id')['technical-context'];
@@ -39,11 +39,34 @@ final class TechnologyResourcesTest extends TestCase
             }
         }
 
-        // A mesma resposta negativa só é suficiente quando a liberdade de escolha foi confirmada.
+        // A ausência de indicações precisa estar confirmada, mesmo quando há uma proibição.
         self::assertContains('sufficient', $withoutResources);
         self::assertContains('insufficient', $withoutResources);
         self::assertContains('sufficient', $withResources);
         self::assertContains('insufficient', $withResources);
+    }
+
+    public function test_a_ban_on_public_cloud_does_not_imply_a_choice_of_infrastructure(): void
+    {
+        $cards = array_column((new NavigationCatalog)->read()['cards'], null, 'id');
+        $examples = $cards[self::ID]['sufficiency']['examples'];
+        $situations = array_filter($examples, static fn (array $example) => str_contains($example['reason'], 'nuvem pública'));
+        $negative = array_filter($situations, static fn (array $example) => ! $example['answer']->hasIndicatedResources);
+        self::assertContains('sufficient', array_column($negative, 'evaluation'));
+        self::assertContains('insufficient', array_column($negative, 'evaluation'));
+
+        $mixed = array_find($situations, static fn (array $example) => $example['evaluation'] === 'sufficient'
+            && $example['answer']->hasIndicatedResources);
+        self::assertNotNull($mixed);
+        self::assertSame(['PostgreSQL'], array_column($mixed['answer']->resources, 'resource'));
+
+        $rules = $cards['constraints.technical']['sufficiency']['examples'];
+        $hosting = array_find($rules, static fn (array $example) => $example['evaluation'] === 'sufficient'
+            && in_array('Hospedagem do sistema', array_column($example['answer']->restrictions ?? [], 'scope'), true));
+        self::assertNotNull($hosting);
+        self::assertCount(1, $hosting['answer']->restrictions);
+        self::assertSame('forbidden', $hosting['answer']->restrictions[0]->nature);
+        self::assertStringContainsString('nuvem pública', $hosting['answer']->restrictions[0]->restriction);
     }
 
     public function test_resources_require_a_boolean_and_distinct_rows_with_a_resource_and_its_purpose(): void

@@ -30,7 +30,8 @@
         "instructions": [
           "Considere o propósito em {{card:vision.project-purpose}}, os canais e plataformas em {{card:interaction.channels}} e as capacidades de {{card:scope.functional-scope}} para identificar as restrições técnicas relevantes ao produto.",
           "Aproveite os limites registrados em {{card:constraints.operating-cost}}. Um limite financeiro pode restringir as alternativas sem impor uma tecnologia específica.",
-          "Considere os recursos e as finalidades de {{card:technology.resources}}. Confirme quais indicações constituem exigências técnicas e preserve a liberdade de escolha nas demais.",
+          "Considere os recursos e as finalidades de {{card:technology.resources}}. Distinga as preferências das exigências técnicas.",
+          "Retome as restrições declaradas no Briefing mesmo quando `hasIndicatedResources` for `false`. Aproveite o que já estiver definido e esclareça apenas dúvidas sobre a obrigatoriedade, a abrangência ou as exceções. Uma proibição de hospedagem em nuvem pública, por exemplo, deixa em aberto qual infraestrutura usar.",
           "Considere as interações de {{card:technology.integrations}} para esclarecer se há exigências de compatibilidade ou comunicação. Preserve o caráter das previsões futuras.",
           "Verifique se as tecnologias, integrações, equipamentos e ambientes existentes precisam ser preservados, se podem ser substituídos ou se representam apenas preferências.",
           "Conforme o contexto, investigue compatibilidade, restrições de plataforma e infraestrutura, dependência de fornecedores, comunicação externa, localização do processamento, recursos de hardware ou outras imposições reveladas pelo cliente.",

@@ -25,7 +25,9 @@
           "Confirme se o cliente deseja usar no produto os recursos que mencionou. Evite presumir uma preferência só porque ele já possui um equipamento ou conhece determinada tecnologia.",
           "Esclareça apenas as dúvidas que alterem a definição. Por exemplo, se ouvir “Node.js na interface”, verifique se a intenção é preparar os arquivos, gerar páginas no servidor ou fornecer dados para as telas.",
           "Registre cada recurso indicado e sua finalidade. Preserve alternativas, versões e diferenças entre módulos, interfaces ou ambientes quando relevantes. Reserve a confirmação de exigências técnicas para a Constituição e as escolhas em aberto para o Planejamento.",
-          "Preencha `hasIndicatedResources` com `true` e inclua uma linha por recurso em `resources` quando houver indicações. Use `false` e omita a lista somente quando o cliente confirmar que deixa todas as escolhas para o Planejamento. Mantenha pendente o que ainda depender de confirmação."
+          "Se o cliente mencionar apenas restrições, esclareça se há algum recurso que deseja utilizar, desde que a conversa ainda não tenha respondido a essa questão. Evite deduzir uma preferência pela exclusão de uma alternativa.",
+          "Preserve as restrições declaradas na síntese do Briefing para retomá-las em {{card:constraints.technical}} durante a Constituição. Mantenha a abrangência informada pelo cliente e sinalize dúvidas sobre o alcance da regra.",
+          "Preencha `hasIndicatedResources` com `true` e inclua uma linha por recurso em `resources` quando houver indicações de uso. Use `false` e omita a lista quando o cliente confirmar que não indica nenhum recurso específico, mesmo que haja restrições técnicas. Mantenha pendente o que ainda depender de confirmação."
         ]
       }
     },

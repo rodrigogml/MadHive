@@ -10,6 +10,8 @@
 >
 > **Item 1.3 concluído.** O [cartão 8](../../definitions/cards/scope.functional-scope.json) distingue **Entrega posterior confirmada** de **Previsão futura**. O [roteiro](roteiro-flora.md#cartão-8--escopo-funcional-do-produto) exemplifica as cinco classificações e o caso em que o cliente adiou a decisão.
 >
+> **Item 1.4 concluído.** O [cartão 12](../../definitions/cards/technology.resources.json) admite a ausência confirmada de recursos indicados mesmo quando há uma proibição. O [roteiro](roteiro-flora.md#cartão-12--recursos-tecnológicos-do-sistema) explica como preservar a restrição na síntese para o [cartão 11](../../definitions/cards/constraints.technical.json) na Constituição.
+>
 > A análise abaixo preserva o retrato anterior às correções.
 
 ## Recorte e método

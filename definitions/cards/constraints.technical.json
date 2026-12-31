@@ -44,6 +44,20 @@
       },
       {
         "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Hospedagem do sistema",
+              "nature": "forbidden",
+              "restriction": "É proibido hospedar o sistema em nuvem pública."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente proibiu a hospedagem em nuvem pública e delegou as demais escolhas. A regra delimita a proibição e mantém abertas as alternativas de hospedagem."
+      },
+      {
+        "answer": {
           "hasRestrictions": false
         },
         "evaluation": "sufficient",

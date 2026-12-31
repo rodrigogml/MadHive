@@ -148,7 +148,16 @@ Na pergunta 6.1, o Sapient reúne tecnologias, infraestrutura e integrações co
 
 [Recursos tecnológicos do sistema](../../definitions/cards/technology.resources.json) é obrigatório no Briefing e depende dos canais e do escopo funcional. Use a tabela das instruções para contextualizar a conversa. Selecione exemplos pertinentes e aceite indicações fora da tabela. A familiaridade com uma tecnologia, por si só, deixa em aberto se o cliente deseja usá-la no produto.
 
-“TypeScript no portal e Java com WildFly nos serviços de pedidos” delimita dois usos. As demais escolhas podem ficar para o Planejamento. A delegação de todas as escolhas permite registrar `hasIndicatedResources` como `false`. Já “preciso confirmar com a TI” mantém a definição pendente.
+“TypeScript no portal e Java com WildFly nos serviços de pedidos” delimita dois usos. As demais escolhas podem ficar para o Planejamento. Use `hasIndicatedResources` igual a `false` e omita a lista quando o cliente confirmar que não indica nenhum recurso específico. Essa confirmação pode coexistir com uma proibição.
+
+| Declaração do cliente | Registro no cartão 12 |
+| --- | --- |
+| “Não quero hospedar o sistema em nuvem pública. O restante vocês escolhem.” | `false`. As demais escolhas foram delegadas. |
+| “Quero PostgreSQL para os pedidos e não aceito nuvem pública.” | `true`. Registre apenas PostgreSQL e sua finalidade. |
+| “Não quero nuvem pública.” | Se as preferências ainda forem desconhecidas, esclareça se há algum recurso que deseja utilizar. |
+| “Preciso confirmar com a TI se vamos usar o servidor da matriz.” | Mantenha a indicação pendente. |
+
+Preserve a proibição na síntese do Briefing com a abrangência declarada. A exclusão da nuvem pública, por si só, deixa a escolha da infraestrutura em aberto. Na Constituição, retome a declaração em [Restrições técnicas](../../definitions/cards/constraints.technical.json) e esclareça apenas o que faltar para delimitar a regra. Quando a proibição se referir à hospedagem do sistema, registre essa abrangência com a natureza `forbidden`.
 
 Os cartões 12 e 13 podem ser resolvidos em qualquer ordem. Ambos são dependências diretas do cartão 11, que esclarece as imposições técnicas na Constituição.
 
