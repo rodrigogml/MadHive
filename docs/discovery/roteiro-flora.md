@@ -43,7 +43,11 @@ O [primeiro cartão](../../definitions/cards/vision.project-purpose.json) é obr
 
 ### Cartão 2 — Atores principais
 
-O cartão [Atores principais](../../definitions/cards/users.primary-actors.json) é obrigatório na [nova árvore](../../definitions/navigation/users.json). A resposta deve associar cada papel às suas atividades principais. Se a descrição inicial já identificar o público, o aprofundamento deve se concentrar nas atividades e na distribuição de responsabilidades que ainda estejam em aberto.
+O cartão [Atores principais](../../definitions/cards/users.primary-actors.json) é [obrigatório quando houver interação direta com pessoas ou sistemas externos](../../definitions/navigation/users.json). A resposta deve associar cada papel às suas atividades principais. Se a descrição inicial já identificar o público, o aprofundamento deve se concentrar nas atividades e na distribuição de responsabilidades que ainda estejam em aberto.
+
+Uma API consumida por outro sistema tem ator mesmo sem interface humana. Já um processamento exclusivamente interno e autônomo dispensa o cartão quando a ausência de interação externa estiver confirmada. Se ainda houver dúvida, a aplicabilidade permanece em aberto. O cartão 3 é uma referência de apoio e pode ser preenchido depois do 2.
+
+Quando todos os caminhos para o cartão 2 forem comprovadamente inaplicáveis, vale a [regra de dispensa de pré-requisitos](../repertorios/navegador-corporativo.md). Assim o escopo funcional pode avançar sem inventar um ator nem registrar uma lista vazia.
 
 ## 4. Dimensão Interfaces e Canais
 

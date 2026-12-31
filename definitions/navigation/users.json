@@ -7,7 +7,16 @@
     {
       "card": {
         "id": "users.primary-actors",
-        "conditions": { "requiredWhen": true }
+        "conditions": {
+          "applicableWhen": [
+            "O produto possuir interação direta com pessoas ou sistemas externos, independentemente do canal de interação."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Considere como atores as pessoas e os sistemas externos que interagem diretamente com o produto. A ausência de interface humana não implica ausência de atores. Considere também interações automatizadas, integrações e comandos externos.",
+          "Considere este cartão inaplicável somente quando estiver confirmada a ausência de interação externa, conforme a definição de {{card:interaction.channels}} ou as informações já estabelecidas sobre o produto."
+        ]
       }
     }
   ]

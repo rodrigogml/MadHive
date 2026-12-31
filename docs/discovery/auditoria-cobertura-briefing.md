@@ -3,6 +3,9 @@
 > [!IMPORTANT]
 > As oito dimensões da entrevista têm correspondência na nova árvore. Isso ainda não garante uma síntese equivalente ao Briefing do Sapient. O modelo de saída pede uma **proposta de valor** que os critérios atuais não exigem. Há também respostas legítimas que a combinação de cartões pode bloquear e informações que se perdem se a síntese ler apenas os valores finais.
 
+> [!NOTE]
+> **Item 1.1 concluído.** A [navegação de Atores principais](../../definitions/navigation/users.json) agora exige o cartão 2 quando há interação direta com pessoas ou sistemas externos. O [roteiro](roteiro-flora.md#cartão-2--atores-principais) detalha os casos. Com essa mudança, nove cartões do Briefing são sempre obrigatórios e quinze têm condições. A análise abaixo preserva o retrato anterior à correção.
+
 ## Recorte e método
 
 - **MadHive** no commit `18720432f6b80cf3163705e494f34032a025250b`. A análise cruzou fases, condições, dependências e instruções da [navegação](../../definitions/navigation) com o objetivo, a suficiência, o formato de resposta e os exemplos dos [25 cartões v1](../../definitions/cards/). A numeração segue o [roteiro da Flora](roteiro-flora.md) e serve para localizar os cartões. Ela não impõe ordem à entrevista.

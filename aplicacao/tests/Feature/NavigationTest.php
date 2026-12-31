@@ -29,16 +29,26 @@ final class NavigationTest extends TestCase
             ->assertJsonMissingPath('modules');
     }
 
-    public function test_primary_actors_are_required_under_users_and_responsible_people(): void
+    public function test_primary_actors_require_direct_interaction_but_no_prior_channel_decision(): void
     {
-        $data = $this->actingAs(new User)->getJson('/api/knowledge/navigation')->assertOk()->json();
+        $data = $this->actingAs(new User)->getJson('/api/knowledge/navigation?stage=briefing')->assertOk()->json();
         $dimension = array_column($data['dimensions'], null, 'id')['users'];
         self::assertSame('Usuários e Responsáveis', $dimension['title']);
         $references = array_column(array_column($dimension['children'], 'card'), null, 'id');
-        self::assertTrue($references['users.primary-actors']['conditions']['requiredWhen']);
+        $position = $references['users.primary-actors'];
+        self::assertSame([
+            'applicableWhen' => ['O produto possuir interação direta com pessoas ou sistemas externos, independentemente do canal de interação.'],
+            'requiredWhen' => true,
+        ], $position['conditions']);
+        self::assertArrayNotHasKey('dependsOn', $position);
+        $instructions = implode(' ', $position['instructions']);
+        self::assertStringContainsString('interações automatizadas', $instructions);
+        self::assertStringContainsString('confirmada a ausência de interação externa', $instructions);
+        self::assertStringContainsString('{{card:interaction.channels}}', $instructions);
         $card = array_column($data['cards'], null, 'id')['users.primary-actors'];
         self::assertSame('Atores principais', $card['title']);
         self::assertSame('array', $card['answer']['type']);
+        self::assertSame(1, $card['answer']['minItems']);
     }
 
     public function test_briefing_cards_declare_their_direct_prerequisites_in_navigation(): void

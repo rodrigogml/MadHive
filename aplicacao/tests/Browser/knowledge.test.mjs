@@ -433,7 +433,14 @@ test('a árvore abre em Visão e Propósito e mostra papéis e atividades em Usu
   await item(frame, 'Usuários e Responsáveis').click()
   await item(frame, 'Atores principais').click()
   await sheet(frame, 'Atores principais').waitFor()
-  await frame.getByText('Obrigatório', { exact: true }).waitFor()
+  await frame.getByText('Condicional', { exact: true }).waitFor()
+  const rules = frame.locator('#knowledge-conditions')
+  assert.match(await rules.innerText(), /interação direta com pessoas ou sistemas externos/)
+  await rules.getByText('Obrigatório quando aplicável', { exact: true }).waitFor()
+  assert.equal(await frame.getByRole('region', { name: 'Dependências diretas' }).count(), 0)
+  const guidance = frame.locator('#knowledge-instructions')
+  assert.match(await guidance.innerText(), /confirmada a ausência de interação externa/)
+  await guidance.getByRole('button', { name: 'Canais e plataformas de interação' }).waitFor()
   await frame.getByText('Resposta · Tabela', { exact: true }).waitFor()
   await selectCardTab(frame, 'Exemplos de avaliação')
   const clinic = frame.locator('#knowledge-examples table').filter({ hasText: 'Paciente' }).first()
@@ -1176,7 +1183,12 @@ test('Atores por canal traz instruções de preenchimento e abre as duas fontes 
   for (const source of ['Atores principais', 'Canais e plataformas de interação']) {
     await click(instructions, source)
     await sheet(frame, source).waitFor()
-    assert.equal(await instructions.count(), 0)
+    if (source === 'Atores principais') {
+      assert.match(await instructions.innerText(), /interações automatizadas/)
+      assert.deepEqual(await instructions.locator('button').allTextContents(), ['Canais e plataformas de interação'])
+    } else {
+      assert.equal(await instructions.count(), 0)
+    }
     await click(frame, 'Voltar à ficha anterior')
     await sheet(frame, title).waitFor()
   }
