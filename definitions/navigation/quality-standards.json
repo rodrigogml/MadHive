@@ -48,6 +48,34 @@
           "Reserve para aprofundamentos próprios a matriz de permissões, os prazos de retenção, a auditoria, as análises de conformidade e os mecanismos de proteção. Trate as opções deste cartão como descrições das expectativas do produto, sem atribuir classificações jurídicas."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "access.control",
+        "dependsOn": [
+          "scope.functional-scope",
+          "technology.integrations"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "O escopo de {{card:scope.functional-scope}} incluir acesso de pessoas ou sistemas a funcionalidades ou informações do produto, inclusive em uso público, local ou compartilhado.",
+            "Uma troca de {{card:technology.integrations}} envolver acesso do produto a um recurso externo ou de outro participante ao produto."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para determinar quem pode acessar cada parte do sistema, o que pode fazer e quando precisa comprovar sua identidade.\n\n| Aspecto | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Acesso público | Qualquer visitante pode consultar o catálogo e os preços. |\n| Uso individual ou compartilhado | Uma calculadora local pode dispensar identificação. No mesmo computador, cada vendedor pode precisar de acesso ao próprio histórico. |\n| Áreas com regras diferentes | No mesmo portal, visitantes veem o catálogo e compradores acompanham os próprios pedidos. |\n| Limites entre usuários | Um gerente acompanha as vendas da sua filial e a direção consulta a rede inteira. |\n| Identidade já verificada | O painel reconhece a pessoa pela sessão corporativa, sem solicitar novo login. |\n| Acesso limitado pelo contexto | O terminal do refeitório permite consultar o cardápio sem identificar o funcionário. |\n| Acesso entre sistemas | Uma transportadora atualiza apenas as entregas atribuídas a ela. A loja consulta o estoque em nome próprio no ERP. |",
+          "Parta das atividades de {{card:scope.functional-scope}} e das trocas de {{card:technology.integrations}}. Reutilize os nomes de {{card:users.primary-actors}}, de {{card:interaction.channel-actors}} e de {{card:interaction.channel-interfaces}} quando aplicáveis. Considere pessoas e sistemas mesmo quando não houver interface gráfica.",
+          "Use a tabela para contextualizar a conversa. Selecione apenas as situações pertinentes e aproveite o que já estiver definido. Compare dois acessos concretos quando a diferença entre eles ajudar a esclarecer os limites.",
+          "**Exemplo de abordagem com o cliente**\n“Você comentou que qualquer pessoa pode consultar os produtos. Quem deve poder acompanhar um pedido depois da compra?”",
+          "Aprofunde apenas o que faltar. Se a consulta for exclusiva do comprador, esclareça se ele precisa se identificar. Se o cliente disser que não haverá login, confirme a experiência esperada. Por exemplo, “Ao abrir o painel, todos veem as mesmas vendas ou o painel já reconhece o funcionário pela conta da empresa?”",
+          "Registre uma linha por regra de acesso. Identifique o ator, o canal e a interface ou a integração, as atividades permitidas e os limites relevantes. Agrupe situações equivalentes. Separe linhas quando mudarem o alcance ou a exigência de autenticação, inclusive para a mesma pessoa na mesma interface.",
+          "Use `true` quando o acesso exigir a identidade verificada do ator, inclusive se outra aplicação já tiver feito a verificação. Use `false` quando esse acesso puder ocorrer sem verificar a identidade do ator. Descreva eventuais limites de local, equipamento ou informação. Mantenha uma dúvida em aberto até esclarecê-la.",
+          "Nas integrações, esclareça quem acessa qual recurso e em nome de quem atua. Se a operação exigir a identidade da pessoa e a do sistema, registre as duas exigências em linhas relacionadas e explicite que valem em conjunto. Peça apenas descrições. Dispense senhas, códigos e credenciais reais.",
+          "Consulte {{card:data.privacy}} quando disponível. Se o acesso previsto contrariar um limite de uso ou divulgação, esclareça a divergência com o cliente. Exclua o que estiver fora do escopo. Para uma **previsão futura**, registre somente regras já conhecidas e indique seu caráter futuro em **Acesso e limites**. Se a regra ainda estiver em aberto, preserve a previsão no escopo sem antecipar uma decisão.",
+          "Preserve exigências expressas do cliente, como usar a conta corporativa. Reserve o detalhamento de permissões por ação, cadastro, recuperação de conta, duração da sessão e mecanismos técnicos para os aprofundamentos próprios."
+        ]
+      }
     }
   ]
 }

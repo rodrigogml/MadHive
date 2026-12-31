@@ -1,0 +1,239 @@
+{
+  "id": "access.control",
+  "title": "Controle de acesso e autenticação",
+  "version": 1,
+  "intent": "Identificar quem pode usar cada parte do produto, quais atividades e informações estão ao alcance de cada pessoa ou sistema e em quais situações o acesso exige comprovação de identidade.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar, para cada situação de acesso relevante, **quem acessa, em qual contexto, o que pode fazer ou consultar e se precisa comprovar sua identidade**. Deve deixar claros os limites que distinguem públicos, perfis, organizações ou situações de uso.\n\nQuando o acesso dispensar autenticação, a resposta deve esclarecer a quem ele está disponível e se existe alguma limitação de contexto. Quando a identidade já tiver sido verificada por outro sistema, deve ficar claro de quem é a identidade reconhecida. Uma única regra basta quando todos os usos têm o mesmo alcance e a mesma exigência.\n\nNas integrações, a resposta deve identificar quem acessa qual recurso e, quando relevante, se atua em nome próprio ou de outra pessoa. Deve preservar os limites de privacidade e sigilo estabelecidos para as informações envolvidas.\n\nUma previsão futura admite menor detalhamento. As regras já conhecidas para essa possibilidade devem permanecer distintas das exigências da próxima entrega.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando deixar indefinido algum acesso relevante, seu alcance ou a necessidade de comprovar a identidade do ator.\n\n- Dizer que “terá login” deixa em aberto quem pode entrar e o que cada pessoa pode acessar.\n- Dizer que “não há tela de login” deixa em aberto se o acesso dispensa autenticação ou aproveita uma identidade já verificada.\n- Expressões como *acesso interno*, *usuário comum* ou *administrador* são insuficientes quando escondem diferenças de alcance relevantes.\n- Uma regra geral é insuficiente quando omite uma área pública, uma exceção, um limite entre empresas ou uma integração relevante.\n- Uma decisão pendente sobre autenticação não equivale à dispensa de autenticação. Regras incompatíveis com os limites de divulgação já definidos exigem esclarecimento.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "actor": "Visitante",
+            "context": "Web · Portal da loja",
+            "access": "Consultar produtos e preços publicados.",
+            "authenticationRequired": false
+          },
+          {
+            "actor": "Comprador",
+            "context": "Web · Portal da loja",
+            "access": "Acompanhar apenas os próprios pedidos.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O mesmo portal reúne uma consulta pública e uma consulta pessoal. O alcance e a exigência de autenticação estão claros para cada uso."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Operador",
+            "context": "Desktop · Calculadora principal",
+            "access": "Qualquer pessoa com acesso ao computador pode simular parcelas. Não há histórico individual.",
+            "authenticationRequired": false
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A única interface oferece a mesma função a todos os operadores. A dispensa de identificação individual está explícita."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Funcionário",
+            "context": "Terminal · Refeitório",
+            "access": "Consultar o cardápio do dia apenas no terminal do refeitório. O equipamento é compartilhado.",
+            "authenticationRequired": false
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O acesso está limitado ao equipamento. O produto dispensa a identificação de quem faz a consulta."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Gerente",
+            "context": "Web · Painel de vendas",
+            "access": "Consultar as vendas da própria filial usando a identidade da sessão corporativa.",
+            "authenticationRequired": true
+          },
+          {
+            "actor": "Diretoria",
+            "context": "Web · Painel de vendas",
+            "access": "Consultar as vendas de todas as filiais usando a identidade da sessão corporativa.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O painel reconhece a pessoa pela sessão corporativa. As duas funções exigem autenticação e têm alcances diferentes."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Sistema da transportadora",
+            "context": "API · Atualização de entregas",
+            "access": "Informar o andamento apenas das entregas atribuídas à transportadora.",
+            "authenticationRequired": true
+          },
+          {
+            "actor": "Sistema da loja",
+            "context": "Integração com o ERP · Consulta de estoque",
+            "access": "Consultar em nome da loja os saldos das suas unidades no ERP.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A primeira regra trata da entrada de um participante externo. A segunda trata do acesso que a própria loja faz ao ERP. As duas identificam o sistema responsável."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Aplicativo parceiro",
+            "context": "API · Extrato do cliente",
+            "access": "Solicitar o extrato em nome do titular. A consulta exige também a identidade verificada do titular.",
+            "authenticationRequired": true
+          },
+          {
+            "actor": "Titular",
+            "context": "API · Extrato do cliente",
+            "access": "Consultar somente o próprio extrato por meio de um aplicativo parceiro também autenticado.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A operação exige as duas identidades em conjunto. Reconhecer apenas o aplicativo não basta para determinar de quem é o extrato."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Proprietário",
+            "context": "Desktop · Painel financeiro",
+            "access": "Consultar as próprias despesas e receitas.",
+            "authenticationRequired": true
+          },
+          {
+            "actor": "Contador",
+            "context": "Web · Portal contábil",
+            "access": "Previsão futura de consulta aos relatórios das empresas que o autorizarem.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A consulta do contador foi indicada como possibilidade de evolução. O acesso atual do proprietário permanece distinto."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Usuário",
+            "context": "Web · Portal da loja",
+            "access": "Entrar com e-mail e senha.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A forma de entrada está indicada. Faltam as atividades permitidas e o alcance da consulta aos pedidos."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Funcionário",
+            "context": "Web · Painel de vendas",
+            "access": "Ver as vendas da própria filial. Não há tela de login.",
+            "authenticationRequired": false
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O cliente informou apenas que não há tela de login. Falta esclarecer se o painel já recebe a identidade da sessão corporativa ou se qualquer pessoa no local vê as mesmas vendas."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Gerente",
+            "context": "Web · Painel de vendas",
+            "access": "Consultar as vendas.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A rede tem várias filiais. Ainda falta esclarecer se cada gerente vê uma unidade, algumas unidades ou a rede inteira."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Operador",
+            "context": "Web · Painel de expedição",
+            "access": "Acompanhar as entregas da filial.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O escopo também inclui atualizações enviadas pela transportadora. Falta a regra de acesso do sistema externo."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Visitante",
+            "context": "Web · Portal da loja",
+            "access": "Consultar todos os pedidos pelo nome do comprador.",
+            "authenticationRequired": false
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O cliente já reservou a consulta de pedidos ao próprio comprador. A regra contradiz esse limite de divulgação."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Parceiro",
+            "context": "API · Consulta de saldo",
+            "access": "Consultar o saldo da própria conta. Ainda vamos decidir se o parceiro precisa se identificar.",
+            "authenticationRequired": false
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A dispensa de autenticação foi registrada como certa apesar de a decisão continuar pendente."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Regras de acesso por ator e contexto",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor",
+        "context",
+        "access",
+        "authenticationRequired"
+      ],
+      "properties": {
+        "actor": {
+          "title": "Ator",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Pessoa, perfil ou sistema que realiza o acesso."
+        },
+        "context": {
+          "title": "Contexto",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Canal e identificação da interface ou integração em que a regra se aplica."
+        },
+        "access": {
+          "title": "Acesso e limites",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Atividades e informações permitidas, alcance e condições relevantes para esse acesso."
+        },
+        "authenticationRequired": {
+          "title": "Exige autenticação?",
+          "type": "boolean",
+          "description": "Indica se o acesso exige comprovação da identidade do ator, inclusive quando ela já é reconhecida por outro sistema."
+        }
+      }
+    }
+  }
+}

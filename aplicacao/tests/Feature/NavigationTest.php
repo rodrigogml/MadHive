@@ -68,6 +68,7 @@ final class NavigationTest extends TestCase
             'quality-standards' => [
                 'data.categories' => ['scope.functional-scope'],
                 'data.privacy' => ['data.categories'],
+                'access.control' => ['scope.functional-scope', 'technology.integrations'],
             ],
         ];
         foreach ($expected as $dimension => $cards) {

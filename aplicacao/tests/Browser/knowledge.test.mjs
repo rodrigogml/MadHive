@@ -670,6 +670,25 @@ test('Sensibilidade e privacidade distingue cuidados na mesma categoria e remete
   await sheet(frame, 'Dados e informações do sistema').waitFor()
 })
 
+test('Controle de acesso diferencia os usos de um mesmo portal e permite conferir o cartão de privacidade', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Controle de acesso e autenticação').click()
+  await sheet(frame, 'Controle de acesso e autenticação').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Escopo funcional do produto', 'Integrações do sistema'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const portal = panel.getByRole('table').filter({ hasText: 'Consultar produtos e preços publicados.' })
+  assert.deepEqual(await portal.locator('th').allTextContents(), ['Ator', 'Contexto', 'Acesso e limites', 'Exige autenticação?'])
+  assert.deepEqual(await portal.locator('tbody tr td:first-child').allTextContents(), ['Visitante', 'Comprador'])
+  assert.deepEqual(await portal.locator('tbody tr td:last-child').allTextContents(), ['Não', 'Sim'])
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await selectCardTab(frame, 'Cartão')
+  await click(frame.locator('#knowledge-instructions'), 'Sensibilidade e privacidade dos dados')
+  await sheet(frame, 'Sensibilidade e privacidade dos dados').waitFor()
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

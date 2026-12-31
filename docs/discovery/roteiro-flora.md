@@ -148,3 +148,9 @@ Registre a categoria, o conteúdo e a finalidade de cada conjunto de informaçõ
 [Sensibilidade e privacidade dos dados](../../definitions/cards/data.privacy.json) é obrigatório no Briefing e depende diretamente de [Dados e informações do sistema](../../definitions/cards/data.categories.json). Para cada categoria, esclareça os usos e divulgações admitidos e os limites esperados pelo cliente. Consulte os atores e as integrações para entender quem pode ser afetado.
 
 Separe situações com expectativas diferentes dentro da mesma categoria. O telefone comercial da loja pode ser público e o celular do gerente ficar reservado a emergências internas. Use **Sem ressalva específica** apenas quando esse entendimento estiver confirmado. Uma dúvida continua pendente. Reserve as regras de acesso e as medidas de proteção para os aprofundamentos próprios.
+
+### Cartão 16 — Controle de acesso e autenticação
+
+[Controle de acesso e autenticação](../../definitions/cards/access.control.json) é obrigatório no Briefing quando pessoas ou sistemas acessam o produto ou uma integração envolve acesso a recursos externos. As dependências diretas são [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) e [Integrações do sistema](../../definitions/cards/technology.integrations.json). A ausência confirmada de integrações também satisfaz a segunda dependência.
+
+Registre o ator, o contexto, as atividades permitidas, os limites e a exigência de autenticação de cada acesso. Uma sessão corporativa pode identificar a pessoa sem outra tela de login. Um terminal compartilhado pode limitar o uso ao local sem identificar cada operador. Mantenha dúvidas em aberto e confira a coerência com [Sensibilidade e privacidade dos dados](../../definitions/cards/data.privacy.json) quando essa resposta estiver disponível.

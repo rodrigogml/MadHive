@@ -33,6 +33,8 @@ A sétima dimensão, [Qualidade e Padrões](../../definitions/navigation/quality
 
 Em [Sensibilidade e privacidade dos dados](../../definitions/cards/data.privacy.json), a coluna **Abrangência** distingue partes da mesma categoria quando os cuidados variam. O exemplo dos contatos da loja mostra como comparar o uso de um número público e o de um número pessoal. A seção **Dependências diretas** leva ao cartão que identifica as categorias.
 
+Em [Controle de acesso e autenticação](../../definitions/cards/access.control.json), compare os acessos ao mesmo portal na aba **Exemplos de avaliação**. A coluna **Exige autenticação?** mostra **Não** para o visitante que consulta preços e **Sim** para o comprador que acompanha os próprios pedidos. A ficha distingue as duas condições alternativas de aplicabilidade das duas dependências necessárias ao preenchimento.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |
