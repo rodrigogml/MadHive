@@ -154,3 +154,11 @@ Separe situações com expectativas diferentes dentro da mesma categoria. O tele
 [Controle de acesso e autenticação](../../definitions/cards/access.control.json) é obrigatório no Briefing quando pessoas ou sistemas acessam o produto ou uma integração envolve acesso a recursos externos. As dependências diretas são [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) e [Integrações do sistema](../../definitions/cards/technology.integrations.json). A ausência confirmada de integrações também satisfaz a segunda dependência.
 
 Registre o ator, o contexto, as atividades permitidas, os limites e a exigência de autenticação de cada acesso. Uma sessão corporativa pode identificar a pessoa sem outra tela de login. Um terminal compartilhado pode limitar o uso ao local sem identificar cada operador. Mantenha dúvidas em aberto e confira a coerência com [Sensibilidade e privacidade dos dados](../../definitions/cards/data.privacy.json) quando essa resposta estiver disponível.
+
+### Cartão 17 — Auditoria e rastreabilidade das operações
+
+[Auditoria e rastreabilidade das operações](../../definitions/cards/audit.operations.json) depende de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json). É obrigatório no Briefing quando uma operação, consulta ou troca puder exigir conferência posterior. Considere também os processos automáticos e as tentativas sem sucesso.
+
+Para cada necessidade, registre a operação, a finalidade da conferência e o que deve ser possível comprovar. O horário de envio de uma remessa, por exemplo, pode esclarecer quando a loja agiu. Para comprovar o aceite, é preciso conhecer a resposta da transportadora.
+
+Distinga a inaplicabilidade do ramo, a dispensa confirmada e a dúvida em aberto. Só a dispensa confirmada corresponde a `needsTraceability: false`, sem lista. Quando a resposta for positiva, preencha `operations`. A coerência entre as duas partes integra a avaliação de suficiência.

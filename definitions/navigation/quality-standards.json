@@ -76,6 +76,33 @@
           "Preserve exigências expressas do cliente, como usar a conta corporativa. Reserve o detalhamento de permissões por ação, cadastro, recuperação de conta, duração da sessão e mecanismos técnicos para os aprofundamentos próprios."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "audit.operations",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "O escopo de {{card:scope.functional-scope}} incluir operações que alterem registros, valores, direitos ou situações que possam exigir conferência posterior.",
+            "Houver consulta, tentativa de acesso, compartilhamento ou troca com outro sistema cujo uso ou resultado possa precisar de comprovação.",
+            "O cliente indicar outra situação em que precise reconstituir o que aconteceu, inclusive numa operação automática ou sem histórico previsto."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar o que precisa ser possível esclarecer depois de uma operação.\n\n| Situação | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Aprovação ou cancelamento | Um pedido aparece cancelado. Quem pediu o cancelamento, quem o autorizou e qual foi o resultado? |\n| Alteração de valores | Um produto foi vendido por um preço diferente. Qual preço estava em vigor na hora da venda e quando mudou? |\n| Consulta ou divulgação | Um relatório foi exportado. Qual conta fez a exportação, em que momento e para qual empresa? |\n| Integração | A loja informou a expedição. A transportadora recebeu a solicitação ou houve apenas uma tentativa de envio? |\n| Processamento automático | Uma rotina alterou o saldo de estoque. Qual importação originou a mudança e quais itens foram afetados? |\n| Uso compartilhado | A retirada foi feita em um terminal sem identificação pessoal. É suficiente saber o equipamento, o horário e o item retirado? |",
+          "Parta das operações de {{card:scope.functional-scope}}. Escolha uma situação que possa gerar dúvida, contestação ou necessidade de conferência. Use a tabela para contextualizar a conversa e aproveite o que já estiver esclarecido.",
+          "**Exemplo de abordagem com o cliente**\n“Imagine que amanhã um cliente conteste o cancelamento de um pedido. O que vocês precisariam conseguir verificar?”",
+          "Se a resposta for “basta ver que está cancelado”, esclareça apenas a diferença que ainda importar. Por exemplo, “Saber o estado atual resolve ou vocês também precisam descobrir como o pedido chegou a esse estado?”",
+          "Considere, quando disponíveis, as trocas de {{card:technology.integrations}}, as informações de {{card:data.categories}}, os limites de {{card:data.privacy}} e as formas de acesso de {{card:access.control}}. Inclua consultas, tentativas sem sucesso e ações automáticas quando forem relevantes para a dúvida apresentada.",
+          "Registre uma linha por necessidade. Descreva a operação, para que ela precisa ser reconstituída e os fatos que devem poder ser confirmados. Agrupe operações com a mesma finalidade e as mesmas evidências. Esclareça diferenças entre solicitação, autorização, execução e resultado quando fizerem diferença para o cliente.",
+          "Distinga a pessoa, a conta, o sistema e o equipamento. Se o cliente precisar identificar uma pessoa, mas o terminal for compartilhado sem identificação individual, esclareça essa divergência antes de concluir. Considere os limites de sigilo e privacidade. Peça descrições ou exemplos fictícios.",
+          "Use `needsTraceability` igual a `true` e preencha `operations` quando houver uma necessidade identificada. Use `false` e omita a lista apenas quando a dispensa estiver confirmada. Mantenha dúvidas pendentes. Preserve como **previsão futura** as necessidades vinculadas apenas a uma evolução do produto e exclua o que estiver fora do escopo.",
+          "Registre exigências expressas do cliente. Reserve o detalhamento dos eventos, dos prazos de retenção, das permissões de consulta e dos mecanismos de registro para os aprofundamentos próprios. Se a preocupação for detectar uma queda ou acompanhar a lentidão do serviço, trate-a em observabilidade."
+        ]
+      }
     }
   ]
 }

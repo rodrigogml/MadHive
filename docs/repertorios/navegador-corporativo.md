@@ -35,6 +35,8 @@ Em [Sensibilidade e privacidade dos dados](../../definitions/cards/data.privacy.
 
 Em [Controle de acesso e autenticação](../../definitions/cards/access.control.json), compare os acessos ao mesmo portal na aba **Exemplos de avaliação**. A coluna **Exige autenticação?** mostra **Não** para o visitante que consulta preços e **Sim** para o comprador que acompanha os próprios pedidos. A ficha distingue as duas condições alternativas de aplicabilidade das duas dependências necessárias ao preenchimento.
 
+Em [Auditoria e rastreabilidade das operações](../../definitions/cards/audit.operations.json), a aba **Exemplos de avaliação** mostra a tabela **Operações a reconstituir** nas respostas positivas. Compare a alteração de preço com o desconto excepcional para ver por que operações que afetam a mesma venda podem exigir comprovações diferentes. O exemplo do mural de avisos ilustra a dispensa confirmada, sem tabela.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

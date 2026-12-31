@@ -689,6 +689,26 @@ test('Controle de acesso diferencia os usos de um mesmo portal e permite conferi
   await sheet(frame, 'Sensibilidade e privacidade dos dados').waitFor()
 })
 
+test('Auditoria apresenta as operações a reconstituir e distingue a dispensa confirmada no celular', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Auditoria e rastreabilidade das operações').click()
+  await sheet(frame, 'Auditoria e rastreabilidade das operações').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Escopo funcional do produto'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const examples = panel.locator('.examples > li')
+  const sale = examples.filter({ hasText: 'Desconto excepcional' })
+  assert.equal(await sale.locator('dd').first().innerText(), 'Sim')
+  const table = sale.getByRole('table')
+  assert.deepEqual(await table.locator('th').allTextContents(), ['Operação', 'Finalidade', 'O que comprovar'])
+  assert.deepEqual(await table.locator('tbody tr td:first-child').allTextContents(), ['Alteração de preço', 'Desconto excepcional'])
+  const board = examples.filter({ hasText: 'mural de avisos' })
+  assert.equal(await board.locator('dd').first().innerText(), 'Não')
+  assert.equal(await board.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

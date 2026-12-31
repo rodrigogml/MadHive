@@ -1,0 +1,236 @@
+{
+  "id": "audit.operations",
+  "title": "Auditoria e rastreabilidade das operações",
+  "version": 1,
+  "intent": "Identificar quais operações do produto precisam ser reconstituídas posteriormente, para que essa conferência será usada e o que deve ser possível comprovar em cada caso.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se existe necessidade de reconstituir operações do produto**. A ausência confirmada dessa necessidade é suficiente.\n\nQuando houver essa necessidade, a resposta deve identificar **a operação, a finalidade da conferência e os fatos que precisam ser comprovados**. Os fatos devem permitir responder à dúvida que motivou a conferência. Conforme o caso, podem incluir o item afetado, o momento, a origem, os responsáveis, a mudança ocorrida ou o resultado.\n\nA resposta deve distinguir etapas que possam ter resultados diferentes quando isso for relevante, como solicitar e efetivar um cancelamento. Quando houver necessidade de atribuir uma ação, deve esclarecer se basta reconhecer um equipamento, uma conta ou um sistema, ou se é preciso identificar uma pessoa.\n\nUma previsão futura pode ter menor detalhamento e deve permanecer identificada como possibilidade.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando a necessidade continuar em aberto, quando faltar uma operação relevante ou quando os fatos indicados não permitirem esclarecer a situação descrita.\n\n- Expressões como “registrar tudo”, “ter histórico” ou “guardar logs” deixam a finalidade ou a abrangência indefinida.\n- Conhecer apenas o estado atual não esclarece uma mudança quando a dúvida envolve a situação anterior ou a sequência de decisões.\n- Uma solicitação enviada é insuficiente quando a dúvida envolve o recebimento ou o resultado no destino.\n- Uma conta compartilhada ou um equipamento não identifica, por si só, a pessoa responsável pela operação.\n- A ausência de login, banco de dados ou histórico na solução atual não confirma a dispensa de rastreabilidade.\n- Uma exigência incompatível com as regras de acesso ou os limites de divulgação precisa ser esclarecida.",
+    "examples": [
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Cancelamento de pedido",
+              "purpose": "Resolver a contestação de um comprador.",
+              "evidence": "Qual pedido foi afetado, quem solicitou e quem autorizou o cancelamento, quando isso ocorreu e se o pedido foi de fato cancelado."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta distingue o pedido de cancelamento, a autorização e o resultado. Esses fatos permitem esclarecer a contestação."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Alteração de preço",
+              "purpose": "Conferir o valor cobrado em uma venda.",
+              "evidence": "Produto, preço anterior, novo preço e momento em que a alteração entrou em vigor."
+            },
+            {
+              "operation": "Desconto excepcional",
+              "purpose": "Conferir se o abatimento foi autorizado.",
+              "evidence": "Venda, desconto concedido, pessoa que autorizou e momento da autorização."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A alteração do preço e o desconto podem explicar a mesma diferença de valor. Cada operação exige uma conferência própria."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Retirada de peças",
+              "purpose": "Investigar divergências no saldo por depósito.",
+              "evidence": "Depósito, terminal, peça, quantidade retirada e horário. A identificação do terminal basta para essa conferência."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O terminal é compartilhado. A finalidade exige localizar a retirada e dispensa a identificação individual do operador."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Envio de expedição à transportadora",
+              "purpose": "Esclarecer por que uma coleta não foi realizada.",
+              "evidence": "Remessa, horário de cada tentativa e resposta da transportadora, distinguindo aceite, recusa e ausência de confirmação."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O envio e a confirmação do parceiro são fatos distintos. A ausência de resposta também permite esclarecer o ocorrido."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Importação automática de estoque",
+              "purpose": "Localizar a origem de um saldo incorreto.",
+              "evidence": "Lote importado, sistema de origem, horário, itens afetados e mudança de saldo em cada item."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A origem é um processamento automático. A resposta permite associar a mudança ao lote responsável."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Consulta ao prontuário",
+              "purpose": "Apurar uma contestação de acesso.",
+              "evidence": "Qual profissional consultou qual prontuário e quando, sem reproduzir o conteúdo clínico na conferência."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Uma leitura também pode exigir comprovação. A resposta delimita os fatos necessários e preserva o conteúdo reservado."
+      },
+      {
+        "answer": {
+          "needsTraceability": false
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente confirmou que, para o mural de avisos do escritório, basta conhecer a publicação atual. Não precisa recuperar versões nem descobrir quem editou cada aviso."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Exportação para a contabilidade",
+              "purpose": "Previsão futura de conferência das remessas ao contador.",
+              "evidence": "Empresa, período dos documentos e confirmação de recebimento pelo contador."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A necessidade está vinculada a uma possível expansão do produto. Ela não antecipa uma obrigação para a próxima entrega."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Todas as operações",
+              "purpose": "Para auditoria.",
+              "evidence": "Guardar todos os logs."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Faltam situações concretas, a finalidade da conferência e o que deve ser possível comprovar."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Cancelamento de pedido",
+              "purpose": "Descobrir quem autorizou o cancelamento.",
+              "evidence": "O pedido consta como cancelado."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O estado final não esclarece quem autorizou o cancelamento."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Retirada de peças",
+              "purpose": "Identificar o funcionário que retirou a peça.",
+              "evidence": "Número do terminal compartilhado e horário da retirada."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O terminal atende a vários funcionários sem identificação individual. A informação disponível não permite atribuir a retirada a uma pessoa."
+      },
+      {
+        "answer": {
+          "needsTraceability": true,
+          "operations": [
+            {
+              "operation": "Envio de expedição à transportadora",
+              "purpose": "Comprovar que a transportadora aceitou a remessa.",
+              "evidence": "Número da remessa e horário de envio."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O envio está identificado. A resposta da transportadora continua desconhecida."
+      },
+      {
+        "answer": {
+          "needsTraceability": false
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente ainda está decidindo se será necessário conferir os descontos. A resposta antecipou uma dispensa que não foi confirmada."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Auditoria e rastreabilidade das operações",
+    "additionalProperties": false,
+    "required": [
+      "needsTraceability"
+    ],
+    "properties": {
+      "needsTraceability": {
+        "type": "boolean",
+        "title": "Há operações que precisam ser reconstituídas?",
+        "description": "Indica a existência de uma necessidade confirmada, inclusive quando vinculada a uma previsão futura."
+      },
+      "operations": {
+        "type": "array",
+        "title": "Operações a reconstituir",
+        "minItems": 1,
+        "uniqueItems": true,
+        "description": "Preencha quando houver necessidade de conferência. Omita quando a dispensa estiver confirmada.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "purpose",
+            "evidence"
+          ],
+          "properties": {
+            "operation": {
+              "title": "Operação",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Ação, consulta, tentativa ou processamento a que se refere a conferência."
+            },
+            "purpose": {
+              "title": "Finalidade",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Dúvida a esclarecer ou decisão que depende da conferência. Indique aqui uma previsão futura quando pertinente."
+            },
+            "evidence": {
+              "title": "O que comprovar",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Fatos necessários para esclarecer a situação, inclusive a origem e o resultado quando relevantes."
+            }
+          }
+        }
+      }
+    }
+  }
+}
