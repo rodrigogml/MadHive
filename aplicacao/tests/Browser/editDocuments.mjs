@@ -88,17 +88,15 @@ export function editDocumentTests({ workspace, openFileTool, click }) {
       assert.equal(await bar.getByRole('button', { name: /\S/ }).count(), await actions.count())
       for (const action of await actions.all()) {
         const text = (await action.innerText()).trim()
-        if (text === 'Estrutura') continue
         const label = await action.getAttribute('aria-label')
         assert.equal(text, label === 'Listar abas' ? '2' : '', label)
         assert.ok(await action.locator('svg').first().isVisible(), await action.getAttribute('aria-label'))
       }
     }
     async function checkMode(left, expected, hidden) {
-      const structure = button(tools, 'Estrutura')
-      await structure.waitFor()
-      assert.equal((await structure.innerText()).trim(), 'Estrutura')
-      assert.equal(await structure.locator('svg').count(), 0)
+      const structure = button(tools.locator('.commands'), 'Estrutura')
+      await structure.locator('svg').waitFor()
+      await hover(tools, 'Estrutura')
       const bounds = await tools.boundingBox()
       for (const name of expected) {
         const box = await button(tools.locator(left), name).boundingBox()

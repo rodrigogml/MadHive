@@ -28,6 +28,7 @@ const Redo = iconFor('redo')
 const Preview = iconFor('document-preview')
 const Formatted = iconFor('document-formatted')
 const Raw = iconFor('document-raw')
+const Structure = iconFor('tree-view')
 const Pilcrow = iconFor('whitespace')
 const Find = iconFor('search')
 const GoTo = iconFor('go-to-line')
@@ -93,7 +94,9 @@ const Wrap = iconFor('wrap-lines')
     </div>
     <div class="commands">
       <button v-if="structure" class="structure" type="button" :aria-expanded="expanded" aria-label="Estrutura"
-        @click="expanded = !expanded">Estrutura</button>
+        @click="expanded = !expanded">
+        <Structure :size="18" aria-hidden="true" />
+      </button>
       <template v-if="format !== 'pdf' && mode !== 'preview'">
         <button type="button" aria-label="Números de linha" :aria-pressed="numbers" @click="numbers = !numbers">
           <Numbers :size="18" aria-hidden="true" />

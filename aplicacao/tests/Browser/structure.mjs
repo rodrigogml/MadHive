@@ -30,6 +30,29 @@ export function structureTests({ workspace, openFileTool }) {
     return page
   }
 
+  test('Estrutura no celular exibe a dica ao segurar e só abre a árvore no toque curto', async t => {
+    const page = await open(t, 'Catalogo.js', catalog, true)
+    const toggle = button(page, 'Estrutura')
+    const box = await toggle.boundingBox()
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const client = await page.context().newCDPSession(page)
+    const tip = page.getByRole('tooltip', { name: 'Estrutura' })
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    try {
+      await tip.waitFor()
+      const hint = await tip.boundingBox()
+      assert.ok(hint.y + hint.height < point.y)
+    } finally {
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await client.detach()
+    }
+    await tip.waitFor({ state: 'hidden' })
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    await toggle.tap()
+    await page.getByRole('tree').waitFor()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+  })
+
   for (const device of ['desktop', 'celular']) {
     test('Estrutura de classes navega, recolhe e retoma o bloco em ambos os modos no ' + device, async t => {
       const mobile = device === 'celular'

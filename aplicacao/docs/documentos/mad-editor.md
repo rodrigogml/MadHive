@@ -37,7 +37,7 @@ O cabeçalho e a faixa de abas pertencem à janela. A barra de ferramentas, a es
 
 À esquerda, os comandos acompanham o modo atual. Durante a leitura ficam disponíveis os [modos de visualização](../iconografia.md#modos-de-leitura), a atualização, o download e, para os textos compatíveis, a edição e a gravação de uma cópia. Em edição, os comandos de gravação ficam junto de **Cancelar edição**, **Desfazer** e **Refazer**.
 
-À direita ficam **Estrutura**, os números de linha, a quebra de linhas, os caracteres ocultos, a busca e o salto para uma linha, conforme o conteúdo. O botão **Estrutura** mantém o nome por extenso. Em telas estreitas, esse grupo pode ocupar uma segunda linha.
+À direita ficam **Estrutura**, os números de linha, a quebra de linhas, os caracteres ocultos, a busca e o salto para uma linha, conforme o conteúdo. O ícone de árvore de **Estrutura** fica destacado enquanto o painel está aberto. Em telas estreitas, esse grupo pode ocupar uma segunda linha.
 
 > [!TIP]
 > Para consultar o nome e o atalho de um comando, passe o mouse sobre o ícone ou use Tab para chegar até ele. Esc dispensa a dica. No celular, [mantenha o dedo sobre o botão](celular-dica-edicao.png) por meio segundo. Quando a dica aparecer, solte para dispensá-la. Um novo toque curto executa a ação.
