@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { iconFor } from '../iconography/symbols'
 import { documentFormats, type DocumentFormat } from './documentFormats'
+import type { DocumentMode } from './analysis/types'
 
-defineProps<{ format: DocumentFormat; pending: boolean }>()
-defineEmits<{ refresh: []; download: [] }>()
+defineProps<{
+  format: DocumentFormat; pending: boolean; mode: DocumentMode; formatted: boolean
+  preview: boolean; structure: boolean; analyzed: boolean
+}>()
+defineEmits<{ refresh: []; download: []; mode: [mode: DocumentMode] }>()
 const navigation = defineModel<'find' | 'line' | null>('navigation', { required: true })
-const raw = defineModel<boolean>('raw', { required: true })
+const expanded = defineModel<boolean>('expanded', { required: true })
 const wrap = defineModel<boolean>('wrap', { required: true })
 const numbers = defineModel<boolean>('numbers', { required: true })
 const marks = defineModel<boolean>('marks', { required: true })
+const Structure = iconFor('tree-view')
 const Pilcrow = iconFor('whitespace')
 const Find = iconFor('search')
 const GoTo = iconFor('go-to-line')
@@ -20,13 +25,18 @@ const Wrap = iconFor('wrap-lines')
 
 <template>
   <div class="document-tools" role="group" aria-label="Leitura do documento">
-    <div v-if="format === 'markdown'" class="modes" role="group" aria-label="Modo de leitura">
-      <button type="button" :aria-pressed="!raw" @click="raw = false">Visualização</button>
-      <button type="button" :aria-pressed="raw" @click="raw = true">Raw</button>
+    <div v-if="preview || formatted" class="modes" role="group" aria-label="Modo de leitura">
+      <button v-if="preview" type="button" :aria-pressed="mode === 'preview'" @click="$emit('mode', 'preview')">Visualização</button>
+      <button v-if="formatted" type="button" :aria-pressed="mode === 'formatted'" @click="$emit('mode', 'formatted')">Formatado</button>
+      <button type="button" :aria-pressed="mode === 'raw'" @click="$emit('mode', 'raw')">Raw</button>
     </div>
-    <strong v-else>{{ documentFormats[format].label }}</strong>
+    <strong v-else>{{ analyzed ? 'Raw' : documentFormats[format].label }}</strong>
+    <button v-if="structure" class="structure" type="button" :aria-expanded="expanded" aria-label="Estrutura"
+      title="Estrutura" @click="expanded = !expanded">
+      <Structure :size="17" aria-hidden="true" /><span>Estrutura</span>
+    </button>
     <div class="commands">
-      <template v-if="format === 'text' || (format === 'markdown' && raw)">
+      <template v-if="format !== 'pdf' && mode !== 'preview'">
         <button type="button" title="Números de linha" aria-label="Números de linha" :aria-pressed="numbers" @click="numbers = !numbers">
           <Numbers :size="17" aria-hidden="true" />
         </button>
@@ -77,11 +87,19 @@ button[aria-pressed="true"], button[aria-expanded="true"] { color: var(--accent)
   button { min-width: max(40px, var(--control-md)); min-height: 40px }
   .modes button { min-height: 36px }
 }
-@container (max-width: 43rem) {
+@container (max-width: 56rem) {
   .commands span { display: none }
   .document-tools { padding-inline: var(--space-2) }
   .modes button { padding-inline: var(--space-2) }
   .commands { gap: 0; flex-wrap: wrap }
   .commands button { padding-inline: var(--space-1) }
+}
+@container (max-width: 43rem) {
+  .structure { margin-left: auto }
+  .modes { flex-wrap: wrap }
+  .modes button { font-size: var(--font-size-sm); padding-inline: var(--space-1-5) }
+}
+@container (max-width: 23rem) {
+  .structure span { display: none }
 }
 </style>

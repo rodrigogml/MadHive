@@ -5,6 +5,8 @@ import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
 import { documentTests } from './documents.mjs'
 import { documentSectionTests } from './documentSections.mjs'
+import { markupTests } from './markup.mjs'
+import { structureTests } from './structure.mjs'
 
 let browser
 let html
@@ -1781,6 +1783,8 @@ test('Arquivos do projeto mantém o caminho em uma linha e abre a hierarquia pel
 
 documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
 documentSectionTests({ workspace, openFileTool })
+markupTests({ workspace, openFileTool })
+structureTests({ workspace, openFileTool })
 
 async function openFileTool(page) {
   await click(page, 'Selecionar projeto')

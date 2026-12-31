@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { documentFormat, type DocumentTarget } from './documentFormats'
+import type { Heading } from './analysis/markdownStructure'
 import { readDocumentImage } from './documentsApi'
 import { markdownImage, markdownTarget } from './markdownReferences'
 
 const props = defineProps<{
   projectId: string; path: string; name: string; html: string; active: boolean; revision?: number
 }>()
-const emit = defineEmits<{ openDocument: [target: DocumentTarget] }>()
+const emit = defineEmits<{ openDocument: [target: DocumentTarget]; headings: [items: Heading[]] }>()
 const reader = ref<HTMLElement>()
 const content = ref<HTMLElement>()
 const links = new WeakMap<HTMLAnchorElement, DocumentTarget>()
@@ -24,12 +25,28 @@ function follow(event: MouseEvent) {
 function goToHeading(fragment: string) {
   const heading = content.value?.querySelector<HTMLElement>('[data-document-heading="' + CSS.escape(fragment) + '"]')
   if (!heading) return false
+  content.value?.querySelector('[data-target]')?.removeAttribute('data-target')
+  heading.setAttribute('data-target', '')
   heading.tabIndex = -1
   heading.focus({ preventScroll: true })
   heading.scrollIntoView({ block: 'start' })
   return true
 }
-defineExpose({ goToHeading })
+function visibleHeading() {
+  const bounds = reader.value!.getBoundingClientRect()
+  const current = content.value!.querySelector<HTMLElement>('[data-target]')
+  if (current) {
+    const rect = current.getBoundingClientRect()
+    if (rect.bottom > bounds.top && rect.top < bounds.bottom) return current.dataset.documentHeading
+  }
+  let previous: string | undefined
+  for (const element of content.value!.querySelectorAll<HTMLElement>('[data-document-heading]')) {
+    if (element.getBoundingClientRect().top > bounds.top + 32) break
+    previous = element.dataset.documentHeading
+  }
+  return previous
+}
+defineExpose({ goToHeading, visibleHeading })
 
 function unavailable(image: HTMLImageElement) {
   image.replaceWith(image.alt || 'Imagem indisponível')
@@ -86,6 +103,10 @@ function observeImages(body: HTMLElement, urls: Set<string>) {
 // O servidor escapa HTML do arquivo e entrega referências inertes, sem endereços para o navegador carregar.
 watch([content, () => props.html], ([body], _, cleanup) => {
   if (!body) return
+  emit('headings', Array.from(body.querySelectorAll<HTMLElement>('[data-document-heading]'), el => ({
+    anchor: el.dataset.documentHeading!, label: el.textContent?.trim() ?? '', level: Number(el.tagName.slice(1)),
+    line: Number(el.dataset.sourceLine), end: Number(el.dataset.sourceEnd),
+  })))
   for (const link of body.querySelectorAll('a')) {
     const target = markdownTarget(props, link.dataset.documentLink)
     if (target && documentFormat(target.name)) links.set(link, target)
@@ -109,6 +130,7 @@ watch([content, () => props.html], ([body], _, cleanup) => {
 </template>
 
 <style scoped>
+.markdown-body :deep([data-target]) { background: var(--wash); box-shadow: inset 3px 0 var(--accent); padding-inline-start: .35em }
 .markdown-viewer {
   flex: 1; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain;
   container-type: inline-size; outline-offset: -2px; color: var(--text); background: var(--paper);

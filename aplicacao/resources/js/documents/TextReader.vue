@@ -5,19 +5,23 @@ import { fileSize } from '../workspace/projectFileSelection'
 import { readDocument, type DocumentContent } from './documentsApi'
 import { findInSections, findLine, moveSection, textMatches, type ReadSection, type SectionMove, type TextSection } from './textNavigation'
 import type { OpenDocument } from './useDocumentWindows'
+import type { SourceView } from './analysis/layout'
 import TextEncoding from './TextEncoding.vue'
 import TextViewer from './TextViewer.vue'
 
 const props = defineProps<{
   document: OpenDocument
   content: Exclude<DocumentContent, { kind: 'pdf' }>
+  view: SourceView
+  formatted: boolean
   active: boolean
   pending: boolean
   wrap: boolean
   marks: boolean
   encoding: string
 }>()
-defineEmits<{ encoding: [encoding: string] }>()
+const emit = defineEmits<{ encoding: [encoding: string]; location: [offset: number] }>()
+const collapsed = defineModel<Set<number>>('collapsed', { required: true })
 const numbers = defineModel<boolean>('numbers', { required: true })
 const navigation = defineModel<'find' | 'line' | null>('navigation', { required: true })
 const viewer = ref<InstanceType<typeof TextViewer>>()
@@ -26,7 +30,7 @@ const initial = props.content
 const section = shallowRef<TextSection | undefined>(initial.kind === 'text' && initial.page
   ? { ...initial, page: initial.page, firstLine: 1 } : undefined)
 const page = computed(() => section.value?.page)
-const text = computed(() => section.value?.text ?? initial.text)
+const text = computed(() => section.value?.text ?? props.view.text)
 const term = ref('')
 const line = ref('')
 const index = ref(0)
@@ -72,10 +76,43 @@ async function traverse(task: (read: ReadSection) => Promise<void>) {
   }
 }
 
-function highlight() {
+function toggleFold(id: number) {
+  const next = new Set(collapsed.value)
+  if (!next.delete(id)) next.add(id)
+  collapsed.value = next
+}
+
+/** Pode haver mais de um bloco fechado em torno do mesmo destino. */
+function expand(from: number, to = from + 1) {
+  if (!collapsed.value.size) return false
+  const next = new Set(collapsed.value)
+  for (const fold of props.view.folds) {
+    if (from < fold.to && to > fold.from) next.delete(fold.id)
+  }
+  if (next.size === collapsed.value.size) return false
+  collapsed.value = next
+  return true
+}
+
+async function goToOffset(offset: number) {
+  if (expand(offset)) await nextTick()
+  viewer.value?.goToOffset(offset)
+}
+
+defineExpose({
+  goToOffset, visibleOffset: () => viewer.value?.visibleOffset() ?? 0,
+  isOffsetVisible: (offset: number) => viewer.value?.isOffsetVisible(offset),
+})
+
+async function highlight() {
   const start = matches.value[index.value]
   if (start === undefined) viewer.value?.clearMatch()
-  else viewer.value?.goToMatch(start, start + term.value.length)
+  else {
+    const end = start + term.value.length
+    if (expand(start, end)) await nextTick()
+    viewer.value?.goToMatch(start, end)
+    emit('location', start)
+  }
 }
 
 function move(direction: SectionMove) {
@@ -125,8 +162,17 @@ function jump() {
     if (located) {
       section.value = located.part
       numbers.value = true
+      let offset = 0
+      if (props.view.folds.length) {
+        const br = /\r\n?|\n/g
+        for (let n = 1; n < target && br.test(text.value); n++) offset = br.lastIndex
+        expand(offset)
+      }
       await nextTick()
-      if (viewer.value?.goToLine(located.local)) return
+      if (viewer.value?.goToLine(located.local)) {
+        if (props.view.folds.length) emit('location', offset)
+        return
+      }
     }
     notice.value = 'Linha não encontrada.'
   })
@@ -194,9 +240,11 @@ onBeforeUnmount(() => {
       <span>{{ error }}</span>
       <button type="button" class="icon" aria-label="Fechar aviso" @click="error = ''"><X :size="16" /></button>
     </div>
-    <TextViewer ref="viewer" :text="text" :active="active" :numbers="numbers" :wrap="wrap" :marks="marks"
-      :first-line="section?.firstLine ?? 1" />
+    <TextViewer ref="viewer" :text="text" :active="active" :numbers="numbers" :wrap="wrap" :marks="marks" :formatted="formatted"
+      :first-line="section?.firstLine ?? 1" :folds="view.folds" :generated="view.generated" :highlights="view.highlights"
+      :collapsed="collapsed" @toggle-fold="toggleFold" />
     <div class="statusbar">
+      <span v-if="formatted && marks" class="generated">↵ Quebra gerada · Recuo em destaque</span>
       <template v-if="page">
         <span class="range" :title="'Bytes ' + (page.start + 1) + ' a ' + page.end + ' de ' + page.size">
           {{ fileSize(page.start) }} – {{ fileSize(page.end) }} de {{ fileSize(page.size) }}
@@ -236,6 +284,7 @@ onBeforeUnmount(() => {
 .statusbar { border: 0; border-top: 1px solid var(--line); background: var(--surface); padding-block: 0; justify-content: flex-end }
 .range { margin-right: auto; padding-block: var(--space-1) }
 .steps { display: flex; flex-wrap: wrap }
+.generated { margin-right: auto; color: var(--sub); font-size: var(--font-size-xs) }
 @container (max-width: 36rem) {
   .navigate, .statusbar { padding-inline: var(--space-2) }
   .statusbar { justify-content: space-between }

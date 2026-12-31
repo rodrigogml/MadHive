@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import ProjectFileManager from '../workspace/ProjectFileManager.vue'
 import type { DocumentTarget } from './documentFormats'
@@ -8,6 +8,13 @@ import { EncodingError, readDocument, type DocumentContent } from './documentsAp
 import DocumentToolbar from './DocumentToolbar.vue'
 import TextReader from './TextReader.vue'
 import TextEncoding from './TextEncoding.vue'
+import { readAnalysis, type Reading } from './analysis/readAnalysis'
+import { nodeAt, outline, sourceView, type StructureNode } from './analysis/layout'
+import { markdownSections, type Heading } from './analysis/markdownStructure'
+import type { DocumentMode, OutlineItem } from './analysis/types'
+import DocumentStructure from './DocumentStructure.vue'
+import HtmlPreview from './HtmlPreview.vue'
+import TablePreview from './TablePreview.vue'
 import MarkdownViewer from './MarkdownViewer.vue'
 import PdfViewer from './PdfViewer.vue'
 
@@ -16,7 +23,26 @@ defineEmits<{ openDocument: [target: DocumentTarget] }>()
 const manager = ref<InstanceType<typeof ProjectFileManager>>()
 const markdown = ref<InstanceType<typeof MarkdownViewer>>()
 const content = shallowRef<DocumentContent>()
-const raw = ref(false)
+const source = ref<InstanceType<typeof TextReader>>()
+const html = ref<InstanceType<typeof HtmlPreview>>()
+const table = ref<InstanceType<typeof TablePreview>>()
+const body = ref<HTMLElement>()
+const reading = shallowRef<Reading>()
+const mode = ref<DocumentMode>('raw')
+const showTree = ref(false)
+const collapsed = shallowRef(new Set<number>())
+const selected = ref<number>()
+const target = ref<number>()
+const sections = shallowRef<OutlineItem[]>([])
+const warning = ref('')
+const canPreview = computed(() => content.value?.kind === 'markdown' || !!reading.value?.table || !!reading.value?.preview)
+const formatted = computed(() => mode.value === 'formatted')
+const layout = computed(() => formatted.value ? reading.value?.layout : undefined)
+const tree = computed(() => outline(content.value?.kind === 'markdown' ? sections.value : reading.value?.blocks ?? []))
+const view = computed(() => sourceView(content.value && content.value.kind !== 'pdf' ? content.value.text : '',
+  tree.value, reading.value?.highlights ?? [], layout.value))
+const display = (offset: number) => layout.value?.display(offset) ?? offset
+const original = (offset: number) => layout.value?.original(offset) ?? offset
 const wrap = ref(true)
 const numbers = ref(false)
 const marks = ref(false)
@@ -39,10 +65,21 @@ async function refresh(choice = encoding.value) {
   missingHeading.value = false
   try {
     const result = await readDocument(props.document, controller.signal, { encoding: choice || undefined })
+    const analysis = await readAnalysis(props.document.name, result, controller.signal)
     if (controller.signal.aborted) return
+    const previous = content.value && mode.value
+    reading.value = analysis
+    warning.value = analysis.error ?? ''
+    collapsed.value = new Set()
+    target.value = selected.value = undefined
+    sections.value = []
     encoding.value = result.kind !== 'pdf' && result.encoding && result.encoding !== choice ? '' : choice
     navigation.value = null
     content.value = result
+    const tabular = analysis.table?.some(row => row.length > 1)
+    mode.value = previous === 'raw' || (previous === 'preview' && canPreview.value) ? previous
+      : analysis.formatted ? 'formatted' : result.kind === 'markdown' || tabular ? 'preview' : 'raw'
+    if (!analysis.blocks.length && result.kind !== 'markdown') showTree.value = false
     revision.value++
   } catch (reason) {
     if (controller.signal.aborted) return
@@ -59,14 +96,80 @@ function download() {
   void manager.value?.open('download', path, [{ path, name, type: 'file', size: null, modifiedAt: null }])
 }
 
+function headings(items: Heading[]) {
+  if (content.value?.kind !== 'markdown') return
+  if (items.length > 4000) {
+    warning.value = 'O documento tem títulos demais para exibir a estrutura.'
+    return
+  }
+  sections.value = markdownSections(content.value.text, items)
+}
+
+function locate(offset: number) {
+  target.value = original(offset)
+  selected.value = nodeAt(tree.value, target.value)?.id
+}
+
+function visible() {
+  if (mode.value !== 'preview') {
+    if (target.value !== undefined && source.value?.isOffsetVisible(display(target.value))) return target.value
+    return original(source.value?.visibleOffset() ?? 0)
+  }
+  if (html.value) return html.value.visibleOffset()
+  if (table.value) return tree.value[table.value.visibleRow()]?.from
+  const anchor = markdown.value?.visibleHeading()
+  return tree.value.find(node => node.anchor === anchor)?.from
+}
+
+function reveal(offset: number) {
+  const item = nodeAt(tree.value, offset)
+  selected.value = item?.id
+  target.value = offset
+  if (mode.value !== 'preview') {
+    void source.value?.goToOffset(Math.min(display(offset), view.value.text.length - 1))
+  } else if (html.value) html.value.goTo(item?.from ?? offset)
+  else if (item?.anchor !== undefined) markdown.value?.goToHeading(item.anchor)
+  else if (item) table.value?.goTo(item.id)
+}
+
+async function changeMode(next: DocumentMode) {
+  if (next === mode.value) return
+  const offset = visible()
+  navigation.value = null
+  mode.value = next
+  await nextTick()
+  if (offset !== undefined && (offset > 0 || target.value !== undefined)) reveal(offset)
+  else if (next !== 'preview') source.value?.goToOffset(0)
+}
+
+function dismissOverlay() {
+  if (body.value && body.value.clientWidth <= 680) showTree.value = false
+}
+
+async function selectItem(item: StructureNode) {
+  navigation.value = null
+  dismissOverlay()
+  await nextTick()
+  reveal(item.from)
+}
+
+function foldAll(close: boolean) {
+  collapsed.value = new Set(close ? view.value.folds.map(fold => fold.id) : [])
+  dismissOverlay()
+}
+
 let visited: OpenDocument['heading']
-watch(raw, () => { navigation.value = null })
 watch([() => props.document.heading, markdown, () => props.active], async ([heading, viewer, active]) => {
   if (!active || !viewer || !heading || visited === heading) return
   visited = heading
-  raw.value = false
+  mode.value = 'preview'
   await nextTick()
-  if (props.active && visited === heading) missingHeading.value = !viewer.goToHeading(heading.fragment)
+  if (props.active && visited === heading) {
+    missingHeading.value = !viewer.goToHeading(heading.fragment)
+    const item = tree.value.find(node => node.anchor === heading.fragment)
+    selected.value = item?.id
+    target.value = item?.from
+  }
 }, { flush: 'post' })
 
 void refresh()
@@ -75,12 +178,14 @@ onBeforeUnmount(() => request?.abort())
 
 <template>
   <div class="document-window">
-    <DocumentToolbar :format="content?.kind ?? document.format" :pending="pending" v-model:raw="raw" v-model:wrap="wrap"
+    <DocumentToolbar :format="content?.kind ?? document.format" :pending="pending" v-model:wrap="wrap"
+      :mode="mode" :formatted="!!reading?.formatted" :preview="canPreview" :analyzed="!!reading?.error || !!reading?.highlights.length"
+      :structure="!!tree.length" v-model:expanded="showTree" @mode="changeMode"
       v-model:numbers="numbers" v-model:marks="marks" v-model:navigation="navigation" @refresh="refresh()" @download="download" />
     <ContentLoading v-if="pending" :overlay="!!content" :label="content ? 'Atualizando documento…' : 'Abrindo documento…'" />
     <div v-if="failure" :class="content ? 'warning' : 'loading'" role="alert">
       <p>{{ failure }} {{ content ? 'A versão anterior permanece aberta.' : '' }}</p>
-      <TextEncoding v-if="chooseEncoding && (!content || (content.kind === 'markdown' && !raw))"
+      <TextEncoding v-if="chooseEncoding && (!content || (mode === 'preview'))"
         :encoding="encoding" :pending="pending" @select="refresh" />
       <button type="button" class="suggest" @click="refresh()">Tentar novamente</button>
     </div>
@@ -88,17 +193,31 @@ onBeforeUnmount(() => request?.abort())
       A seção indicada pelo vínculo não foi encontrada.
       <button type="button" class="suggest" @click="missingHeading = false">Fechar aviso</button>
     </div>
+    <div v-if="warning" class="warning analysis-warning" role="status">
+      <span>{{ warning }}</span>
+      <button type="button" class="suggest" @click="warning = ''">Fechar aviso</button>
+    </div>
     <PdfViewer v-if="content?.kind === 'pdf'" :data="content.data" :active="active" />
     <template v-else-if="content">
       <p v-if="!content.text" class="loading muted" role="status">Este arquivo está vazio.</p>
-      <template v-else>
-        <MarkdownViewer v-if="content.kind === 'markdown'" v-show="!raw" ref="markdown" :html="content.html"
-          :active="active && !raw" :project-id="document.projectId" :path="document.path" :name="document.name"
-          :revision="revision" @open-document="$emit('openDocument', $event)" />
-        <TextReader v-show="content.kind === 'text' || raw" :key="revision" :content="content" :document="document"
-          :active="active && (content.kind === 'text' || raw)" :wrap="wrap" :marks="marks" v-model:numbers="numbers"
+      <div v-else ref="body" class="reading-body">
+        <button v-if="showTree && tree.length" class="backdrop" type="button" aria-label="Voltar ao documento"
+          @click="showTree = false"></button>
+        <DocumentStructure v-if="tree.length && showTree" :key="revision" :tree="tree" :source="view.text"
+          :selected="selected" :position="display" :can-fold="mode !== 'preview' && !!view.folds.length"
+          @close="showTree = false" @select="selectItem" @fold-all="foldAll" />
+        <MarkdownViewer v-if="content.kind === 'markdown'" v-show="mode === 'preview'" ref="markdown" :html="content.html"
+          :active="active && mode === 'preview'" :project-id="document.projectId" :path="document.path" :name="document.name"
+          :revision="revision" @headings="headings" @open-document="$emit('openDocument', $event)" />
+        <HtmlPreview v-else-if="reading?.preview" v-show="mode === 'preview'" ref="html" :key="'html-' + revision"
+          :html="reading.preview" :active="active && mode === 'preview'" />
+        <TablePreview v-else-if="reading?.table" v-show="mode === 'preview'" ref="table" :key="'table-' + revision"
+          :rows="reading.table" :name="document.name" />
+        <TextReader v-show="mode !== 'preview'" ref="source" :key="revision" :content="content" :document="document"
+          :active="active && mode !== 'preview'" :wrap="wrap" :marks="marks" v-model:numbers="numbers" :view="view"
+          v-model:collapsed="collapsed" :formatted="formatted" @location="locate"
           v-model:navigation="navigation" :encoding="encoding" :pending="pending" @encoding="refresh" />
-      </template>
+      </div>
     </template>
     <ProjectFileManager ref="manager" :project-id="document.projectId" />
   </div>
@@ -112,4 +231,11 @@ onBeforeUnmount(() => request?.abort())
   background: var(--wash); padding: var(--space-2) var(--space-4); color: var(--text);
 }
 .warning .suggest { margin: 0 }
+.analysis-warning { font-size: var(--font-size-sm); padding-block: var(--space-1) }
+.reading-body { position: relative; display: flex; flex: 1; min-height: 0; min-width: 0 }
+.backdrop { display: none }
+@container (max-width: 680px) {
+  .outline { position: absolute; inset: 0 auto 0 0; z-index: 3; width: min(90%, 21rem); box-shadow: var(--shadow) }
+  .backdrop { display: block; position: absolute; inset: 0; z-index: 2; background: #0004; border-radius: 0 }
+}
 </style>

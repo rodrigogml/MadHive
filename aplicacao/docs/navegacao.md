@@ -98,7 +98,9 @@ Para [ler textos, código, configurações, logs, Markdown ou PDF](documentos.md
 
 Se o leitor não reconhecer o formato, inclusive em arquivos sem extensão, clique com o botão direito ou mantenha o toque e escolha **Abrir como texto**. Esse comando fica indisponível para nomes sensíveis, como `.env`, e formatos binários conhecidos. O servidor verifica o conteúdo ao abrir.
 
-Em textos e no modo **Raw** do Markdown, use **¶ Mostrar caracteres ocultos** para ver espaços, tabulações e fins de linha. Use **Buscar no texto** (`Ctrl+F` ou `⌘F`) ou **Ir para linha** (`Ctrl+G` ou `⌘G`). Para ir a uma linha, informe o número a partir de 1 e pressione Enter. A quebra visual preserva a numeração original.
+Quando disponível, abra [**Estrutura**](documentos.md#modos-e-estrutura) e escolha uma função, tag, propriedade, seção ou registro. Alterne entre **Formatado**, **Raw** e **Visualização** para consultar o mesmo trecho nos modos oferecidos pelo arquivo.
+
+Nos modos de fonte, use **¶ Mostrar caracteres ocultos** para ver espaços, tabulações e fins de linha. Use **Buscar no texto** (`Ctrl+F` ou `⌘F`) ou **Ir para linha** (`Ctrl+G` ou `⌘G`). Informe o número do modo atual a partir de 1 e pressione Enter. Para usar um número da fonte original, escolha **Raw**.
 
 Cada arquivo ocupa uma janela própria. **Janelas abertas** distingue nomes iguais pela pasta de origem. Abrir de novo o mesmo caminho recupera a leitura. Para consultar as alterações do servidor, use **Atualizar** na janela.
 

@@ -82,6 +82,29 @@ async function capture(page, name) {
 }
 
 export function documentTests({ workspace, openFileTool, systemBack, assertFileIcon }) {
+  test('Estrutura do Markdown usa as âncoras de títulos repetidos também no Raw', async t => {
+    const page = await workspace(t, 1440, 900)
+    const { files, errors } = await documents(page)
+    const text = '# Notas\r\n\r\n## Revisão\r\n\r\nPrimeira\r\n\r\n## Revisão\r\n\r\nSegunda'
+    files.set('Guia.md', markdown('', text))
+    await click(await openFileTool(page), 'Abrir arquivo Guia.md')
+    await click(page, 'Estrutura')
+    const items = page.getByRole('treeitem', { name: 'Revisão', exact: true })
+    assert.equal(await items.count(), 2)
+    await items.last().click()
+    await article(page).locator('[data-document-heading="revisão-1"]:focus').waitFor()
+    await click(page, 'Raw')
+    await source(page).locator('.line-highlight[data-line="7"]').waitFor()
+    await click(page, 'Recolher Notas')
+    assert.doesNotMatch(await source(page).locator('pre').textContent(), /Primeira/)
+    await items.first().click()
+    await source(page).locator('.line-highlight[data-line="3"]').waitFor()
+    assert.match(await source(page).locator('pre').textContent(), /Primeira/)
+    await click(page, 'Visualização')
+    await article(page).locator('[data-document-heading="revisão"]:focus').waitFor()
+    assert.deepEqual(errors, [])
+  })
+
   test('Texto original preserva seleção, busca e cópia com ¶, quebras mistas e tabulações', async t => {
     const page = await workspace(t, 1440, 900)
     const { files, errors } = await documents(page)
@@ -189,6 +212,7 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
       const panel = await openFileTool(page)
       await click(panel, 'Abrir arquivo ' + name)
       const area = source(page)
+      await click(page, 'Raw')
       await area.waitFor()
       await click(page, 'Números de linha')
       await click(page, 'Mostrar caracteres ocultos')

@@ -73,7 +73,11 @@ final class ProjectMarkdownRenderer implements NodeRendererInterface
         if ($node instanceof Heading) {
             $slug = $this->slug($this->plainText($node));
 
-            return new HtmlElement('h'.$node->getLevel(), ['data-document-heading' => $slug], $content);
+            return new HtmlElement('h'.$node->getLevel(), [
+                'data-document-heading' => $slug,
+                'data-source-line' => (string) $node->getStartLine(),
+                'data-source-end' => (string) $node->getEndLine(),
+            ], $content);
         }
         if ($node instanceof Link && $this->local($node->getUrl(), false)) {
             return new HtmlElement('a', ['data-document-link' => $node->getUrl(), 'href' => '#'], $content);

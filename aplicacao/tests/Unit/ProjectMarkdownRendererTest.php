@@ -9,6 +9,14 @@ use PHPUnit\Framework\TestCase;
 
 final class ProjectMarkdownRendererTest extends TestCase
 {
+    public function test_mapa_de_linhas_segue_o_gfm_em_titulos_repetidos_e_setext_com_quebras_mistas(): void
+    {
+        $html = new ProjectMarkdownRenderer('')->convert("# Projeto\r\n\r\nProjeto\n=======\n\n```\n# Exemplo\n```");
+        self::assertSame(2, substr_count($html, 'data-source-line'));
+        self::assertStringContainsString('data-document-heading="projeto" data-source-line="1" data-source-end="1"', $html);
+        self::assertStringContainsString('data-document-heading="projeto-1" data-source-line="3" data-source-end="4"', $html);
+    }
+
     public function test_titulos_aceitam_acentos_formatacao_e_repeticoes_sem_colidir_entre_documentos(): void
     {
         $renderer = new ProjectMarkdownRenderer('');

@@ -72,7 +72,7 @@ final class ProjectFilePreviewTest extends PilotTestCase
         $response = $this->postJson(self::URL, ['path' => 'docs', 'name' => 'guia.MARKDOWN'])
             ->assertOk()->assertJsonPath('kind', 'markdown')->assertJsonPath('text', $text);
         $html = $response->json('html');
-        self::assertStringContainsString('<h1 data-document-heading="visão-geral">Visão geral</h1>', $html);
+        self::assertStringContainsString('<h1 data-document-heading="visão-geral" data-source-line="1" data-source-end="1">Visão geral</h1>', $html);
         self::assertStringContainsString('data-document-link="../nota.txt"', $html);
         self::assertStringContainsString('&lt;script&gt;', $html);
         self::assertStringNotContainsString('<script>', $html);

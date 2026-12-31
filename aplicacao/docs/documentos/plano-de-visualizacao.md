@@ -2,7 +2,7 @@
 
 **Inventário de 31/12/2026 • base do levantamento `b8bac1b`**
 
-A [primeira das três fases](#fases-de-leitura) entregou a leitura de texto com ¶. As próximas tratam da formatação, da navegação por estrutura e dos demais formatos. A edição e as preferências de formatação ficam para depois da cobertura de leitura.
+As [duas primeiras fases](#fases-de-leitura) estão concluídas. A primeira entregou a leitura de texto com ¶. A segunda acrescentou formatação, navegação por estrutura e prévias de HTML e tabelas. A terceira trata dos demais formatos e da verificação de cobertura. A edição e as preferências de formatação ficam para depois da cobertura de leitura.
 
 - [Inventário por extensão, em ordem de frequência](inventario-extensoes.csv) — 418 sufixos e duas categorias sem sufixo utilizável.
 - [Nomes convencionais e extensões compostas](inventario-padroes.csv) — 55 recortes, já incluídos no primeiro arquivo.
@@ -75,14 +75,14 @@ A meta é oferecer ao menos um modo de consultar o conteúdo de cada formato ele
 | Fase | Estado | Entrega verificável |
 | --- | --- | --- |
 | **1. Leitura de texto** | Concluída | Abrir código, configurações, textos e logs originais. Buscar, ir à linha, copiar e inspecionar caracteres ocultos com **¶**. |
-| **2. Formatação e navegação** | Planejada | Alternar entre fonte original, fonte formatada e prévia quando aplicável. Percorrer a estrutura e recolher blocos sem perder a referência ao original. |
+| **2. Formatação e navegação** | Concluída | Alternar entre fonte original, fonte formatada e prévia quando aplicável. Percorrer a estrutura e recolher blocos sem perder a referência ao original. |
 | **3. Demais formatos e cobertura** | Planejada | Abrir imagens, mídia, documentos e dados binários. Verificar o resultado das 418 extensões e das duas categorias sem sufixo utilizável. |
 
 ### Fase 1 — Leitura de texto
 
 O [leitor de texto e Raw](../documentos.md#texto-e-raw) está disponível na pasta e na busca. O [registro de formatos](../../resources/document-formats.json) cobre os 136 sufixos das etapas S2, S3 e S4–5 marcados como texto, incluindo os dez prioritários. A opção **Abrir como texto** permite consultar nomes desconhecidos após a validação do servidor. Os [controles de trechos e codificação](../documentos.md#arquivos-grandes-e-codificação) permitem consultar arquivos grandes e ir direto ao fim de logs.
 
-| Verificação de cobertura | Resultado |
+| Verificação de cobertura da fase 1 | Resultado |
 | --- | --- |
 | Cruzamento com os sufixos do inventário | 143 sufixos de texto ou Markdown com abertura direta. Abrangem 506.216 textos prováveis, inclusive os que precisam de paginação ou de outra codificação. |
 | Recorte comparável da projeção inicial | 505.435 candidatos UTF-8 de até 2 MiB por extensão e outros 5.196 por nome convencional sem extensão. |
@@ -90,19 +90,19 @@ O [leitor de texto e Raw](../documentos.md#texto-e-raw) está disponível na pas
 | Paginação em arquivos reais | Com limite de 256 KiB, um arquivo de dependências e um SVG foram reconstruídos nos dois sentidos, em 20 respostas, sem diferenças de bytes. |
 
 > [!NOTE]
-> Os dois primeiros resultados estimam alcance pelo nome antes de verificar restrições, bytes e permissões. O ensaio local usou os serviços PHP diretamente e arquivos do MadHive. A taxa de abertura efetiva de todo o inventário ainda depende da verificação nas raízes autorizadas.
+> Os dois primeiros resultados estimam alcance pelo nome antes de verificar restrições, bytes e permissões. O ensaio local usou os serviços PHP diretamente e arquivos do MadHive. Esses números medem a leitura de texto da fase 1. Para medir a cobertura de formatação e a taxa de abertura efetiva, ainda é preciso verificar os arquivos nas raízes autorizadas.
 
 O [aceite no navegador](../../tests/Browser/documents.mjs) cobre marcas, espaços finais, tabulações, quebras mistas, seleção parcial, cópia, busca, numeração, retomada e os leitores de PDF e Markdown. Os [cenários por trechos](../../tests/Browser/documentSections.mjs) exercitam busca entre páginas, salto por linha, cancelamento, mudança de versão e escolha de codificação.
 
 ### Fase 2 — Formatação e navegação
 
-A barra de leitura mostrará apenas os modos que fizerem sentido para o documento. Um único padrão do MadHive por linguagem será aplicado em memória, sem configuração inicial pelo usuário.
+A barra de leitura oferece os [modos disponíveis para cada documento](../documentos.md#modos-e-estrutura). O MadHive aplica um padrão por linguagem em memória. A análise acontece ao abrir ou atualizar o arquivo. Os modos compartilham a mesma leitura.
 
 | Modo | Uso |
 | --- | --- |
 | **Raw** | Conferir a fonte original, inclusive recuos e quebras. É a abertura padrão de texto simples e logs. |
 | **Formatado** | Ler a fonte com realce, recuos e quebras organizados pelo MadHive. É a abertura preferencial para código, JSON, HTML, XML e esquemas com formatador disponível. |
-| **Visualização** | Ler o resultado interpretado. Markdown mantém a abertura nesse modo. HTML oferece uma página estática isolada e CSV pode oferecer uma tabela. |
+| **Visualização** | Ler o resultado interpretado. Markdown abre nesse modo, assim como as tabelas CSV, TSV e PSV com várias colunas. HTML oferece uma página estática isolada como alternativa à fonte formatada. |
 
 Por exemplo, uma condição JavaScript curta pode ocupar várias linhas no arquivo e ter o corpo todo na mesma linha.
 
@@ -123,15 +123,30 @@ if (ativo && autorizado) {
 }
 ```
 
-O padrão reúne expressões curtas, divide condições longas em pontos válidos e recua blocos aninhados. A largura do painel controla apenas a quebra visual. Redimensionar a janela não deve refazer a formatação. O botão ¶ permanece disponível nos modos de fonte. Em **Formatado**, distinguir os recuos gerados e usar `↵` nas quebras criadas pelo formatador. **Raw** permite conferir todas as marcas originais. A prévia interpretada oculta esse controle.
+O padrão reúne expressões curtas, divide condições longas em pontos válidos e recua blocos aninhados. Redimensionar a janela muda apenas a quebra visual. Em **Formatado**, o botão ¶ destaca os recuos gerados e usa `↵` nas quebras acrescentadas. **Raw** permite conferir as marcas originais. A prévia interpretada oculta esse controle.
 
-- **Código.** Priorizar JS/TS, Java, PHP e Python. Usar a sintaxe de cada linguagem para realçar e recolher classes, funções, condições e ramos `if/else`. Preservar comentários, literais e quebras significativas, inclusive a indentação de Python.
-- **Marcação e esquemas.** Indentar elementos, agrupar atributos e navegar por tags, tipos e propriedades em HTML, XML, XSD e JSON Schema. Preservar texto misto, CDATA, `xml:space="preserve"` e blocos como `pre`. A fonte HTML formatada mostra as tags. A prévia estática mostra a página.
-- **Dados e Markdown.** Permitir recolher objetos e listas JSON, percorrer registros JSONL e navegar por títulos Markdown no Raw e na prévia. Preservar a ordem dos campos, os valores literais e as âncoras de títulos repetidos.
+- **Código.** O [formatador](../../resources/js/documents/analysis/code.ts) cobre JS/TS, JSX/TSX, Java, PHP, Python, C/C++ e Rust. A estrutura identifica classes, funções, condições e ramos `if/else`. O formatador preserva comentários, literais e quebras significativas, inclusive a indentação de Python. Depois dos ajustes, confere novamente a árvore sintática.
+- **Marcação e esquemas.** A [análise de marcação](../../resources/js/documents/analysis/markup.ts) indenta elementos e agrupa atributos de HTML, XML, XSD e SVG. Preserva texto misto, CDATA, `xml:space="preserve"` e blocos como `pre`. A estrutura permite localizar tags, tipos e propriedades. A fonte HTML formatada mostra as tags. A prévia estática mostra o conteúdo permitido.
+- **Dados e Markdown.** A [análise de dados](../../resources/js/documents/analysis/data.ts) permite recolher objetos e listas, percorrer propriedades de JSON Schema e localizar registros JSONL. Preserva a ordem dos campos e os valores literais. O [mapa de títulos Markdown](../../resources/js/documents/analysis/markdownStructure.ts) mantém a mesma âncora em Raw e na prévia, inclusive em títulos repetidos.
+- **Estilos e configurações.** O [leitor de estilos e configurações](../../resources/js/documents/analysis/style.ts) organiza regras CSS e identifica chaves YAML e seções de configuração na fonte original.
 
-O painel **Estrutura** usa uma árvore recolhível. Selecionar um nó expande seus ancestrais, leva o foco ao trecho e destaca o destino. Ao trocar de modo, manter o mesmo elemento ou o bloco de origem mais próximo. Em telas estreitas, a árvore abre sob demanda. A cópia usa o texto do modo selecionado, sem marcas visuais. Formatar nunca grava o arquivo nem altera o download.
+O painel **Estrutura** usa uma árvore recolhível. Selecionar um nó expande seus ancestrais, leva o foco ao trecho e destaca o destino. A troca de modo recupera o mesmo elemento ou o bloco de origem mais próximo. Compare a árvore no [desktop](desktop-estrutura.png) e no [celular](celular-estrutura.png), onde ela abre sob demanda. A cópia usa o texto do modo selecionado, sem marcas visuais. Formatar nunca grava o arquivo nem altera o download.
 
 **Aceite.** Testar código minificado e multilinha, chaves dentro de strings, XML com texto intercalado, esquemas aninhados e HTML com conteúdo ativo. Conferir o destino do mesmo símbolo nos diferentes modos. Se a análise for insegura, exceder os limites ou falhar, manter o Raw legível e explicar a indisponibilidade da formatação.
+
+Os testes unitários de [código](../../tests/Unit/codeAnalysis.test.mjs) e [marcação](../../tests/Unit/markupAnalysis.test.mjs) verificam o tratamento da sintaxe e dos casos inseguros. No navegador, os cenários de [estrutura](../../tests/Browser/structure.mjs), [marcação](../../tests/Browser/markup.mjs) e [Markdown](../../tests/Browser/documents.mjs) exercitam navegação, atualização, isolamento e retorno ao Raw. Consulte os [limites da análise](../documentos.md#limites-da-análise) ao interpretar um aviso de formatação.
+
+#### Ensaio de formatação
+
+Em 31/12/2026, o ensaio local considerou os caminhos versionados na base `3bff352` do MadHive e o conteúdo da árvore de trabalho durante a implementação. Foram selecionados 542 arquivos não vazios do leitor de texto com linguagem reconhecida, até 524.288 unidades UTF-16 e sem caracteres nulos. Markdown tem validação própria, com o conversor do servidor.
+
+| Resultado | Arquivos | Verificação |
+| --- | ---: | --- |
+| Formatado | 452 | A sequência de caracteres fora dos espaços e quebras permaneceu igual. As posições de início dos nós voltaram à origem ao inverter o mapa. |
+| Realce ou tabela | 75 | Formatos com análise sem reescrita de espaços, incluindo Vue, configurações e CSV. |
+| Retorno ao Raw | 15 | A análise recusou a formatação em 14 fontes por sintaxe e uma por complexidade. O realce permanece disponível quando a gramática produz intervalos. |
+
+O ensaio exercitou os analisadores diretamente. Os [testes de dados](../../tests/Unit/dataAnalysis.test.mjs) e [de posições](../../tests/Unit/documentLayout.test.mjs) conferem também espaços significativos, limites e casos de erro. A amostra é específica do MadHive e não mede a cobertura geral de `C:\x`.
 
 ### Fase 3 — Demais formatos e cobertura
 
@@ -152,8 +167,8 @@ A primeira edição de texto continua prevista para um ciclo posterior. Começar
 1. **Resolver ao abrir.** Compartilhar uma descrição declarativa entre [cliente](../../resources/js/documents/documentFormats.ts) e [servidor](../../app/Project/Service/ProjectFilePreview.php). Resolver nome exato, padrão composto e extensão simples, nessa ordem. O [ícone](../iconografia.md) identifica o item. O servidor decide o que pode entregar. Não ler o conteúdo de milhares de itens para montar uma pasta.
 2. **Conservar o limite do projeto.** Reutilizar o POST autenticado de prévia, sessão, origem, CSRF, acesso ao arquivo regular, resposta privada e limites por leitor. A inspeção de um desconhecido exige ação explícita. Recusar saídas da raiz, junções e mudanças de arquivo durante a leitura. Proteger nomes como `.env*`, chaves privadas e cofres antes da regra genérica. Não registrar conteúdo, buscar recursos externos ou enviar dados a especialistas.
 3. **Preservar o Raw.** O [leitor](../../resources/js/documents/TextViewer.vue) guarda o texto original e mapeia as posições do texto exibido com fins de linha normalizados. Os números e as marcas visíveis ficam em uma camada separada, fora da seleção e da leitura por tecnologia assistiva. Em textos grandes, limitar memória, cancelar pedidos antigos e detectar rotação do log.
-4. **Mapear posições por versão.** Na [janela de leitura](../../resources/js/documents/DocumentWindow.vue), representar o modo ativo explicitamente. Cada nó da estrutura terá identificador, tipo, rótulo, intervalo de origem e filhos. Associar os trechos formatados e interpretados à origem para sincronizar rolagem, busca e navegação mesmo quando várias linhas virarem uma. Numerar as linhas da fonte exibida e permitir localizar o trecho correspondente no Raw. Invalidar os mapas após uma atualização bem-sucedida.
-5. **Isolar conteúdo ativo.** Para as 2.994 entradas HTML/HTM, gerar uma representação estática por lista de elementos e atributos permitidos. Retirar scripts, manipuladores, formulários, frames, redirecionamentos e carregamentos CSS ou externos. Renderizar sem privilégios, com política de conteúdo restritiva. Resolver referências locais exclusivamente pela API do projeto. XML sem DTD, entidades externas ou XSLT executável. SVG inicialmente como texto e, na prévia, rasterizado ou isolado. Vue, Blade, PHP e notebooks nunca são executados.
+4. **Mapear posições por versão.** A [janela de leitura](../../resources/js/documents/DocumentWindow.vue) associa cada destino da estrutura ao intervalo da fonte original. O [mapa de posições](../../resources/js/documents/analysis/layout.ts) relaciona os modos, mesmo quando várias linhas viram uma. A numeração acompanha a fonte exibida. A atualização bem-sucedida substitui os mapas e descarta os recolhimentos antigos.
+5. **Isolar conteúdo ativo.** O inventário identificou 2.994 entradas HTML/HTM. A [prévia estática](../../resources/js/documents/HtmlPreview.vue) reconstrói a página com elementos permitidos e política de conteúdo restritiva. Descarta scripts, manipuladores, formulários, frames, redirecionamentos, estilos e referências a recursos. Markdown resolve referências locais pela API do projeto. XML com DTD ou entidades externas fica em Raw. XSLT, Vue, Blade, PHP e notebooks nunca são executados. SVG abre como fonte. Uma futura prévia gráfica exigirá rasterização ou isolamento.
 6. **Conter formatos complexos.** Limitar tempo, memória, pixels decodificados, quantidade de entradas, expansão e profundidade. Impedir travessia de caminhos, links e descompressão automática recursiva. Não carregar módulos, desserializar objetos executáveis nem abrir bases operacionais em modo de escrita. Separar confirmação de formato, prévia de conteúdo, inspeção técnica e simples download.
 7. **Separar o salvamento.** Na fase posterior, usar ação de gravação própria com permissão no servidor, revisão opaca ligada à raiz, ao caminho e aos bytes, bloqueio e substituição atômica. Em conflito, preservar o rascunho para comparar ou recarregar. Proteger saída, troca de projeto e atualização com alterações pendentes. Edição genérica não substitui os fluxos de publicação do MadHive.
 

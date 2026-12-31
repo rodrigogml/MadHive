@@ -8,6 +8,7 @@
     "strict": true,
     "isolatedModules": true,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["resources/js/**/*.ts", "resources/js/**/*.vue"]

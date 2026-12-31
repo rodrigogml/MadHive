@@ -29,7 +29,7 @@ Em **Sistema → Conhecimento**, escolha **Especificação de software → [Cart
 
 Para abrir um projeto, use o círculo à direita de **Sair** na barra superior. Selecione **MadHive** e abra **Artefatos → Especificações → Discovery Briefing** para consultar as definições reais deste repositório. No celular e no tablet, toque no logo para abrir o menu lateral. O [guia de navegação](navegacao.md) explica a troca de janelas e a leitura do catálogo.
 
-Em **Arquivos do projeto**, abra [textos, código, configurações, logs, Markdown e PDF](documentos.md) em janelas de somente leitura. Para experimentar, abra `aplicacao/docs/index.md` no próprio MadHive e siga o [guia de abertura de arquivos](navegacao.md#abrir-um-documento). Alterne para **Raw** para consultar o Markdown original.
+Em **Arquivos do projeto**, abra [textos, código, configurações, logs, Markdown e PDF](documentos.md) em janelas de somente leitura. Para experimentar, abra `aplicacao/docs/index.md` no próprio MadHive e siga o [guia de abertura de arquivos](navegacao.md#abrir-um-documento). Escolha um título em [**Estrutura**](documentos.md#modos-e-estrutura) e alterne para **Raw** para consultar o Markdown original.
 
 Em **Sistema → Configurações → Geral**, abra as [janelas de Projetos e Executor](configuracoes.md). **Projetos** gerencia o catálogo no MySQL e permite escolher e verificar pastas do servidor. O seletor da barra superior acompanha as alterações salvas. **Executor** permite gerenciar pelo navegador as [configurações do Codex CLI](#codex-e-discovery) do servidor.
 
