@@ -166,12 +166,12 @@ function entryIcon(entry: Entry) {
   return entry.type === 'directory' ? FolderIcon : fileIconFor(entry.name)
 }
 
-function openEntry(entry: Entry, asText?: boolean) {
+function openEntry(entry: Entry, asText?: boolean, asHex?: boolean) {
   if (pending.value || !props.active) return
   lastTap = undefined
   contextMenu.value?.hidePopover()
   if (entry.type === 'directory') navigate(entryKey(entry))
-  else if (documentFormat(entry.name, asText)) emit('openDocument', { path: entry.path, name: entry.name, asText })
+  else if (documentFormat(entry.name, asText, asHex)) emit('openDocument', { path: entry.path, name: entry.name, asText, asHex })
 }
 
 function doubleClick(entry: Entry, event: MouseEvent) {
@@ -562,6 +562,10 @@ defineExpose({ goBack })
         </button>
         <button v-else-if="contextItem && documentFormat(contextItem.name, true)" type="button" @click="openEntry(contextItem, true)">
           <OpenFile :size="16" aria-hidden="true" /> Abrir como texto
+        </button>
+        <button v-if="contextItem?.type === 'file' && documentFormat(contextItem.name, false, true)
+          && documentFormat(contextItem.name) !== 'binary'" type="button" @click="openEntry(contextItem, false, true)">
+          <OpenFile :size="16" aria-hidden="true" /> Abrir em hexadecimal
         </button>
         <button type="button" @click="manage('rename', contextItem)"><Rename :size="16" aria-hidden="true" /> Renomear</button>
         <button type="button" @click="manage('download', contextItem)"><Download :size="16" aria-hidden="true" /> Baixar</button>

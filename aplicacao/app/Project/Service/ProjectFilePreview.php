@@ -10,21 +10,15 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use UnexpectedValueException;
 
-/** Lê um documento do projeto ou uma imagem local referenciada por Markdown, sem alterar o arquivo. */
+/** Lê documentos e artefatos do projeto, sem alterar o arquivo. */
 final class ProjectFilePreview
 {
-    private const IMAGES = [
-        'png' => IMAGETYPE_PNG,
-        'jpg' => IMAGETYPE_JPEG,
-        'jpeg' => IMAGETYPE_JPEG,
-        'gif' => IMAGETYPE_GIF,
-        'webp' => IMAGETYPE_WEBP,
-    ];
-
     public function __construct(
         private ProjectFileAccess $access,
         private ProjectDirectory $directories,
         private ProjectTextPreview $texts,
+        private ProjectMediaPreview $media,
+        private ProjectBinaryPreview $binaries,
     ) {}
 
     /**
@@ -42,7 +36,7 @@ final class ProjectFilePreview
         }
         $file = $this->access->paths($project, $path, [$name])[$name];
         $extension = mb_strtolower(pathinfo($name, PATHINFO_EXTENSION));
-        $kind = $this->format(mb_strtolower($name), $extension, $options['asText'] ?? false);
+        $kind = $this->format(mb_strtolower($name), $extension, $options['asText'] ?? false, $options['asHex'] ?? false);
         if ($kind === null) {
             return response()->json(['message' => 'Este formato não tem visualização disponível.'], 415);
         }
@@ -50,6 +44,13 @@ final class ProjectFilePreview
         $limit = max(0, (int) config('madhive.preview.'.$kind));
         if ($kind === 'text' || $kind === 'markdown') {
             return $this->texts->read($file, $path, $kind, $limit, $options);
+        }
+
+        if (in_array($kind, ['image', 'font', 'media'], true)) {
+            return $this->media->read($file, $extension, $kind);
+        }
+        if ($kind !== 'pdf') {
+            return $this->binaries->read($file, $kind, $options);
         }
 
         $size = @filesize($file);
@@ -60,11 +61,15 @@ final class ProjectFilePreview
             return response()->json(['message' => 'O arquivo excede o limite de visualização para este formato.'], 413);
         }
 
-        return $this->binary($file, $extension);
+        if (@file_get_contents($file, length: 5) !== '%PDF-') {
+            return response()->json(['message' => 'O arquivo não contém um cabeçalho PDF válido.'], 415);
+        }
+
+        return response()->file($file, ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     /** Aplica o catálogo compartilhado com a interface sem aceitar uma troca de extensão para contornar uma restrição. */
-    private function format(string $name, string $extension, bool $asText): ?string
+    private function format(string $name, string $extension, bool $asText, bool $asHex): ?string
     {
         $rules = json_decode(file_get_contents(resource_path('document-formats.json')), true, flags: JSON_THROW_ON_ERROR);
         foreach ($rules['blockedPrefixes'] as $prefix) {
@@ -82,14 +87,13 @@ final class ProjectFilePreview
         if (array_intersect(array_slice(explode('.', $name), 1), $rules['blockedExtensions'])) {
             return null;
         }
-        if (in_array($extension, $rules['pdf'], true)) {
-            return $asText ? null : 'pdf';
+        if ($asHex) {
+            return 'binary';
         }
-        if (isset(self::IMAGES[$extension])) {
-            return $asText ? null : 'image';
-        }
-        if (in_array($extension, $rules['binary'], true)) {
-            return null;
+        foreach (['pdf', 'image', 'media', 'font', 'archive', 'spreadsheet', 'sqlite', 'binary'] as $kind) {
+            if (in_array($extension, $rules[$kind], true)) {
+                return $asText ? null : $kind;
+            }
         }
         if (in_array($extension, $rules['markdown'], true)) {
             return 'markdown';
@@ -101,23 +105,5 @@ final class ProjectFilePreview
         }
 
         return null;
-    }
-
-    private function binary(string $file, string $extension): JsonResponse|BinaryFileResponse
-    {
-        if ($extension === 'pdf') {
-            if (@file_get_contents($file, length: 5) !== '%PDF-') {
-                return response()->json(['message' => 'O arquivo não contém um cabeçalho PDF válido.'], 415);
-            }
-            $mime = 'application/pdf';
-        } else {
-            $type = self::IMAGES[$extension];
-            if ((@getimagesize($file)[2] ?? null) !== $type) {
-                return response()->json(['message' => 'A imagem não corresponde ao formato indicado.'], 415);
-            }
-            $mime = image_type_to_mime_type($type);
-        }
-
-        return response()->file($file, ['Content-Type' => $mime, 'X-Content-Type-Options' => 'nosniff']);
     }
 }

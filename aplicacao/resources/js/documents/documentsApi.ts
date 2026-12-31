@@ -11,7 +11,7 @@ export type DocumentContent = TextContent
 
 export class EncodingError extends Error {}
 
-async function preview(project: string, path: string, name: string, signal: AbortSignal, options?: object) {
+export async function preview(project: string, path: string, name: string, signal: AbortSignal, options?: object) {
   const endpoint = '/api/projects/' + encodeURIComponent(project) + '/files/preview'
   const response = await postProjectFiles(endpoint, { path, name, ...options }, signal)
   if (response.status === 415) {

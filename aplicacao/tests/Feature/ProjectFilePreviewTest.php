@@ -106,11 +106,125 @@ final class ProjectFilePreviewTest extends PilotTestCase
         $disk = $this->project();
         foreach ([
             'binario.txt' => "a\0b", 'invalido.md' => "\xff", 'falso.pdf' => 'texto',
-            'arte.png' => '<svg />', 'arte.svgz' => '<svg />', 'foto.jpg' => 'GIF89a'.pack('vv', 2, 2),
+            'arte.png' => '<svg />', 'arte.desconhecida' => '<svg />', 'foto.jpg' => 'GIF89a'.pack('vv', 2, 2),
         ] as $name => $bytes) {
             $disk->put('produto/'.$name, $bytes);
             $this->postJson(self::URL, ['name' => $name])->assertUnsupportedMediaType();
         }
+    }
+
+    public function test_inspecao_preserva_bytes_posicoes_e_a_versao_sem_executar_ou_seguir_o_conteudo(): void
+    {
+        $disk = $this->project();
+        $first = str_repeat("\0\xff\x01A", 1024);
+        $disk->put('produto/programa.class', $first.'fim');
+        $params = ['name' => 'programa.class', 'paged' => true];
+        $response = $this->postJson(self::URL, $params)->assertOk()->assertHeader('X-Preview-Version')
+            ->assertExactJson(['kind' => 'binary', 'bytes' => bin2hex($first), 'offset' => 0, 'limit' => 4096, 'size' => 4099]);
+        $version = $response->headers->get('X-Preview-Version');
+        $this->postJson(self::URL, $params + ['offset' => 4096, 'version' => $version])->assertOk()
+            ->assertHeader('X-Preview-Version', $version)->assertJsonPath('bytes', bin2hex('fim'));
+        $this->postJson(self::URL, $params + ['offset' => 4099])->assertUnprocessable();
+        $disk->put('produto/programa.class', $first.'abc');
+        $this->postJson(self::URL, $params + ['offset' => 4096, 'version' => $version])->assertConflict();
+        foreach (['cache.pyc', 'tipo.xsb', 'programa.exe', 'arquivo.svgz', 'vazio.bin'] as $name) {
+            $disk->put('produto/'.$name, '');
+            $this->postJson(self::URL, compact('name'))->assertOk()->assertJsonPath('bytes', '')->assertJsonPath('size', 0);
+        }
+    }
+
+    public function test_hexadecimal_e_explicito_para_desconhecidos_e_respeita_as_mesmas_restricoes_de_acesso(): void
+    {
+        $disk = $this->project();
+        foreach (['misto.xyz', 'sem-sufixo', 'dados.txt', 'foto.png', 'folha.xlsx', 'guia.pdf'] as $name) {
+            $disk->put('produto/'.$name, "\xff\0<>");
+            $this->postJson(self::URL, ['name' => $name, 'asHex' => true])->assertOk()
+                ->assertJsonPath('kind', 'binary')->assertJsonPath('bytes', 'ff003c3e');
+        }
+        foreach (['.ENV.example', 'tokens.css.bak', 'id_rsa', 'backup.PeM.txt', 'senha.p12', 'backup.enc'] as $name) {
+            $disk->put('produto/'.$name, 'reservado');
+            $this->postJson(self::URL, ['name' => $name, 'asHex' => true])->assertUnsupportedMediaType()
+                ->assertJsonMissingPath('bytes');
+        }
+        foreach ([['asText' => true], ['sheet' => 1], ['asHex' => 'yes'], ['offset' => 1], ['name' => '../exterior']] as $invalid) {
+            $this->postJson(self::URL, $invalid + ['name' => 'misto.xyz', 'asHex' => true])->assertUnprocessable();
+        }
+    }
+
+    public function test_catalogo_sqlite_pagina_apenas_o_esquema_de_uma_copia_e_preserva_o_original(): void
+    {
+        $disk = $this->project();
+        $file = $disk->path('produto/dados.db');
+        $db = new \SQLite3($file);
+        $db->exec("CREATE TABLE frutas (nome TEXT); INSERT INTO frutas VALUES ('dado privado')");
+        $db->exec('CREATE INDEX por_nome ON frutas (nome); CREATE VIEW nomes AS SELECT * FROM frutas');
+        $db->exec('CREATE TRIGGER copia AFTER INSERT ON frutas BEGIN DELETE FROM frutas; END');
+        for ($i = 0; $i < 47; $i++) {
+            $db->exec("CREATE TABLE t$i (campo TEXT)");
+        }
+        $db->close();
+        $hash = hash_file('sha256', $file);
+        $params = ['name' => 'dados.db', 'paged' => true];
+        $response = $this->postJson(self::URL, $params)->assertOk()->assertJsonPath('kind', 'sqlite')
+            ->assertJsonCount(50, 'entries')->assertJsonPath('total', 51)->assertJsonPath('entries.0.name', 'frutas')
+            ->assertJsonPath('entries.1.type', 'index')->assertJsonPath('entries.2.type', 'view')
+            ->assertJsonPath('entries.3.type', 'trigger')->assertJsonPath('entries.3.owner', 'frutas')
+            ->assertDontSee('dado privado');
+        $version = $response->headers->get('X-Preview-Version');
+        $this->postJson(self::URL, $params + compact('version') + ['offset' => 50])->assertOk()
+            ->assertJsonCount(1, 'entries')->assertJsonPath('entries.0.name', 't46');
+        $this->postJson(self::URL, $params + ['offset' => 51])->assertUnprocessable();
+        self::assertSame($hash, hash_file('sha256', $file));
+        self::assertSame(['produto/dados.db'], $disk->files('produto'));
+        foreach (['-wal', '-journal'] as $suffix) {
+            $disk->put('produto/dados.db'.$suffix, 'ativo');
+            $this->postJson(self::URL, $params)->assertUnsupportedMediaType();
+            $disk->delete('produto/dados.db'.$suffix);
+        }
+        foreach (['outra base', "SQLite format 3\0".str_repeat('x', 1024)] as $invalid) {
+            $disk->put('produto/dados.db', $invalid);
+            $this->postJson(self::URL, $params)->assertUnsupportedMediaType();
+            $this->postJson(self::URL, $params + ['asHex' => true])->assertOk()->assertJsonPath('bytes', bin2hex($invalid));
+        }
+    }
+
+    public function test_sufixos_encontrados_apenas_vazios_tambem_permitem_inspecionar_dados_sinteticos(): void
+    {
+        $disk = $this->project();
+        foreach (['db-journal', 'journal', 'hit', 'uncertain', 'out'] as $suffix) {
+            $name = 'teste.'.$suffix;
+            $disk->put('produto/'.$name, "\0\xffA");
+            $this->postJson(self::URL, ['name' => $name, 'asHex' => true, 'paged' => true])->assertOk()
+                ->assertJsonPath('kind', 'binary')->assertJsonPath('bytes', '00ff41');
+        }
+    }
+
+    public function test_sufixo_worktree_usa_um_exemplo_sintetico_sem_ler_configuracoes_reais_do_git(): void
+    {
+        $disk = $this->project();
+        $disk->put('produto/exemplo.worktree', 'teste');
+        $this->postJson(self::URL, ['name' => 'exemplo.worktree'])->assertUnsupportedMediaType();
+        $this->postJson(self::URL, ['name' => 'exemplo.worktree', 'asText' => true])->assertOk()
+            ->assertJsonPath('text', 'teste');
+        $this->postJson(self::URL, ['name' => 'exemplo.worktree', 'asHex' => true])->assertOk()
+            ->assertJsonPath('bytes', bin2hex('teste'));
+    }
+
+    public function test_pacote_confere_a_versao_e_permite_inspecionar_os_bytes_se_a_leitura_falhar(): void
+    {
+        $disk = $this->project();
+        $zip = new \ZipArchive;
+        $zip->open($disk->path('produto/pacote.jar'), \ZipArchive::CREATE);
+        $zip->addFromString('leia.txt', 'conteúdo');
+        $zip->close();
+        $params = ['name' => 'pacote.jar', 'paged' => true];
+        $response = $this->postJson(self::URL, $params)->assertOk()->assertJsonPath('kind', 'archive')
+            ->assertJsonPath('entries.0.name', 'leia.txt')->assertDontSee('conteúdo');
+        $version = $response->headers->get('X-Preview-Version');
+        $disk->put('produto/pacote.jar', 'falha');
+        $this->postJson(self::URL, $params + compact('version'))->assertConflict();
+        $this->postJson(self::URL, $params)->assertUnsupportedMediaType();
+        $this->postJson(self::URL, $params + ['asHex' => true])->assertOk()->assertJsonPath('bytes', bin2hex('falha'));
     }
 
     public function test_limites_sao_independentes_por_tipo_e_medidos_em_bytes(): void

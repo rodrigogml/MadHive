@@ -66,40 +66,4 @@ const Wrap = iconFor('wrap-lines')
   </div>
 </template>
 
-<style scoped>
-.document-tools, .modes, .commands, button { display: flex; align-items: center }
-.document-tools {
-  flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1-5) var(--space-3);
-  color: var(--sub); background: var(--surface); border-bottom: 1px solid var(--line);
-}
-strong { padding-inline: var(--space-1); color: var(--muted) }
-.modes { padding: var(--space-half); border: 1px solid var(--line); background: var(--bg); border-radius: var(--radius-md) }
-button {
-  min-height: var(--control-md); min-width: var(--control-md); padding: 0 var(--space-2);
-  justify-content: center; gap: var(--space-1-5); font-weight: 550;
-}
-.modes button { min-height: var(--control-sm); padding-inline: var(--space-3) }
-.commands { margin-left: auto; gap: var(--space-1) }
-button:hover { background: var(--hover); color: var(--text) }
-button[aria-pressed="true"], button[aria-expanded="true"] { color: var(--accent); background: var(--wash) }
-.modes button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary) }
-@media (pointer: coarse) {
-  button { min-width: max(40px, var(--control-md)); min-height: 40px }
-  .modes button { min-height: 36px }
-}
-@container (max-width: 56rem) {
-  .commands span { display: none }
-  .document-tools { padding-inline: var(--space-2) }
-  .modes button { padding-inline: var(--space-2) }
-  .commands { gap: 0; flex-wrap: wrap }
-  .commands button { padding-inline: var(--space-1) }
-}
-@container (max-width: 43rem) {
-  .structure { margin-left: auto }
-  .modes { flex-wrap: wrap }
-  .modes button { font-size: var(--font-size-sm); padding-inline: var(--space-1-5) }
-}
-@container (max-width: 23rem) {
-  .structure span { display: none }
-}
-</style>
+<style scoped src="./documentTools.css"></style>

@@ -2,7 +2,7 @@
 
 **Inventário de 31/12/2026 • base do levantamento `b8bac1b`**
 
-As [duas primeiras fases](#fases-de-leitura) estão concluídas. A primeira entregou a leitura de texto com ¶. A segunda acrescentou formatação, navegação por estrutura e prévias de HTML e tabelas. A terceira trata dos demais formatos e da verificação de cobertura. A edição e as preferências de formatação ficam para depois da cobertura de leitura.
+As [três fases de leitura](#fases-de-leitura) estão implementadas. O [relatório da Fase 3](cobertura.md) reúne o novo censo, as amostras abertas e as exclusões. A edição e as preferências de formatação continuam previstas para um ciclo posterior.
 
 - [Inventário por extensão, em ordem de frequência](inventario-extensoes.csv) — 418 sufixos e duas categorias sem sufixo utilizável.
 - [Nomes convencionais e extensões compostas](inventario-padroes.csv) — 55 recortes, já incluídos no primeiro arquivo.
@@ -76,7 +76,7 @@ A meta é oferecer ao menos um modo de consultar o conteúdo de cada formato ele
 | --- | --- | --- |
 | **1. Leitura de texto** | Concluída | Abrir código, configurações, textos e logs originais. Buscar, ir à linha, copiar e inspecionar caracteres ocultos com **¶**. |
 | **2. Formatação e navegação** | Concluída | Alternar entre fonte original, fonte formatada e prévia quando aplicável. Percorrer a estrutura e recolher blocos sem perder a referência ao original. |
-| **3. Demais formatos e cobertura** | Planejada | Abrir imagens, mídia, documentos e dados binários. Verificar o resultado das 418 extensões e das duas categorias sem sufixo utilizável. |
+| **3. Demais formatos e cobertura** | Concluída | Consultar imagens, mídia, fontes, pacotes, planilhas, catálogos SQLite e bytes. Confira a [verificação das 420 linhas originais](cobertura-extensoes.csv). |
 
 ### Fase 1 — Leitura de texto
 
@@ -150,11 +150,13 @@ O ensaio exercitou os analisadores diretamente. Os [testes de dados](../../tests
 
 ### Fase 3 — Demais formatos e cobertura
 
-- **Imagens, mídia e fontes.** Começar por PNG, JPEG, GIF e WebP. Há 22.739 candidatos pela extensão, assinatura e limite de 5 MiB. Acrescentar zoom, dimensões, SVG isolado, amostra de fonte e reprodução local quando suportada.
-- **Pacotes, planilhas e documentos.** Listar ZIP, JAR e pacotes afins sem extrair no projeto. Priorizar as 282 planilhas XLSX/XLSM, com abas e valores armazenados, sem executar macros ou fórmulas. Manter o PDF atual.
-- **Bancos e binários.** Avaliar catálogos SQLite em cópia somente leitura. Para formatos sem leitor específico, oferecer inspeção hexadecimal paginada, com posições e limite de bytes quando permitido. Isso inclui a avaliação dos 56.780 `.pyc`, 9.272 `.xsb` e 9.173 `.class`, sem executar os artefatos.
+O [guia dos leitores](../documentos.md#imagens-mídia-pacotes-e-binários) descreve a operação e os limites. Imagens têm ajuste, zoom e dimensões. O SVG mantém a fonte e oferece uma prévia estática isolada. Fontes usam uma amostra local e a reprodução de áudio e vídeo depende do navegador.
 
-**Aceite.** Aplicar os [critérios de encerramento](#como-validar-e-encerrar-a-meta) às 420 linhas do inventário. Separar a cobertura por leitor específico, texto bruto e inspeção binária. Se um item elegível continuar apenas com metadados ou download, registrar a lacuna de leitura.
+O leitor ZIP percorre o índice, inclusive em JAR e pacotes de documentos. Para XLSX e XLSM, a interface mostra abas e valores armazenados, sem executar fórmulas ou macros. Em um ensaio complementar de leitura pelo serviço PHP, foram abertas as primeiras páginas das **692 abas de 282 planilhas** (256 XLSX e 26 XLSM) e a última página das quatro abas paginadas. As páginas intermediárias ficaram fora do ensaio. A leitura em fluxo permitiu consultar uma aba de 31,4 MB de XML.
+
+O leitor SQLite inspeciona o esquema de uma cópia temporária. A inspeção hexadecimal lê até 4 KiB por página e permite saltar por posição em artefatos como `.pyc`, `.xsb` e `.class`. Nomes sensíveis permanecem bloqueados. Formatos desconhecidos exigem escolha explícita.
+
+**Aceite.** O [censo e a verificação por amostra](cobertura.md) distinguem o que foi aberto pelo serviço, o que teve apenas a assinatura ou o início inspecionado e o que ficou fora da medição. O [teste de conciliação](../../tests/Unit/documentFormats.test.mjs) verifica a correspondência entre a base, o relatório e as opções oferecidas na interface.
 
 ### Depois dos visualizadores
 
@@ -168,7 +170,7 @@ A primeira edição de texto continua prevista para um ciclo posterior. Começar
 2. **Conservar o limite do projeto.** Reutilizar o POST autenticado de prévia, sessão, origem, CSRF, acesso ao arquivo regular, resposta privada e limites por leitor. A inspeção de um desconhecido exige ação explícita. Recusar saídas da raiz, junções e mudanças de arquivo durante a leitura. Proteger nomes como `.env*`, chaves privadas e cofres antes da regra genérica. Não registrar conteúdo, buscar recursos externos ou enviar dados a especialistas.
 3. **Preservar o Raw.** O [leitor](../../resources/js/documents/TextViewer.vue) guarda o texto original e mapeia as posições do texto exibido com fins de linha normalizados. Os números e as marcas visíveis ficam em uma camada separada, fora da seleção e da leitura por tecnologia assistiva. Em textos grandes, limitar memória, cancelar pedidos antigos e detectar rotação do log.
 4. **Mapear posições por versão.** A [janela de leitura](../../resources/js/documents/DocumentWindow.vue) associa cada destino da estrutura ao intervalo da fonte original. O [mapa de posições](../../resources/js/documents/analysis/layout.ts) relaciona os modos, mesmo quando várias linhas viram uma. A numeração acompanha a fonte exibida. A atualização bem-sucedida substitui os mapas e descarta os recolhimentos antigos.
-5. **Isolar conteúdo ativo.** O inventário identificou 2.994 entradas HTML/HTM. A [prévia estática](../../resources/js/documents/HtmlPreview.vue) reconstrói a página com elementos permitidos e política de conteúdo restritiva. Descarta scripts, manipuladores, formulários, frames, redirecionamentos, estilos e referências a recursos. Markdown resolve referências locais pela API do projeto. XML com DTD ou entidades externas fica em Raw. XSLT, Vue, Blade, PHP e notebooks nunca são executados. SVG abre como fonte. Uma futura prévia gráfica exigirá rasterização ou isolamento.
+5. **Isolar conteúdo ativo.** O inventário identificou 2.994 entradas HTML/HTM. A [prévia estática](../../resources/js/documents/HtmlPreview.vue) reconstrói a página com elementos permitidos e política de conteúdo restritiva. Descarta scripts, manipuladores, formulários, frames, redirecionamentos, estilos e referências a recursos. Markdown resolve referências locais pela API do projeto. XML com DTD ou entidades externas fica em Raw. XSLT, Vue, Blade, PHP e notebooks nunca são executados. SVG abre como fonte e oferece uma prévia reconstruída com elementos permitidos, carregada como imagem isolada.
 6. **Conter formatos complexos.** Limitar tempo, memória, pixels decodificados, quantidade de entradas, expansão e profundidade. Impedir travessia de caminhos, links e descompressão automática recursiva. Não carregar módulos, desserializar objetos executáveis nem abrir bases operacionais em modo de escrita. Separar confirmação de formato, prévia de conteúdo, inspeção técnica e simples download.
 7. **Separar o salvamento.** Na fase posterior, usar ação de gravação própria com permissão no servidor, revisão opaca ligada à raiz, ao caminho e aos bytes, bloqueio e substituição atômica. Em conflito, preservar o rascunho para comparar ou recarregar. Proteger saída, troca de projeto e atualização com alterações pendentes. Edição genérica não substitui os fluxos de publicação do MadHive.
 

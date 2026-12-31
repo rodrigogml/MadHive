@@ -67,7 +67,7 @@ const iconography = ref<InstanceType<typeof IconographyBrowser>[]>([])
 let previous: WindowId[] = []
 
 function openDocument(target: DocumentTarget) {
-  const format = documentFormat(target.name, target.asText)
+  const format = documentFormat(target.name, target.asText, target.asHex)
   if (props.currentProject && format) open(register(props.currentProject, target, format))
 }
 function open(id: WindowId) {
@@ -170,7 +170,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
         <button class="icon" title="Fechar" :aria-label="'Fechar ' + windows[id].title"
           :disabled="busy[id]" @click="close(id)"><X :size="19" /></button>
       </header>
-      <DocumentWindow v-if="windows[id].document" :document="windows[id].document!" :active="visibleWindow === id"
+      <DocumentWindow v-if="windows[id].document" :key="windows[id].document!.format" :document="windows[id].document!" :active="visibleWindow === id"
         @open-document="openDocument" />
       <KnowledgeBrowser v-else-if="id === 'knowledge'" ref="knowledge" :active="visibleWindow === id" @open-chat="openReviewChat" />
       <IconographyBrowser v-else-if="id === 'iconography'" ref="iconography" :active="visibleWindow === id" />

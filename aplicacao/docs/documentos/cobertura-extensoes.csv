@@ -1,0 +1,422 @@
+Extensão,Base,Atual,Específico,Texto,Parcial,Hexadecimal,Vazio,Restrito,Precaução,Nome inválido,Erro,Fora dos filtros,Específico fora,Texto fora,Parcial fora,Hexadecimal fora,Vazio fora,Restrito fora,Precaução fora,Nome inválido fora,Erro fora,Amostras,Resultado PHP,Decisão
+(sem extensão),395350,395674,0,21914,4,365359,8094,11,287,0,5,1138,0,575,0,355,204,4,0,0,0,4,"Hexadecimal (fora, manual) → Hexadecimal | Parcial (filtros, manual) → Parcial | Texto (fora) → Texto | Vazio (fora, manual) → Texto",Leitura verificada
+.py,155289,155292,0,151855,2,3,1834,190,1408,0,0,2414,0,2361,0,0,41,2,10,0,0,4,Hexadecimal (filtros) → 415 → Hexadecimal | Parcial (filtros) → Parcial | Texto (fora) → Texto | Vazio (fora) → Texto,Com alternativa hexadecimal
+.js,126353,126468,0,125744,323,341,20,29,11,0,0,18264,0,18212,1,50,0,0,1,0,0,4,Hexadecimal (fora) → 415 → Hexadecimal | Parcial (fora) → Parcial | Texto (fora) → Texto | Vazio (filtros) → Texto,Com alternativa hexadecimal
+.php,68667,68684,0,68641,0,0,0,32,11,0,0,3120,0,3117,0,0,0,1,2,0,0,1,Texto (fora) → Texto,Leitura verificada
+.pyc,56780,56780,0,0,0,56673,0,63,44,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.json,23576,23773,0,23742,23,5,0,1,2,0,0,4843,0,4827,16,0,0,0,0,0,0,3,Hexadecimal (filtros) → 415 → Hexadecimal | Parcial (fora) → Parcial | Texto (fora) → Texto,Com alternativa hexadecimal
+.png,22301,22315,22282,0,0,20,0,2,11,0,0,8386,8383,0,0,3,0,0,0,0,0,2,Específico (fora) → Imagem | Hexadecimal (fora) → 415 → Hexadecimal,Com alternativa hexadecimal
+.ts,20497,20574,0,20539,5,0,14,6,10,0,0,1337,0,1337,0,0,0,0,0,0,0,3,Parcial (filtros) → Parcial | Texto (fora) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.h,19874,19874,0,19872,2,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,2,Parcial (filtros) → Parcial | Texto (fora) → Texto,Leitura verificada
+.md,18545,18582,18572,0,2,5,2,0,1,0,0,2967,2966,0,0,0,0,0,1,0,0,4,Específico (fora) → Markdown | Hexadecimal (filtros) → 415 → Hexadecimal | Parcial (filtros) → Parcial | Vazio (filtros) → Markdown,Com alternativa hexadecimal
+.css,15092,15100,0,15089,0,2,5,1,3,0,0,3350,0,3349,0,1,0,0,0,0,0,3,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → Texto | Vazio (filtros) → Texto,Com alternativa hexadecimal
+.map,9416,9432,0,9415,12,0,0,2,3,0,0,0,0,0,0,0,0,0,0,0,0,2,Parcial (filtros) → Parcial | Texto (filtros) → Texto,Leitura verificada
+.xsb,9272,9272,0,0,0,9260,0,12,0,0,0,2495,0,0,0,2492,0,3,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.class,9173,9173,0,0,0,9171,0,2,0,0,0,49,0,0,0,49,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.txt,7618,7729,0,5576,0,107,2045,1,0,0,0,2384,0,364,0,7,2012,1,0,0,0,3,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → Texto | Vazio (fora) → Texto,Com alternativa hexadecimal
+.toml,6647,6647,0,6384,0,0,129,134,0,0,0,99,0,99,0,0,0,0,0,0,0,2,Texto (fora) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.woff2,6381,6387,6387,0,0,0,0,0,0,0,0,5499,5499,0,0,0,0,0,0,0,0,1,Específico (fora) → Fonte,Leitura verificada
+.java,4860,4861,0,4673,0,187,0,1,0,0,0,4844,0,4656,0,187,0,1,0,0,0,2,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → Texto,Com alternativa hexadecimal
+.gz,4812,4812,0,0,0,4812,0,0,0,0,0,15,0,0,0,15,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.sample,4354,4354,0,4354,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.mjs,3814,3828,0,3819,4,0,0,2,3,0,0,199,0,196,0,0,0,0,3,0,0,2,Parcial (filtros) → Parcial | Texto (fora) → Texto,Leitura verificada
+.svg,3403,3403,0,3393,0,0,0,9,1,0,0,369,0,367,0,0,0,2,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.cjs,3162,3178,0,3173,0,0,5,0,0,0,0,6,0,6,0,0,0,0,0,0,0,2,Texto (fora) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.jar,3112,3112,3040,0,0,60,0,2,10,0,0,275,275,0,0,0,0,0,0,0,0,2,Específico (fora) → Pacote | Hexadecimal (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.sqlite3,2947,2947,2945,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Específico (filtros) → SQLite | Hexadecimal (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.pyi,2892,2892,0,2859,0,0,32,1,0,0,0,14,0,14,0,0,0,0,0,0,0,2,Texto (fora) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.log,2821,2824,0,1067,68,1589,100,0,0,0,0,937,0,870,5,32,30,0,0,0,0,4,Hexadecimal (fora) → 415 → Hexadecimal | Parcial (fora) → Parcial | Texto (fora) → Texto | Vazio (fora) → Texto,Com alternativa hexadecimal
+.html,2781,2781,0,2774,4,2,0,1,0,0,0,1571,0,1567,3,1,0,0,0,0,0,3,Hexadecimal (fora) → 415 → Hexadecimal | Parcial (fora) → Parcial | Texto (fora) → Texto,Com alternativa hexadecimal
+.lock,2500,2500,0,1169,0,17,1297,17,0,0,0,756,0,14,0,1,741,0,0,0,0,3,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → Texto | Vazio (fora) → Texto,Com alternativa hexadecimal
+.dat,2095,2095,0,24,0,1963,108,0,0,0,0,698,0,12,0,686,0,0,0,0,0,3,"Hexadecimal (fora, manual) → Hexadecimal | Texto (fora, manual) → Texto | Vazio (filtros, manual) → Texto",Leitura verificada
+.pyd,1862,1862,0,0,0,1861,0,1,0,0,0,106,0,0,0,106,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.cts,1540,1555,0,1555,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.pem,1311,1311,0,0,0,0,0,1311,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Restrição do registro
+.model,1195,1195,0,1088,0,16,0,91,0,0,0,31,0,30,0,0,0,1,0,0,0,2,"Hexadecimal (filtros, manual) → Hexadecimal | Texto (fora, manual) → Texto",Leitura verificada
+.exe,1027,1027,0,0,0,981,46,0,0,0,0,78,0,0,0,78,0,0,0,0,0,2,Hexadecimal (fora) → Hexadecimal | Vazio (filtros) → Hexadecimal,Leitura verificada
+.xml,959,959,0,958,0,1,0,0,0,0,0,222,0,221,0,1,0,0,0,0,0,2,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → Texto,Com alternativa hexadecimal
+.wav,919,919,904,0,0,15,0,0,0,0,0,894,884,0,0,10,0,0,0,0,0,3,Específico (fora) → 415 → Hexadecimal | Específico (fora) → Mídia | Hexadecimal (fora) → 415 → Hexadecimal,Com alternativa hexadecimal
+.vue,879,891,0,891,0,0,0,0,0,0,0,440,0,440,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.enc,808,808,0,0,0,0,0,808,0,0,0,808,0,0,0,0,0,808,0,0,0,0,,Restrição do registro
+.tag,800,800,0,800,0,0,0,0,0,0,0,4,0,4,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.typed,785,785,0,127,0,0,658,0,0,0,0,1,0,0,0,0,1,0,0,0,0,2,Texto (filtros) → Texto | Vazio (fora) → Texto,Leitura verificada
+.binarypb,743,743,0,0,0,702,41,0,0,0,0,38,0,0,0,36,2,0,0,0,0,2,Hexadecimal (fora) → Hexadecimal | Vazio (fora) → Hexadecimal,Leitura verificada
+.ps1,715,715,0,715,0,0,0,0,0,0,0,41,0,41,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.dex,624,624,0,0,0,624,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.jsonl,583,583,0,576,4,0,3,0,0,0,0,433,0,430,3,0,0,0,0,0,0,3,Parcial (fora) → Parcial | Texto (fora) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.bcmap,504,672,0,0,0,672,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.dll,470,470,0,0,0,470,0,0,0,0,0,28,0,0,0,28,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.flat,464,464,0,0,0,464,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.xsd,458,458,0,458,0,0,0,0,0,0,0,99,0,99,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.flf,441,441,0,423,0,15,0,3,0,0,0,147,0,141,0,5,0,1,0,0,0,2,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → Texto,Com alternativa hexadecimal
+.pxd,397,397,0,360,0,0,36,1,0,0,0,12,0,12,0,0,0,0,0,0,0,2,Texto (fora) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.scss,381,381,0,373,0,6,0,2,0,0,0,185,0,181,0,3,0,1,0,0,0,2,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → Texto,Com alternativa hexadecimal
+.body,360,360,0,133,0,227,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,"Hexadecimal (filtros, manual) → Hexadecimal | Texto (filtros, manual) → Texto",Leitura verificada
+.bin,359,359,0,0,0,357,2,0,0,0,0,39,0,0,0,39,0,0,0,0,0,2,Hexadecimal (fora) → Hexadecimal | Vazio (filtros) → Hexadecimal,Leitura verificada
+.pdf,358,359,309,0,0,50,0,0,0,0,0,301,301,0,0,0,0,0,0,0,0,2,Específico (fora) → PDF | Hexadecimal (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.webmanifest,348,348,0,348,0,0,0,0,0,0,0,8,0,8,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.db,332,332,285,0,0,1,46,0,0,0,0,9,5,0,0,1,3,0,0,0,0,3,Específico (fora) → SQLite | Hexadecimal (fora) → 415 → Hexadecimal | Vazio (fora) → 415 → Hexadecimal,Com alternativa hexadecimal
+.stub,297,297,0,297,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.mts,265,265,0,265,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.jbx,264,264,0,264,0,0,0,0,0,0,0,66,0,66,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.yaml,262,262,0,262,0,0,0,0,0,0,0,78,0,78,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.xlsx,256,256,256,0,0,0,0,0,0,0,0,7,7,0,0,0,0,0,0,0,0,1,Específico (fora) → Planilha,Leitura verificada
+.f90,248,248,0,248,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.sqlite,247,247,241,0,0,6,0,0,0,0,0,96,96,0,0,0,0,0,0,0,0,2,Específico (fora) → SQLite | Hexadecimal (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.gif,240,241,241,0,0,0,0,0,0,0,0,65,65,0,0,0,0,0,0,0,0,2,Específico (fora) → 415 → Hexadecimal | Específico (fora) → Imagem,Com alternativa hexadecimal
+.pxi,240,240,0,240,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.properties,237,237,0,216,0,15,6,0,0,0,0,102,0,92,0,10,0,0,0,0,0,3,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → Texto | Vazio (filtros) → Texto,Com alternativa hexadecimal
+.cover,232,232,0,227,0,0,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Texto (filtros) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.blob,225,225,0,0,0,215,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Hexadecimal (filtros) → Hexadecimal | Vazio (filtros) → Hexadecimal,Leitura verificada
+.idx,224,224,0,0,0,224,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.pack,224,224,0,0,0,224,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.pak,223,223,0,0,0,223,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.mat,222,222,0,0,0,222,0,0,0,0,0,111,0,0,0,111,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.hpp,215,215,0,215,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.htm,213,213,0,211,0,2,0,0,0,0,0,2,0,1,0,1,0,0,0,0,0,3,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → 415 → Hexadecimal | Texto (filtros) → Texto,Com alternativa hexadecimal
+(ponto final),212,212,0,0,0,0,0,0,0,212,0,188,0,0,0,0,0,0,0,188,0,0,,Nome incompatível
+.a,212,212,0,0,0,212,0,0,0,0,0,106,0,0,0,106,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.whl,211,211,203,0,0,7,1,0,0,0,0,48,41,0,0,7,0,0,0,0,0,3,Específico (fora) → Pacote | Hexadecimal (fora) → 413 → Hexadecimal | Vazio (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.cpp,210,210,0,198,11,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Parcial (filtros) → Parcial | Texto (filtros) → Texto,Leitura verificada
+.pyx,207,207,0,206,0,0,0,1,0,0,0,3,0,3,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.dart,199,199,0,199,0,0,0,0,0,0,0,199,0,199,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.yml,199,199,0,199,0,0,0,0,0,0,0,6,0,6,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.db-journal,190,190,0,0,0,0,190,0,0,0,0,5,0,0,0,0,5,0,0,0,0,1,Vazio (fora) → Hexadecimal,Leitura verificada
+.ini,189,189,0,189,0,0,0,0,0,0,0,64,0,64,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.len,180,180,0,0,0,120,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.prefs,175,175,0,175,0,0,0,0,0,0,0,175,0,175,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.rev,173,173,0,0,0,173,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.csv,172,174,0,174,0,0,0,0,0,0,0,49,0,49,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.jsp,172,172,0,160,0,12,0,0,0,0,0,105,0,99,0,6,0,0,0,0,0,2,Hexadecimal (fora) → 415 → Hexadecimal | Texto (fora) → Texto,Com alternativa hexadecimal
+.lib,172,172,0,0,0,172,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.ttf,166,170,170,0,0,0,0,0,0,0,0,56,56,0,0,0,0,0,0,0,0,1,Específico (fora) → Fonte,Leitura verificada
+.jpg,165,166,166,0,0,0,0,0,0,0,0,129,129,0,0,0,0,0,0,0,0,1,Específico (fora) → Imagem,Leitura verificada
+.tflite,165,165,0,0,0,165,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.sql,163,163,0,146,11,5,1,0,0,0,0,122,0,113,6,3,0,0,0,0,0,4,Hexadecimal (fora) → 415 → Hexadecimal | Parcial (fora) → Parcial | Texto (fora) → Texto | Vazio (filtros) → Texto,Com alternativa hexadecimal
+.bat,156,156,0,156,0,0,0,0,0,0,0,27,0,27,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.pb,151,151,0,0,0,151,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.sh,148,148,0,148,0,0,0,0,0,0,0,32,0,32,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.pma,145,145,0,0,0,145,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.sqlite-shm,144,144,0,0,0,144,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.sqlite-wal,144,144,0,0,0,144,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.baf,141,141,0,0,0,141,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.baj,141,141,0,0,0,141,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.db-wal,141,141,0,0,0,95,46,0,0,0,0,3,0,0,0,0,3,0,0,0,0,2,Hexadecimal (filtros) → Hexadecimal | Vazio (fora) → Hexadecimal,Leitura verificada
+.journal,139,139,0,0,0,0,139,0,0,0,0,3,0,0,0,0,3,0,0,0,0,1,"Vazio (fora, manual) → Texto",Leitura verificada
+.cmd,133,133,0,133,0,0,0,0,0,0,0,4,0,4,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.cuh,120,120,0,120,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.eot,115,115,0,0,0,115,0,0,0,0,0,56,0,0,0,56,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.woff,115,115,115,0,0,0,0,0,0,0,0,56,56,0,0,0,0,0,0,0,0,1,Específico (fora) → Fonte,Leitura verificada
+.f,100,100,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.sav,96,96,0,0,0,96,0,0,0,0,0,48,0,0,0,48,0,0,0,0,0,1,"Hexadecimal (fora, manual) → Hexadecimal",Leitura verificada
+.1,92,92,0,92,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.dist,91,91,0,91,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.lst,91,91,0,90,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Texto (filtros) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.cfg,89,89,0,87,0,0,2,0,0,0,0,4,0,4,0,0,0,0,0,0,0,2,Texto (fora) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.xsl,84,84,0,84,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.c,83,83,0,83,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.rst,81,81,0,81,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.webp,80,84,57,0,0,27,0,0,0,0,0,47,32,0,0,15,0,0,0,0,0,2,Específico (fora) → Imagem | Hexadecimal (fora) → 413 → Hexadecimal,Com alternativa hexadecimal
+.kdbx,77,77,0,0,0,0,0,77,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Restrição do registro
+.tab,77,77,0,17,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Hexadecimal (filtros) → 415 → Hexadecimal | Texto (filtros) → Texto,Com alternativa hexadecimal
+.asp,75,75,0,75,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.pys,75,75,0,60,0,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Texto (filtros) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.zip,73,73,73,0,0,0,0,0,0,0,0,20,20,0,0,0,0,0,0,0,0,1,Específico (fora) → Pacote,Leitura verificada
+.patch,63,63,0,62,0,0,1,0,0,0,0,8,0,8,0,0,0,0,0,0,0,2,Texto (fora) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.at,60,60,0,0,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.keystream,60,60,0,0,0,0,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Restrição do registro
+.cache,59,59,0,3,0,55,1,0,0,0,0,3,0,3,0,0,0,0,0,0,0,3,"Hexadecimal (filtros, manual) → Hexadecimal | Texto (fora) → Texto | Vazio (filtros, manual) → Texto",Leitura verificada
+.old,59,59,0,22,0,0,37,0,0,0,0,25,0,10,0,0,15,0,0,0,0,2,"Texto (fora, manual) → Texto | Vazio (fora, manual) → Texto",Leitura verificada
+.tab_i,59,59,0,0,0,59,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.cmake,56,56,0,56,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.tpl,56,56,0,56,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.wsdl,56,56,0,56,0,0,0,0,0,0,0,30,0,30,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.bmp,52,52,52,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,1,Específico (fora) → Imagem,Leitura verificada
+.hyb,52,52,0,0,0,52,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.npy,52,52,0,0,0,52,0,0,0,0,0,6,0,0,0,6,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.pfb,48,58,0,0,0,58,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.safetensors,47,47,0,0,0,47,0,0,0,0,0,47,0,0,0,47,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.so,46,46,0,0,0,46,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.vbs,45,45,0,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.npz,44,44,44,0,0,0,0,0,0,0,0,18,18,0,0,0,0,0,0,0,0,1,Específico (fora) → Pacote,Leitura verificada
+.secret,44,44,0,0,0,0,0,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Restrição do registro
+.bsd,39,39,0,39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.license,39,39,0,39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.apache,37,37,0,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.pth,37,37,0,35,0,2,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,2,"Hexadecimal (fora, manual) → Hexadecimal | Texto (filtros, manual) → Texto",Leitura verificada
+.strings,36,36,0,0,0,36,0,0,0,0,0,36,0,0,0,36,0,0,0,0,0,1,Hexadecimal (fora) → Texto,Leitura verificada
+.swf,36,36,0,0,0,36,0,0,0,0,0,36,0,0,0,36,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.jinja,35,35,0,35,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.ico,33,33,32,0,0,0,1,0,0,0,0,12,11,0,0,0,1,0,0,0,0,2,Específico (fora) → Imagem | Vazio (fora) → 415 → Hexadecimal,Com alternativa hexadecimal
+.tar,33,33,0,0,0,33,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.al,32,32,0,32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.arff,32,32,0,32,0,0,0,0,0,0,0,16,0,16,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.metadata,32,32,0,32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.proto,32,32,0,32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.pyf,32,32,0,32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.tsbuildinfo,32,32,0,32,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.cur,31,31,0,0,0,31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.mf,31,31,0,31,0,0,0,0,0,0,0,12,0,12,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.in,29,29,0,29,0,0,0,0,0,0,0,27,0,27,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.d,27,27,0,27,0,0,0,0,0,0,0,26,0,26,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.marker,27,27,0,27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.xlsm,26,26,26,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,1,Específico (fora) → Planilha,Leitura verificada
+.tsx,25,25,0,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.stamp,24,24,0,24,0,0,0,0,0,0,0,21,0,21,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.dill,23,23,0,0,0,23,0,0,0,0,0,14,0,0,0,14,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.wasm,23,25,0,0,0,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.component,22,22,0,22,0,0,0,0,0,0,0,22,0,22,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.nib,21,21,0,3,0,18,0,0,0,0,0,21,0,3,0,18,0,0,0,0,0,2,"Hexadecimal (fora, manual) → Hexadecimal | Texto (fora, manual) → Texto",Leitura verificada
+.cha,19,19,0,0,0,19,0,0,0,0,0,19,0,0,0,19,0,0,0,0,0,1,"Hexadecimal (fora, manual) → Hexadecimal",Leitura verificada
+.index,19,19,0,0,0,19,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.onnx,19,19,0,0,0,19,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.build,18,18,0,18,0,0,0,0,0,0,0,3,0,3,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.flow,18,18,0,18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.frag,18,18,0,0,0,18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.node,18,18,0,0,0,18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.rsrc,17,17,0,0,0,17,0,0,0,0,0,17,0,0,0,17,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.0,16,16,0,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.7,16,16,0,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.hit,16,16,0,0,0,0,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Vazio (filtros, manual) → Texto",Leitura verificada
+.psd,16,16,0,0,0,16,0,0,0,0,0,16,0,0,0,16,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.pyw,16,16,0,16,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.tld,16,16,0,16,0,0,0,0,0,0,0,8,0,8,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.chm,15,15,0,0,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.completion,15,15,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.grammar,15,26,0,26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.idl,15,15,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.rc,15,15,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.rom,15,15,0,0,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.sct,15,15,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.bz2,14,14,0,0,0,14,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.kotlin_module,14,14,0,0,0,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.mp3,14,18,16,0,0,2,0,0,0,0,0,15,15,0,0,0,0,0,0,0,0,2,Específico (fora) → Mídia | Hexadecimal (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.pkl,14,14,0,0,0,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.tmpl,14,14,0,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.conf,13,13,0,13,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.f4v,13,13,0,0,0,13,0,0,0,0,0,13,0,0,0,13,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.nlp,13,13,0,13,0,0,0,0,0,0,0,13,0,13,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.cc,12,12,0,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.z,12,12,0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.jks,11,11,0,0,0,0,0,11,0,0,0,5,0,0,0,0,0,5,0,0,0,0,,Restrição do registro
+.pt,11,11,0,0,0,11,0,0,0,0,0,11,0,0,0,11,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.asm,10,10,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.ctrl,10,10,0,0,0,10,0,0,0,0,0,10,0,0,0,10,0,0,0,0,0,1,"Hexadecimal (fora, manual) → Hexadecimal",Leitura verificada
+.markdown,10,10,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Específico (filtros) → Markdown,Leitura verificada
+.obj,10,10,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.5,9,9,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.crt,9,9,0,0,0,0,0,9,0,0,0,6,0,0,0,0,0,6,0,0,0,0,,Restrição do registro
+.example,9,9,0,4,0,0,0,5,0,0,0,8,0,3,0,0,0,5,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.icns,9,9,0,0,0,9,0,0,0,0,0,9,0,0,0,9,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.mo,9,9,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.neon,9,9,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.rng,9,9,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.fd,8,8,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.icc,8,8,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.inc,8,8,0,8,0,0,0,0,0,0,0,4,0,4,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.vsd,8,8,0,0,0,8,0,0,0,0,0,8,0,0,0,8,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.bas,7,7,0,3,0,4,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,2,Hexadecimal (fora) → 415 → Hexadecimal | Texto (filtros) → Texto,Com alternativa hexadecimal
+.mar,7,7,0,0,0,7,0,0,0,0,0,7,0,0,0,7,0,0,0,0,0,1,"Hexadecimal (fora, manual) → Hexadecimal",Leitura verificada
+.pom,7,7,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.cls,6,6,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.dtb,6,6,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.g2p,6,6,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.iml,6,6,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.nc,6,6,0,0,0,6,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,1,"Hexadecimal (fora, manual) → Hexadecimal",Leitura verificada
+.war,6,6,4,0,0,2,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,2,Específico (fora) → Pacote | Hexadecimal (filtros) → 413 → Hexadecimal,Com alternativa hexadecimal
+.webm,6,6,2,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Específico (filtros) → Mídia | Hexadecimal (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.xcconfig,6,6,0,6,0,0,0,0,0,0,0,6,0,6,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.ap_,5,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Específico (filtros) → Pacote,Leitura verificada
+.bnf,5,5,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.cer,5,5,0,0,0,0,0,5,0,0,0,5,0,0,0,0,0,5,0,0,0,0,,Restrição do registro
+.eml,5,5,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.gzip,5,5,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.hh,5,5,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.lzma,5,5,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.markdown-it,5,5,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.psf,5,5,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.s,5,5,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.values,5,5,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.xz,5,5,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+[sufixo local 1],4,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.a99,4,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.ani,4,4,0,0,0,4,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.apk,4,4,2,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Específico (filtros) → Pacote | Hexadecimal (filtros) → 413 → Hexadecimal,Com alternativa hexadecimal
+.b99,4,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.coverage,4,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.cu,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.f95,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.fish,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.fits,4,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.g4,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.img,4,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.imports,4,4,0,4,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.lark,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.lck,4,4,0,0,0,4,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,1,"Hexadecimal (fora, manual) → Hexadecimal",Leitura verificada
+.mwb,4,4,4,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,1,Específico (fora) → Pacote,Leitura verificada
+.opus,4,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → 415 → Hexadecimal,Com alternativa hexadecimal
+.pc,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.psb,4,4,0,0,0,4,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.rar,4,4,0,0,0,4,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.reg,4,4,0,1,0,3,0,0,0,0,0,4,0,1,0,3,0,0,0,0,0,2,Hexadecimal (fora) → Texto | Texto (fora) → Texto,Leitura verificada
+.template,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.tgs,4,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.tgz,4,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.tmp,4,4,0,1,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,"Hexadecimal (filtros, manual) → Hexadecimal | Texto (filtros, manual) → Texto | Vazio (filtros, manual) → Texto",Leitura verificada
+.2,3,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.8,3,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.base64,3,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.bash,3,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.container,3,3,0,3,0,0,0,0,0,0,0,3,0,3,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.external,3,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.gradle,3,3,0,3,0,0,0,0,0,0,0,3,0,3,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.kt,3,3,0,3,0,0,0,0,0,0,0,3,0,3,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.kts,3,3,0,3,0,0,0,0,0,0,0,3,0,3,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.local,3,3,0,2,0,0,0,1,0,0,0,3,0,2,0,0,0,1,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.name,3,3,0,3,0,0,0,0,0,0,0,3,0,3,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.otf,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Específico (filtros) → Fonte,Leitura verificada
+.part,3,3,0,3,0,0,0,0,0,0,0,3,0,3,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.service,3,3,0,3,0,0,0,0,0,0,0,3,0,3,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.sha256,3,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.sys,3,3,0,0,0,3,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.theme,3,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.zi,3,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.zsh,3,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.afm,2,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.bak,2,2,0,0,0,2,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,1,"Hexadecimal (fora, manual) → Hexadecimal",Leitura verificada
+.bazel,2,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.bundle,2,2,0,0,0,2,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.bzl,2,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.coffee,2,2,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,Texto (filtros) → Texto | Vazio (filtros) → Texto,Leitura verificada
+.ear,2,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → 413 → Hexadecimal,Com alternativa hexadecimal
+.egg,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Específico (filtros) → Pacote,Leitura verificada
+.exp,2,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.gemspec,2,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.iso,2,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.ld,2,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.list,2,2,0,2,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+[sufixo local 2],2,2,0,0,0,2,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,1,"Hexadecimal (fora, manual) → Hexadecimal",Leitura verificada
+.mp4,2,2,2,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,Específico (fora) → Mídia,Leitura verificada
+.opts,2,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.plist,2,2,0,2,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.policy,2,2,0,2,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.probe,2,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.qcow2,2,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.r,2,2,0,2,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.rb,2,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.server,2,2,0,2,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.spec,2,2,0,2,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.storyboard,2,2,0,2,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.swift,2,2,0,2,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.thrift,2,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.tiff,2,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.uncertain,2,2,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Vazio (filtros, manual) → Texto",Leitura verificada
+.10,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.14,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.3,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.4,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.9,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.aar,1,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,Específico (fora) → Pacote,Leitura verificada
+.cnf,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.config,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.cs,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.desktop,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.diff,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.e500,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.ejs,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.env,1,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,,Restrição do registro
+.epf,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.err,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.go,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.gyp,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.gypi,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.hbs,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.inf,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.inv,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.ipynb,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.jsdoc,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.keystore,1,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,,Restrição do registro
+.lid,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.lnk,1,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.m,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.manifest,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.mdown,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Específico (filtros) → Markdown,Leitura verificada
+.mtimes,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.ndrv,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.ninja,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.nix,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.ogg,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Específico (filtros) → Mídia,Leitura verificada
+.out,1,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,"Vazio (fora, manual) → Texto",Leitura verificada
+.pbxproj,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.phar,1,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.pid,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.pro,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.psm1,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+.pub,1,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Restrição do registro
+.pypdf2,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.python,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.rem,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.ret,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,"Texto (fora, manual) → Texto",Leitura verificada
+.revision,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+[sufixo local 3],1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+[sufixo local 4],1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.saved,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.scm,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.sfd,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.sha1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.snapshot,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.spacy,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Hexadecimal (filtros) → Hexadecimal,Leitura verificada
+.textproto,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,Texto (filtros) → Texto,Leitura verificada
+.unicode,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.uniqueid0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid10,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid11,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid12,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid13,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid14,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid15,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid16,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid17,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid18,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid19,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid2,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid20,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid21,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid22,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid23,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid24,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid25,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid26,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid27,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid28,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid29,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid3,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid30,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid31,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid32,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid33,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid34,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid35,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid36,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid37,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid38,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid39,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid4,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid40,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid41,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid42,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid43,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid44,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid45,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid46,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid5,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid6,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid7,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid8,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.uniqueid9,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Hexadecimal (filtros, manual) → Hexadecimal",Leitura verificada
+.vdw,1,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,Hexadecimal (fora) → Hexadecimal,Leitura verificada
+.wordpieces,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,"Texto (filtros, manual) → Texto",Leitura verificada
+.worktree,1,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,,Precaução do censo
+.wxs,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,Texto (fora) → Texto,Leitura verificada
+(outros sufixos agregados),0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,Específico (fora) → Imagem,Fora da base

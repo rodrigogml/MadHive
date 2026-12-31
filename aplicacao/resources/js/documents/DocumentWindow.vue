@@ -16,6 +16,8 @@ import DocumentStructure from './DocumentStructure.vue'
 import HtmlPreview from './HtmlPreview.vue'
 import TablePreview from './TablePreview.vue'
 import MarkdownViewer from './MarkdownViewer.vue'
+import BinaryReader from './BinaryReader.vue'
+import SvgPreview from './SvgPreview.vue'
 import PdfViewer from './PdfViewer.vue'
 
 const props = defineProps<{ document: OpenDocument; active: boolean }>()
@@ -35,7 +37,9 @@ const selected = ref<number>()
 const target = ref<number>()
 const sections = shallowRef<OutlineItem[]>([])
 const warning = ref('')
-const canPreview = computed(() => content.value?.kind === 'markdown' || !!reading.value?.table || !!reading.value?.preview)
+const binary = !['markdown', 'text', 'pdf'].includes(props.document.format)
+const canSvg = computed(() => content.value?.kind === 'text' && !!reading.value?.formatted && /\.svg$/i.test(props.document.name))
+const canPreview = computed(() => canSvg.value || content.value?.kind === 'markdown' || !!reading.value?.table || !!reading.value?.preview)
 const formatted = computed(() => mode.value === 'formatted')
 const layout = computed(() => formatted.value ? reading.value?.layout : undefined)
 const tree = computed(() => outline(content.value?.kind === 'markdown' ? sections.value : reading.value?.blocks ?? []))
@@ -115,6 +119,7 @@ function visible() {
     if (target.value !== undefined && source.value?.isOffsetVisible(display(target.value))) return target.value
     return original(source.value?.visibleOffset() ?? 0)
   }
+  if (canSvg.value) return target.value
   if (html.value) return html.value.visibleOffset()
   if (table.value) return tree.value[table.value.visibleRow()]?.from
   const anchor = markdown.value?.visibleHeading()
@@ -148,6 +153,7 @@ function dismissOverlay() {
 
 async function selectItem(item: StructureNode) {
   navigation.value = null
+  if (canSvg.value && mode.value === 'preview') mode.value = 'formatted'
   dismissOverlay()
   await nextTick()
   reveal(item.from)
@@ -172,52 +178,59 @@ watch([() => props.document.heading, markdown, () => props.active], async ([head
   }
 }, { flush: 'post' })
 
-void refresh()
+if (!binary) void refresh()
 onBeforeUnmount(() => request?.abort())
 </script>
 
 <template>
   <div class="document-window">
-    <DocumentToolbar :format="content?.kind ?? document.format" :pending="pending" v-model:wrap="wrap"
-      :mode="mode" :formatted="!!reading?.formatted" :preview="canPreview" :analyzed="!!reading?.error || !!reading?.highlights.length"
-      :structure="!!tree.length" v-model:expanded="showTree" @mode="changeMode"
-      v-model:numbers="numbers" v-model:marks="marks" v-model:navigation="navigation" @refresh="refresh()" @download="download" />
-    <ContentLoading v-if="pending" :overlay="!!content" :label="content ? 'Atualizando documento…' : 'Abrindo documento…'" />
-    <div v-if="failure" :class="content ? 'warning' : 'loading'" role="alert">
-      <p>{{ failure }} {{ content ? 'A versão anterior permanece aberta.' : '' }}</p>
-      <TextEncoding v-if="chooseEncoding && (!content || (mode === 'preview'))"
-        :encoding="encoding" :pending="pending" @select="refresh" />
-      <button type="button" class="suggest" @click="refresh()">Tentar novamente</button>
-    </div>
-    <div v-if="missingHeading" class="warning" role="status">
-      A seção indicada pelo vínculo não foi encontrada.
-      <button type="button" class="suggest" @click="missingHeading = false">Fechar aviso</button>
-    </div>
-    <div v-if="warning" class="warning analysis-warning" role="status">
-      <span>{{ warning }}</span>
-      <button type="button" class="suggest" @click="warning = ''">Fechar aviso</button>
-    </div>
-    <PdfViewer v-if="content?.kind === 'pdf'" :data="content.data" :active="active" />
-    <template v-else-if="content">
-      <p v-if="!content.text" class="loading muted" role="status">Este arquivo está vazio.</p>
-      <div v-else ref="body" class="reading-body">
-        <button v-if="showTree && tree.length" class="backdrop" type="button" aria-label="Voltar ao documento"
-          @click="showTree = false"></button>
-        <DocumentStructure v-if="tree.length && showTree" :key="revision" :tree="tree" :source="view.text"
-          :selected="selected" :position="display" :can-fold="mode !== 'preview' && !!view.folds.length"
-          @close="showTree = false" @select="selectItem" @fold-all="foldAll" />
-        <MarkdownViewer v-if="content.kind === 'markdown'" v-show="mode === 'preview'" ref="markdown" :html="content.html"
-          :active="active && mode === 'preview'" :project-id="document.projectId" :path="document.path" :name="document.name"
-          :revision="revision" @headings="headings" @open-document="$emit('openDocument', $event)" />
-        <HtmlPreview v-else-if="reading?.preview" v-show="mode === 'preview'" ref="html" :key="'html-' + revision"
-          :html="reading.preview" :active="active && mode === 'preview'" />
-        <TablePreview v-else-if="reading?.table" v-show="mode === 'preview'" ref="table" :key="'table-' + revision"
-          :rows="reading.table" :name="document.name" />
-        <TextReader v-show="mode !== 'preview'" ref="source" :key="revision" :content="content" :document="document"
-          :active="active && mode !== 'preview'" :wrap="wrap" :marks="marks" v-model:numbers="numbers" :view="view"
-          v-model:collapsed="collapsed" :formatted="formatted" @location="locate"
-          v-model:navigation="navigation" :encoding="encoding" :pending="pending" @encoding="refresh" />
+    <BinaryReader v-if="binary" :document="document" :active="active" @download="download" />
+    <template v-else>
+      <DocumentToolbar :format="content?.kind ?? document.format" :pending="pending" v-model:wrap="wrap"
+        :mode="mode" :formatted="!!reading?.formatted" :preview="canPreview" :analyzed="!!reading?.error || !!reading?.highlights.length"
+        :structure="!!tree.length" v-model:expanded="showTree" @mode="changeMode"
+        v-model:numbers="numbers" v-model:marks="marks" v-model:navigation="navigation" @refresh="refresh()" @download="download" />
+      <ContentLoading v-if="pending" :overlay="!!content" :label="content ? 'Atualizando documento…' : 'Abrindo documento…'" />
+      <div v-if="failure" :class="content ? 'warning' : 'loading'" role="alert">
+        <p>{{ failure }} {{ content ? 'A versão anterior permanece aberta.' : '' }}</p>
+        <TextEncoding v-if="chooseEncoding && (!content || (mode === 'preview'))"
+          :encoding="encoding" :pending="pending" @select="refresh" />
+        <button type="button" class="suggest" @click="refresh()">Tentar novamente</button>
+        <button type="button" class="suggest"
+          @click="$emit('openDocument', { path: document.path, name: document.name, asHex: true })">Hexadecimal</button>
       </div>
+      <div v-if="missingHeading" class="warning" role="status">
+        A seção indicada pelo vínculo não foi encontrada.
+        <button type="button" class="suggest" @click="missingHeading = false">Fechar aviso</button>
+      </div>
+      <div v-if="warning" class="warning analysis-warning" role="status">
+        <span>{{ warning }}</span>
+        <button type="button" class="suggest" @click="warning = ''">Fechar aviso</button>
+      </div>
+      <PdfViewer v-if="content?.kind === 'pdf'" :data="content.data" :active="active" />
+      <template v-else-if="content">
+        <p v-if="!content.text" class="loading muted" role="status">Este arquivo está vazio.</p>
+        <div v-else ref="body" class="reading-body">
+          <button v-if="showTree && tree.length" class="backdrop" type="button" aria-label="Voltar ao documento"
+            @click="showTree = false"></button>
+          <DocumentStructure v-if="tree.length && showTree" :key="revision" :tree="tree" :source="view.text"
+            :selected="selected" :position="display" :can-fold="mode !== 'preview' && !!view.folds.length"
+            @close="showTree = false" @select="selectItem" @fold-all="foldAll" />
+          <MarkdownViewer v-if="content.kind === 'markdown'" v-show="mode === 'preview'" ref="markdown" :html="content.html"
+            :active="active && mode === 'preview'" :project-id="document.projectId" :path="document.path" :name="document.name"
+            :revision="revision" @headings="headings" @open-document="$emit('openDocument', $event)" />
+          <SvgPreview v-else-if="canSvg" v-show="mode === 'preview'" :key="'svg-' + revision"
+            :text="content.text" :name="document.name" :active="active && mode === 'preview'" />
+          <HtmlPreview v-else-if="reading?.preview" v-show="mode === 'preview'" ref="html" :key="'html-' + revision"
+            :html="reading.preview" :active="active && mode === 'preview'" />
+          <TablePreview v-else-if="reading?.table" v-show="mode === 'preview'" ref="table" :key="'table-' + revision"
+            :rows="reading.table" :name="document.name" />
+          <TextReader v-show="mode !== 'preview'" ref="source" :key="revision" :content="content" :document="document"
+            :active="active && mode !== 'preview'" :wrap="wrap" :marks="marks" v-model:numbers="numbers" :view="view"
+            v-model:collapsed="collapsed" :formatted="formatted" @location="locate"
+            v-model:navigation="navigation" :encoding="encoding" :pending="pending" @encoding="refresh" />
+        </div>
+      </template>
     </template>
     <ProjectFileManager ref="manager" :project-id="document.projectId" />
   </div>

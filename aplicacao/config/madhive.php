@@ -12,6 +12,8 @@ return [
         'markdown' => (int) env('MH_PREVIEW_MARKDOWN_BYTES', 1024 * 1024),
         'pdf' => (int) env('MH_PREVIEW_PDF_BYTES', 50 * 1024 * 1024),
         'image' => (int) env('MH_PREVIEW_IMAGE_BYTES', 5 * 1024 * 1024),
+        'font' => (int) env('MH_PREVIEW_FONT_BYTES', 5 * 1024 * 1024),
+        'media' => (int) env('MH_PREVIEW_MEDIA_BYTES', 50 * 1024 * 1024),
     ],
 
     // Arquivos exclusivos do piloto de conversas da calculadora.

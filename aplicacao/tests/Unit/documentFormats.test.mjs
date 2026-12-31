@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import registry from '../../resources/document-formats.json' with { type: 'json' }
+import { analyzeTable } from '../../resources/js/documents/analysis/data.ts'
 import { documentFormat, withMarkdownAsText } from '../../resources/js/documents/documentFormats.ts'
 import { useDocumentWindows } from '../../resources/js/documents/useDocumentWindows.ts'
 
 test('o leitor reconhece os nomes convencionais, os padrões compostos e a extensão final sem distinguir a caixa', () => {
-  for (const name of ['pdf', 'texto.', 'foto.png', 'documento.docx', 'README.md.exe', 'nota.txt ', 'x.constructor']) {
+  for (const name of ['pdf', 'texto.', 'nota.txt ', 'x.constructor']) {
     assert.equal(documentFormat(name), undefined)
   }
   assert.equal(documentFormat('versão.1.Pdf'), 'pdf')
@@ -32,29 +33,64 @@ test('o registro cobre as etapas de texto do inventário e recusa os sufixos res
   }
 })
 
+test('a cobertura concilia o inventário inteiro e garante uma rota de leitura para cada grupo elegível', () => {
+  function rows(file) {
+    const csv = readFileSync(new URL('../../docs/documentos/' + file, import.meta.url), 'utf8')
+    const [header, ...data] = analyzeTable(csv, 'csv').table
+    return data.map(values => Object.fromEntries(header.map((column, i) => [column, values[i]])))
+  }
+  const inventory = rows('inventario-extensoes.csv')
+  const report = rows('cobertura-extensoes.csv')
+  const bySuffix = new Map(report.map(row => [row.Extensão, row]))
+  assert.equal(inventory.length, 420)
+  assert.equal(bySuffix.size, report.length)
+  for (const { Extensão: suffix, Arquivos: total } of inventory) {
+    const item = bySuffix.get(suffix)
+    assert.equal(item?.Base, total, suffix)
+    const eligible = ['Específico', 'Texto', 'Parcial', 'Hexadecimal', 'Vazio']
+    const sum = columns => columns.reduce((count, key) => count + Number(item[key]), 0)
+    const groups = [...eligible, 'Restrito', 'Precaução', 'Nome inválido', 'Erro']
+    assert.equal(sum(groups), Number(item.Atual), suffix)
+    assert.equal(sum(groups.map(key => key + ' fora')), Number(item['Fora dos filtros']), suffix)
+    if (sum(eligible)) {
+      assert.ok(Number(item.Amostras) > 0, suffix)
+      assert.doesNotMatch(item['Resultado PHP'], /Falha/, suffix)
+    }
+    if (suffix === '(ponto final)' || suffix.startsWith('[')) continue
+    const name = suffix === '(sem extensão)' ? 'Exemplo' : 'Exemplo' + suffix
+    const blocked = registry.blockedExtensions.includes(suffix.slice(1))
+    assert.equal(documentFormat(name, false, true), blocked ? undefined : 'binary', suffix)
+    if (Number(item.Específico)) {
+      assert.ok(['markdown', 'pdf', 'archive', 'spreadsheet', 'image', 'media', 'font', 'sqlite'].includes(documentFormat(name)), suffix)
+    }
+  }
+})
+
 test('a abertura manual inclui apenas os desconhecidos sem restrição, com ou sem extensão', () => {
   for (const name of ['anotações', 'exemplo.xyz', 'dockerfile.dev.local', '.avulso', 'logs.log.teste']) {
     assert.equal(documentFormat(name), undefined, name)
     assert.equal(documentFormat(name, true), 'text', name)
+    assert.equal(documentFormat(name, false, true), 'binary', name)
   }
   assert.equal(documentFormat('manual.pdf', true), undefined)
   for (const name of [
     null, undefined, '', '.', '..', '.env', '.ENV.example', '.env.local.json', 'chave.key.txt', 'id_rsa',
     'id_ed25519.pub', 'credentials.json', '.netrc', '.git-credentials.txt', 'cofre.kdbx', 'credencial.p12',
-    'Dockerfile.zip', 'programa.exe', 'imagem.png', 'foto.jpg', 'notas.txt.gz', 'origem.sqlite',
     'tokens', 'tokens.json', 'tokens.css.bak', 'tokens.css.txt',
   ]) {
     assert.equal(documentFormat(name), undefined, String(name))
     assert.equal(documentFormat(name, true), undefined, String(name))
+    assert.equal(documentFormat(name, false, true), undefined, String(name))
   }
 })
 
 test('as regras de leitura automática, segredos e binários não se sobrepõem', () => {
   for (const name of registry.names) assert.equal(documentFormat(name), 'text', name)
-  for (const format of ['text', 'pdf', 'markdown']) {
+  for (const format of ['text', 'pdf', 'markdown', 'image', 'media', 'font', 'sqlite', 'spreadsheet', 'archive', 'binary']) {
     for (const ext of registry[format]) assert.equal(documentFormat('arquivo.' + ext), format, ext)
   }
-  for (const ext of [...registry.blockedExtensions, ...registry.binary]) {
+  for (const ext of [...registry.blockedExtensions, ...registry.binary, ...registry.image, ...registry.media,
+    ...registry.font, ...registry.archive, ...registry.spreadsheet, ...registry.sqlite]) {
     assert.equal(documentFormat('arquivo.' + ext, true), undefined, ext)
   }
 })
@@ -118,4 +154,7 @@ test('a abertura manual conserva a opção ao reativar o documento e não afeta 
   assert.equal(register('mh', target, 'text'), manual)
   assert.equal(documents.get(manual).asText, true)
   assert.equal(documents.get(automatic).asText, undefined)
+  assert.equal(register('mh', { ...target, asText: undefined, asHex: true }, 'binary'), manual)
+  assert.equal(documents.get(manual).format, 'binary')
+  assert.equal(documents.get(manual).asText, undefined)
 })

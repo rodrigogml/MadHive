@@ -29,7 +29,7 @@ Em **Sistema → Conhecimento**, escolha **Especificação de software → [Cart
 
 Para abrir um projeto, use o círculo à direita de **Sair** na barra superior. Selecione **MadHive** e abra **Artefatos → Especificações → Discovery Briefing** para consultar as definições reais deste repositório. No celular e no tablet, toque no logo para abrir o menu lateral. O [guia de navegação](navegacao.md) explica a troca de janelas e a leitura do catálogo.
 
-Em **Arquivos do projeto**, abra [textos, código, configurações, logs, Markdown e PDF](documentos.md) em janelas de somente leitura. Para experimentar, abra `aplicacao/docs/index.md` no próprio MadHive e siga o [guia de abertura de arquivos](navegacao.md#abrir-um-documento). Escolha um título em [**Estrutura**](documentos.md#modos-e-estrutura) e alterne para **Raw** para consultar o Markdown original.
+Em **Arquivos do projeto**, abra [textos, código, PDF, imagens, mídia, fontes, pacotes, planilhas, catálogos SQLite e binários](documentos.md) em janelas de somente leitura. Para experimentar, abra `aplicacao/docs/index.md` no próprio MadHive e siga o [guia de abertura de arquivos](navegacao.md#abrir-um-documento). Escolha um título em [**Estrutura**](documentos.md#modos-e-estrutura) e alterne para **Raw** para consultar o Markdown original.
 
 Em **Sistema → Configurações → Geral**, abra as [janelas de Projetos e Executor](configuracoes.md). **Projetos** gerencia o catálogo no MySQL e permite escolher e verificar pastas do servidor. O seletor da barra superior acompanha as alterações salvas. **Executor** permite gerenciar pelo navegador as [configurações do Codex CLI](#codex-e-discovery) do servidor.
 
@@ -62,7 +62,7 @@ O servidor de desenvolvimento escuta em `0.0.0.0:8787`. Execute `.\servidor.ps1 
 
 ### Instalação inicial
 
-Prepare o [MySQL 9 local e as contas](../../docs/mysql-local.md). Use PHP 8.5 com `pdo_mysql`, `gd` para validar logos, `zip` para baixar pastas e seleções e `pdo_sqlite` para a suíte de testes, Composer 2, Node.js 24 e npm. Mantenha um checkout do BigHeads com o executor PHP e o catálogo em `../../bigheads`, ao lado do repositório MadHive. O Composer copia o pacote para `vendor`. Os comandos de instalação inicial são executados em `aplicacao/`.
+Prepare o [MySQL 9 local e as contas](../../docs/mysql-local.md). Use PHP 8.5 com `pdo_mysql`, `gd` para validar logos, `zip` para downloads e pacotes, `xmlreader` para planilhas, `sqlite3` para o catálogo de bancos e `pdo_sqlite` para a suíte de testes, Composer 2, Node.js 24 e npm. Mantenha um checkout do BigHeads com o executor PHP e o catálogo em `../../bigheads`, ao lado do repositório MadHive. O Composer copia o pacote para `vendor`. Os comandos de instalação inicial são executados em `aplicacao/`.
 
 ```powershell
 php "$env:LOCALAPPDATA\Composer\composer.phar" install

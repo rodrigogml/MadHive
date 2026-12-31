@@ -4,35 +4,42 @@ export const documentFormats = {
   text: { extensions: registry.text, label: 'Texto' },
   markdown: { extensions: registry.markdown, label: 'Markdown' },
   pdf: { extensions: registry.pdf, label: 'PDF' },
+  image: { extensions: registry.image, label: 'Imagem' },
+  font: { extensions: registry.font, label: 'Fonte' },
+  media: { extensions: registry.media, label: 'Mídia' },
+  archive: { extensions: registry.archive, label: 'Pacote' },
+  spreadsheet: { extensions: registry.spreadsheet, label: 'Planilha' },
+  sqlite: { extensions: registry.sqlite, label: 'SQLite' },
+  binary: { extensions: registry.binary, label: 'Hexadecimal' },
 }
 
 export type DocumentFormat = keyof typeof documentFormats
-export type DocumentTarget = { path: string; name: string; fragment?: string; asText?: boolean }
+export type DocumentTarget = { path: string; name: string; fragment?: string; asText?: boolean; asHex?: boolean }
 
 const extensions = new Map((Object.keys(documentFormats) as DocumentFormat[]).flatMap(kind =>
   documentFormats[kind].extensions.map(extension => [extension, kind] as const)))
 const textNames = new Set(registry.names)
-const binary = new Set(registry.binary)
 const blockedNames = new Set(registry.blockedNames)
 const blockedCopies = registry.blockedNames.map(name => name + '.')
 const blockedExtensions = new Set(registry.blockedExtensions)
 
 /**
  * Só o comando explícito permite solicitar texto desconhecido. Nomes sensíveis, inclusive
- * cópias como chave.pem.txt, ficam fora das duas opções. O servidor revalida o acesso e os bytes.
+ * cópias como chave.pem.txt, ficam fora de todas as opções. O servidor revalida o acesso e os bytes.
  */
-export function documentFormat(name: string | null | undefined, asText = false): DocumentFormat | undefined {
+export function documentFormat(name: string | null | undefined, asText = false, asHex = false): DocumentFormat | undefined {
   if (!name || name === '.' || name === '..') return
   const file = name.toLowerCase()
   if (blockedNames.has(file) || registry.blockedPrefixes.some(prefix => file.startsWith(prefix))) return
   const suffixes = file.split('.').slice(1)
   if (suffixes.some(part => blockedExtensions.has(part))) return
   const extension = suffixes.at(-1) ?? ''
-  if (binary.has(extension)) return
-  if (textNames.has(file)) return 'text'
-  if (blockedCopies.some(prefix => file.startsWith(prefix))) return
+  const named = textNames.has(file)
+  if (!named && blockedCopies.some(prefix => file.startsWith(prefix))) return
+  if (asHex) return 'binary'
+  if (named) return 'text'
   const format = extensions.get(extension)
-  if (asText && format === 'pdf') return
+  if (asText && format && format !== 'markdown' && format !== 'text') return
   if (format) return format
   if (asText || /^dockerfile\.[^.]+$/.test(file) || /\.log\.\d+$/.test(file)) return 'text'
 }

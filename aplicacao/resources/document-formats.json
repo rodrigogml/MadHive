@@ -18,7 +18,8 @@
     "fsproj", "vbproj", "vcxproj", "sln", "props", "targets", "xaml", "wxs", "xcconfig", "pbxproj",
     "storyboard", "desktop", "service", "apache", "inf", "reg", "pc", "spec", "manifest", "strings",
     "g4", "lark", "idl", "proto", "textproto", "thrift", "diff", "patch", "sha1", "sha256", "sha512", "md5",
-    "tex", "sty", "bib", "drawio", "mmd", "mermaid", "puml", "plantuml", "dot", "gv", "dockerfile"
+    "tex", "sty", "bib", "drawio", "mmd", "mermaid", "puml", "plantuml", "dot", "gv", "dockerfile",
+    "eml", "frag", "s", "afm", "flf", "tab", "tag", "typed", "jbx", "cover"
   ],
   "markdown": ["md", "markdown", "mdown"],
   "pdf": ["pdf"],
@@ -52,22 +53,27 @@
     "password", "passwords", "token", "tokens", "apikey", "enc", "gpg", "pgp", "asc", "age", "sops", "keytab",
     "ovpn", "tfstate", "tfvars"
   ],
+  "image": ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico"],
+  "font": ["woff", "woff2", "ttf", "otf"],
+  "media": ["wav", "ogg", "opus", "mp3", "webm", "mp4"],
+  "archive": [
+    "zip", "jar", "war", "ear", "whl", "egg", "aar", "apk", "aab", "ap_", "ipa", "nupkg", "npz", "docx",
+    "docm", "dotx", "odt", "ods", "pptx", "pptm", "odp", "odg", "epub", "vsdx", "mwb", "xlsb"
+  ],
+  "spreadsheet": ["xlsx", "xlsm"],
+  "sqlite": ["db", "db3", "sqlite", "sqlite3"],
   "binary": [
-    "png", "jpg", "jpeg", "jpe", "jfif", "webp", "gif", "avif", "heic", "heif", "bmp", "tif", "tiff",
-    "svgz", "ico", "icns", "cur", "ani", "psd", "psb", "xcf", "dds", "raw", "dng", "jxl", "tga", "icc",
-    "woff", "woff2", "ttf", "ttc", "otf", "eot", "pfb", "mp3", "wav", "ogg", "flac", "aac", "m4a",
-    "opus", "wma", "aiff", "mid", "midi", "mp4", "webm", "avi", "mov", "mkv", "mpg", "mpeg", "m4v",
-    "flv", "f4v", "wmv", "vob", "3gp", "swf", "tgs", "mp2", "m2ts", "m4s",
-    "doc", "docx", "docm", "dotx", "odt", "rtf", "xls", "xlsx", "xlsm", "xlsb", "ods", "ppt", "pptx",
-    "pptm", "odp", "odg", "epub", "mobi", "azw", "azw3", "chm", "vsd", "vsdx", "vdw", "msg", "pst",
-    "zip", "7z", "rar", "tar", "tgz", "gz", "gzip", "z", "bz2", "xz", "lz", "lz4", "lzma", "zst", "br",
-    "cab", "jar", "war", "ear", "whl", "egg", "aar", "apk", "aab", "ap_", "ipa", "deb", "rpm", "nupkg",
-    "phar", "msi", "iso", "img", "dmg", "vhd", "vhdx", "vmdk", "qcow2", "lnk", "db", "db3", "dbf",
-    "sqlite", "sqlite3", "db-journal", "db-wal", "db-shm", "sqlite-journal", "sqlite-shm", "sqlite-wal",
-    "mdb", "accdb", "mwb", "parquet", "feather", "arrow", "h5", "hdf5", "npy", "npz", "mat", "fits",
-    "pyc", "pyo", "pyd", "class", "dex", "exe", "com", "sys", "dll", "a", "so", "dylib", "lib", "o",
-    "obj", "wasm", "bin", "elf", "node", "kotlin_module", "mo", "pack", "idx", "rev", "pak", "rsrc", "rom",
-    "binarypb", "xsb", "bcmap", "flat", "tflite", "pb", "safetensors", "onnx", "dill", "pkl", "pickle", "pt",
-    "dtb", "bundle", "spacy", "snapshot", "blob"
+    "jpe", "jfif", "avif", "heic", "heif", "tif", "tiff", "svgz", "icns", "cur", "ani", "psd", "psb",
+    "xcf", "dds", "raw", "dng", "jxl", "tga", "icc", "ttc", "eot", "pfb", "flac", "aac", "m4a", "wma",
+    "aiff", "mid", "midi", "avi", "mov", "mkv", "mpg", "mpeg", "m4v", "flv", "f4v", "wmv", "vob", "3gp",
+    "swf", "tgs", "mp2", "m2ts", "m4s", "doc", "rtf", "xls", "ppt", "mobi", "azw", "azw3", "chm", "vsd",
+    "vdw", "msg", "pst", "7z", "rar", "tar", "tgz", "gz", "gzip", "z", "bz2", "xz", "lz", "lz4", "lzma",
+    "zst", "br", "cab", "deb", "rpm", "phar", "msi", "iso", "img", "dmg", "vhd", "vhdx", "vmdk", "qcow2",
+    "lnk", "dbf", "db-journal", "db-wal", "db-shm", "sqlite-journal", "sqlite-shm", "sqlite-wal", "mdb",
+    "accdb", "parquet", "feather", "arrow", "h5", "hdf5", "npy", "mat", "fits", "pyc", "pyo", "pyd",
+    "class", "dex", "exe", "com", "sys", "dll", "a", "so", "dylib", "lib", "o", "obj", "wasm", "bin",
+    "elf", "node", "kotlin_module", "mo", "pack", "idx", "rev", "pak", "rsrc", "rom", "binarypb", "xsb",
+    "bcmap", "flat", "tflite", "pb", "safetensors", "onnx", "dill", "pkl", "pickle", "pt", "dtb", "bundle",
+    "spacy", "snapshot", "blob", "len", "pma", "baf", "baj"
   ]
 }

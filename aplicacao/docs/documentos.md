@@ -17,7 +17,7 @@ O X encerra só aquela leitura. Fechar, remover ou trocar o projeto, ou alterar 
 
 ## Formatos
 
-O [registro compartilhado](../resources/document-formats.json) reconhece 235 extensões de texto, 54 nomes convencionais e padrões como `Dockerfile.dev` e `app.log.1`. Consulte o [inventário e o andamento das três fases](documentos/plano-de-visualizacao.md#fases-de-leitura).
+O [registro compartilhado](../resources/document-formats.json) combina extensões, nomes convencionais e padrões como `Dockerfile.dev` e `app.log.1`. Consulte o [inventário e o andamento das três fases](documentos/plano-de-visualizacao.md#fases-de-leitura).
 
 **Texto** abre diretamente código, configurações, dados e logs. Experimente `app.ts`, `composer.json`, `.gitignore`, `Dockerfile` ou um arquivo Java, Python, PHP, SQL ou CSV. A janela oferece [modos de leitura e estrutura](#modos-e-estrutura) conforme a linguagem e o tamanho. Nenhum arquivo é executado.
 
@@ -31,6 +31,26 @@ O leitor resolve referências a partir da pasta do documento. Um vínculo como `
 
 No [tema claro](documentos/desktop-pdf.png), o fundo atrás das páginas é mais claro que a área de trabalho. A sombra curta das folhas mantém visível o limite inferior da janela junto à barra de rolagem.
 
+## Imagens, mídia, pacotes e binários
+
+| Leitor | O que é possível consultar |
+| --- | --- |
+| PNG, JPG, JPEG, GIF, WebP, BMP e ICO | Dimensões, zoom, tamanho original e ajuste à área disponível. O navegador escolhe a representação do ícone. |
+| SVG | Além de **Raw** e **Formatado**, use **Visualização** para ver o desenho isolado como imagem. A [reconstrução estática](../resources/js/documents/staticSvg.ts) admite formas, texto, atributos de desenho e gradientes locais. Scripts, animação, folhas de estilo, referências externas e `use` ficam de fora. O resultado pode diferir do original. |
+| TTF, OTF, WOFF e WOFF2 | Digite uma amostra e ajuste o tamanho da fonte. A amostra é local e descartada ao fechar. |
+| WAV, OGG, Opus, MP3, WebM e MP4 | Use os controles do navegador. O arquivo precisa de um codec compatível. A reprodução exige ação do usuário e pausa ao sair da janela. |
+| ZIP, JAR, WAR, APK, DOCX, PPTX, ODT e outros contêineres ZIP | Consulte o índice, pastas, entradas protegidas e tamanhos. O leitor não extrai os itens. Em documentos empacotados, a prévia mostra as partes do pacote, sem compor o documento. |
+| XLSX e XLSM | Selecione a aba para ver os valores salvos, endereços de colunas e números das linhas. Datas podem aparecer como números. Fórmulas sem valor armazenado ficam sem resultado. O leitor ignora estilos e macros. |
+| SQLite, SQLite3, DB e DB3 | Expanda uma tabela, índice, visão ou gatilho para consultar a definição SQL. O leitor consulta o catálogo de uma cópia temporária, sem acessar registros das tabelas. |
+| Outros binários reconhecidos, incluindo PYC, XSB e CLASS | A [inspeção hexadecimal](documentos/desktop-hexadecimal.png) mostra posições, bytes e caracteres ASCII. Um ponto médio representa um byte sem símbolo imprimível. Informe uma posição a partir de zero, como `65` ou `0x41`, e pressione Enter. |
+
+Nos pacotes, planilhas e catálogos, **Filtrar nesta página** busca apenas nos registros carregados. Para consultar outra página ou aba, use os controles acima dos dados. **Atualizar** reinicia a paginação.
+
+> [!TIP]
+> Use **Hexadecimal** na barra dos leitores binários, inclusive quando o formato divergir ou exceder o limite. Para arquivos desconhecidos, textos e PDFs, escolha **Abrir em hexadecimal** no menu do arquivo. Para voltar ao leitor original, use **Abrir** ou **Abrir como texto**. A janela do mesmo caminho é reutilizada. As restrições a nomes sensíveis valem em todos os modos.
+
+O [relatório de cobertura](documentos/cobertura.md) separa os resultados das amostras testadas da projeção por arquivo e indica os formatos que precisam de abertura manual.
+
 ## Modos e estrutura
 
 **Raw** mostra a fonte original. **Formatado** organiza recuos, espaços e quebras em memória. **Visualização** apresenta o documento interpretado. A barra oferece apenas os modos disponíveis. Alterne entre eles para acompanhar o mesmo elemento ou o trecho de origem mais próximo, sem reler o arquivo.
@@ -39,7 +59,7 @@ No [tema claro](documentos/desktop-pdf.png), o fundo atrás das páginas é mais
 | --- | --- |
 | Texto simples, logs e demais formatos sem análise | **Raw**. Use a busca e a numeração para percorrer a fonte. |
 | JavaScript, TypeScript, JSX, TSX, Java, PHP, Python, C, C++ e Rust | **Formatado**. Navegue por classes, funções, métodos e ramos de condições. Python conserva a indentação e as quebras significativas. |
-| CSS, XML, XSD e SVG | **Formatado**. Consulte regras, tags, tipos e propriedades. XML preserva texto misto, CDATA e `xml:space="preserve"`. SVG permanece como fonte. |
+| CSS, XML, XSD e SVG | **Formatado**. Consulte regras, tags, tipos e propriedades. XML preserva texto misto, CDATA e `xml:space="preserve"`. Em SVG válido, **Visualização** mostra a imagem estática. |
 | HTML e HTM | **Formatado** com as tags. **Visualização** mostra uma página estática isolada, com os links em texto e a descrição das imagens. |
 | JSON, JSON Schema, JSONL e NDJSON | **Formatado**. Percorra objetos, listas, propriedades e registros. A ordem dos campos e a escrita dos valores são preservadas. Notebooks `.ipynb` abrem como JSON. |
 | Markdown | **Visualização**. Navegue pelos títulos também em **Raw**, inclusive quando há títulos repetidos. |
@@ -82,7 +102,12 @@ A aplicação envia `POST /api/projects/{project}/files/preview` com a sessão, 
 | Texto, inclusive abertura manual | JSON com `kind: "text"` e `text` | 2 MiB | `MH_PREVIEW_TEXT_BYTES` |
 | `.md`, `.markdown`, `.mdown` | JSON com `kind: "markdown"`, `text` e `html` | 1 MiB | `MH_PREVIEW_MARKDOWN_BYTES` |
 | `.pdf` | Bytes `application/pdf` | 50 MiB | `MH_PREVIEW_PDF_BYTES` |
-| PNG, JPEG, GIF e WebP referenciados no Markdown | Bytes da imagem com o tipo verificado | 5 MiB por imagem | `MH_PREVIEW_IMAGE_BYTES` |
+| Imagem, inclusive referências Markdown permitidas | Bytes da imagem com o tipo verificado | 5 MiB | `MH_PREVIEW_IMAGE_BYTES` |
+| Fonte | Bytes da fonte | 5 MiB | `MH_PREVIEW_FONT_BYTES` |
+| Áudio ou vídeo | Bytes da mídia | 50 MiB | `MH_PREVIEW_MEDIA_BYTES` |
+| Pacote ou planilha | JSON com `kind` igual a `archive` ou `spreadsheet` | 128 MiB, 100 registros por página | Limite interno |
+| Catálogo | JSON com `kind: "sqlite"` e `entries` | 128 MiB, 50 objetos por página | Limite interno |
+| Hexadecimal | JSON com `kind: "binary"`, `offset`, `size`, `limit` e `bytes` em hexadecimal | 4 KiB por página | Limite interno |
 
 O [serviço de leitura](../app/Project/Service/ProjectFilePreview.php) verifica a pasta e o arquivo regular pelo mesmo acesso usado para compartilhamento. A API rejeita caminhos ou posições inválidas (422), arquivos indisponíveis (404), excesso de tamanho sem paginação (413) e tipos incompatíveis (415). O código `encoding` em uma resposta 415 permite repetir a leitura enviando `encoding` em minúsculas. Os limites de leitura são independentes de download e anexos do Chat.
 
@@ -91,6 +116,15 @@ Para texto e Markdown a interface acrescenta `paged: true` e recebe a codificaç
 Para avançar, envie `offset` igual a `end`. Para voltar, envie `before` igual a `start`. Para o fim, use `before` igual a `size`. Repita `version` nas leituras seguintes. Mudanças detectadas geram 409 e a janela preserva o trecho até **Atualizar**. A versão combina metadados com amostras do início, meio e fim. Uma reescrita fora das amostras que preserve os metadados pode passar despercebida.
 
 O [conversor GFM](../app/Project/Service/ProjectMarkdownRenderer.php) entrega referências locais sem carregar URLs. O navegador aceita apenas destinos suportados dentro do projeto e consulta cada recurso pela API autenticada. O PDF.js e seu worker são distribuídos com a aplicação e carregados ao abrir um PDF. O leitor desenha as páginas sob demanda e limita o número de páginas em memória.
+
+### Limites e paginação dos binários
+
+Para pacotes, planilhas, catálogos e bytes, a primeira requisição envia `paged: true`. Nas demais, repita o valor de `X-Preview-Version` no campo `version`. O [controle de versão](../app/Project/Service/ProjectBinaryPreview.php) verifica a identidade por amostragem antes e depois da leitura. A posição `offset` conta registros ou bytes desde zero. A primeira aba é `sheet: 0`. Para pedir diretamente os bytes, use `asHex: true` sem opções de texto ou de aba.
+
+- O [leitor de mídia](../app/Project/Service/ProjectMediaPreview.php) verifica a assinatura e impõe limites de 24 milhões de pixels e 16.384 por eixo nas imagens, 128 representações no ICO e 20 MiB de expansão declarada nas fontes web. A decodificação final depende do navegador.
+- O [índice ZIP](../app/Project/Service/ProjectPackagePreview.php) admite até 25 mil entradas e 8 MiB de diretório central em volume único, sem ZIP64. Nomes de entrada são texto. A prévia não segue links.
+- O [leitor de planilha](../app/Project/Service/ProjectSpreadsheetPreview.php) verifica o XML em fluxo e rejeita DTD e entidades personalizadas. Admite até 256 abas, 256 colunas ocupadas por página, 100 mil strings compartilhadas e 1 MiB de valores por página. Limita o XML a 40 MiB por aba, 12 MiB por outra parte e 48 MiB por requisição, com orçamento de quatro segundos por pacote.
+- O [catálogo SQLite](../app/Project/Service/ProjectSqlitePreview.php) rejeita bancos com WAL ou journal não vazio. A cópia abre em somente leitura e é removida ao final. A definição mostra até 4.096 caracteres por objeto. O esquema pode conter literais e valores padrão.
 
 ### Limites da análise
 
@@ -110,7 +144,7 @@ O nome do arquivo determina o [ícone da lista e da janela](iconografia.md#tipos
 
 ## Capturas de validação
 
-Os cenários usam documentos e código de exemplo. Em `aplicacao/`, após `npm run build`, execute `node --test --test-name-pattern="^Documentos|^Texto original|^Estrutura" tests/Browser/workspace.test.mjs` com a variável de ambiente `MH_CAPTURE_DOCUMENTS=1` para renovar as capturas.
+Os cenários usam documentos e código de exemplo. Em `aplicacao/`, após `npm run build`, execute `node --test --test-name-pattern="^Documentos|^Texto original|^Estrutura|^Inspeção|^Banco SQLite" tests/Browser/workspace.test.mjs` com a variável de ambiente `MH_CAPTURE_DOCUMENTS=1` para renovar as capturas.
 
 | Leitura | Celular · 390 × 844 | Tablet · 768 × 1024 | Desktop · 1440 × 900 |
 | --- | --- | --- | --- |
@@ -120,3 +154,5 @@ Os cenários usam documentos e código de exemplo. Em `aplicacao/`, após `npm r
 | Código com busca e ¶ | [Celular](documentos/celular-texto.png) | [Tablet](documentos/tablet-texto.png) | [Desktop](documentos/desktop-texto.png) |
 | Código formatado e Estrutura | [Celular](documentos/celular-estrutura.png) | — | [Desktop](documentos/desktop-estrutura.png) |
 | PDF | [Celular](documentos/celular-pdf.png) | [Tablet](documentos/tablet-pdf.png) | [Desktop](documentos/desktop-pdf.png) |
+| Hexadecimal | — | — | [Desktop](documentos/desktop-hexadecimal.png) |
+| Catálogo SQLite | [Celular](documentos/mobile-sqlite.png) | — | — |

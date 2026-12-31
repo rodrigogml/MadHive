@@ -20,7 +20,8 @@ export function useDocumentWindows() {
     const heading = fragment === undefined ? undefined : { fragment }
     for (const [id, current] of documents) {
       if (current.projectId === projectId && current.path === path && current.name === name) {
-        if (heading) documents.set(id, { ...current, heading })
+        if (format !== current.format) documents.set(id, { projectId, path, name, format, heading, asText })
+        else if (heading) documents.set(id, { ...current, heading })
         return id as DocumentId
       }
     }

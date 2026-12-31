@@ -270,7 +270,7 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     await row.dblclick()
     await article(page).locator('.markdown-alert-tip').waitFor()
     assert.equal(await panel.isVisible(), true)
-    assert.equal(await button(panel, 'Abrir arquivo menu.png').count(), 0)
+    assert.equal(await button(panel, 'Abrir arquivo menu.png').count(), 1)
     const image = article(page).getByAltText('Menu do projeto')
     await image.scrollIntoViewIfNeeded()
     await page.waitForFunction(() => document.querySelector('.markdown-body img')?.naturalWidth > 0)

@@ -3,6 +3,9 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
+import { mediaTests } from './media.mjs'
+import { binaryTests } from './binary.mjs'
+import { packageTests } from './packages.mjs'
 import { documentTests } from './documents.mjs'
 import { documentSectionTests } from './documentSections.mjs'
 import { markupTests } from './markup.mjs'
@@ -1658,19 +1661,19 @@ async function mockProjectFiles(page, { nested = false, destination = false, fir
 
 test('Arquivos do projeto pagina e navega pelas pastas sem abrir formatos sem suporte', async t => {
   const page = await workspace(t, 1440, 900)
-  const calls = await mockProjectFiles(page, { firstFile: 'dados.zip' })
+  const calls = await mockProjectFiles(page, { firstFile: 'dados.xyz' })
   await click(page, 'Selecionar projeto')
   await page.locator('#project-selector .projects button').click()
   assert.deepEqual(calls, [])
   await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
   const panel = page.getByRole('tabpanel', { name: 'Arquivos do projeto' })
-  const document = panel.getByRole('button', { name: 'dados.zip', exact: true })
+  const document = panel.getByRole('button', { name: 'dados.xyz', exact: true })
   const folder = panel.getByRole('button', { name: 'docs', exact: true })
   await document.click()
-  assert.ok(await document.locator('svg[data-icon="archive-file"]').isVisible())
+  assert.ok(await document.locator('svg[data-icon="unknown-file"]').isVisible())
   assert.equal(await document.getAttribute('aria-pressed'), 'true')
   await document.dblclick()
-  assert.equal(await panel.getByRole('button', { name: 'Abrir arquivo dados.zip' }).count(), 0)
+  assert.equal(await panel.getByRole('button', { name: 'Abrir arquivo dados.xyz' }).count(), 0)
   assert.equal(await page.locator('.document-window').count(), 0)
   assert.deepEqual(calls, [{ path: '', offset: 0 }])
   await panel.getByRole('button', { name: 'Carregar mais' }).click()
@@ -1782,6 +1785,9 @@ test('Arquivos do projeto mantém o caminho em uma linha e abre a hierarquia pel
 })
 
 documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
+mediaTests({ workspace, openFileTool })
+binaryTests({ workspace, openFileTool })
+packageTests({ workspace, openFileTool })
 documentSectionTests({ workspace, openFileTool })
 markupTests({ workspace, openFileTool })
 structureTests({ workspace, openFileTool })
@@ -1849,8 +1855,8 @@ test('Arquivos do projeto preserva o ícone nos dois temas e abre código como t
 
 test('Abrir como texto exige o menu do desconhecido e não aparece em arquivos sensíveis ou binários', async t => {
   const page = await workspace(t, 1440, 900)
-  const blocked = ['.env.local.json', 'id_rsa', 'privada.pem.txt', 'foto.png', 'dados.zip']
-  const entries = [...blocked, 'amostra.xyz'].map(name => ({ name, type: 'file' }))
+  const blocked = ['.env.local.json', 'id_rsa', 'privada.pem.txt']
+  const entries = [...blocked, 'amostra.xyz', 'dados.zip', 'foto.png'].map(name => ({ name, type: 'file' }))
   await page.route('**/api/projects/mh/files?**', route => route.fulfill({ json: {
     entries, nextOffset: null, totals: { directories: 0, files: entries.length },
   } }))
@@ -1864,7 +1870,13 @@ test('Abrir como texto exige o menu do desconhecido e não aparece em arquivos s
   const menu = name => panel.getByRole('group', { name: 'Ações de ' + name, exact: true })
   await row('amostra.xyz').dblclick()
   await row('amostra.xyz').press('Enter')
-  assert.equal(await panel.getByRole('button', { name: /^Abrir arquivo / }).count(), 0)
+  assert.equal(await panel.getByRole('button', { name: /^Abrir arquivo / }).count(), 2)
+  for (const name of ['dados.zip', 'foto.png']) {
+    await row(name).press('Shift+F10')
+    await menu(name).waitFor()
+    assert.equal(await menu(name).getByText('Abrir como texto').count(), 0)
+    await page.keyboard.press('Escape')
+  }
   for (const name of blocked) {
     await row(name).press('Shift+F10')
     await menu(name).waitFor()
