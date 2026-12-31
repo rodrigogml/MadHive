@@ -274,7 +274,7 @@ test('as abas ficam acessíveis ao percorrer JSON longo em telas estreitas com e
     theme: 'light', fontScale: 'comfortable', componentScale: 'comfortable', spacingScale: 'comfortable',
   }))
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
-  await item(frame, 'Cobertura dos canais').click()
+  await item(frame, 'Cobertura das interfaces').click()
   const source = await selectCardTab(frame, 'Origem')
   await expandSource(source, 'Arquivo do cartão')
   const article = frame.locator('article')
@@ -293,8 +293,8 @@ test('abrir outro cartão pela árvore começa na ficha e voltar restaura a aba 
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, 'Canais e plataformas de interação').click()
   await selectCardTab(frame, 'Origem')
-  await item(frame, 'Atores por canal').click()
-  await sheet(frame, 'Atores por canal').waitFor()
+  await item(frame, 'Atores por interface').click()
+  await sheet(frame, 'Atores por interface').waitFor()
   assert.equal(await frame.getByRole('tabpanel').getAttribute('id'), 'knowledge-card')
   await click(frame, 'Voltar à ficha anterior')
   await sheet(frame, 'Canais e plataformas de interação').waitFor()
@@ -1096,7 +1096,42 @@ test('uma enumeração fechada local exibe o título e preserva exemplos fora do
   assert.deepEqual(JSON.parse(await frame.locator('#knowledge-examples pre').textContent()), { other: 'Talvez' })
 })
 
-test('Cobertura dos canais preserva as coordenadas e distingue entregas, exclusão e pendência', async t => {
+test('o portal e o painel web mantêm atores, cobertura e conectividade próprios no mesmo navegador', async t => {
+  const { frame } = await workspace(t, { current: true })
+  const interfaces = ['Web · Portal do cliente', 'Web · Painel administrativo']
+  await item(frame, 'Interfaces e Canais').locator('.twisty').click()
+  await item(frame, 'Atores por interface').click()
+  await click(frame.getByRole('region', { name: 'Dependências diretas' }), 'Interfaces e diferenciação funcional')
+  await sheet(frame, 'Interfaces e diferenciação funcional').waitFor()
+  assert.deepEqual(await frame.getByRole('region', { name: 'Dependências diretas' }).locator('button').allTextContents(),
+    ['Atores principais', 'Canais e plataformas de interação'])
+  await click(frame, 'Voltar à ficha anterior')
+  const actors = await selectCardTab(frame, 'Exemplos de avaliação')
+  const roles = actors.locator('table').filter({ hasText: interfaces[1] }).first()
+  assert.deepEqual(await roles.locator('thead th').allTextContents(), ['Papel / Interface', ...interfaces])
+  assert.deepEqual(await roles.locator('tbody th').allTextContents(), ['Cliente', 'Administrador'])
+  assert.deepEqual(await roles.locator('td').allTextContents(), ['Sim', 'Não', 'Não', 'Sim'])
+
+  for (const [title, portal, admin] of [
+    ['Cobertura das interfaces', 'Próxima entrega', ['Entrega futura', 'Entrega futura', 'Fora do escopo']],
+    ['Conectividade das interfaces', 'Intermitente', ['Online', 'Online', 'Não aplicável']],
+  ]) {
+    await item(frame, title).click()
+    const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+    const matrix = examples.locator('.matrix').filter({ hasText: interfaces[1] }).filter({ hasText: 'Smartphone' })
+    const selector = matrix.getByRole('combobox', { name: 'Interface', exact: true })
+    assert.deepEqual(await selector.locator('option').allTextContents(), interfaces)
+    assert.deepEqual(await matrix.locator('td').allTextContents(), [portal, portal, portal])
+    await selector.selectOption({ label: interfaces[1] })
+    assert.deepEqual(await matrix.locator('td').allTextContents(), admin)
+    await matrix.getByRole('combobox', { name: 'Linhas' }).selectOption({ label: 'Interface' })
+    await matrix.getByRole('combobox', { name: 'Colunas' }).selectOption({ label: 'Dispositivo' })
+    assert.deepEqual(await matrix.locator('tbody th').allTextContents(), interfaces)
+    assert.deepEqual(await matrix.locator('tbody tr').nth(1).locator('td').allTextContents(), admin)
+  }
+})
+
+test('Cobertura das interfaces preserva as coordenadas e distingue entregas, exclusão e pendência', async t => {
   const { frame } = await workspace(t, { current: true })
   const original = JSON.parse(await readFile('../definitions/cards/interaction.channel-coverage.json', 'utf8'))
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
@@ -1117,30 +1152,31 @@ test('Cobertura dos canais preserva as coordenadas e distingue entregas, exclus�
   assert.equal(json.answer.cell.enum, 'delivery.coverage')
   assert.deepEqual(json, original)
   await selectCardTab(frame, 'Cartão')
-  await click(frame.locator('#knowledge-instructions'), 'Atores por canal')
-  await sheet(frame, 'Atores por canal').waitFor()
+  await click(frame.locator('#knowledge-instructions'), 'Atores por interface')
+  await sheet(frame, 'Atores por interface').waitFor()
 })
 
-test('Conectividade dos canais distingue rede local, intermitência, descarte e pendência', async t => {
+test('Conectividade das interfaces distingue rede local, intermitência, descarte e pendência', async t => {
   const { frame } = await workspace(t, { current: true })
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
-  await item(frame, 'Conectividade dos canais').click()
+  await item(frame, 'Conectividade das interfaces').click()
   const rules = frame.locator('#knowledge-conditions')
   assert.deepEqual(await rules.locator('h4').allTextContents(), ['Aplicável quando', 'Obrigatório quando'])
   const panel = await selectCardTab(frame, 'Exemplos de avaliação')
   const examples = panel.locator('li')
-  assert.equal(await examples.locator('table').count(), 5)
+  const definition = navigation.cards.find(card => card.id === 'interaction.channel-connectivity')
+  assert.equal(await examples.locator('table').count(), definition.sufficiency.examples.length)
   await examples.first().getByRole('combobox', { name: 'Linhas' }).selectOption('0')
   assert.deepEqual(await examples.first().locator('td').allTextContents(), ['Offline', 'Offline', 'Não aplicável', 'Offline'])
-  await examples.nth(1).getByRole('combobox', { name: 'Canal', exact: true }).selectOption('1')
+  await examples.nth(1).getByRole('combobox', { name: 'Interface', exact: true }).selectOption('1')
   assert.deepEqual(await examples.nth(1).locator('tbody tr').nth(1).locator('td').allTextContents(),
     ['Não aplicável', 'Intermitente', 'Intermitente', 'Não aplicável'])
   assert.equal(await examples.nth(2).locator('td').textContent(), 'Online')
   assert.equal(await examples.nth(3).locator('td.pending').textContent(), 'Indefinido')
   assert.deepEqual(await examples.nth(4).locator('td').allTextContents(), ['Intermitente', 'Indefinido'])
   await selectCardTab(frame, 'Cartão')
-  await click(rules, 'Cobertura dos canais')
-  await sheet(frame, 'Cobertura dos canais').waitFor()
+  await click(rules, 'Cobertura das interfaces')
+  await sheet(frame, 'Cobertura das interfaces').waitFor()
 })
 
 test('a célula de enumeração distingue uma opção conhecida, texto livre e pendência', async t => {
@@ -1164,11 +1200,11 @@ test('a célula de enumeração distingue uma opção conhecida, texto livre e p
     ['Interface web', 'Painel tátil', 'Indefinido'])
 })
 
-test('Atores por canal traz instruções de preenchimento e abre as duas fontes da matriz', async t => {
+test('Atores por interface traz instruções de preenchimento e abre as duas fontes da matriz', async t => {
   const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
   const root = navigation.dimensions.find(d => d.id === 'interfaces-channels')
   const reference = root.children.find(node => node.card?.id === 'interaction.channel-actors').card
-  const title = 'Atores por canal'
+  const title = 'Atores por interface'
   await item(frame, root.title).locator('.twisty').click()
   await item(frame, title).click()
   await sheet(frame, title).waitFor()

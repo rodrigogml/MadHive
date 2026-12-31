@@ -12,7 +12,7 @@
     },
     {
       "card": {
-        "id": "interaction.channel-actors",
+        "id": "interaction.channel-interfaces",
         "dependsOn": ["users.primary-actors", "interaction.channels"],
         "conditions": {
           "applicableWhen": [
@@ -21,11 +21,38 @@
           "requiredWhen": true
         },
         "instructions": [
+          "Inclua todos os canais confirmados em {{card:interaction.channels}}, preservando seus valores, inclusive os personalizados.",
+          "Registre uma entrada para cada interface funcional, permitindo múltiplas entradas para o mesmo canal.",
+          "Identifique **todas as interfaces**, mesmo quando houver apenas uma no canal. Prefira um nome relacionado à finalidade. Na ausência de nome específico, use uma identificação contextualizada pelo canal, como *Portal principal*, *Aplicação desktop principal*, *Aplicativo principal*, *API principal*, *CLI principal* ou *Terminal principal*.",
+          "Use uma combinação única de **canal e nome da interface**. Sempre que se referir a essa interface nos próximos cartões e na documentação futura, **reutilize a mesma identificação**. Preserve o nome já estabelecido quando surgirem outras interfaces no mesmo canal.",
+          "Considere os papéis e as atividades identificados em {{card:users.primary-actors}} para distinguir a finalidade das interfaces.",
+          "Quando um canal possuir múltiplas interfaces, esclareça se todas estarão disponíveis nos dispositivos e plataformas confirmados para esse canal.",
+          "Registre na descrição de cada interface as exceções de disponibilidade e as diferenças funcionais relevantes entre dispositivos e plataformas.",
+          "Aproveite as definições já confirmadas e aprofunde apenas as diferenças ou indefinições existentes.",
+          "Descreva livremente a finalidade e as particularidades de cada interface com o nível de detalhamento necessário.",
+          "Quando uma declaração simples for suficiente, use expressões como **Completa** ou **Equivalente a** seguida do nome da interface de referência.",
+          "Ao utilizar expressões como **Subconjunto de**, **Complementar a** ou **Independente**, esclareça as diferenças ou finalidades relevantes.",
+          "Ao estabelecer comparações, identifique inequivocamente a interface utilizada como referência.",
+          "Evite a criação de interfaces distintas apenas pela existência de diferentes permissões de usuário dentro de uma mesma interface."
+        ]
+      }
+    },
+    {
+      "card": {
+        "id": "interaction.channel-actors",
+        "dependsOn": ["users.primary-actors", "interaction.channels", "interaction.channel-interfaces"],
+        "conditions": {
+          "applicableWhen": [
+            "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
           "Preencha o eixo **Papel** com todos os papéis distintos identificados em {{card:users.primary-actors}}.",
-          "Preencha o eixo **Canal** com os canais que tenham pelo menos uma combinação de dispositivo e plataforma confirmada em {{card:interaction.channels}}. Exclua a opção **“Sem interação externa”**.",
-          "Preserve os nomes dos papéis, os códigos e os títulos dos canais, inclusive os valores personalizados.",
-          "Considere apenas a interação direta de cada ator com o canal.",
-          "Mantenha como indefinidas as combinações de papel e canal cujo uso ainda não tenha sido esclarecido."
+          "Use uma entrada no eixo **Interface** para cada interface de {{card:interaction.channel-interfaces}}, na mesma ordem. Combine o canal de {{card:interaction.channels}} com o nome exato da interface, mesmo quando houver uma só. Por exemplo, `Web · Portal do cliente` e `Web · Painel administrativo`.",
+          "Use a mesma identificação em todas as matrizes. Preserve os canais personalizados e mantenha distinguíveis interfaces de mesmo nome em canais diferentes.",
+          "Considere apenas a interação direta. O uso de um portal não implica acesso a outro do mesmo canal nem à API usada pelo portal.",
+          "Registre `true` para uso direto confirmado, `false` para ausência confirmada de uso e `null` para uma relação ainda indefinida."
         ]
       }
     },
@@ -40,12 +67,12 @@
           "requiredWhen": true
         },
         "instructions": [
-          "Use os mesmos eixos, valores, títulos e ordem de {{card:interaction.channels}}, inclusive os valores personalizados.",
-          "Para cada combinação com suporte confirmado, indique **“Próxima entrega”** se ela deve estar disponível na próxima entrega, inclusive quando já existe e deve continuar disponível. Use **“Entrega futura”** se o suporte estiver previsto somente para depois.",
-          "Registre **“Fora do escopo”** nas combinações descartadas em {{card:interaction.channels}}.",
-          "Quando a definição abranger todo um canal, aplique-a às combinações com suporte confirmado nesse canal, respeitando as exceções identificadas.",
-          "Considere os papéis e canais de {{card:interaction.channel-actors}} para verificar se os atores necessários na próxima entrega terão como executar as atividades previstas para ela.",
-          "Preserve `null` nas combinações com suporte ou cobertura ainda indefinidos."
+          "Copie o eixo **Interface** de {{card:interaction.channel-actors}} e os eixos **Dispositivo** e **Plataforma** de {{card:interaction.channels}}. Preserve os valores, títulos e a ordem de cada eixo, inclusive os valores personalizados.",
+          "Para cada interface, considere as diferenças de disponibilidade identificadas em {{card:interaction.channel-interfaces}}. O suporte de um canal a um dispositivo e plataforma exige pelo menos uma interface prevista nessa combinação. Não estenda a disponibilidade a todas as interfaces do canal.",
+          "Indique **Próxima entrega** quando a interface precisar estar disponível nessa combinação na próxima entrega, inclusive se já existir e precisar continuar disponível. Use **Entrega futura** quando o suporte estiver confirmado apenas para depois.",
+          "Use **Fora do escopo** nas combinações descartadas para a interface. Se a combinação tiver sido descartada para o canal, aplique a exclusão a todas as suas interfaces.",
+          "Verifique se cada ator com atividades necessárias na próxima entrega terá ao menos uma interface que lhe permita realizá-las.",
+          "Preserve `null` nas combinações com suporte ou cobertura ainda indefinidos. Uma possibilidade por si só não confirma entrega futura."
         ]
       }
     },
@@ -62,40 +89,11 @@
           ]
         },
         "instructions": [
-          "Use os mesmos eixos, valores, títulos e ordem de {{card:interaction.channels}}, inclusive os valores personalizados.",
-          "Defina a conectividade de cada combinação pertencente à próxima entrega, conforme {{card:interaction.channel-coverage}}.",
-          "Registre também a conectividade das combinações previstas para entregas futuras quando essa informação já estiver disponível.",
-          "Registre **“Não aplicável”** nas combinações descartadas ou cujo funcionamento não envolva o conceito de conectividade.",
-          "Considere as necessidades de utilização dos atores identificados em {{card:interaction.channel-actors}}.",
-          "Considere conexões com redes locais, servidores, serviços remotos e internet, conforme o ambiente de utilização.",
-          "Preserve `null` nas combinações cuja necessidade de conectividade permanecer indefinida."
-        ]
-      }
-    },
-    {
-      "card": {
-        "id": "interaction.channel-interfaces",
-        "dependsOn": ["interaction.channels", "interaction.channel-actors"],
-        "conditions": {
-          "applicableWhen": [
-            "A resposta de {{card:interaction.channels}} confirmar pelo menos um canal de interação com pessoas ou sistemas externos."
-          ],
-          "requiredWhen": true
-        },
-        "instructions": [
-          "Inclua todos os canais confirmados em {{card:interaction.channels}}, preservando seus valores, inclusive os personalizados.",
-          "Registre uma entrada para cada interface funcional, permitindo múltiplas entradas para o mesmo canal.",
-          "Identifique **todas as interfaces**, mesmo quando houver apenas uma no canal. Prefira um nome relacionado à finalidade. Na ausência de nome específico, use uma identificação contextualizada pelo canal, como *Portal principal*, *Aplicação desktop principal*, *Aplicativo principal*, *API principal*, *CLI principal* ou *Terminal principal*.",
-          "Use uma combinação única de **canal e nome da interface**. Sempre que se referir a essa interface nos próximos cartões e na documentação futura, **reutilize a mesma identificação**. Preserve o nome já estabelecido quando surgirem outras interfaces no mesmo canal.",
-          "Considere os diferentes públicos e atividades identificados em {{card:interaction.channel-actors}}.",
-          "Quando um canal possuir múltiplas interfaces, esclareça se todas estarão disponíveis nos dispositivos e plataformas confirmados para esse canal.",
-          "Registre na descrição de cada interface as exceções de disponibilidade e as diferenças funcionais relevantes entre dispositivos e plataformas.",
-          "Aproveite as definições já confirmadas e aprofunde apenas as diferenças ou indefinições existentes.",
-          "Descreva livremente a finalidade e as particularidades de cada interface com o nível de detalhamento necessário.",
-          "Quando uma declaração simples for suficiente, use expressões como **Completa** ou **Equivalente a** seguida do nome da interface de referência.",
-          "Ao utilizar expressões como **Subconjunto de**, **Complementar a** ou **Independente**, esclareça as diferenças ou finalidades relevantes.",
-          "Ao estabelecer comparações, identifique inequivocamente a interface utilizada como referência.",
-          "Evite a criação de interfaces distintas apenas pela existência de diferentes permissões de usuário dentro de uma mesma interface."
+          "Copie os eixos **Interface**, **Dispositivo** e **Plataforma** de {{card:interaction.channel-coverage}}, preservando todos os valores, títulos e a ordem de cada eixo.",
+          "Defina a conectividade de cada combinação da próxima entrega. Interfaces do mesmo canal podem exigir modalidades diferentes no mesmo dispositivo e plataforma.",
+          "Considere as necessidades de utilização dos atores identificados em {{card:interaction.channel-actors}} e a dependência de redes locais, servidores, serviços remotos ou internet em cada contexto.",
+          "Registre também a conectividade das combinações previstas para entregas futuras quando essa informação já estiver disponível. Se ainda for desconhecida, preserve `null` sem exigir essa decisão agora.",
+          "Registre **Não aplicável** nas combinações descartadas ou cujo funcionamento não envolva o conceito de conectividade. Preserve `null` para uma decisão pendente."
         ]
       }
     }

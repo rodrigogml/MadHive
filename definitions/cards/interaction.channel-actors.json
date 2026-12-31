@@ -1,11 +1,11 @@
 {
   "id": "interaction.channel-actors",
-  "title": "Atores por canal",
+  "title": "Atores por interface",
   "version": 1,
-  "intent": "Identificar por quais canais cada pessoa ou sistema externo interagirá diretamente com o produto para realizar suas atividades.",
+  "intent": "Identificar quais interfaces cada pessoa ou sistema externo utilizará diretamente para realizar suas atividades, inclusive quando houver várias interfaces no mesmo canal.",
   "sufficiency": {
-    "sufficient": "A resposta deve relacionar todos os papéis aos canais de interação previstos para o produto. Para cada papel, deve distinguir os canais que utilizará **diretamente** daqueles que não utilizará. Um ator pode utilizar vários canais e um mesmo canal pode atender a vários atores.\n\nA resposta deve esclarecer também a participação de **sistemas externos** nas integrações. Não é necessário detalhar funcionalidades, permissões, autenticação ou níveis de acesso.",
-    "insufficient": "A resposta deve ser considerada insuficiente se omitir algum ator ou canal previsto, deixar uma relação indefinida ou contradizer uma utilização já estabelecida. Atribuir a um ator o uso direto de uma integração apenas porque o aplicativo que ele utiliza recorre a essa integração também torna a resposta insuficiente.",
+    "sufficient": "A resposta deve relacionar todos os papéis às interfaces previstas para o produto. Cada interface deve ser identificada pelo **canal e pelo nome**. Para cada papel, a resposta deve distinguir as interfaces que utilizará **diretamente** daquelas que não utilizará. Um ator pode utilizar várias interfaces e uma mesma interface pode atender a vários atores.\n\nA resposta deve esclarecer também a participação de **sistemas externos** nas integrações. Não é necessário detalhar funcionalidades, permissões, autenticação ou níveis de acesso.",
+    "insufficient": "A resposta deve ser considerada insuficiente se omitir algum ator ou interface prevista, deixar uma relação indefinida ou contradizer uma utilização já estabelecida. Indicar apenas o canal quando houver várias interfaces deixa em aberto quais delas o ator utilizará. Atribuir a um ator o uso direto de uma integração apenas porque seu aplicativo recorre a ela também torna a resposta insuficiente.",
     "examples": [
       {
         "answer": {
@@ -16,12 +16,7 @@
               "title": "Papel",
               "values": ["Paciente", "Recepcionista", "Sistema do laboratório"]
             },
-            {
-              "id": "channel",
-              "title": "Canal",
-              "values": ["web", "mobile", "api"],
-              "labels": { "web": "Interface web", "mobile": "Aplicação móvel", "api": "API" }
-            }
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal da clínica", "Mobile · Aplicativo do paciente", "API · Integração do laboratório"] }
           ],
           "cells": [
             [true, true, false],
@@ -41,12 +36,7 @@
               "title": "Papel",
               "values": ["Paciente", "Recepcionista", "Sistema do laboratório"]
             },
-            {
-              "id": "channel",
-              "title": "Canal",
-              "values": ["web", "mobile", "api"],
-              "labels": { "web": "Interface web", "mobile": "Aplicação móvel", "api": "API" }
-            }
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal da clínica", "Mobile · Aplicativo do paciente", "API · Integração do laboratório"] }
           ],
           "cells": [
             [true, true, false],
@@ -62,12 +52,7 @@
           "type": "matrix",
           "dimensions": [
             { "id": "role", "title": "Papel", "values": ["Cliente", "Sistema de entregas"] },
-            {
-              "id": "channel",
-              "title": "Canal",
-              "values": ["mobile", "api"],
-              "labels": { "mobile": "Aplicação móvel", "api": "API" }
-            }
+            { "id": "interface", "title": "Interface", "values": ["Mobile · Aplicativo do cliente", "API · Rastreamento de entregas"] }
           ],
           "cells": [
             [true, true],
@@ -76,6 +61,36 @@
         },
         "evaluation": "insufficient",
         "reason": "O cliente acompanha o pedido somente pelo aplicativo. A chamada à API é feita pelo aplicativo em segundo plano. A matriz atribui ao cliente um uso direto da API que não ocorre."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "role", "title": "Papel", "values": ["Cliente", "Administrador"] },
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal do cliente", "Web · Painel administrativo"] }
+          ],
+          "cells": [
+            [true, false],
+            [false, true]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente utiliza o Portal do cliente e o administrador trabalha exclusivamente no Painel administrativo. As duas interfaces são web, mas cada papel utiliza apenas uma delas."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "role", "title": "Papel", "values": ["Cliente", "Administrador"] },
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal do cliente", "Web · Painel administrativo"] }
+          ],
+          "cells": [
+            [true, true],
+            [false, true]
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente utiliza somente o Portal do cliente. O fato de as duas interfaces usarem o mesmo canal não justifica atribuir ao cliente acesso ao Painel administrativo."
       }
     ]
   },
@@ -83,11 +98,11 @@
     "type": "matrix",
     "dimensions": [
       { "id": "role", "title": "Papel", "type": "string", "pattern": "\\S" },
-      { "id": "channel", "title": "Canal", "type": "string", "openEnum": "interaction.channels" }
+      { "id": "interface", "title": "Interface", "type": "string", "pattern": "\\S" }
     ],
     "cell": {
       "type": "boolean",
-      "description": "Indica se o ator utilizará diretamente o canal."
+      "description": "Indica se o ator utilizará diretamente a interface."
     }
   }
 }

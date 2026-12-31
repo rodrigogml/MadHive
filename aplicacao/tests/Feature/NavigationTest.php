@@ -59,10 +59,10 @@ final class NavigationTest extends TestCase
             'users' => ['users.primary-actors' => null],
             'interfaces-channels' => [
                 'interaction.channels' => null,
-                'interaction.channel-actors' => ['users.primary-actors', 'interaction.channels'],
+                'interaction.channel-interfaces' => ['users.primary-actors', 'interaction.channels'],
+                'interaction.channel-actors' => ['users.primary-actors', 'interaction.channels', 'interaction.channel-interfaces'],
                 'interaction.channel-coverage' => ['interaction.channels', 'interaction.channel-actors'],
                 'interaction.channel-connectivity' => ['interaction.channels', 'interaction.channel-actors', 'interaction.channel-coverage'],
-                'interaction.channel-interfaces' => ['interaction.channels', 'interaction.channel-actors'],
             ],
             'scope-priorities' => [
                 'scope.functional-scope' => ['vision.project-purpose', 'users.primary-actors', 'interaction.channel-interfaces'],
@@ -92,6 +92,8 @@ final class NavigationTest extends TestCase
                 'product.offering-evolution' => ['scope.functional-scope'],
             ],
         ];
+        $interfaces = array_column($dimensions['interfaces-channels']['children'], 'card');
+        self::assertSame(array_keys($expected['interfaces-channels']), array_column($interfaces, 'id'));
         foreach ($expected as $dimension => $cards) {
             $references = array_column(array_column($dimensions[$dimension]['children'], 'card'), null, 'id');
             foreach ($cards as $id => $dependencies) {

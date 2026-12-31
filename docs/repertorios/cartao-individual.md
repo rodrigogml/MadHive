@@ -90,7 +90,7 @@ Os textos aceitam limites de comprimento, expressão regular e formatos de data,
 
 Use `enum` em uma definição de texto quando somente os códigos previstos forem válidos. Para exibir títulos legíveis, informe um mapa local ou o ID de um arquivo em `definitions/enumerations/<id>.json`. A lista simples de códigos continua disponível quando o próprio código serve como título.
 
-Em [Cobertura dos canais](../../definitions/cards/interaction.channel-coverage.json), o leitor resolve a referência a [delivery.coverage](../../definitions/enumerations/delivery.coverage.json) e o gerador de schema converte o mapa em uma lista fechada de códigos. A resposta registra `"next"` e a ficha exibe “Próxima entrega”. O título e um objeto `other` são inválidos como resposta. A célula de uma matriz também admite `null` para uma pendência.
+Em [Cobertura das interfaces](../../definitions/cards/interaction.channel-coverage.json), o leitor resolve a referência a [delivery.coverage](../../definitions/enumerations/delivery.coverage.json) e o gerador de schema converte o mapa em uma lista fechada de códigos. A resposta registra `"next"` e a ficha exibe “Próxima entrega”. O título e um objeto `other` são inválidos como resposta. A célula de uma matriz também admite `null` para uma pendência.
 
 ### Enumeração extensível
 

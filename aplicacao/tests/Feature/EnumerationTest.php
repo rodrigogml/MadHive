@@ -40,7 +40,7 @@ final class EnumerationTest extends TestCase
         self::assertNotContains('interaction.channels', array_column($modules, 'id'));
     }
 
-    public function test_channel_actors_use_the_roles_and_channels_of_the_project_in_a_boolean_matrix(): void
+    public function test_actors_use_the_roles_and_interfaces_of_the_project_in_a_boolean_matrix(): void
     {
         $catalog = (new NavigationCatalog)->read();
         self::assertSame([], $catalog['warnings']);
@@ -52,16 +52,14 @@ final class EnumerationTest extends TestCase
         $instructions = implode(' ', $reference['instructions']);
         self::assertStringContainsString('{{card:users.primary-actors}}', $instructions);
         self::assertStringContainsString('{{card:interaction.channels}}', $instructions);
+        self::assertStringContainsString('{{card:interaction.channel-interfaces}}', $instructions);
 
-        $cards = array_column($catalog['cards'], null, 'id');
-        $card = $cards[$id];
+        $card = array_column($catalog['cards'], null, 'id')[$id];
         self::assertSame(1, $card['version']);
+        self::assertSame('Atores por interface', $card['title']);
         self::assertSame('matrix', $card['answer']['type']);
-        self::assertSame(['role', 'channel'], array_column($card['answer']['dimensions'], 'id'));
+        self::assertSame(['role', 'interface'], array_column($card['answer']['dimensions'], 'id'));
         self::assertSame('boolean', $card['answer']['cell']['type']);
-        self::assertSame('interaction.channels', $card['sourceAnswer']['dimensions'][1]['openEnum']);
-        $channels = array_column($cards['interaction.channels']['answer']['dimensions'], null, 'id')['channel'];
-        self::assertSame($channels['openEnum'], $card['answer']['dimensions'][1]['openEnum']);
 
         $validator = new Validator;
         $examples = $card['sufficiency']['examples'];
@@ -79,7 +77,7 @@ final class EnumerationTest extends TestCase
         self::assertTrue($hasPendingCell, 'Um exemplo deve distinguir uma relação pendente de uma relação descartada.');
     }
 
-    public function test_channel_coverage_uses_the_channel_axes_and_only_upcoming_delivery_states(): void
+    public function test_interface_coverage_retains_device_and_platform_axes_and_only_upcoming_delivery_states(): void
     {
         $catalog = (new NavigationCatalog)->read();
         self::assertSame([], $catalog['warnings']);
@@ -91,11 +89,16 @@ final class EnumerationTest extends TestCase
         self::assertTrue($refs[$id]['conditions']['requiredWhen']);
         self::assertStringContainsString('{{card:interaction.channels}}', implode(' ', $refs[$id]['conditions']['applicableWhen']));
         self::assertStringContainsString('{{card:interaction.channel-actors}}', implode(' ', $refs[$id]['instructions']));
+        self::assertSame(1, $card['version']);
+        self::assertSame('Cobertura das interfaces', $card['title']);
         self::assertSame('delivery.coverage', $card['sourceAnswer']['cell']['enum']);
         $answer = $card['answer'];
-        foreach (['id', 'title', 'openEnum'] as $key) {
-            self::assertSame(array_column($cards['interaction.channels']['answer']['dimensions'], $key),
-                array_column($answer['dimensions'], $key));
+        self::assertSame('matrix', $answer['type']);
+        self::assertSame(['interface', 'device', 'platform'], array_column($answer['dimensions'], 'id'));
+        $channelAxes = array_slice($cards['interaction.channels']['answer']['dimensions'], 1);
+        $coverageAxes = array_slice($answer['dimensions'], 1);
+        foreach (['id', 'title', 'openEnum'] as $field) {
+            self::assertSame(array_column($channelAxes, $field), array_column($coverageAxes, $field));
         }
         self::assertEquals([
             'next' => 'Próxima entrega', 'future' => 'Entrega futura', 'out-of-scope' => 'Fora do escopo',
@@ -128,7 +131,7 @@ final class EnumerationTest extends TestCase
         }
     }
 
-    public function test_channel_connectivity_distinguishes_pending_and_inapplicable_combinations(): void
+    public function test_interface_connectivity_distinguishes_pending_and_inapplicable_combinations(): void
     {
         $catalog = (new NavigationCatalog)->read();
         self::assertSame([], $catalog['warnings']);
@@ -139,11 +142,13 @@ final class EnumerationTest extends TestCase
         self::assertStringContainsString('{{card:interaction.channels}}', implode(' ', $reference['conditions']['applicableWhen']));
         self::assertStringContainsString('{{card:interaction.channel-coverage}}', implode(' ', $reference['conditions']['requiredWhen']));
         self::assertStringContainsString('{{card:interaction.channel-actors}}', implode(' ', $reference['instructions']));
+        self::assertStringContainsString('{{card:interaction.channel-coverage}}', implode(' ', $reference['instructions']));
 
         $cards = array_column($catalog['cards'], null, 'id');
         $card = $cards[$id];
         $answer = $card['answer'];
         self::assertSame(1, $card['version']);
+        self::assertSame('Conectividade das interfaces', $card['title']);
         self::assertSame('matrix', $answer['type']);
         $coverageAxes = $cards['interaction.channel-coverage']['answer']['dimensions'];
         foreach (['id', 'title', 'openEnum'] as $field) {
@@ -155,19 +160,68 @@ final class EnumerationTest extends TestCase
         ], $answer['cell']['enum']);
 
         $validator = new Validator;
-        $examples = $card['sufficiency']['examples'];
-        self::assertSame(['sufficient', 'sufficient', 'sufficient', 'insufficient', 'insufficient'],
-            array_column($examples, 'evaluation'));
-        foreach ($examples as $example) {
+        $rows = [];
+        foreach ($card['sufficiency']['examples'] as $example) {
             $value = $example['answer'];
             $schema = CardAnswerSchema::forValue($answer, $value);
             self::assertTrue($validator->validate($value, $schema)->isValid(), $example['reason']);
+            foreach ($value->cells as $devices) {
+                foreach ($devices as $platforms) {
+                    $rows[$example['evaluation']][] = $platforms;
+                }
+            }
         }
-        self::assertSame(['not-applicable', 'offline'], $examples[0]['answer']->cells[1][0]);
-        self::assertSame(['intermittent', 'intermittent'], array_slice($examples[1]['answer']->cells[1][1], 1, 2));
-        self::assertSame('online', $examples[2]['answer']->cells[0][0][0]);
-        self::assertNull($examples[3]['answer']->cells[0][0][0]);
-        self::assertSame(['intermittent', null], $examples[4]['answer']->cells[0][0]);
+        self::assertContains(['not-applicable', 'offline'], $rows['sufficient']);
+        self::assertContains(['not-applicable', 'intermittent', 'intermittent', 'not-applicable'], $rows['sufficient']);
+        self::assertContains(['online'], $rows['sufficient']);
+        self::assertContains([null], $rows['insufficient']);
+        self::assertContains(['intermittent', null], $rows['insufficient']);
+    }
+
+    public function test_two_web_interfaces_keep_distinct_actors_delivery_and_connectivity_on_the_same_platform(): void
+    {
+        $cards = array_column((new NavigationCatalog)->read()['cards'], null, 'id');
+        $interfaces = ['Web · Portal do cliente', 'Web · Painel administrativo'];
+        $answers = [];
+        $validator = new Validator;
+        foreach (['interaction.channel-actors', 'interaction.channel-coverage', 'interaction.channel-connectivity'] as $id) {
+            $card = $cards[$id];
+            $axisIndex = array_search('interface', array_column($card['answer']['dimensions'], 'id'), true);
+            self::assertNotFalse($axisIndex, $id);
+            $axis = $card['answer']['dimensions'][$axisIndex];
+            self::assertSame('Interface', $axis['title']);
+            self::assertSame('string', $axis['type']);
+            self::assertArrayNotHasKey('openEnum', $axis);
+            $example = array_find($card['sufficiency']['examples'], static fn (array $example) => $example['evaluation'] === 'sufficient'
+                && $example['answer']->dimensions[$axisIndex]->values === $interfaces);
+            self::assertNotNull($example, $id);
+            $value = $example['answer'];
+            $answers[$id] = $value;
+            self::assertObjectNotHasProperty('labels', $value->dimensions[$axisIndex]);
+
+            $schema = CardAnswerSchema::forValue($card['answer'], $value);
+            self::assertTrue($validator->validate($value, $schema)->isValid(), $id);
+            $invalidValue = clone $value;
+            $invalidValue->dimensions[$axisIndex] = clone $value->dimensions[$axisIndex];
+            foreach ([null, ' ', $interfaces[0]] as $invalid) {
+                $invalidValue->dimensions[$axisIndex]->values[1] = $invalid;
+                self::assertFalse($validator->validate($invalidValue, $schema)->isValid(), $id);
+            }
+        }
+
+        $actors = $answers['interaction.channel-actors'];
+        self::assertSame(['Cliente', 'Administrador'], $actors->dimensions[0]->values);
+        self::assertSame([[true, false], [false, true]], $actors->cells);
+        $coverage = $answers['interaction.channel-coverage'];
+        $connectivity = $answers['interaction.channel-connectivity'];
+        self::assertEquals($coverage->dimensions, $connectivity->dimensions);
+        self::assertSame(['computer', 'tablet', 'smartphone'], $coverage->dimensions[1]->values);
+        self::assertSame(['browser'], $coverage->dimensions[2]->values);
+        self::assertSame([[['next'], ['next'], ['next']], [['future'], ['future'], ['out-of-scope']]], $coverage->cells);
+        self::assertSame([
+            [['intermittent'], ['intermittent'], ['intermittent']],
+            [['online'], ['online'], ['not-applicable']],
+        ], $connectivity->cells);
     }
 
     public function test_each_channel_interface_requires_a_name_even_if_it_is_the_only_one(): void
@@ -180,7 +234,7 @@ final class EnumerationTest extends TestCase
         $reference = $references[$id];
         self::assertTrue($reference['conditions']['requiredWhen']);
         self::assertStringContainsString('{{card:interaction.channels}}', implode(' ', $reference['conditions']['applicableWhen']));
-        self::assertStringContainsString('{{card:interaction.channel-actors}}', implode(' ', $reference['instructions']));
+        self::assertStringContainsString('{{card:users.primary-actors}}', implode(' ', $reference['instructions']));
 
         $card = array_column($catalog['cards'], null, 'id')[$id];
         self::assertSame(1, $card['version']);
@@ -191,10 +245,11 @@ final class EnumerationTest extends TestCase
 
         $validator = new Validator;
         $examples = $card['sufficiency']['examples'];
-        self::assertSame(['sufficient', 'sufficient', 'sufficient', 'sufficient', 'sufficient', 'insufficient', 'insufficient'],
-            array_column($examples, 'evaluation'));
-        $web = $examples[4]['answer'];
-        self::assertSame(['web', 'web'], array_column($web, 'channel'));
+        self::assertContains('insufficient', array_column($examples, 'evaluation'));
+        $portals = array_find($examples, static fn (array $example) => $example['evaluation'] === 'sufficient'
+            && array_column($example['answer'], 'channel') === ['web', 'web']);
+        self::assertNotNull($portals);
+        $web = $portals['answer'];
         self::assertSame(['Portal do cliente', 'Painel administrativo'], array_column($web, 'interface'));
         self::assertStringContainsString('smartphones', $web[0]->description);
         self::assertStringContainsString('exclusivamente em computadores e tablets', $web[1]->description);

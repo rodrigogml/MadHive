@@ -17,9 +17,11 @@ A janela abre a [dimensão Visão e Propósito](../../definitions/navigation/vis
 
 Na aba **Origem**, expanda **Arquivo da dimensão** para consultar o JSON completo da dimensão. Ao navegar para um grupo, **Trecho do grupo** mostra só o objeto desse grupo e seus descendentes. O caminho e a versão no cabeçalho pertencem ao arquivo da dimensão.
 
-O navegador mantém **Visão e Propósito** em primeiro lugar. Em [Usuários e Responsáveis](../../definitions/navigation/users.json), **Atores principais** mostra como registrar vários papéis e suas respectivas atividades em uma única resposta. Em seguida, [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json) apresenta **Canais e plataformas de interação**, **Atores por canal**, **Cobertura dos canais**, [Conectividade dos canais](../../definitions/cards/interaction.channel-connectivity.json) e [Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json). A ordem visual da árvore não determina a sequência de perguntas da entrevista.
+O navegador mantém **Visão e Propósito** em primeiro lugar. Em [Usuários e Responsáveis](../../definitions/navigation/users.json), **Atores principais** mostra como registrar vários papéis e suas respectivas atividades em uma única resposta. Em seguida, [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json) apresenta **Canais e plataformas de interação**, [Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json), **Atores por interface**, **Cobertura das interfaces** e [Conectividade das interfaces](../../definitions/cards/interaction.channel-connectivity.json). A ordem visual da árvore não determina a sequência de perguntas da entrevista.
 
-Na quarta dimensão, [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json), o cartão [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) apresenta uma linha por funcionalidade. A classificação **Previsão futura** distingue uma ideia para a evolução do produto de uma entrega já prevista em **Cobertura dos canais**.
+Nos exemplos do ERP, selecione **Interface** em **Linhas** e **Dispositivo** em **Colunas** para comparar os dois portais no mesmo navegador. O [exemplo de leitura conjunta](../discovery/roteiro-flora.md#exemplo-de-leitura-conjunta) mostra o efeito dessa distinção nas três matrizes.
+
+Na quarta dimensão, [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json), o cartão [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) apresenta uma linha por funcionalidade. A classificação **Previsão futura** distingue uma ideia para a evolução do produto de uma entrega já prevista em **Cobertura das interfaces**.
 
 Na mesma dimensão, [Prioridades em caso de conflito](../../definitions/cards/scope.decision-priorities.json) mostra de uma a cinco prioridades em ordem decrescente de importância. A posição na tabela expressa a precedência. A ficha exibe os rótulos da [enumeração de prioridades](../../definitions/enumerations/product.priorities.json) e preserva o texto das escolhas personalizadas.
 
@@ -143,7 +145,7 @@ A ficha identifica a origem das orientações e permite abrir as referências `{
 
 Escreva cada instrução diretamente para quem preenche o cartão, com verbos como **investigue**, **selecione** e **registre**. Identifique separadamente as falas de exemplo dirigidas ao cliente. Em **Recursos tecnológicos do sistema**, uma única instrução reúne uma tabela de exemplos. As linhas contextualizam a conversa e permitem selecionar apenas os aspectos úteis ao produto.
 
-Em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json), as instruções de [Atores por canal](../../definitions/cards/interaction.channel-actors.json) indicam de onde vêm os papéis e os canais. O cartão descreve o conhecimento esperado, os critérios de suficiência e o formato da matriz. Procedimentos de manutenção de outras respostas ficam fora das instruções de preenchimento.
+Em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json), as instruções de [Atores por interface](../../definitions/cards/interaction.channel-actors.json) indicam de onde vêm os papéis e como identificar cada interface pelo canal e pelo nome. O cartão descreve o conhecimento esperado, os critérios de suficiência e o formato da matriz. Procedimentos de manutenção de outras respostas ficam fora das instruções de preenchimento.
 
 ## Consulta da estrutura anterior
 

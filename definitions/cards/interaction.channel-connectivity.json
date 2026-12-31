@@ -1,20 +1,17 @@
 {
   "id": "interaction.channel-connectivity",
-  "title": "Conectividade dos canais",
+  "title": "Conectividade das interfaces",
   "version": 1,
-  "intent": "Estabelecer os requisitos de conectividade de cada combinação de canal, dispositivo e plataforma, identificando sua dependência de conexão e a necessidade de funcionamento durante períodos de indisponibilidade dessa conexão.",
+  "intent": "Estabelecer os requisitos de conectividade de cada combinação de interface, dispositivo e plataforma, identificando sua dependência de conexão e a necessidade de funcionamento durante períodos de indisponibilidade dessa conexão.",
   "sufficiency": {
-    "sufficient": "A resposta deve estabelecer a modalidade de conectividade necessária para cada combinação de canal, dispositivo e plataforma pertencente à próxima entrega do produto. Deve indicar as diferenças entre dispositivos ou plataformas de um mesmo canal, quando existirem.\n\n**Online** — O funcionamento depende da disponibilidade contínua de conexão, inclusive quando o acesso se limita à rede local.\n\n**Offline** — O funcionamento deve ser possível de forma independente de conexão.\n\n**Intermitente** — O canal deve manter determinadas capacidades durante períodos de desconexão até o restabelecimento da conexão.\n\n**Não aplicável** — A combinação foi descartada ou o conceito de conectividade não se aplica.\n\nUma definição comum a todas as combinações previstas é suficiente quando não houver exceções. As funcionalidades disponíveis durante a desconexão, as estratégias de sincronização, o armazenamento local e a resolução de conflitos poderão ser detalhados posteriormente.",
-    "insufficient": "A resposta deve ser considerada insuficiente quando omitir a modalidade de conectividade necessária para alguma combinação pertencente à próxima entrega ou deixar indefinida a necessidade de funcionamento durante períodos de desconexão.\n\nA descrição das condições de disponibilidade da rede no ambiente de utilização é insuficiente quando não esclarecer o comportamento esperado do sistema diante dessas condições.\n\nA resposta também deve ser considerada insuficiente quando confundir independência de acesso à internet com independência de qualquer conexão ou estabelecer uma modalidade incompatível com as necessidades de utilização já definidas, sem esclarecer essa divergência.",
+    "sufficient": "A resposta deve estabelecer a modalidade de conectividade necessária para cada combinação de **interface, dispositivo e plataforma** pertencente à próxima entrega. Deve identificar cada interface pelo canal e pelo nome e distinguir requisitos diferentes no mesmo ambiente. Uma indefinição restrita a uma entrega futura não impede a conclusão.\n\n**Online** — O funcionamento depende da disponibilidade contínua de conexão, inclusive quando o acesso se limita à rede local.\n\n**Offline** — O funcionamento deve ser possível de forma independente de conexão.\n\n**Intermitente** — A interface deve manter determinadas capacidades durante períodos de desconexão até o restabelecimento da conexão.\n\n**Não aplicável** — A combinação foi descartada ou o conceito de conectividade não se aplica.\n\nUma definição comum a todas as combinações previstas é suficiente quando não houver exceções. As funcionalidades disponíveis durante a desconexão, as estratégias de sincronização, o armazenamento local e a resolução de conflitos poderão ser detalhados posteriormente.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando omitir a modalidade de conectividade necessária para alguma combinação pertencente à próxima entrega, deixar em aberto a necessidade de funcionamento durante a desconexão ou atribuir a todas as interfaces do mesmo canal uma modalidade que não atenda cada uma delas.\n\nA descrição das condições de disponibilidade da rede no ambiente de utilização é insuficiente quando não esclarecer o comportamento esperado do sistema diante dessas condições.\n\nA resposta também deve ser considerada insuficiente quando confundir independência de acesso à internet com independência de qualquer conexão ou estabelecer uma modalidade incompatível com as necessidades de utilização já definidas, sem esclarecer essa divergência.",
     "examples": [
       {
         "answer": {
           "type": "matrix",
           "dimensions": [
-            {
-              "id": "channel", "title": "Canal", "values": ["desktop", "tui"],
-              "labels": { "desktop": "Aplicação desktop", "tui": "Interface textual interativa" }
-            },
+            { "id": "interface", "title": "Interface", "values": ["Desktop · Aplicação desktop principal", "TUI · Terminal principal"] },
             { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
             { "id": "platform", "title": "Plataforma", "values": ["windows", "linux"], "labels": { "windows": "Windows", "linux": "Linux" } }
           ],
@@ -30,10 +27,7 @@
         "answer": {
           "type": "matrix",
           "dimensions": [
-            {
-              "id": "channel", "title": "Canal", "values": ["web", "mobile", "api"],
-              "labels": { "web": "Interface web", "mobile": "Aplicação móvel", "api": "API" }
-            },
+            { "id": "interface", "title": "Interface", "values": ["Web · ERP", "Mobile · Força de vendas", "API · Integração de parceiros"] },
             {
               "id": "device", "title": "Dispositivo", "values": ["computer", "smartphone", "independent"],
               "labels": { "computer": "Computador", "smartphone": "Smartphone", "independent": "Independente" }
@@ -68,7 +62,7 @@
         "answer": {
           "type": "matrix",
           "dimensions": [
-            { "id": "channel", "title": "Canal", "values": ["desktop"], "labels": { "desktop": "Aplicação desktop" } },
+            { "id": "interface", "title": "Interface", "values": ["Desktop · Aplicação empresarial"] },
             { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
             { "id": "platform", "title": "Plataforma", "values": ["windows"], "labels": { "windows": "Windows" } }
           ],
@@ -81,7 +75,7 @@
         "answer": {
           "type": "matrix",
           "dimensions": [
-            { "id": "channel", "title": "Canal", "values": ["mobile"], "labels": { "mobile": "Aplicação móvel" } },
+            { "id": "interface", "title": "Interface", "values": ["Mobile · Aplicativo de coleta"] },
             { "id": "device", "title": "Dispositivo", "values": ["smartphone"], "labels": { "smartphone": "Smartphone" } },
             { "id": "platform", "title": "Plataforma", "values": ["android"], "labels": { "android": "Android" } }
           ],
@@ -94,7 +88,7 @@
         "answer": {
           "type": "matrix",
           "dimensions": [
-            { "id": "channel", "title": "Canal", "values": ["mobile"], "labels": { "mobile": "Aplicação móvel" } },
+            { "id": "interface", "title": "Interface", "values": ["Mobile · Aplicativo principal"] },
             { "id": "device", "title": "Dispositivo", "values": ["smartphone"], "labels": { "smartphone": "Smartphone" } },
             { "id": "platform", "title": "Plataforma", "values": ["android", "ios"], "labels": { "android": "Android", "ios": "iOS" } }
           ],
@@ -102,20 +96,68 @@
         },
         "evaluation": "insufficient",
         "reason": "Android e iOS pertencem à próxima entrega. A necessidade de continuar trabalhando durante períodos de desconexão foi definida apenas para Android. A conectividade exigida no iOS permanece em aberto."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal do cliente", "Web · Painel administrativo"] },
+            { "id": "device", "title": "Dispositivo", "values": ["computer", "tablet", "smartphone"], "labels": { "computer": "Computador", "tablet": "Tablet", "smartphone": "Smartphone" } },
+            { "id": "platform", "title": "Plataforma", "values": ["browser"], "labels": { "browser": "Navegador web" } }
+          ],
+          "cells": [
+            [["intermittent"], ["intermittent"], ["intermittent"]],
+            [["online"], ["online"], ["not-applicable"]]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O Portal do cliente deve permitir consultar pedidos durante quedas de conexão nos três dispositivos. O Painel administrativo, previsto para depois, já tem exigência de conexão contínua em computadores e tablets. Ele foi descartado nos smartphones."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal do cliente", "Web · Painel administrativo"] },
+            { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
+            { "id": "platform", "title": "Plataforma", "values": ["browser"], "labels": { "browser": "Navegador web" } }
+          ],
+          "cells": [
+            [["intermittent"]],
+            [[null]]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Apenas o Portal do cliente integra a próxima entrega. O Painel administrativo está confirmado para uma entrega futura, mas sua conectividade ainda é desconhecida. A pendência futura foi preservada."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal do cliente", "Web · Painel administrativo"] },
+            { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
+            { "id": "platform", "title": "Plataforma", "values": ["browser"], "labels": { "browser": "Navegador web" } }
+          ],
+          "cells": [
+            [["online"]],
+            [["online"]]
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "As duas interfaces pertencem à próxima entrega. O Painel administrativo exige conexão contínua, mas o Portal do cliente deve manter a consulta de pedidos durante interrupções. A matriz perdeu essa diferença."
       }
     ]
   },
   "answer": {
     "type": "matrix",
     "dimensions": [
-      { "id": "channel", "title": "Canal", "type": "string", "openEnum": "interaction.channels" },
+      { "id": "interface", "title": "Interface", "type": "string", "pattern": "\\S" },
       { "id": "device", "title": "Dispositivo", "type": "string", "openEnum": "interaction.devices" },
       { "id": "platform", "title": "Plataforma", "type": "string", "openEnum": "interaction.platforms" }
     ],
     "cell": {
       "type": "string",
       "enum": "interaction.connectivity",
-      "description": "Modalidade de conectividade necessária para o funcionamento da combinação de canal, dispositivo e plataforma."
+      "description": "Modalidade de conectividade necessária para o funcionamento da interface nesse dispositivo e plataforma."
     }
   }
 }

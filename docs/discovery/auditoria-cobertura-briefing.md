@@ -4,7 +4,11 @@
 > As oito dimensões da entrevista têm correspondência na nova árvore. Isso ainda não garante uma síntese equivalente ao Briefing do Sapient. O modelo de saída pede uma **proposta de valor** que os critérios atuais não exigem. Há também respostas legítimas que a combinação de cartões pode bloquear e informações que se perdem se a síntese ler apenas os valores finais.
 
 > [!NOTE]
-> **Item 1.1 concluído.** A [navegação de Atores principais](../../definitions/navigation/users.json) agora exige o cartão 2 quando há interação direta com pessoas ou sistemas externos. O [roteiro](roteiro-flora.md#cartão-2--atores-principais) detalha os casos. Com essa mudança, nove cartões do Briefing são sempre obrigatórios e quinze têm condições. A análise abaixo preserva o retrato anterior à correção.
+> **Item 1.1 concluído.** A [navegação de Atores principais](../../definitions/navigation/users.json) agora exige o cartão 2 quando há interação direta com pessoas ou sistemas externos. O [roteiro](roteiro-flora.md#cartão-2--atores-principais) detalha os casos. Com essa mudança, nove cartões do Briefing são sempre obrigatórios e quinze têm condições.
+>
+> **Item 1.2 concluído.** A [árvore de Interfaces e Canais](../../definitions/navigation/interfaces-channels.json) identifica as interfaces no cartão 7 antes de cruzá-las com os papéis, a cobertura e a conectividade nos cartões 4, 5 e 6. O [exemplo dos dois portais](roteiro-flora.md#exemplo-de-leitura-conjunta) mostra a distinção no mesmo navegador.
+>
+> A análise abaixo preserva o retrato anterior às correções.
 
 ## Recorte e método
 

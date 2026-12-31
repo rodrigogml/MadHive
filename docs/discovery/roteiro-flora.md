@@ -57,30 +57,42 @@ O cartão [Canais e plataformas de interação](../../definitions/cards/interact
 
 “Sem interação externa” registra a ausência confirmada de qualquer canal. “Independente” indica que a escolha do dispositivo ou da plataforma é livre. “Não aplicável” indica que aquele eixo não tem significado para o canal. Uma combinação pendente conserva o valor `null`.
 
-### Cartão 4 — Atores por canal
-
-[Atores por canal](../../definitions/cards/interaction.channel-actors.json) é obrigatório quando houver pelo menos um canal de interação com pessoas ou sistemas externos. Suas [instruções de preenchimento](../../definitions/navigation/interfaces-channels.json) relacionam os papéis de **Atores principais** aos canais confirmados em **Canais e plataformas de interação**. Cada célula registra o uso direto do canal pelo ator. Por exemplo, o uso de uma API nos bastidores de um aplicativo não implica que a pessoa que utiliza o aplicativo interaja diretamente com a API.
-
-### Cartão 5 — Cobertura dos canais
-
-[Cobertura dos canais](../../definitions/cards/interaction.channel-coverage.json) é obrigatório quando houver um canal externo confirmado. A matriz mantém as coordenadas de **Canais e plataformas de interação**. O suporte confirmado pode integrar a próxima entrega ou uma entrega futura. Uma combinação descartada fica fora do escopo e uma decisão pendente permanece indefinida.
-
-> [!IMPORTANT]
-> A próxima entrega inclui o que já existe e deve continuar disponível, mesmo sem alterações. Para um produto novo, ela é a primeira entrega. A classificação descreve a cobertura pretendida e dispensa o histórico de entregas.
-
-O cruzamento com **Atores por canal** permite identificar se alguma atividade necessária na próxima entrega ficou sem um meio de execução. Um papel cuja participação começa mais adiante pode utilizar apenas canais futuros.
-
-### Cartão 6 — Conectividade dos canais
-
-[Conectividade dos canais](../../definitions/cards/interaction.channel-connectivity.json) aplica-se quando há interação com pessoas ou sistemas externos. É obrigatório quando **Cobertura dos canais** inclui pelo menos uma combinação na próxima entrega. A matriz conserva os eixos de canal, dispositivo e plataforma e registra a [modalidade de conectividade](../../definitions/enumerations/interaction.connectivity.json) exigida em cada combinação. As decisões já conhecidas sobre entregas futuras também podem ser registradas. Pendências exclusivamente futuras não impedem a conclusão do cartão.
-
-Uma aplicação que depende de um servidor da rede local é online mesmo que dispense internet. Já a existência de regiões sem sinal deixa em aberto se o produto deve continuar funcionando nesses locais. O comportamento esperado determina a modalidade. O detalhamento das funcionalidades disponíveis durante a desconexão e da sincronização fica para o aprofundamento posterior.
-
 ### Cartão 7 — Interfaces e diferenciação funcional
 
 [Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json) é obrigatório quando houver ao menos um canal confirmado de interação com pessoas ou sistemas externos. A resposta contém uma linha por interface, com canal, nome e descrição funcional. No canal web, por exemplo, o Portal do cliente pode oferecer compras e acompanhamento de pedidos, enquanto o Painel administrativo reúne gestão de preços e relatórios. Quando um único portal oferece as mesmas funções com permissões diferentes, a distinção de papéis por si só não exige outra linha.
 
 A matriz do [cartão 3](../../definitions/cards/interaction.channels.json) indica os dispositivos e plataformas atendidos pelo canal. Um portal e um painel podem compartilhar o canal web e ter disponibilidades diferentes. Se apenas o portal funcionar em smartphones, registre essa diferença nas descrições das interfaces. Aprofunde somente as exceções ou dúvidas que ainda restarem.
+
+A [navegação](../../definitions/navigation/interfaces-channels.json) apresenta o cartão 7 logo depois do 3. A numeração histórica permanece. O 7 usa os papéis do 2 e os canais do 3 para identificar as interfaces antes de cruzá-las com atores, entregas e conectividade. Os cartões 4 a 6 reutilizam o mesmo par **canal e nome**, inclusive se houver uma única interface. Uma resposta antecipada continua aproveitável.
+
+### Cartão 4 — Atores por interface
+
+[Atores por interface](../../definitions/cards/interaction.channel-actors.json) é obrigatório quando há interação com pessoas ou sistemas externos. A matriz cruza os papéis do 2 com cada interface do 7. Um ator pode usar várias interfaces. O uso indireto de uma API pelo aplicativo do cliente não torna o cliente um consumidor direto dessa API. Uma relação ainda indefinida mantém o valor `null`.
+
+### Cartão 5 — Cobertura das interfaces
+
+[Cobertura das interfaces](../../definitions/cards/interaction.channel-coverage.json) é obrigatório quando há interação externa. A matriz recebe o eixo **Interface** do 4 e os eixos **Dispositivo** e **Plataforma** do 3. Para cada combinação confirmada no canal, pelo menos uma de suas interfaces deve oferecer suporte na próxima entrega ou em uma entrega posterior confirmada. Uma combinação descartada no canal fica fora do escopo em todas as suas interfaces.
+
+> [!IMPORTANT]
+> A próxima entrega inclui o que já existe e deve continuar disponível, mesmo sem alterações. Para um produto novo, ela é a primeira entrega. Uma possibilidade futura ainda em discussão não autoriza registrar uma entrega confirmada.
+
+Verifique se os atores envolvidos na próxima entrega têm como realizar suas atividades pelas interfaces previstas. Se o papel só participa mais adiante, suas interfaces podem ser exclusivamente futuras.
+
+### Cartão 6 — Conectividade das interfaces
+
+[Conectividade das interfaces](../../definitions/cards/interaction.channel-connectivity.json) aplica-se quando há interação externa e é obrigatório quando o 5 inclui alguma combinação na próxima entrega. A matriz conserva os três eixos do 5. Cada combinação da próxima entrega precisa de uma [modalidade de conectividade](../../definitions/enumerations/interaction.connectivity.json). Preserve as definições futuras já conhecidas. Uma dúvida exclusivamente futura admite `null` sem impedir a conclusão. Uma combinação descartada recebe **Não aplicável**.
+
+Uma aplicação que depende de um servidor da rede local é online mesmo que dispense internet. Já a existência de regiões sem sinal deixa em aberto se o produto deve continuar funcionando nesses locais. O comportamento esperado determina a modalidade. O detalhamento das funcionalidades disponíveis durante a desconexão e da sincronização fica para o aprofundamento posterior.
+
+#### Exemplo de leitura conjunta
+
+O canal web do ERP tem suporte em computadores, tablets e smartphones. As três matrizes registram as diferenças entre as interfaces para a plataforma **Navegador web**.
+
+| Interface | Papel | Dispositivos | Cobertura | Conectividade |
+| --- | --- | --- | --- | --- |
+| Web · Portal do cliente | Cliente | Computador, tablet e smartphone | Próxima entrega | Intermitente |
+| Web · Painel administrativo | Administrador | Computador e tablet | Entrega futura | Online |
+| Web · Painel administrativo | Administrador | Smartphone | Fora do escopo | Não aplicável |
 
 ## 5. Dimensão Escopo e Prioridades
 

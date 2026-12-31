@@ -1,22 +1,17 @@
 {
   "id": "interaction.channel-coverage",
-  "title": "Cobertura dos canais",
+  "title": "Cobertura das interfaces",
   "version": 1,
-  "intent": "Estabelecer quais combinações de canal, dispositivo e plataforma devem estar disponíveis na próxima entrega do produto, quais estão previstas para entregas futuras e quais ficam fora do escopo.",
+  "intent": "Estabelecer quais combinações de interface, dispositivo e plataforma devem estar disponíveis na próxima entrega do produto, quais estão previstas para entregas futuras e quais ficam fora do escopo.",
   "sufficiency": {
-    "sufficient": "A resposta deve definir a cobertura de cada combinação de canal, dispositivo e plataforma considerada para o produto. Deve indicar as diferenças entre plataformas ou dispositivos de um mesmo canal, quando existirem.\n\n**Próxima entrega** — A combinação deve estar disponível na próxima entrega, seja ela a primeira do produto ou uma evolução. Inclui tanto o suporte novo quanto o já existente que deve continuar disponível, mesmo sem alterações.\n\n**Entrega futura** — O suporte está previsto para uma entrega posterior e não integra a próxima.\n\n**Fora do escopo** — O suporte foi expressamente descartado para o escopo conhecido do produto.\n\nUma decisão comum a todas as combinações previstas é suficiente quando não houver exceções. Não é necessário detalhar entregas passadas, datas, versões ou ordem de implementação.",
-    "insufficient": "A resposta deve ser considerada insuficiente quando omitir uma combinação, deixar sua cobertura em aberto, confundir uma possibilidade com uma entrega futura confirmada ou tratar uma decisão pendente como exclusão do escopo.\n\nTambém é insuficiente quando omitir um canal que deve continuar disponível apenas por ele já ter sido entregue, ou quando a cobertura impedir uma atividade necessária na próxima entrega sem esclarecer como ela será realizada. Um canal destinado exclusivamente a atividades futuras pode ser previsto para depois.",
+    "sufficient": "A resposta deve definir a cobertura de cada combinação de **interface, dispositivo e plataforma**. Deve distinguir as interfaces pelo canal e pelo nome, inclusive quando duas interfaces do mesmo canal estiverem previstas para entregas diferentes no mesmo ambiente. Cada combinação de canal, dispositivo e plataforma com suporte confirmado deve ser atendida por pelo menos uma interface na próxima entrega ou em uma entrega futura confirmada.\n\n**Próxima entrega** — A combinação deve estar disponível na próxima entrega, seja ela a primeira do produto ou uma evolução. Inclui tanto o suporte novo quanto o já existente que deve continuar disponível, mesmo sem alterações.\n\n**Entrega futura** — O suporte está previsto para uma entrega posterior e não integra a próxima.\n\n**Fora do escopo** — O suporte foi expressamente descartado para o escopo conhecido do produto.\n\nUma decisão comum a todas as combinações previstas é suficiente quando não houver exceções. Não é necessário detalhar entregas passadas, datas, versões ou ordem de implementação.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando omitir uma combinação, deixar sua cobertura em aberto, confundir uma possibilidade com uma entrega futura confirmada ou tratar uma decisão pendente como exclusão do escopo. É insuficiente atribuir a todas as interfaces a mesma cobertura quando existirem diferenças conhecidas.\n\nTambém é insuficiente omitir uma interface que deve continuar disponível apenas por ela já ter sido entregue, descartar todas as interfaces de uma combinação com suporte confirmado ou impedir uma atividade necessária na próxima entrega sem esclarecer como ela será realizada. Uma interface destinada exclusivamente a atividades futuras pode ser prevista para depois.",
     "examples": [
       {
         "answer": {
           "type": "matrix",
           "dimensions": [
-            {
-              "id": "channel",
-              "title": "Canal",
-              "values": ["desktop", "tui"],
-              "labels": { "desktop": "Aplicação desktop", "tui": "Interface textual interativa" }
-            },
+            { "id": "interface", "title": "Interface", "values": ["Desktop · Aplicação desktop principal", "TUI · Terminal principal"] },
             { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
             {
               "id": "platform",
@@ -37,7 +32,7 @@
         "answer": {
           "type": "matrix",
           "dimensions": [
-            { "id": "channel", "title": "Canal", "values": ["mobile"], "labels": { "mobile": "Aplicação móvel" } },
+            { "id": "interface", "title": "Interface", "values": ["Mobile · Aplicativo de despesas"] },
             { "id": "device", "title": "Dispositivo", "values": ["smartphone"], "labels": { "smartphone": "Smartphone" } },
             { "id": "platform", "title": "Plataforma", "values": ["android", "ios"], "labels": { "android": "Android", "ios": "iOS" } }
           ],
@@ -50,7 +45,7 @@
         "answer": {
           "type": "matrix",
           "dimensions": [
-            { "id": "channel", "title": "Canal", "values": ["api"], "labels": { "api": "API" } },
+            { "id": "interface", "title": "Interface", "values": ["API · Integração de parceiros"] },
             { "id": "device", "title": "Dispositivo", "values": ["independent"], "labels": { "independent": "Independente" } },
             { "id": "platform", "title": "Plataforma", "values": ["independent"], "labels": { "independent": "Independente" } }
           ],
@@ -63,7 +58,7 @@
         "answer": {
           "type": "matrix",
           "dimensions": [
-            { "id": "channel", "title": "Canal", "values": ["mobile"], "labels": { "mobile": "Aplicação móvel" } },
+            { "id": "interface", "title": "Interface", "values": ["Mobile · Aplicativo de despesas"] },
             { "id": "device", "title": "Dispositivo", "values": ["smartphone"], "labels": { "smartphone": "Smartphone" } },
             { "id": "platform", "title": "Plataforma", "values": ["android", "ios"], "labels": { "android": "Android", "ios": "iOS" } }
           ],
@@ -76,7 +71,7 @@
         "answer": {
           "type": "matrix",
           "dimensions": [
-            { "id": "channel", "title": "Canal", "values": ["web", "desktop"], "labels": { "web": "Interface web", "desktop": "Aplicação desktop" } },
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal de vendas", "Desktop · Aplicação de vendas"] },
             { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
             { "id": "platform", "title": "Plataforma", "values": ["browser", "windows"], "labels": { "browser": "Navegador web", "windows": "Windows" } }
           ],
@@ -87,20 +82,52 @@
         },
         "evaluation": "insufficient",
         "reason": "Os vendedores precisam registrar pedidos na próxima entrega do ERP. Os dois únicos canais que eles podem utilizar foram adiados, deixando essa atividade sem um meio de execução."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal do cliente", "Web · Painel administrativo"] },
+            { "id": "device", "title": "Dispositivo", "values": ["computer", "tablet", "smartphone"], "labels": { "computer": "Computador", "tablet": "Tablet", "smartphone": "Smartphone" } },
+            { "id": "platform", "title": "Plataforma", "values": ["browser"], "labels": { "browser": "Navegador web" } }
+          ],
+          "cells": [
+            [["next"], ["next"], ["next"]],
+            [["future"], ["future"], ["out-of-scope"]]
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O Portal do cliente integra a próxima entrega em computadores, tablets e smartphones. O Painel administrativo está confirmado para uma entrega posterior somente em computadores e tablets. O canal web estará disponível nos três dispositivos."
+      },
+      {
+        "answer": {
+          "type": "matrix",
+          "dimensions": [
+            { "id": "interface", "title": "Interface", "values": ["Web · Portal do cliente", "Web · Painel administrativo"] },
+            { "id": "device", "title": "Dispositivo", "values": ["computer"], "labels": { "computer": "Computador" } },
+            { "id": "platform", "title": "Plataforma", "values": ["browser"], "labels": { "browser": "Navegador web" } }
+          ],
+          "cells": [
+            [["next"]],
+            [["next"]]
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O Portal do cliente estará disponível na próxima entrega, mas o Painel administrativo foi confirmado apenas para depois. Compartilhar o navegador do computador não torna a cobertura das duas interfaces idêntica."
       }
     ]
   },
   "answer": {
     "type": "matrix",
     "dimensions": [
-      { "id": "channel", "title": "Canal", "type": "string", "openEnum": "interaction.channels" },
+      { "id": "interface", "title": "Interface", "type": "string", "pattern": "\\S" },
       { "id": "device", "title": "Dispositivo", "type": "string", "openEnum": "interaction.devices" },
       { "id": "platform", "title": "Plataforma", "type": "string", "openEnum": "interaction.platforms" }
     ],
     "cell": {
       "type": "string",
       "enum": "delivery.coverage",
-      "description": "Indica se a combinação integra a próxima entrega, está prevista para uma entrega futura ou foi descartada do escopo."
+      "description": "Indica se a interface deve estar disponível no dispositivo e na plataforma na próxima entrega, em uma entrega futura ou se essa combinação foi descartada."
     }
   }
 }
