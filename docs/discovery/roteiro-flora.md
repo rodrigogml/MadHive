@@ -136,3 +136,9 @@ Preserve as expectativas do cliente sobre o comportamento do produto. Por exempl
 
 > [!NOTE]
 > Ao revisar as [fases seguintes](../repertorios/fases-da-navegacao.md), retomar a definição do mínimo corporativo de testes e das possíveis adaptações por projeto. Avaliar o fim da Constituição ou uma etapa posterior. A intenção é ligar os testes aos requisitos e critérios de aceite e, nas interfaces, usar também os protótipos para esclarecer o comportamento a validar.
+
+### Cartão 14 — Dados e informações do sistema
+
+[Dados e informações do sistema](../../definitions/cards/data.categories.json) é obrigatório no Briefing. Na dimensão [Qualidade e Padrões](../../definitions/navigation/quality-standards.json), sua única dependência direta é o escopo funcional (8). Consulte os atores (2) e as integrações (13) para completar o levantamento quando essas respostas estiverem disponíveis. Uma integração ainda em discussão permite avançar se as informações essenciais já estiverem claras.
+
+Registre a categoria, o conteúdo e a finalidade de cada conjunto de informações. Uma calculadora sem histórico, por exemplo, recebe parâmetros e apresenta resultados. Inclua ambos, mesmo que sejam descartados ao encerrar a simulação. Preserve a distinção entre uso atual e previsão futura. Reserve a sensibilidade, as permissões e a retenção para aprofundamentos próprios.

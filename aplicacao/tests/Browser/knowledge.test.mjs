@@ -628,6 +628,31 @@ test('Restrições técnicas permite consultar as integrações do Briefing em C
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
 })
 
+test('Dados e informações distingue o pré-requisito de escopo das referências de apoio', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').waitFor()
+  const roots = frame.locator('[role="treeitem"][aria-level="1"]')
+  assert.equal(await roots.nth(6).textContent(), 'Qualidade e Padrões')
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Dados e informações do sistema').click()
+  await sheet(frame, 'Dados e informações do sistema').waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Escopo funcional do produto'])
+  const guidance = frame.locator('#knowledge-instructions')
+  assert.deepEqual(await guidance.locator('button').allTextContents(),
+    ['Escopo funcional do produto', 'Atores principais', 'Integrações do sistema'])
+  assert.match(await guidance.getByRole('table').innerText(), /Informações compartilhadas/)
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const simulation = panel.getByRole('table').filter({ hasText: 'Resultado da simulação' })
+  assert.deepEqual(await simulation.locator('th').allTextContents(), ['Categoria', 'Conteúdo', 'Finalidade'])
+  assert.match(await simulation.innerText(), /sem manter histórico/)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await selectCardTab(frame, 'Cartão')
+  await click(guidance, 'Integrações do sistema')
+  await sheet(frame, 'Integrações do sistema').waitFor()
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

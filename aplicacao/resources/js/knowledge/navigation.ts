@@ -119,7 +119,9 @@ export function buildNavigation(data: Navigation) {
     return dimension
   })
   // Ordem de leitura das dimensões iniciais, sem impor uma sequência à entrevista.
-  const opening = ['vision-purpose', 'users', 'interfaces-channels', 'scope-priorities', 'constraints', 'technical-context']
+  const opening = [
+    'vision-purpose', 'users', 'interfaces-channels', 'scope-priorities', 'constraints', 'technical-context', 'quality-standards',
+  ]
   const rank = (id: string) => opening.includes(id) ? opening.indexOf(id) : opening.length
   dimensions.sort((a, b) => rank(a.id) - rank(b.id))
   const catalog = buildCatalog({

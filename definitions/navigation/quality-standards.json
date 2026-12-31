@@ -1,0 +1,30 @@
+{
+  "id": "quality-standards",
+  "title": "Qualidade e Padrões",
+  "version": 1,
+  "stage": "briefing",
+  "children": [
+    {
+      "card": {
+        "id": "data.categories",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar os principais conjuntos de informações e a finalidade de cada um.\n\n| Aspecto | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Informações fornecidas por pessoas | Valores e prazos numa calculadora, endereço de entrega numa loja, fotos num editor. |\n| Informações consultadas ou recebidas de outras fontes | Saldo informado pelo ERP, peso de uma balança, leituras de sensores. |\n| Resultados produzidos | Parcelas e juros calculados, alertas de temperatura, totais de vendas por filial. |\n| Conteúdo apresentado ou publicado | Horários de atendimento de uma loja, notícias de um portal, catálogo de produtos. |\n| Informações conservadas para uso posterior | Progresso de uma partida, histórico de pedidos, preferências de uso. |\n| Informações compartilhadas | Dados de entrega enviados à transportadora, comprovantes enviados ao comprador. |",
+          "Parta das funcionalidades de {{card:scope.functional-scope}}. Considere as atividades de {{card:users.primary-actors}} e, quando disponíveis, as interações de {{card:technology.integrations}}. Aproveite as denominações e definições já estabelecidas.",
+          "Selecione exemplos próximos da realidade do cliente. Use a tabela para contextualizar a conversa e evite percorrer suas linhas como um questionário. Inclua informações relevantes mesmo quando forem usadas por poucos instantes ou o produto funcionar sem banco de dados.",
+          "**Exemplo de abordagem com o cliente**\n“Vamos pegar uma venda como exemplo. Para entregar o pedido, quais informações a loja precisa passar à transportadora? Pode me dizer só os tipos de informação, sem enviar dados de clientes.”",
+          "Aproveite o que já estiver esclarecido. Se souber que a loja também acompanha a entrega, aprofunde apenas o que faltar, por exemplo, “O que a transportadora precisa devolver à loja para que o comprador acompanhe o pedido?”",
+          "Peça descrições ou exemplos fictícios. Evite solicitar documentos reais, dados pessoais de clientes, senhas ou outros segredos para preencher o cartão.",
+          "Registre uma linha por conjunto coerente de informações. Agrupe dados com a mesma finalidade. Separe os conjuntos quando a diferença de conteúdo ou de uso for relevante. Uma mesma informação pode atender a várias finalidades. Explicite a origem, o destino ou a pessoa a quem os dados se referem quando isso fizer diferença.",
+          "Preserve como **previsão futura** na finalidade o uso vinculado exclusivamente a uma possibilidade de evolução. Exclua o que estiver fora do escopo. Evite presumir a existência de um histórico pela simples utilização de uma informação.",
+          "Reserve a classificação de sensibilidade, as permissões, os prazos de retenção e as medidas de proteção para os aprofundamentos próprios. Deixe a relação exaustiva de campos, a modelagem e as escolhas de armazenamento para as etapas posteriores."
+        ]
+      }
+    }
+  ]
+}

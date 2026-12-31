@@ -65,6 +65,9 @@ final class NavigationTest extends TestCase
                 'technology.resources' => ['interaction.channels', 'scope.functional-scope'],
                 'technology.integrations' => ['interaction.channels', 'scope.functional-scope'],
             ],
+            'quality-standards' => [
+                'data.categories' => ['scope.functional-scope'],
+            ],
         ];
         foreach ($expected as $dimension => $cards) {
             $references = array_column(array_column($dimensions[$dimension]['children'], 'card'), null, 'id');

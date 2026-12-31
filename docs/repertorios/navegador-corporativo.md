@@ -29,6 +29,8 @@ Na mesma dimensão, [Restrições técnicas](../../definitions/cards/constraints
 
 A sexta dimensão, [Contexto Técnico](../../definitions/navigation/technical-context.json), reúne duas definições do Briefing. [Recursos tecnológicos do sistema](../../definitions/cards/technology.resources.json) associa cada recurso à sua finalidade. [Integrações do sistema](../../definitions/cards/technology.integrations.json) associa cada participante externo à interação esperada. Ambas as fichas podem ser abertas pelas dependências diretas de **Restrições técnicas**.
 
+A sétima dimensão, [Qualidade e Padrões](../../definitions/navigation/quality-standards.json), começa com [Dados e informações do sistema](../../definitions/cards/data.categories.json). A tabela nas instruções oferece exemplos para a conversa. Na aba **Exemplos de avaliação**, cada resposta associa **Categoria**, **Conteúdo** e **Finalidade**, inclusive para informações de uso temporário.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

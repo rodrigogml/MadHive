@@ -1,0 +1,182 @@
+{
+  "id": "data.categories",
+  "title": "Dados e informações do sistema",
+  "version": 1,
+  "intent": "Identificar as principais categorias de dados e informações que o produto recebe, consulta, produz, transforma, apresenta, conserva ou compartilha, esclarecendo o conteúdo e a finalidade de cada conjunto, inclusive quando seu uso é temporário.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar **quais informações** sustentam as principais funcionalidades do produto e **para que servem**. Cada categoria deve ter um nome que permita reconhecê-la, uma descrição representativa do conteúdo e uma finalidade concreta.\n\nA resposta deve contemplar tanto as informações recebidas ou consultadas quanto os resultados relevantes que o produto gera, apresenta ou compartilha. Deve esclarecer de quem ou de que tratam os dados e quem os fornece ou recebe quando essa distinção alterar o entendimento do uso.\n\nUma única categoria pode bastar. Um conjunto pode reunir vários usos relacionados, desde que fique claro qual informação atende a cada finalidade. O uso temporário e a ausência de histórico são compatíveis com uma resposta completa.\n\nAs informações associadas exclusivamente a possibilidades futuras devem preservar essa condição. Basta caracterizá-las até onde a necessidade já estiver definida.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando faltar uma categoria essencial ao funcionamento descrito, quando o conteúdo ou a finalidade permanecerem ambíguos ou quando a resposta atribuir ao produto um uso de dados que ainda é apenas uma possibilidade.\n\n- Nomes como *clientes*, *documentos* ou *dados financeiros* exigem contexto suficiente para distinguir as informações envolvidas.\n- Expressões como *para cadastro* ou *para controle* são vagas quando deixam em aberto qual atividade depende dos dados.\n- Indicar apenas uma tecnologia, formato de arquivo ou ausência de armazenamento deixa o conteúdo e sua finalidade indefinidos.\n- A descrição de entradas é incompleta quando omite resultados relevantes para o produto, como cálculos, alertas ou relatórios.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "category": "Parâmetros da simulação",
+            "content": "Valor financiado, taxa de juros e prazo.",
+            "purpose": "Calcular as condições do financiamento solicitado."
+          },
+          {
+            "category": "Resultado da simulação",
+            "content": "Valor da parcela e total de juros.",
+            "purpose": "Mostrar o custo do financiamento ao usuário durante a simulação, sem manter histórico."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A calculadora recebe valores e produz resultados. O uso temporário das informações cobre todo o escopo da simulação."
+      },
+      {
+        "answer": [
+          {
+            "category": "Informações de atendimento",
+            "content": "Endereço, telefone comercial e horários de cada loja.",
+            "purpose": "Publicar na página de cada unidade os dados necessários para planejar uma visita."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Uma única categoria cobre o site estático de consulta de lojas, mesmo sem formulário ou cadastro de visitantes."
+      },
+      {
+        "answer": [
+          {
+            "category": "Dados de entrega",
+            "content": "Nome do destinatário, endereço e referência do local.",
+            "purpose": "Encaminhar à transportadora os dados necessários para entregar o pedido."
+          },
+          {
+            "category": "Andamento da entrega",
+            "content": "Situação da remessa e previsão de chegada informadas pela transportadora.",
+            "purpose": "Permitir ao comprador acompanhar seu pedido."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta distingue os dados enviados à transportadora das informações recebidas para o acompanhamento. O destinatário pode ser diferente do comprador."
+      },
+      {
+        "answer": [
+          {
+            "category": "Vendas por filial",
+            "content": "Vendas confirmadas e cancelamentos do dia, com os respectivos valores.",
+            "purpose": "Apurar o fechamento de cada loja."
+          },
+          {
+            "category": "Fechamento diário",
+            "content": "Total vendido, cancelamentos e valor líquido por filial.",
+            "purpose": "Apresentar à gerência o resultado de cada loja e o consolidado da rede."
+          },
+          {
+            "category": "Movimentos de estoque",
+            "content": "Produtos e quantidades vendidos.",
+            "purpose": "Como previsão futura, comunicar as saídas ao módulo de estoque."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta relaciona as operações ao resultado gerencial e preserva o caráter futuro da integração com o estoque."
+      },
+      {
+        "answer": [
+          {
+            "category": "Leituras de temperatura",
+            "content": "Temperatura medida e identificação do sensor da câmara fria.",
+            "purpose": "Detectar quando a temperatura ultrapassa o limite configurado."
+          },
+          {
+            "category": "Alertas de temperatura",
+            "content": "Câmara afetada, temperatura observada e horário da ocorrência.",
+            "purpose": "Avisar a equipe de plantão para que possa verificar a câmara."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O serviço automatizado trabalha com medições e produz alertas mesmo sem uma interface operada por uma pessoa."
+      },
+      {
+        "answer": [
+          {
+            "category": "Clientes",
+            "content": "Dados cadastrais.",
+            "purpose": "Cadastrar clientes."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A resposta repete o nome da categoria. Fica em aberto se o produto utiliza dados de contato, de entrega, de faturamento ou outros e para quê."
+      },
+      {
+        "answer": [
+          {
+            "category": "Simulações",
+            "content": "Nenhum dado salvo.",
+            "purpose": "A calculadora não mantém histórico."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A ausência de histórico deixa em aberto os parâmetros utilizados e os resultados apresentados."
+      },
+      {
+        "answer": [
+          {
+            "category": "Parâmetros da simulação",
+            "content": "Valor financiado, taxa de juros e prazo.",
+            "purpose": "Simular um financiamento."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O escopo inclui a comparação de parcelas e juros entre propostas. Faltam os resultados que o usuário deve conseguir comparar."
+      },
+      {
+        "answer": [
+          {
+            "category": "Documentos",
+            "content": "Arquivos PDF em armazenamento na nuvem.",
+            "purpose": "Guardar documentos."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O formato e a hospedagem não esclarecem se os documentos são contratos, comprovantes ou laudos, nem para que serão utilizados."
+      },
+      {
+        "answer": [
+          {
+            "category": "Movimentos de estoque",
+            "content": "Produtos e quantidades vendidos.",
+            "purpose": "Atualizar o estoque a cada venda."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "Neste projeto, a atualização de estoque foi registrada apenas como previsão futura. A resposta a apresenta como parte do escopo atual."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Dados e informações do sistema",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "content",
+        "purpose"
+      ],
+      "properties": {
+        "category": {
+          "title": "Categoria",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Nome que identifica o conjunto de informações no contexto do produto."
+        },
+        "content": {
+          "title": "Conteúdo",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Descrição representativa dos dados, documentos, medições ou resultados que compõem o conjunto."
+        },
+        "purpose": {
+          "title": "Finalidade",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Atividade, decisão ou resultado que a informação viabiliza. Inclua origem, destino ou contexto de uso quando forem relevantes."
+        }
+      }
+    }
+  }
+}
