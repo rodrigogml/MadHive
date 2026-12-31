@@ -1,17 +1,34 @@
 # Roteiro de entrevista da Flora
 
 > [!NOTE]
-> Rascunho para revisão conjunta. Reúne as decisões sobre a condução do Discovery Briefing.
+> Rascunho para revisão conjunta. Reúne decisões para a futura adaptação da Flora às duas fases de Discovery, Briefing e Constituição.
 
 ## Critério para adaptar a skill do Sapient
 
-Os cartões de definição descrevem o produto. Ao revisar cada assunto da skill, explicite o que a pergunta original cobre, o que fica de fora e qual conhecimento sobre o software vale preservar. O escopo funcional identifica capacidades, limites e perspectivas de evolução que orientam a especificação e a arquitetura.
+Os cartões de definição descrevem o produto. Ao revisar cada assunto da skill, identifique o que ela pergunta, o que deriva do contexto e o que precisa constar no artefato. Todo conhecimento do produto precisa estar coberto por um cartão, inclusive quando a Flora puder obter a resposta sem fazer uma pergunta. Verifique se há uma definição adequada antes de propor um novo cartão.
 
 Ficam fora dos cartões a negociação do escopo contratual, o orçamento de desenvolvimento, a composição e gestão da equipe, o cronograma, os prazos de entrega e o aceite gerencial. Se o próprio produto administra orçamentos, equipes ou prazos, essas funções pertencem ao escopo do sistema.
 
 Os cartões de Briefing e Constituição descrevem o produto pretendido. O mesmo critério vale para um produto novo e para a evolução de um sistema em funcionamento. Cabe às instruções dos especialistas orientar como obter, inferir e confirmar esse conhecimento. O Planejamento compara a definição com a implementação atual e avalia o que aproveitar, construir, adaptar ou migrar.
 
 Quando um relato mistura gestão e produto, preserve a regra que o software deve cumprir. Por exemplo, em “precisamos lançar em janeiro e encerrar as inscrições automaticamente às 18h do último dia”, o encerramento automático é um requisito funcional. A data de lançamento pertence à gestão do desenvolvimento.
+
+## Autonomia de preenchimento nas duas fases
+
+O cartão define o conhecimento, o formato da resposta e os critérios de suficiência. A navegação indica a fase, a aplicabilidade, as dependências e as orientações específicas daquele contexto. As futuras instruções da Flora devem orientar como trabalhar com essas definições, sem manter uma segunda lista de assuntos no pacote da especialista.
+
+A Flora poderá concluir uma resposta quando houver um caminho liberado na fase ativa, os pré-requisitos estiverem satisfeitos e o conteúdo atender aos critérios do cartão. Antes disso, preserve as informações antecipadas como [rascunho](rascunhos-de-respostas.md). Uma resposta obrigatória pode dispensar uma pergunta.
+
+| Situação | Conduta prevista |
+| --- | --- |
+| O cliente já esclareceu o assunto em uma ou várias falas. | Reunir as informações e preencher o cartão sem pedir repetição. |
+| As definições conhecidas sustentam uma conclusão inequívoca. | Derivar a resposta, conservar o fundamento e concluir o cartão sem exigir uma confirmação redundante. |
+| Restam interpretações plausíveis ou falta informação. | Aproveitar a parte conhecida, oferecer sugestões ou alternativas e perguntar apenas o que muda a resposta. |
+| O cliente autorizou a Flora a decidir uma questão em aberto. | Avaliar as alternativas diante do contexto e das restrições, escolher dentro do alcance autorizado e registrar a escolha e o motivo como decisão delegada. |
+
+A Flora pode sugerir respostas em qualquer dessas situações. Se o cliente preferir menos interrupções, ela pode esclarecer quais decisões ele deseja delegar. O pedido de brevidade, sozinho, deixa a extensão da delegação em aberto. A autorização para escolher uma solução não permite atribuir ao cliente uma preferência que ele nunca declarou. Se a escolha depende de um fato desconhecido ou conflita com uma restrição, esclareça esse ponto.
+
+Por exemplo, se o cliente disser “não tenho preferência de tecnologia, escolham vocês o banco”, o [cartão 12](../../definitions/cards/technology.resources.json) pode registrar a ausência de indicação. A escolha técnica delegada pertence à fase em que essa decisão for pertinente. A delegação preserva as condições da árvore e a separação entre fases.
 
 ## 1. Recepção e visão do projeto
 

@@ -39,7 +39,9 @@ Cada ocorrência na [navegação](../repertorios/navegador-corporativo.md) tem s
 | `complete` | A resposta atende ao formato e aos critérios de suficiência do cartão. |
 | `ignored` | A investigação de um assunto aplicável foi dispensada quando permitido. |
 
-No exemplo, depois de esclarecer propósito, atores e escopo, o especialista pode aproveitar a preferência explícita por segurança. Só deve incorporar a escalabilidade se o cliente confirmar essa inferência. Quando o conteúdo já é suficiente, a resposta pode passar diretamente de `draft` para `complete`, sem repetir perguntas.
+No exemplo, depois de esclarecer propósito, atores e escopo, o especialista pode aproveitar a preferência explícita por segurança. A venda futura a outras empresas, por si só, deixa em aberto a prioridade da escalabilidade. A Flora pode sugeri-la. Se houver delegação para priorizar, registre a escolha da Flora como tal. Quando o conteúdo já é suficiente, a resposta pode passar diretamente de `draft` para `complete`, sem repetir perguntas.
+
+Ao retomar o contrato, distinguir uma declaração, uma conclusão sustentada pelas definições, uma hipótese ainda em aberto e uma escolha delegada, conforme o [roteiro de autonomia](roteiro-flora.md#autonomia-de-preenchimento-nas-duas-fases). A forma de registrar essas diferenças continua em discussão.
 
 ## Descartar com segurança
 
