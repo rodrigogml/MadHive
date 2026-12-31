@@ -17,7 +17,7 @@ O X encerra só aquela leitura. Fechar, remover ou trocar o projeto, ou alterar 
 
 ## Formatos
 
-Consulte o [inventário de extensões e o plano de novos visualizadores](documentos/plano-de-visualizacao.md) para acompanhar as próximas etapas de leitura e edição.
+Consulte o [inventário de extensões](documentos/plano-de-visualizacao.md) e as [três fases previstas para os visualizadores](documentos/plano-de-visualizacao.md#cronograma-proposto).
 
 **Markdown** começa em **Visualização**. Use **Raw** para conferir a origem sem fazer outro pedido. A interpretação inclui tabelas, listas de tarefas, trechos de código, citações e os cinco alertas do GitHub. As caixas de tarefa são apenas indicadores. O HTML escrito no arquivo aparece como texto.
 
