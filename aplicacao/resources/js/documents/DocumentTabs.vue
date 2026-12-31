@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import EditorCommandBar from './EditorCommandBar.vue'
 import { iconFor, fileIconFor } from '../iconography/symbols'
 import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue'
 import type { DocumentId, DocumentSession } from './useDocumentWindows'
@@ -9,6 +10,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ select: [id: DocumentId]; close: [id: DocumentId]; create: []; saveAll: [] }>()
 const New = iconFor('new-document')
+const Loading = iconFor('loading')
 const SaveAll = iconFor('save-all-documents')
 const Draft = iconFor('text-document')
 const List = iconFor('list-view')
@@ -72,7 +74,7 @@ defineExpose({ focusSelected })
 </script>
 
 <template>
-  <div class="editor-tabs">
+  <EditorCommandBar class="editor-tabs">
     <div ref="strip" class="strip" role="tablist" aria-label="Arquivos abertos" @wheel="scroll" @scroll="edges">
       <div v-for="(tab, index) in tabs" :key="tab.id" class="tab" :class="{ selected: tab.id === current }"
         role="presentation" @auxclick.middle.prevent="emit('close', tab.id)">
@@ -86,25 +88,25 @@ defineExpose({ focusSelected })
           <span class="label"><bdi>{{ tab.label }}</bdi></span>
           <Warning v-if="tab.document.issue" class="attention" :size="15" aria-hidden="true" />
         </button>
-        <button type="button" class="close" :aria-label="'Fechar ' + tab.title" :title="'Fechar ' + tab.title"
+        <button type="button" class="close" :aria-label="'Fechar ' + tab.title"
           :tabindex="tab.id === current ? 0 : -1" @click="emit('close', tab.id)">
           <Close :size="14" aria-hidden="true" />
         </button>
       </div>
     </div>
-    <button type="button" class="create" aria-label="Novo arquivo" title="Novo arquivo" @click="emit('create')">
+    <button type="button" class="create" aria-label="Novo arquivo" @click="emit('create')">
       <New :size="18" aria-hidden="true" />
     </button>
-    <button type="button" class="save-all" aria-label="Salvar todos" title="Salvar todos (Ctrl+Alt+S)"
+    <button type="button" class="save-all" aria-label="Salvar todos" data-hint="Salvar todos (Ctrl+Alt+S)"
       aria-keyshortcuts="Control+Alt+s Meta+Alt+s" :disabled="!canSaveAll" :aria-busy="savingAll" @click="emit('saveAll')">
-      <SaveAll :size="18" aria-hidden="true" />
-      <span>{{ savingAll ? 'Salvando…' : 'Salvar todos' }}</span>
+      <Loading v-if="savingAll" :size="18" aria-hidden="true" />
+      <SaveAll v-else :size="18" aria-hidden="true" />
     </button>
-    <button type="button" class="show-list" aria-label="Listar abas" :title="'Listar abas (' + tabs.length + ')'"
+    <button type="button" class="show-list" aria-label="Listar abas" :data-hint="'Listar abas (' + tabs.length + ')'"
       aria-haspopup="dialog" @click="showList">
       <List :size="18" aria-hidden="true" /> {{ tabs.length }}
     </button>
-  </div>
+  </EditorCommandBar>
   <dialog ref="dialog" aria-labelledby="open-tabs-title" @click.self="dialog?.close()">
     <div class="list-body">
       <header>
@@ -158,8 +160,10 @@ button :deep(svg) { flex: none }
 .create, .save-all { color: var(--accent); min-width: var(--tab-height); justify-content: center }
 .save-all:disabled { color: var(--muted); opacity: .65; cursor: default }
 .save-all:enabled { background: var(--wash) }
+@media (prefers-reduced-motion: no-preference) {
+  .save-all[aria-busy="true"] :deep(svg) { animation: refresh-spin .9s linear infinite }
+}
 @container stage (max-width: 44rem) {
-  .save-all span { display: none }
   .create, .save-all, .show-list { padding-inline: var(--space-2) }
 }
 dialog { width: min(30rem, 94vw); max-width: none; padding: 0; background: var(--paper); box-shadow: var(--shadow-float) }

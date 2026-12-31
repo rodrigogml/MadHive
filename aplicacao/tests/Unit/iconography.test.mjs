@@ -95,6 +95,28 @@ test('Salvar todos identifica a gravação de várias abas pelo nome, pelo símb
   }
 })
 
+test('Salvar e fechar combina os sinais de salvar e encerrar a edição na mesma ficha', () => {
+  const symbols = new Map(icons.map(icon => [icon.id, icon.symbol]))
+  assert.equal(symbols.get('save-document'), 'Save')
+  assert.equal(symbols.get('cancel-edit'), 'CircleX')
+  assert.equal(symbols.get('save-and-close'), 'SaveAndCloseIcon')
+  const matches = groupIcons(icons, 'general', 'Ações', 'disquete círculo X')
+  assert.deepEqual(matches.get('Ações').map(icon => icon.id), ['save-and-close'])
+})
+
+test('as opções de leitura têm fichas próprias mesmo quando o desenho também identifica um tipo de arquivo', () => {
+  for (const [title, id, symbol] of [
+    ['Visualização', 'document-preview', 'Eye'],
+    ['Formatado', 'document-formatted', 'ListIndentIncrease'],
+    ['Raw', 'document-raw', 'CodeXml'],
+    ['Hexadecimal', 'document-hex', 'Binary'],
+  ]) {
+    const matches = groupIcons(icons, 'general', 'Arquivos e pastas', title + ' ' + symbol).get('Arquivos e pastas')
+    assert.deepEqual(matches.map(icon => [icon.id, icon.symbol]), [[id, symbol]])
+  }
+  assert.equal(fileIconId('dados.bin'), 'binary-file')
+})
+
 test('a busca combina categoria, nome, identificador, componente e exemplos, ignorando acentos', () => {
   const find = (term, category = '') => Array.from(groupIcons(icons, 'general', category, term).values()).flat().map(item => item.id)
   assert.deepEqual(find('  ACOES   TRASH2 '), ['delete'])

@@ -101,10 +101,10 @@
     "title": "Salvar e fechar",
     "scope": "general",
     "category": "Ações",
-    "symbol": "SaveCheck",
+    "symbol": "SaveAndCloseIcon",
     "use": "Gravar as alterações e encerrar a edição para voltar à leitura na mesma aba.",
     "avoid": "Fechar a aba ou salvar todos os documentos abertos.",
-    "examples": ["Salvar e fechar a edição do documento"]
+    "examples": ["Salvar e fechar a edição do documento", "Disquete com X dentro de um círculo"]
   },
   {
     "id": "cancel-edit",
@@ -250,6 +250,46 @@
     "use": "Consultar o conteúdo de um arquivo reconhecido em uma janela de leitura.",
     "avoid": "Entrar em uma subpasta ou baixar uma cópia.",
     "examples": ["Abrir um arquivo no resultado da busca"]
+  },
+  {
+    "id": "document-preview",
+    "title": "Visualização",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "Eye",
+    "use": "Exibir o resultado visual do conteúdo no documento aberto.",
+    "avoid": "Abrir um arquivo a partir do explorador ou mostrar o texto original.",
+    "examples": ["Visualização de Markdown", "Prévia da imagem SVG"]
+  },
+  {
+    "id": "document-formatted",
+    "title": "Formatado",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "ListIndentIncrease",
+    "use": "Ler o texto com recuos e quebras de linha gerados a partir da estrutura do documento.",
+    "avoid": "Alterar a indentação no arquivo ou gravar a formatação.",
+    "examples": ["JSON formatado", "Leitura de XML com recuos"]
+  },
+  {
+    "id": "document-raw",
+    "title": "Raw",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "CodeXml",
+    "use": "Exibir o texto original com os espaços, as tabulações e as quebras de linha do arquivo.",
+    "avoid": "Apresentar o resultado visual do conteúdo ou consultar os bytes do arquivo.",
+    "examples": ["Texto original do documento", "Código-fonte de SVG"]
+  },
+  {
+    "id": "document-hex",
+    "title": "Hexadecimal",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "Binary",
+    "use": "Consultar os bytes do arquivo em representação hexadecimal.",
+    "avoid": "Identificar o tipo de arquivo ou selecionar uma codificação de texto.",
+    "examples": ["Ver em hexadecimal", "Consulta de bytes"]
   },
   {
     "id": "line-numbers",

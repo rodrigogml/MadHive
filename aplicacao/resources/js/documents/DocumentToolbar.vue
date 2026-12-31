@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EditorCommandBar from './EditorCommandBar.vue'
 import { iconFor } from '../iconography/symbols'
 import { documentFormats, type DocumentFormat } from './documentFormats'
 import type { DocumentMode } from './analysis/types'
@@ -24,7 +25,9 @@ const SaveClose = iconFor('save-and-close')
 const Cancel = iconFor('cancel-edit')
 const Undo = iconFor('undo')
 const Redo = iconFor('redo')
-const Structure = iconFor('tree-view')
+const Preview = iconFor('document-preview')
+const Formatted = iconFor('document-formatted')
+const Raw = iconFor('document-raw')
 const Pilcrow = iconFor('whitespace')
 const Find = iconFor('search')
 const GoTo = iconFor('go-to-line')
@@ -35,80 +38,84 @@ const Wrap = iconFor('wrap-lines')
 </script>
 
 <template>
-  <div class="document-tools" role="group" :aria-label="editing ? 'Edição do documento' : 'Leitura do documento'">
+  <EditorCommandBar class="document-tools" role="group" :aria-label="editing ? 'Edição do documento' : 'Leitura do documento'">
     <div v-if="editing" class="edit-actions">
-      <button type="button" class="primary" title="Salvar (Ctrl+S)" aria-label="Salvar" aria-keyshortcuts="Control+s Meta+s"
+      <button type="button" class="primary" data-hint="Salvar (Ctrl+S)" aria-label="Salvar" aria-keyshortcuts="Control+s Meta+s"
         :disabled="(!editing.dirty && !editing.untitled) || editing.saving || unavailable" @click="$emit('save')">
-        <Save :size="17" aria-hidden="true" />{{ editing.saving ? 'Salvando…' : 'Salvar' }}
+        <Save :size="18" aria-hidden="true" />
       </button>
-      <button type="button" class="save-as" title="Salvar como (Ctrl+Shift+S)" aria-label="Salvar como"
+      <button type="button" data-hint="Salvar como (Ctrl+Shift+S)" aria-label="Salvar como"
         aria-keyshortcuts="Control+Shift+s Meta+Shift+s" :disabled="editing.saving" @click="$emit('saveAs')">
-        <SaveAs :size="17" aria-hidden="true" /><span>Salvar como</span>
+        <SaveAs :size="18" aria-hidden="true" />
       </button>
-      <button type="button" title="Salvar e voltar à leitura" aria-label="Salvar e fechar"
+      <button type="button" data-hint="Salvar e fechar a edição" aria-label="Salvar e fechar"
         :disabled="editing.saving || (editing.dirty && unavailable)" @click="$emit('saveClose')">
-        <SaveClose :size="17" aria-hidden="true" />Salvar e fechar
+        <SaveClose :size="20" aria-hidden="true" />
       </button>
-      <button type="button" title="Cancelar edição" aria-label="Cancelar edição" :disabled="editing.saving" @click="$emit('cancelEdit')">
-        <Cancel :size="17" aria-hidden="true" />
+      <button type="button" aria-label="Cancelar edição" :disabled="editing.saving" @click="$emit('cancelEdit')">
+        <Cancel :size="18" aria-hidden="true" />
+      </button>
+      <button type="button" data-hint="Desfazer (Ctrl+Z)" aria-label="Desfazer" aria-keyshortcuts="Control+z Meta+z"
+        :disabled="!editing.canUndo || editing.saving" @click="$emit('undo')">
+        <Undo :size="18" aria-hidden="true" />
+      </button>
+      <button type="button" data-hint="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" aria-keyshortcuts="Control+Shift+z Meta+Shift+z"
+        :disabled="!editing.canRedo || editing.saving" @click="$emit('redo')">
+        <Redo :size="18" aria-hidden="true" />
       </button>
     </div>
-    <template v-else>
-      <button v-if="editable" type="button" class="edit" title="Editar" :disabled="pending || unavailable" @click="$emit('edit')">
-        <Edit :size="17" aria-hidden="true" />Editar
+    <div v-else class="read-actions">
+      <button v-if="editable" type="button" class="edit" aria-label="Editar" :disabled="pending || unavailable" @click="$emit('edit')">
+        <Edit :size="18" aria-hidden="true" />
       </button>
-      <button v-if="canCopy" type="button" class="save-as" title="Salvar como (Ctrl+Shift+S)" aria-label="Salvar como"
+      <button v-if="canCopy" type="button" data-hint="Salvar como (Ctrl+Shift+S)" aria-label="Salvar como"
         aria-keyshortcuts="Control+Shift+s Meta+Shift+s" :disabled="pending" @click="$emit('saveAs')">
-        <SaveAs :size="17" aria-hidden="true" /><span>Salvar como</span>
+        <SaveAs :size="18" aria-hidden="true" />
+      </button>
+      <button type="button" aria-label="Atualizar" :disabled="pending || unavailable" @click="$emit('refresh')">
+        <Refresh :size="18" aria-hidden="true" />
+      </button>
+      <button type="button" aria-label="Baixar" :disabled="unavailable" @click="$emit('download')">
+        <Download :size="18" aria-hidden="true" />
       </button>
       <div v-if="preview || formatted" class="modes" role="group" aria-label="Modo de leitura">
-        <button v-if="preview" type="button" :aria-pressed="mode === 'preview'" @click="$emit('mode', 'preview')">Visualização</button>
-        <button v-if="formatted" type="button" :aria-pressed="mode === 'formatted'" @click="$emit('mode', 'formatted')">Formatado</button>
-        <button type="button" :aria-pressed="mode === 'raw'" @click="$emit('mode', 'raw')">Raw</button>
+        <button v-if="preview" type="button" aria-label="Visualização" :aria-pressed="mode === 'preview'" @click="$emit('mode', 'preview')">
+          <Preview :size="18" aria-hidden="true" />
+        </button>
+        <button v-if="formatted" type="button" aria-label="Formatado" :aria-pressed="mode === 'formatted'" @click="$emit('mode', 'formatted')">
+          <Formatted :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Raw" data-hint="Raw (texto original)" :aria-pressed="mode === 'raw'" @click="$emit('mode', 'raw')">
+          <Raw :size="18" aria-hidden="true" />
+        </button>
       </div>
       <strong v-else>{{ analyzed ? 'Raw' : documentFormats[format].label }}</strong>
-    </template>
-    <div class="commands">
-      <template v-if="editing">
-        <button type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" :disabled="!editing.canUndo || editing.saving" @click="$emit('undo')">
-          <Undo :size="17" aria-hidden="true" />
-        </button>
-        <button type="button" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" :disabled="!editing.canRedo || editing.saving" @click="$emit('redo')">
-          <Redo :size="17" aria-hidden="true" />
-        </button>
-      </template>
-      <button v-if="structure" class="structure" type="button" :aria-expanded="expanded" aria-label="Estrutura"
-        title="Estrutura" @click="expanded = !expanded">
-        <Structure :size="17" aria-hidden="true" /><span>Estrutura</span>
-      </button>
-      <template v-if="format !== 'pdf' && mode !== 'preview'">
-        <button type="button" title="Números de linha" aria-label="Números de linha" :aria-pressed="numbers" @click="numbers = !numbers">
-          <Numbers :size="17" aria-hidden="true" />
-        </button>
-        <button type="button" title="Quebrar linhas" aria-label="Quebrar linhas" :aria-pressed="wrap" @click="wrap = !wrap">
-          <Wrap :size="17" aria-hidden="true" />
-        </button>
-        <button type="button" title="Mostrar caracteres ocultos" aria-label="Mostrar caracteres ocultos"
-          :aria-pressed="marks" @click="marks = !marks">
-          <Pilcrow :size="17" aria-hidden="true" />
-        </button>
-        <button type="button" title="Buscar no texto (Ctrl+F)" aria-label="Buscar no texto" aria-keyshortcuts="Control+f Meta+f"
-          :aria-expanded="editing ? undefined : navigation === 'find'" @click="editing ? $emit('find') : navigation = navigation === 'find' ? null : 'find'">
-          <Find :size="17" aria-hidden="true" />
-        </button>
-        <button type="button" title="Ir para linha (Ctrl+G)" aria-label="Ir para linha" aria-keyshortcuts="Control+g Meta+g"
-          :aria-expanded="editing ? undefined : navigation === 'line'" @click="editing ? $emit('jump') : navigation = navigation === 'line' ? null : 'line'">
-          <GoTo :size="17" aria-hidden="true" />
-        </button>
-      </template>
-      <button v-if="!editing" type="button" title="Atualizar" aria-label="Atualizar" :disabled="pending || unavailable" @click="$emit('refresh')">
-        <Refresh :size="17" aria-hidden="true" /><span>Atualizar</span>
-      </button>
-      <button v-if="!editing" type="button" title="Baixar" aria-label="Baixar" :disabled="unavailable" @click="$emit('download')">
-        <Download :size="17" aria-hidden="true" /><span>Baixar</span>
-      </button>
     </div>
-  </div>
+    <div class="commands">
+      <button v-if="structure" class="structure" type="button" :aria-expanded="expanded" aria-label="Estrutura"
+        @click="expanded = !expanded">Estrutura</button>
+      <template v-if="format !== 'pdf' && mode !== 'preview'">
+        <button type="button" aria-label="Números de linha" :aria-pressed="numbers" @click="numbers = !numbers">
+          <Numbers :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Quebrar linhas" :aria-pressed="wrap" @click="wrap = !wrap">
+          <Wrap :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Mostrar caracteres ocultos"
+          :aria-pressed="marks" @click="marks = !marks">
+          <Pilcrow :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" data-hint="Buscar no texto (Ctrl+F)" aria-label="Buscar no texto" aria-keyshortcuts="Control+f Meta+f"
+          :aria-expanded="editing ? undefined : navigation === 'find'" @click="editing ? $emit('find') : navigation = navigation === 'find' ? null : 'find'">
+          <Find :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" data-hint="Ir para linha (Ctrl+G)" aria-label="Ir para linha" aria-keyshortcuts="Control+g Meta+g"
+          :aria-expanded="editing ? undefined : navigation === 'line'" @click="editing ? $emit('jump') : navigation = navigation === 'line' ? null : 'line'">
+          <GoTo :size="18" aria-hidden="true" />
+        </button>
+      </template>
+    </div>
+  </EditorCommandBar>
 </template>
 
 <style scoped src="./documentTools.css"></style>

@@ -28,6 +28,17 @@ O significado determina a seção. A biblioteca que forneceu o desenho e o lugar
 - **[MadEditor](documentos/mad-editor.svg)** usa o caderno com a abelha `mad-editor` no atalho lateral, na barra inferior, no cabeçalho e em **Janelas abertas**. O símbolo acompanha a janela ao alternar arquivos. Cada aba mantém o ícone de seu próprio tipo.
 - No [leitor de texto](navegacao.md#abrir-um-documento), **¶ Mostrar caracteres ocultos** (`whitespace`) revela espaços, tabulações e fins de linha. **Ir para linha** (`go-to-line`) leva a uma linha específica. **Números de linha** (`line-numbers`) controla a numeração na margem.
 
+### Modos de leitura
+
+Cada modo tem uma ficha em **Uso geral → Arquivos e pastas**. O MadEditor apresenta as opções disponíveis para o conteúdo aberto.
+
+| Modo | Identificador | Significado |
+| --- | --- | --- |
+| Visualização | `document-preview` | O olho mostra o resultado visual, como uma imagem SVG. No explorador, o mesmo desenho representa **Abrir documento** (`open-document`). |
+| Formatado | `document-formatted` | A seta com linhas indica recuos e quebras gerados para leitura. O arquivo permanece intacto. |
+| Raw | `document-raw` | Os sinais `</>` identificam o texto original, com seus espaços, tabulações e fins de linha. |
+| Hexadecimal | `document-hex` | Os dígitos indicam a consulta dos bytes. Para identificar um arquivo binário na lista, use `binary-file`. |
+
 ### Edição e alterações não salvas
 
 **Novo arquivo** (`new-document`) usa uma folha com o sinal de adição. Na barra de organização e no menu de uma pasta, o comando inicia um arquivo no destino escolhido. **Salvar como** (`save-document-as`) usa o disquete com o sinal de adição para gravar o conteúdo atual em outro arquivo.
@@ -38,7 +49,9 @@ O [ponto vermelho](../resources/js/iconography/IconWithChanges.vue) no canto sup
 
 Em **Janelas abertas**, o mesmo sinal identifica qualquer janela com alterações, inclusive Projetos e Executor. No celular, o botão da lista também indica se há alguma pendência. O nome acessível do botão ou da aba permanece estável. A descrição e a dica de tela informam **Alterações não salvas**.
 
-Use `edit-document` para **Editar** e `cancel-edit` para **Cancelar edição**. **Desfazer** (`undo`) e **Refazer** (`redo`) percorrem o histórico da edição. **Salvar** (`save-document`) mantém a edição aberta. **Salvar e fechar** (`save-and-close`) encerra a edição após a gravação e retorna à leitura na mesma aba. Reserve `save`, a marca de verificação, para confirmar a gravação concluída.
+Use `edit-document` para **Editar** e `cancel-edit` para **Cancelar edição**. **Desfazer** (`undo`) e **Refazer** (`redo`) percorrem o histórico da edição. **Salvar** (`save-document`) mantém a edição aberta.
+
+[**Salvar e fechar**](../resources/js/iconography/SaveAndCloseIcon.vue) (`save-and-close`) reúne o disquete de **Salvar** e o X em círculo de **Cancelar edição**. O comando grava o conteúdo e volta à leitura na mesma aba. O espaço entre os dois desenhos é transparente para preservar o fundo do botão nos dois temas. Reserve `save`, a marca de verificação, para confirmar a gravação concluída.
 
 ### Plataforma e aparência
 

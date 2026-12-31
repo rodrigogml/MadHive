@@ -35,6 +35,13 @@ No celular, o caderno fica entre **Chat** e **Ferramentas** na barra inferior. *
 
 O cabeçalho e a faixa de abas pertencem à janela. A barra de ferramentas, a estrutura, a área de conteúdo, as mensagens e o rodapé pertencem à aba ativa. **Atualizar** e **Baixar** usam o caminho daquela aba. Uma falha ou leitura lenta em segundo plano não pode trocar a seleção nem substituir o conteúdo de outra aba.
 
+À esquerda, os comandos acompanham o modo atual. Durante a leitura ficam disponíveis os [modos de visualização](../iconografia.md#modos-de-leitura), a atualização, o download e, para os textos compatíveis, a edição e a gravação de uma cópia. Em edição, os comandos de gravação ficam junto de **Cancelar edição**, **Desfazer** e **Refazer**.
+
+À direita ficam **Estrutura**, os números de linha, a quebra de linhas, os caracteres ocultos, a busca e o salto para uma linha, conforme o conteúdo. O botão **Estrutura** mantém o nome por extenso. Em telas estreitas, esse grupo pode ocupar uma segunda linha.
+
+> [!TIP]
+> Para consultar o nome e o atalho de um comando, passe o mouse sobre o ícone ou use Tab para chegar até ele. Esc dispensa a dica. No celular, [mantenha o dedo sobre o botão](celular-dica-edicao.png) por meio segundo. Quando a dica aparecer, solte para dispensá-la. Um novo toque curto executa a ação.
+
 | Família | Conteúdo da aba |
 | --- | --- |
 | Texto, logs e código | Busca, linhas, caracteres ocultos, codificação e trechos. Formatação, realce, blocos e estrutura quando a linguagem permitir. |
@@ -72,8 +79,8 @@ Quando o servidor autoriza a edição, **Editar** aparece à esquerda dos modos 
 | **Salvar** ou Ctrl+S / ⌘S | Grava o texto, mantém o editor aberto e atualiza a versão usada na próxima gravação. |
 | [**Salvar todos**](#salvar-todos) ou Ctrl+Alt+S / ⌘⌥S | Grava as alterações pendentes do projeto na ordem das abas, sem fechar nenhuma. |
 | **Salvar como** ou Ctrl+Shift+S / ⌘⇧S | Escolhe a pasta e o nome dentro do projeto e mantém a aba no modo atual. |
-| **Salvar e fechar** | Encerra a edição após salvar. Volta à leitura na mesma aba e atualiza a prévia, inclusive a de Markdown. |
-| **Cancelar edição** | Volta à leitura. Quando há mudanças, oferece salvar, descartar ou continuar editando. |
+| **Salvar e fechar** | O disquete com X em círculo grava e encerra a edição. Volta à leitura na mesma aba e atualiza a prévia, inclusive a de Markdown. |
+| **Cancelar edição** | O X em círculo encerra a edição. Quando há mudanças, oferece salvar, descartar ou continuar editando. O X da aba fecha o arquivo. |
 | **Desfazer** e **Refazer** | Percorrem o histórico da edição atual. Ao retornar ao último conteúdo salvo, o indicador desaparece. |
 | **Estrutura**, números, quebra de linhas, ¶, busca e salto | Ficam à direita. A árvore acompanha o rascunho após uma pausa na digitação, conforme a linguagem e os limites de análise. |
 
@@ -81,7 +88,7 @@ O [ponto vermelho](../iconografia.md) no canto superior direito marca o arquivo 
 
 ### Salvar todos
 
-Na faixa de abas do MadEditor, ao lado de **Novo arquivo**, clique em **Salvar todos**. O botão fica disponível quando há alterações pendentes, inclusive se a aba ativa estiver em leitura. No celular, procure o ícone dos dois disquetes.
+Na faixa de abas do MadEditor, ao lado de **Novo arquivo**, clique no ícone dos dois disquetes para **Salvar todos**. O botão fica disponível quando há alterações pendentes, inclusive se a aba ativa estiver em leitura.
 
 O editor percorre as abas com alterações da esquerda para a direita. Para cada rascunho sem título, escolha a pasta e o nome em **Salvar como**. A aba ativa, o modo de cada arquivo e o histórico de edição ficam preservados.
 

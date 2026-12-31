@@ -74,6 +74,142 @@ export function editDocumentTests({ workspace, openFileTool, click }) {
     return { page, panel, open, start, ...files }
   }
 
+  test('MadEditor reúne ações à esquerda e mostra dicas nos ícones das barras de ferramentas e abas', async t => {
+    const { page, open, writes } = await setup(t)
+    await open('notas.txt')
+    await open('Produto.js')
+    const root = editor(page)
+    const tools = root.locator('.document-tools:visible')
+    const tabs = root.locator('.editor-tabs')
+    const tip = page.getByRole('tooltip')
+    async function icons(bar, names) {
+      for (const name of names) await button(bar, name).waitFor()
+      const actions = bar.getByRole('button')
+      assert.equal(await bar.getByRole('button', { name: /\S/ }).count(), await actions.count())
+      for (const action of await actions.all()) {
+        const text = (await action.innerText()).trim()
+        if (text === 'Estrutura') continue
+        const label = await action.getAttribute('aria-label')
+        assert.equal(text, label === 'Listar abas' ? '2' : '', label)
+        assert.ok(await action.locator('svg').first().isVisible(), await action.getAttribute('aria-label'))
+      }
+    }
+    async function checkMode(left, expected, hidden) {
+      const structure = button(tools, 'Estrutura')
+      await structure.waitFor()
+      assert.equal((await structure.innerText()).trim(), 'Estrutura')
+      assert.equal(await structure.locator('svg').count(), 0)
+      const bounds = await tools.boundingBox()
+      for (const name of expected) {
+        const box = await button(tools.locator(left), name).boundingBox()
+        assert.ok(box.x + box.width / 2 < bounds.x + bounds.width / 2, name)
+      }
+      for (const name of hidden) assert.equal(await button(tools, name).count(), 0, name)
+    }
+    async function hover(bar, name) {
+      const action = button(bar, name)
+      await action.hover()
+      await tip.filter({ hasText: name }).waitFor()
+      assert.ok(await action.isVisible())
+      await page.mouse.move(1, 1)
+      await tip.waitFor({ state: 'hidden' })
+    }
+    const readActions = ['Atualizar', 'Baixar']
+    const editActions = ['Desfazer', 'Refazer']
+    await checkMode('.read-actions', readActions, editActions)
+    await icons(tabs, ['Novo arquivo', 'Salvar todos', 'Listar abas'])
+    await icons(tools, ['Editar', 'Formatado', 'Raw', 'Salvar como'])
+    await hover(tools, 'Atualizar')
+    await button(tools, 'Atualizar').press('Tab')
+    await tip.filter({ hasText: 'Baixar' }).waitFor()
+    await page.keyboard.press('Escape')
+    await tip.waitFor({ state: 'hidden' })
+    await click(tools, 'Editar')
+    await edit(page).waitFor()
+    await checkMode('.edit-actions', editActions, readActions)
+    await icons(tools, ['Salvar', 'Salvar como', 'Salvar e fechar', 'Cancelar edição'])
+    await edit(page).press('Control+End')
+    await page.keyboard.insertText('// Alteração')
+    await hover(tools, 'Salvar')
+    await hover(tabs, 'Salvar todos')
+    const close = button(tools, 'Salvar e fechar')
+    assert.ok(await close.locator('svg.mh-save-and-close circle').count())
+    await close.hover()
+    await page.mouse.down()
+    try {
+      await tip.filter({ hasText: 'Salvar e fechar a edição' }).waitFor()
+    } finally {
+      await page.mouse.up()
+    }
+    assert.ok(await edit(page).isVisible())
+    assert.deepEqual(writes, [])
+  })
+
+  test('MadEditor no celular mostra a dica acima do dedo e só executa o toque curto seguinte', async t => {
+    const page = await workspace(t, 390, 844, true)
+    const { writes, errors } = await mockFiles(page)
+    const root = editor(page)
+    await click(await openFileTool(page), 'Abrir arquivo notas.txt')
+    await button(root, 'Editar').tap()
+    await edit(page).waitFor()
+    const tab = root.getByRole('tab', { name: 'notas.txt', exact: true })
+    const dirty = tab.locator('.changed')
+    const tip = page.getByRole('tooltip')
+    const client = await page.context().newCDPSession(page)
+    async function hold(action, name) {
+      await action.scrollIntoViewIfNeeded()
+      const box = await action.boundingBox()
+      const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      const count = writes.length
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      try {
+        await new Promise(resolve => setTimeout(resolve, 550))
+        await tip.filter({ hasText: name }).waitFor()
+        const hint = await tip.boundingBox()
+        assert.ok(hint.y >= 0 && hint.y + hint.height < point.y, name)
+        assert.ok(hint.x >= 0 && hint.x + hint.width <= page.viewportSize().width, name)
+        if (name === 'Salvar e fechar') await capture(page, 'celular-dica-edicao')
+      } finally {
+        await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      }
+      // Aguarda o clique de compatibilidade gerado pelo Chromium ao soltar, sem atrasar o próximo toque.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      assert.equal(writes.length, count, name)
+      assert.ok(await edit(page).isVisible(), name)
+      assert.equal(await tab.getAttribute('aria-selected'), 'true')
+      assert.equal(await root.getByRole('tab').count(), 1)
+      assert.equal(await pending(page).count(), 0)
+    }
+    try {
+      await hold(button(root, 'Salvar'), 'Salvar')
+      for (const [bar, name, text] of [
+        ['.document-tools', 'Salvar', 'Primeira edição'],
+        ['.editor-tabs', 'Salvar todos', 'Segunda edição'],
+      ]) {
+        await edit(page).press('Control+a')
+        await page.keyboard.insertText(text)
+        await dirty.waitFor()
+        if (!writes.length) await hold(button(root, 'Salvar e fechar'), 'Salvar e fechar')
+        const action = button(root.locator(bar), name)
+        await hold(action, name)
+        assert.ok(await dirty.isVisible())
+        assert.ok(await action.isEnabled())
+        await action.tap()
+        await dirty.waitFor({ state: 'detached' })
+        assert.equal(writes.at(-1).text, text)
+      }
+      const cancel = button(root, 'Cancelar edição')
+      await hold(cancel, 'Cancelar edição')
+      await cancel.tap()
+      await button(root, 'Editar').waitFor()
+      assert.equal(await tab.getAttribute('aria-selected'), 'true')
+      assert.deepEqual(writes.map(item => item.text), ['Primeira edição', 'Segunda edição'])
+      assert.deepEqual(errors, [])
+    } finally {
+      await client.detach()
+    }
+  })
+
   test('MadEditor permite Salvar todos em leitura, na ordem das abas, sem trocar seus modos', async t => {
     const { page, start, open, writes } = await setup(t)
     const root = editor(page)

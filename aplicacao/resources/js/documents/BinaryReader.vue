@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import EditorCommandBar from './EditorCommandBar.vue'
 import { iconFor } from '../iconography/symbols'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import { documentFormats } from './documentFormats'
@@ -15,6 +16,8 @@ import HexViewer from './HexViewer.vue'
 
 const props = defineProps<{ document: OpenDocument; active: boolean }>()
 defineEmits<{ download: [] }>()
+const Preview = iconFor('document-preview')
+const Hex = iconFor('document-hex')
 const Refresh = iconFor('refresh')
 const Download = iconFor('download')
 const hex = ref(props.document.format === 'binary')
@@ -79,21 +82,26 @@ onBeforeUnmount(() => request?.abort())
 </script>
 
 <template>
-  <div class="document-tools" role="group" aria-label="Leitura do documento">
-    <strong v-if="document.format === 'binary'">Hexadecimal</strong>
-    <div v-else class="modes" role="group" aria-label="Modo de leitura">
-      <button type="button" :disabled="!!document.issue" :aria-pressed="!hex" @click="switchMode(false)">{{ documentFormats[document.format].label }}</button>
-      <button type="button" :disabled="!!document.issue" :aria-pressed="hex" @click="switchMode(true)">Hexadecimal</button>
-    </div>
-    <div class="commands">
-      <button type="button" title="Atualizar" aria-label="Atualizar" :disabled="pending || !!document.issue" @click="load()">
-        <Refresh :size="17" aria-hidden="true" /><span>Atualizar</span>
+  <EditorCommandBar class="document-tools" role="group" aria-label="Leitura do documento">
+    <div class="read-actions">
+      <button type="button" aria-label="Atualizar" :disabled="pending || !!document.issue" @click="load()">
+        <Refresh :size="18" aria-hidden="true" />
       </button>
-      <button type="button" title="Baixar" aria-label="Baixar" :disabled="!!document.issue" @click="$emit('download')">
-        <Download :size="17" aria-hidden="true" /><span>Baixar</span>
+      <button type="button" aria-label="Baixar" :disabled="!!document.issue" @click="$emit('download')">
+        <Download :size="18" aria-hidden="true" />
       </button>
+      <strong v-if="document.format === 'binary'">Hexadecimal</strong>
+      <div v-else class="modes" role="group" aria-label="Modo de leitura">
+        <button type="button" :aria-label="documentFormats[document.format].label" :disabled="!!document.issue"
+          :aria-pressed="!hex" @click="switchMode(false)">
+          <Preview :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Hexadecimal" :disabled="!!document.issue" :aria-pressed="hex" @click="switchMode(true)">
+          <Hex :size="18" aria-hidden="true" />
+        </button>
+      </div>
     </div>
-  </div>
+  </EditorCommandBar>
   <ContentLoading v-if="pending" :overlay="!!content" :label="content ? 'Atualizando documento…' : 'Abrindo documento…'" />
   <div v-if="failure && !document.issue" class="binary-error" role="alert">
     <span>{{ failure }} {{ content ? 'A página anterior permanece aberta.' : '' }}</span>
