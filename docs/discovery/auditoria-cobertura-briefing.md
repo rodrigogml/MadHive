@@ -16,7 +16,7 @@
 >
 > **Item 2 concluído.** O [cartão 26](../../definitions/cards/vision.value-proposition.json) completa a cobertura da seção 1 do template. Depende apenas do cartão 1. O [roteiro](roteiro-flora.md#cartão-26--proposta-de-valor-do-produto) mostra como uma única fala pode esclarecer ambos. As diferenças por interface e as entregas posteriores confirmadas foram tratadas nos itens 1.2 e 1.3.
 >
-> O catálogo passou a ter 26 cartões v1, com 25 no Briefing e um na Constituição. No Briefing, dez são sempre obrigatórios e quinze têm condições de aplicabilidade. Antes do item 3 da [ordem de revisão](#ordem-sugerida-de-revisão), vamos [examinar a segunda skill de Discovery](analise-constituicao.md). O contrato de respostas e de síntese deverá contemplar ambas as fases.
+> Ao concluir o item 2, o Briefing ficou com 25 cartões v1. Dez são sempre obrigatórios e quinze têm condições de aplicabilidade. A [revisão da Constituição](analise-constituicao.md) prossegue antes do item 3 da [ordem de revisão](#ordem-sugerida-de-revisão). O contrato de respostas e de síntese deverá contemplar ambas as fases.
 >
 > A análise abaixo preserva o retrato anterior às correções.
 

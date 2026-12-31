@@ -27,6 +27,33 @@
           "**Exemplos de abordagem com o cliente**\n\n- “O que você espera que melhore no seu dia a dia com esse sistema?”\n- “O que você gostaria de conseguir fazer que hoje não consegue?”\n- “Quando esse sistema estiver funcionando, o que terá mudado para sua empresa?”\n- “O que faria valer a pena utilizar esse aplicativo?”"
         ]
       }
+    },
+    {
+      "card": {
+        "id": "vision.product-principles",
+        "stage": "constitution",
+        "dependsOn": [
+          "vision.project-purpose",
+          "vision.value-proposition",
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Considere a finalidade, o problema e o público identificados em {{card:vision.project-purpose}}, os benefícios estabelecidos em {{card:vision.value-proposition}} e as funcionalidades definidas em {{card:scope.functional-scope}}.",
+          "Identifique quais características e compromissos precisam ser preservados mesmo quando o produto receber novas funcionalidades, mudar de tecnologia, incorporar novos módulos ou passar a atender outros públicos e canais.",
+          "Aproveite os princípios declarados diretamente pelo cliente e aqueles que possam ser derivados de forma inequívoca das definições anteriores.",
+          "Investigue compromissos relacionados às regras fundamentais do negócio, à consistência das informações, à preservação dos resultados, à experiência do usuário e às características que diferenciam o produto, conforme sua natureza.",
+          "Formule cada princípio de maneira que seja possível identificar uma decisão futura que o contrarie. Delimite sua abrangência, justifique sua importância e registre as exceções conhecidas.",
+          "Classifique como **Obrigatório** o princípio que deve ser respeitado em todas as circunstâncias abrangidas, ressalvadas as exceções estabelecidas.",
+          "Classifique como **Recomendado** o princípio que representa uma orientação adotada preferencialmente e que admite desvios justificados.",
+          "Considere as prioridades estabelecidas em {{card:scope.decision-priorities}} e as restrições identificadas em {{card:constraints.technical}}, quando disponíveis. Evite reproduzir definições já suficientemente contempladas nesses cartões.",
+          "Preserve apenas os princípios pertinentes ao produto. Evite transformar regras particulares de uma única funcionalidade ou escolhas de implementação em princípios fundamentais.",
+          "Quando houver diferentes interpretações possíveis, apresente situações concretas que permitam compreender as consequências de cada alternativa.",
+          "**Exemplos de abordagem com o cliente**\n\n- “Existe alguma característica que esse sistema nunca deveria perder, mesmo que ele cresça bastante?”\n- “O que seria inaceitável que acontecesse durante a utilização desse produto?”\n- “Se futuramente incluirmos outros módulos ou interfaces, existe alguma regra que todos precisarão respeitar?”\n- “Essa regra precisa ser respeitada sempre ou existem situações em que podemos abrir uma exceção?”"
+        ]
+      }
     }
   ]
 }

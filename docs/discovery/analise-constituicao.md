@@ -25,10 +25,17 @@ Referência consultada em `skillSapientAIDevelopment`, revisão `a0fe9c4fde09a72
 | Governança e rodapé, modelo linhas 33–37 | Examinar os limites e exceções das regras. Reservar a gestão da revisão e os metadados para o processo de manutenção do documento. |
 | Propagação e salvamento, §§4–5 | Conferência de impacto, sincronização e gravação são operações sobre os artefatos. |
 
-## Primeiro assunto em análise
+## Cartão 27 — Princípios fundamentais do produto
+
+O [cartão 27](../../definitions/cards/vision.product-principles.json) reúne compromissos verificáveis que devem sobreviver à evolução do produto. Em [Visão e Propósito](../../definitions/navigation/vision-purpose.json), ele pertence à Constituição e depende da finalidade (1), da proposta de valor (26) e do escopo funcional (8).
+
+> [!IMPORTANT]
+> Todo produto precisa resolver o cartão. A ausência confirmada de princípios próprios é uma resposta válida. Uma pendência permanece aberta. Cada princípio adotado pode ser obrigatório ou recomendado. Uma recomendação é uma orientação já adotada que admite desvios justificados. Uma sugestão em discussão continua pendente.
 
 O [cartão 9](../../definitions/cards/scope.decision-priorities.json) registra como escolher entre objetivos concorrentes. O [cartão 11](../../definitions/cards/constraints.technical.json) já cobre exigências, proibições e condições técnicas. A síntese pode aproveitar essas respostas sem pedir ao cliente que as repita.
 
-Uma possível lacuna é a regra que orienta várias funcionalidades do produto. Se o cliente já definiu que o portal, a API e o relatório exibem o total da mesma revisão confirmada do pedido, a Flora pode derivar que os três valores devem coincidir. A simples menção ao portal, à API e ao relatório deixa essa regra em aberto. A Especificação detalha o comportamento de cada consulta. O Planejamento escolhe como manter os valores consistentes.
+Se o cliente já definiu que o portal, a API e o relatório exibem o total da mesma revisão confirmada do pedido na mesma moeda, a Flora pode derivar que os três valores devem coincidir. A simples menção ao portal, à API e ao relatório deixa essa regra em aberto. A Especificação detalha o comportamento de cada consulta. O Planejamento escolhe como manter os valores consistentes.
 
-O candidato **Princípios fundamentais do produto** permanece em discussão. Para os exemplos de arquitetura, qualidade, experiência, segurança e processo, verificar separadamente qual conhecimento é necessário, onde está coberto e qual lacuna resta. A existência de uma seção geral de princípios não basta para considerar esses assuntos cobertos.
+## Próxima análise
+
+As seções opcionais do modelo têm títulos livres. Para examinar sua cobertura, seguir a sequência de exemplos da skill e verificar separadamente arquitetura, qualidade, experiência e acessibilidade, segurança e conformidade, e processo. A existência de uma seção geral de princípios não basta para considerar esses assuntos cobertos.

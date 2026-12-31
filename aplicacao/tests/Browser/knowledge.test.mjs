@@ -449,6 +449,30 @@ test('Proposta de valor do produto apresenta os benefícios e remete ao propósi
   await sheet(frame, 'Função ou propósito do projeto').waitFor()
 })
 
+test('Princípios fundamentais distingue a fase, os graus de obrigatoriedade e a ausência confirmada', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const name = 'Princípios fundamentais do produto'
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Constituição')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Função ou propósito do projeto', 'Proposta de valor do produto', 'Escopo funcional do produto'])
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const rules = examples.getByRole('table')
+  assert.deepEqual(await rules.first().locator('th').allTextContents(),
+    ['Princípio', 'Definição', 'Obrigatoriedade', 'Abrangência', 'Justificativa', 'Exceções'])
+  assert.match(await rules.filter({ hasText: 'Preservação do valor contratado' }).innerText(), /Obrigatório.*Renegociações/s)
+  assert.match(await rules.filter({ hasText: 'Continuidade do contexto' }).innerText(), /Recomendado/)
+  const none = examples.locator('.examples > li').filter({ hasText: 'ausência de princípios' })
+  assert.equal(await none.locator('dd').first().innerText(), 'Não')
+  assert.equal(await none.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await selectCardTab(frame, 'Cartão')
+  await click(dependencies, 'Proposta de valor do produto')
+  await sheet(frame, 'Proposta de valor do produto').waitFor()
+})
+
 test('a árvore abre em Visão e Propósito e mostra papéis e atividades em Usuários e Responsáveis', async t => {
   const { frame } = await workspace(t, { current: true })
   await sheet(frame, 'Visão e Propósito').waitFor()

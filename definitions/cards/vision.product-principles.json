@@ -1,0 +1,167 @@
+{
+  "id": "vision.product-principles",
+  "title": "Princípios fundamentais do produto",
+  "version": 1,
+  "intent": "Identificar os compromissos fundamentais e duradouros do produto que devem orientar suas decisões de especificação, arquitetura, implementação e evolução, preservando sua finalidade, seus benefícios e suas características essenciais.",
+  "sufficiency": {
+    "sufficient": "A resposta deve indicar se existem princípios fundamentais próprios do produto.\n\nPara cada princípio identificado, a resposta deve estabelecer os seguintes elementos.\n\n- **Definição** — o compromisso assumido pelo produto, de forma objetiva e verificável.\n- **Abrangência** — as funcionalidades, módulos, canais, públicos ou circunstâncias aos quais o princípio se aplica.\n- **Obrigatoriedade** — o grau de compromisso assumido com o princípio.\n- **Justificativa** — o benefício, característica ou necessidade que justifica sua existência.\n- **Exceções** — as situações conhecidas em que o princípio admite tratamento distinto, quando existirem.\n\nA definição deve permitir reconhecer se uma decisão futura respeita ou contraria o princípio estabelecido.\n\nQuando `hasPrinciples` for verdadeiro, a resposta deve apresentar pelo menos um princípio. A ausência confirmada de princípios fundamentais próprios do produto também constitui uma resposta suficiente. Nesse caso, `hasPrinciples` deve ser falso e a lista deve ser omitida.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Apresentar apenas intenções genéricas, como qualidade, segurança, confiabilidade ou facilidade de uso, sem estabelecer compromissos verificáveis.\n- Limitar-se a enumerar funcionalidades, tecnologias ou prioridades.\n- Deixar indefinida a abrangência ou a obrigatoriedade de um princípio.\n- Apresentar princípios contraditórios sem delimitar suas condições de aplicação.\n- Omitir exceções conhecidas que alterem significativamente a interpretação da regra.\n- Considerar inexistentes os princípios cuja definição ainda permanece em aberto.",
+    "examples": [
+      {
+        "answer": {
+          "hasPrinciples": true,
+          "principles": [
+            {
+              "name": "Consistência dos resultados financeiros",
+              "rule": "Os mesmos dados de entrada, critérios de cálculo e precisão devem produzir resultados financeiros idênticos em todas as interfaces.",
+              "strength": "required",
+              "scope": "Calculadoras desktop, web e terminal.",
+              "rationale": "Garantir que uma decisão financeira independa da interface utilizada."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Estabelece um compromisso verificável que continuará válido mesmo com a inclusão de novas funcionalidades nas interfaces abrangidas."
+      },
+      {
+        "answer": {
+          "hasPrinciples": true,
+          "principles": [
+            {
+              "name": "Preservação do valor contratado",
+              "rule": "Alterações posteriores nos preços dos produtos não devem modificar os valores registrados em pedidos confirmados.",
+              "strength": "required",
+              "scope": "Pedidos, faturamento, consultas históricas e relatórios financeiros.",
+              "rationale": "Preservar os compromissos comerciais assumidos com os clientes.",
+              "exceptions": "Renegociações formalizadas podem estabelecer novos valores, preservando o histórico anterior."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Estabelece uma regra de negócio transversal, capaz de orientar diferentes módulos e decisões futuras de arquitetura."
+      },
+      {
+        "answer": {
+          "hasPrinciples": true,
+          "principles": [
+            {
+              "name": "Continuidade do contexto de consulta",
+              "rule": "Ao alternar entre relatórios, preservar a empresa e o período selecionados.",
+              "strength": "recommended",
+              "scope": "Relatórios gerenciais.",
+              "rationale": "Facilitar a comparação de resultados entre diferentes relatórios.",
+              "exceptions": "Relatórios de exercício fechado utilizam o período integral do exercício."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Estabelece uma orientação preferencial claramente delimitada, admitindo exceções justificadas."
+      },
+      {
+        "answer": {
+          "hasPrinciples": true,
+          "principles": [
+            {
+              "name": "Qualidade",
+              "rule": "O sistema deve ser confiável, moderno e fácil de utilizar.",
+              "strength": "required",
+              "scope": "Todo o produto.",
+              "rationale": "Proporcionar uma boa experiência."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Não estabelece quais compromissos concretos devem ser preservados nem permite reconhecer objetivamente seu descumprimento."
+      },
+      {
+        "answer": {
+          "hasPrinciples": true,
+          "principles": [
+            {
+              "name": "Padronização do banco de dados",
+              "rule": "Todos os módulos devem utilizar MySQL 9.",
+              "strength": "required",
+              "scope": "Todos os módulos.",
+              "rationale": "Manter a compatibilidade com a infraestrutura contratada."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A exigência já pertence ao cartão de Restrições técnicas. Falta identificar um compromisso fundamental relacionado ao comportamento do produto."
+      },
+      {
+        "answer": {
+          "hasPrinciples": false
+        },
+        "evaluation": "sufficient",
+        "reason": "Foi confirmada a ausência de princípios fundamentais adicionais às definições específicas já estabelecidas para o produto."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Princípios fundamentais do produto",
+    "additionalProperties": false,
+    "required": [
+      "hasPrinciples"
+    ],
+    "properties": {
+      "hasPrinciples": {
+        "type": "boolean",
+        "title": "Há princípios fundamentais próprios do produto?"
+      },
+      "principles": {
+        "type": "array",
+        "title": "Princípios",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "rule",
+            "strength",
+            "scope",
+            "rationale"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Princípio",
+              "pattern": "\\S"
+            },
+            "rule": {
+              "type": "string",
+              "title": "Definição",
+              "pattern": "\\S"
+            },
+            "strength": {
+              "type": "string",
+              "title": "Obrigatoriedade",
+              "enum": {
+                "required": "Obrigatório",
+                "recommended": "Recomendado"
+              }
+            },
+            "scope": {
+              "type": "string",
+              "title": "Abrangência",
+              "pattern": "\\S"
+            },
+            "rationale": {
+              "type": "string",
+              "title": "Justificativa",
+              "pattern": "\\S"
+            },
+            "exceptions": {
+              "type": "string",
+              "title": "Exceções",
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    }
+  }
+}
