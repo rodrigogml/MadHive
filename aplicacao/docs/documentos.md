@@ -24,6 +24,8 @@ O [registro compartilhado](../resources/document-formats.json) combina extensõe
 
 **Texto** abre diretamente código, configurações, dados e logs. Experimente `app.ts`, `composer.json`, `.gitignore`, `Dockerfile` ou um arquivo Java, Python, PHP, SQL ou CSV. A janela oferece [modos de leitura e estrutura](#modos-e-estrutura) conforme a linguagem e o tamanho. Nenhum arquivo é executado.
 
+Os [57 sufixos de texto identificados na auditoria](documentos/lacunas-de-leitura.md) também abrem com duplo clique, inclusive em maiúsculas. Por exemplo, `modelo.in`, `painel.COMPONENT`, `servico.example` e `comando.1` abrem em modo de leitura. O servidor continua validando o conteúdo e bloqueando nomes sensíveis como `.env.example`.
+
 Para um nome desconhecido, inclusive sem extensão, clique com o botão direito ou mantenha o toque e escolha **Abrir como texto**. O servidor verifica o conteúdo. A opção fica indisponível para binários conhecidos e nomes reservados, como `.env`, chaves privadas e cofres. Essa triagem por nome não detecta segredos dentro de arquivos comuns.
 
 **Markdown** (`.md`, `.markdown` e `.mdown`) começa em **Visualização** quando cabe no limite de interpretação. Use **Raw** para conferir a origem sem fazer outro pedido. A interpretação inclui tabelas, listas de tarefas, trechos de código, citações e os cinco alertas do GitHub. As caixas de tarefa são apenas indicadores. O HTML escrito no arquivo aparece como texto.

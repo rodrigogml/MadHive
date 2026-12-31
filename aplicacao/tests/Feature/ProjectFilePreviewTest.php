@@ -105,7 +105,7 @@ final class ProjectFilePreviewTest extends PilotTestCase
     {
         $disk = $this->project();
         foreach ([
-            'binario.txt' => "a\0b", 'invalido.md' => "\xff", 'falso.pdf' => 'texto',
+            'binario.txt' => "a\0b", 'copia.old' => "a\0b", 'invalido.md' => "\xff", 'falso.pdf' => 'texto',
             'arte.png' => '<svg />', 'arte.desconhecida' => '<svg />', 'foto.jpg' => 'GIF89a'.pack('vv', 2, 2),
         ] as $name => $bytes) {
             $disk->put('produto/'.$name, $bytes);
@@ -244,7 +244,10 @@ final class ProjectFilePreviewTest extends PilotTestCase
     {
         $disk = $this->project();
         $source = "<svg onload=\"alert(1)\"></svg>\r\n\t  ";
-        foreach (['.gitignore', 'Dockerfile.dev', 'app.LOG.2', 'pagina.blade.PHP', 'arte.SVG', 'dados.json', 'tokens.css'] as $name) {
+        foreach ([
+            '.gitignore', 'Dockerfile.dev', 'app.LOG.11', 'pagina.blade.PHP', 'arte.SVG', 'dados.json', 'tokens.css',
+            'modelo.in', 'painel.COMPONENT', 'comando.1', 'rascunho.old', 'servico.example', 'guia.markdown-it',
+        ] as $name) {
             $disk->put('produto/'.$name, $source);
             $this->postJson(self::URL, ['name' => $name, 'paged' => true])->assertOk()
                 ->assertExactJson(['kind' => 'text', 'text' => $source, 'encoding' => 'utf-8']);

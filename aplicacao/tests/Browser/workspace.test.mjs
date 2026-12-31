@@ -1864,6 +1864,33 @@ test('Arquivos do projeto preserva o ícone nos dois temas e abre código como t
   assert.equal('asText' in reads[0], false)
 })
 
+test('Arquivos do projeto abre textos do inventário por duplo clique e preserva o bloqueio de nomes sensíveis', async t => {
+  const page = await workspace(t, 1440, 900)
+  const names = ['modelo.COMPONENT', 'arquivo.1']
+  const blocked = 'privada.pem.component'
+  const entries = [...names, blocked].map(name => ({ name, type: 'file' }))
+  await page.route('**/api/projects/mh/files?**', route => route.fulfill({ json: {
+    entries, nextOffset: null, totals: { directories: 0, files: entries.length },
+  } }))
+  const reads = []
+  await page.route('**/api/projects/mh/files/preview', route => {
+    const request = route.request().postDataJSON()
+    reads.push(request)
+    return route.fulfill({ json: { kind: 'text', text: 'Conteúdo de ' + request.name } })
+  })
+  const panel = await openFileTool(page)
+  await click(page, 'Fixar painel de ferramentas')
+  const row = name => panel.getByRole('button', { name, exact: true })
+  const editor = page.locator('#window-mad-editor')
+  await row(blocked).dblclick()
+  assert.equal(await editor.count(), 0)
+  for (const name of names) {
+    await row(name).dblclick()
+    await editor.getByRole('tabpanel', { name, exact: true }).getByText('Conteúdo de ' + name, { exact: true }).waitFor()
+  }
+  assert.deepEqual(reads, names.map(name => ({ path: '', name, paged: true })))
+})
+
 test('Abrir como texto exige o menu do desconhecido e não aparece em arquivos sensíveis ou binários', async t => {
   const page = await workspace(t, 1440, 900)
   const blocked = ['.env.local.json', 'id_rsa', 'privada.pem.txt']

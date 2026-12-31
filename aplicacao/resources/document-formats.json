@@ -19,7 +19,12 @@
     "storyboard", "desktop", "service", "apache", "inf", "reg", "pc", "spec", "manifest", "strings",
     "g4", "lark", "idl", "proto", "textproto", "thrift", "diff", "patch", "sha1", "sha256", "sha512", "md5",
     "tex", "sty", "bib", "drawio", "mmd", "mermaid", "puml", "plantuml", "dot", "gv", "dockerfile",
-    "eml", "frag", "s", "afm", "flf", "tab", "tag", "typed", "jbx", "cover"
+    "eml", "frag", "s", "afm", "flf", "tab", "tag", "typed", "jbx", "cover",
+    "al", "base64", "bnf", "build", "completion", "component", "container", "d", "dist", "epf", "example",
+    "external", "g2p", "grammar", "imports", "in", "ld", "local", "markdown-it", "marker", "metadata", "mf",
+    "name", "nlp", "old", "opts", "part", "pid", "policy", "pro", "psf", "pypdf2", "python", "rc", "rem",
+    "ret", "revision", "saved", "sct", "server", "sfd", "stamp", "theme", "unicode", "wordpieces", "zi",
+    "0", "1", "2", "3", "4", "5", "7", "8", "9", "10", "14"
   ],
   "markdown": ["md", "markdown", "mdown"],
   "pdf": ["pdf"],

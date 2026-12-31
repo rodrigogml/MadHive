@@ -15,7 +15,7 @@ test('o leitor reconhece os nomes convencionais, os padrões compostos e a exten
   assert.equal(documentFormat('guia.Markdown'), 'markdown')
   for (const name of [
     'Ação.TXT', 'requirements.txt', 'Dockerfile', 'Dockerfile.dev', 'Makefile', '.gitignore', 'LICENSE',
-    'login.BLADE.PHP', 'projeto.d.ts', 'build.js.map', 'app.LOG', 'app.log.3', 'api.tsx', 'origem.html',
+    'login.BLADE.PHP', 'projeto.d.ts', 'build.js.map', 'app.LOG', 'app.log.11', 'api.tsx', 'origem.html',
     'ícone.svg', 'dados.csv', 'projeto.xsd', 'module.rs', '.editorconfig',
   ]) assert.equal(documentFormat(name), 'text', name)
 })
@@ -33,12 +33,23 @@ test('o registro cobre as etapas de texto do inventário e recusa os sufixos res
   }
 })
 
-test('a cobertura concilia o inventário inteiro e garante uma rota de leitura para cada grupo elegível', () => {
-  function rows(file) {
-    const csv = readFileSync(new URL('../../docs/documentos/' + file, import.meta.url), 'utf8')
-    const [header, ...data] = analyzeTable(csv, 'csv').table
-    return data.map(values => Object.fromEntries(header.map((column, i) => [column, values[i]])))
+function rows(file) {
+  const csv = readFileSync(new URL('../../docs/documentos/' + file, import.meta.url), 'utf8')
+  const [header, ...data] = analyzeTable(csv, 'csv').table
+  return data.map(values => Object.fromEntries(header.map((column, i) => [column, values[i]])))
+}
+
+test('os 57 sufixos de texto da auditoria abrem diretamente, inclusive em maiúsculas', () => {
+  const texts = rows('lacunas-de-leitura.csv').filter(row => row.Diagnóstico === 'Manual · texto provável')
+  assert.equal(texts.length, 57)
+  for (const { Extensão: suffix } of texts) {
+    const name = 'Exemplo' + suffix.toUpperCase()
+    assert.equal(documentFormat(name), 'text', name)
+    assert.equal(documentFormat('chave.pem' + suffix), undefined, suffix)
   }
+})
+
+test('a cobertura concilia o inventário inteiro e garante uma rota de leitura para cada grupo elegível', () => {
   const inventory = rows('inventario-extensoes.csv')
   const report = rows('cobertura-extensoes.csv')
   const bySuffix = new Map(report.map(row => [row.Extensão, row]))
@@ -67,7 +78,9 @@ test('a cobertura concilia o inventário inteiro e garante uma rota de leitura p
 })
 
 test('a abertura manual inclui apenas os desconhecidos sem restrição, com ou sem extensão', () => {
-  for (const name of ['anotações', 'exemplo.xyz', 'dockerfile.dev.local', '.avulso', 'logs.log.teste']) {
+  for (const name of [
+    'anotações', 'exemplo.xyz', 'dockerfile.dev.xyz', '.avulso', 'logs.log.teste', 'amostra.6', 'dados.dat', 'rede.model',
+  ]) {
     assert.equal(documentFormat(name), undefined, name)
     assert.equal(documentFormat(name, true), 'text', name)
     assert.equal(documentFormat(name, false, true), 'binary', name)
