@@ -830,6 +830,29 @@ test('Internacionalização apresenta idiomas por contexto e mantém a última c
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
 })
 
+test('Documentação do produto distingue material por público, integração sem tela e dispensa confirmada', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Documentação do produto').click()
+  await sheet(frame, 'Documentação do produto').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Escopo funcional do produto'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const examples = panel.locator('.examples > li')
+  const store = examples.filter({ hasText: 'Operador de caixa' })
+  assert.equal(await store.locator('dd').first().innerText(), 'Sim')
+  const table = store.getByRole('table')
+  assert.deepEqual(await table.locator('th').allTextContents(), ['Público', 'Atividade', 'Material e condições de consulta'])
+  assert.deepEqual(await table.locator('tbody tr td:first-child').allTextContents(), ['Operador de caixa', 'Responsável pela filial'])
+  assert.match(await table.getByRole('row').filter({ hasText: 'Responsável pela filial' }).innerText(), /sem internet/)
+  const integration = examples.filter({ hasText: 'Desenvolvedores dos parceiros' })
+  assert.match(await integration.getByRole('table').innerText(), /Enviar pedidos pela API/)
+  const personal = examples.filter({ hasText: 'calculadora pessoal' })
+  assert.equal(await personal.locator('dd').first().innerText(), 'Não')
+  assert.equal(await personal.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

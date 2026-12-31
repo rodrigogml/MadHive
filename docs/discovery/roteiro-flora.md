@@ -202,3 +202,11 @@ Use `false` sem lista apenas quando o cliente confirmar que desconhece necessida
 Reúna os contextos com a mesma cobertura. Separe a tela de atendimento do comprovante quando o operador e o comprador precisarem de idiomas ou formatos diferentes. Para cada contexto, confirme os idiomas da próxima entrega, a direção de escrita, os formatos regionais e a preparação necessária para outras línguas. Exibir mensagens em árabe em um painel em português pode exigir leitura RTL somente no conteúdo recebido.
 
 Registre em `languages` apenas as traduções e variantes oferecidas na próxima entrega. Em `preparation`, distinga uma capacidade exigida desde já de uma previsão futura. Reserve as máscaras e regras detalhadas de entrada para a Especificação.
+
+### Cartão 23 — Documentação do produto
+
+[Documentação do produto](../../definitions/cards/product.documentation.json) depende diretamente de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json). É obrigatório no Briefing quando alguém precisar aprender a usar, configurar, operar, integrar ou manter o produto com autonomia ou houver pedido, exigência ou dúvida concreta sobre o material a disponibilizar. Uma API sem tela pode exigir uma referência para os parceiros.
+
+Identifique o público, a atividade e o material a consultar. Preserve condições que afetem a utilidade da orientação, como a disponibilidade sem internet durante uma queda de conexão. Se o cliente pedir uma central de ajuda com pesquisa, registre a capacidade de pesquisar no cartão 8 e o conteúdo necessário aqui.
+
+Use `hasDocumentationNeeds: true` com uma linha em `needs` por necessidade da próxima entrega. Reserve `false` sem lista para uma dispensa confirmada que contemple os públicos envolvidos. Os padrões internos de documentação da empresa permanecem válidos em qualquer caso.

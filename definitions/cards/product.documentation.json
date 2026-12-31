@@ -1,0 +1,236 @@
+{
+  "id": "product.documentation",
+  "title": "Documentação do produto",
+  "version": 1,
+  "intent": "Identificar quem precisa de documentação para usar, configurar, operar, integrar ou manter o produto, quais atividades esse material deve apoiar e em que condições precisa estar disponível na próxima entrega.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se há necessidade específica de documentação para a próxima entrega**. A dispensa confirmada é suficiente quando abranger os públicos envolvidos e não houver exigência conhecida ou dúvida concreta pendente.\n\nPara cada necessidade, a resposta deve identificar **quem consultará o material, o que precisa conseguir fazer e que informações precisa encontrar**. A descrição deve incluir as condições que afetem a utilidade do material, como consulta sem internet, idioma, acessibilidade ou formato exigido. Uma descrição objetiva do conteúdo basta quando a forma de apresentação for livre.\n\nA resposta deve distinguir o material necessário para a próxima entrega de uma previsão futura. A documentação técnica destinada ao cliente ou a parceiros deve ter público e finalidade identificados. Os padrões internos de documentação da empresa permanecem válidos em qualquer caso.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando deixar uma necessidade conhecida sem cobertura ou impedir a compreensão do conteúdo esperado.\n\n- Expressões como “documentação completa” ou “um PDF” deixam a finalidade em aberto.\n- Uma forma de consulta incompatível com a situação de uso impede o público de obter a orientação necessária.\n- A dispensa de um manual para usuários não resolve uma demanda de operadores, integradores ou responsáveis pela manutenção.\n- A simples indicação de práticas internas de engenharia ou de documentos gerados pelo sistema deixa a necessidade de orientação indefinida.\n- Uma dúvida pendente, o silêncio do cliente ou a ausência de interface gráfica não justificam declarar que a documentação é dispensável.",
+    "examples": [
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Operador de caixa",
+              "activity": "Fechar o caixa e conferir divergências.",
+              "material": "Guia de fechamento com um exemplo de diferença entre o valor contado e o registrado."
+            },
+            {
+              "audience": "Responsável pela filial",
+              "activity": "Retomar a operação durante uma queda de conexão.",
+              "material": "Roteiro de contingência disponível sem internet, com os passos para conferir as vendas pendentes."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O operador e o responsável pela filial precisam de orientações diferentes. O roteiro precisa estar acessível justamente durante a falha."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Usuário da calculadora financeira",
+              "activity": "Interpretar o valor de uma parcela.",
+              "material": "Exemplo comentado junto ao cálculo, explicando o efeito da taxa mensal e do número de parcelas."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A ajuda junto ao cálculo atende à dúvida identificada. O cliente dispensou um manual separado."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Desenvolvedores dos parceiros",
+              "activity": "Enviar pedidos pela API e corrigir rejeições.",
+              "material": "Referência com os campos do pedido, exemplo de envio aceito e exemplos de erros com a correção esperada."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O serviço dispensa uma tela própria. Estão claros o público técnico e os conhecimentos necessários à integração."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Equipe de manutenção do cliente",
+              "activity": "Alterar as regras de parcelamento sem perder o histórico das decisões.",
+              "material": "Especificação das regras de cálculo, casos de referência e registros das decisões de arquitetura que afetam o cálculo."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente precisa receber documentação técnica para dar continuidade ao produto. A necessidade tem destinatário e escopo definidos."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Técnicos de campo",
+              "activity": "Configurar o coletor e conferir a primeira leitura.",
+              "material": "Guia impresso em português e espanhol junto a cada equipamento, com a sequência de configuração e o resultado de uma leitura válida."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O formato e os idiomas foram exigidos para o trabalho em campo."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Administrador da loja",
+              "activity": "Configurar uma impressora de recibos.",
+              "material": "Orientações para identificar a impressora, vinculá-la ao caixa e validar a impressão de teste."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente aceita qualquer formato que permita executar a tarefa. O conteúdo necessário está definido."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": false
+        },
+        "evaluation": "sufficient",
+        "reason": "O responsável pela calculadora pessoal confirmou que conhece as operações e dispensa material específico. Não há outra necessidade conhecida."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": false
+        },
+        "evaluation": "sufficient",
+        "reason": "A equipe confirmou que o guia para novos distribuidores só será necessário se a expansão ocorrer. Nenhum material específico foi solicitado para a próxima entrega."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Todos",
+              "activity": "Usar o sistema.",
+              "material": "Manual completo em PDF."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O formato foi informado, mas “manual completo” deixa em aberto as tarefas e o conteúdo que precisam de orientação."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Equipe da filial",
+              "activity": "Retomar as vendas durante uma queda da internet.",
+              "material": "Artigo de contingência disponível exclusivamente no portal online."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A condição de acesso impede consultar o procedimento no momento em que ele é necessário."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Desenvolvedores internos da software house",
+              "activity": "Cumprir o padrão interno de desenvolvimento.",
+              "material": "Código comentado, decisões registradas e especificações completas."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Os padrões internos foram apresentados como material solicitado pelo cliente. Falta identificar uma necessidade de entrega ao público do produto."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": false
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente dispensou um manual para os operadores, mas os parceiros ainda precisam da referência para integrar seus sistemas."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": false
+        },
+        "evaluation": "insufficient",
+        "reason": "O assunto ficou sem resposta. A equipe da filial ainda precisa esclarecer como fará a configuração sem assistência."
+      },
+      {
+        "answer": {
+          "hasDocumentationNeeds": true,
+          "needs": [
+            {
+              "audience": "Comprador",
+              "activity": "Receber a confirmação da compra.",
+              "material": "Comprovante do pedido em PDF."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O comprovante é uma saída da compra. Falta esclarecer se o comprador precisa de alguma orientação para realizar uma tarefa."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Documentação do produto",
+    "additionalProperties": false,
+    "required": [
+      "hasDocumentationNeeds"
+    ],
+    "properties": {
+      "hasDocumentationNeeds": {
+        "type": "boolean",
+        "title": "Há necessidade específica de documentação para a próxima entrega?",
+        "description": "Considere também os responsáveis pela operação, integração e manutenção do produto."
+      },
+      "needs": {
+        "type": "array",
+        "title": "Necessidades de documentação",
+        "minItems": 1,
+        "uniqueItems": true,
+        "description": "Registre uma linha por necessidade distinta quando a resposta for afirmativa. Omita a lista quando a dispensa estiver confirmada.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "audience",
+            "activity",
+            "material"
+          ],
+          "properties": {
+            "audience": {
+              "type": "string",
+              "title": "Público",
+              "pattern": "\\S",
+              "description": "Quem precisa consultar a orientação."
+            },
+            "activity": {
+              "type": "string",
+              "title": "Atividade",
+              "pattern": "\\S",
+              "description": "O que esse público precisa conseguir fazer."
+            },
+            "material": {
+              "type": "string",
+              "title": "Material e condições de consulta",
+              "pattern": "\\S",
+              "description": "Informações a disponibilizar e condições de consulta relevantes para a atividade."
+            }
+          }
+        }
+      }
+    }
+  }
+}

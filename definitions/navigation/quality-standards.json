@@ -239,6 +239,32 @@
           "Se as definições forem uniformes, apresente um resumo para confirmação. Por exemplo, “Então o aplicativo e os comprovantes ficam em português do Brasil, com leitura da esquerda para a direita e formatos brasileiros, sem preparação adicional para outras línguas. Está correto?” Use somente as definições sustentadas pela conversa."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "product.documentation",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Usuários, operadores, administradores, parceiros ou equipes do cliente precisarem aprender a usar, configurar, operar, integrar ou manter o produto com autonomia.",
+            "Houver pedido, exigência ou dúvida concreta sobre documentação a disponibilizar com o produto, inclusive para um serviço sem interface própria."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para determinar quem precisa consultar orientações, para realizar qual atividade e em quais condições.\n\n| Situação | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Aprendizado e uso | Um exemplo de cálculo com a interpretação do resultado ou um guia de fechamento de caixa para novos operadores. |\n| Configuração | Instruções para o responsável da filial configurar impressoras e validar a primeira impressão. |\n| Operação e suporte | Um roteiro disponível sem conexão para identificar uma falha, retomar a operação e conferir o resultado. |\n| Integração | Uma referência para parceiros com exemplos de envio de pedidos, retornos e tratamento de rejeições. |\n| Manutenção pelo cliente | Documentação das regras de cálculo e das decisões técnicas que a equipe do cliente precisará consultar para alterar o sistema. |\n| Condições de consulta | Ajuda junto à atividade, material impresso junto ao equipamento ou consulta restrita à equipe autorizada. |",
+          "Parta das atividades de {{card:scope.functional-scope}}. Reutilize os papéis de {{card:users.primary-actors}}, as interfaces de {{card:interaction.channel-interfaces}} e as integrações de {{card:technology.integrations}} já conhecidas. Considere também quem instala, opera ou mantém o produto, mesmo sem acesso à interface.",
+          "Escolha um exemplo próximo da realidade do cliente. Aproveite o que já foi esclarecido e aprofunde uma dúvida por vez. Use a tabela como apoio à conversa. Evite percorrer todos os exemplos.",
+          "**Exemplo de abordagem com o cliente**\n“Você comentou que cada filial vai configurar o próprio caixa. O que o responsável precisa conseguir consultar para fazer isso sem chamar o suporte?”",
+          "Registre uma linha por necessidade distinta. Identifique o **público**, a **atividade** e o **material** a consultar. Explicite o conteúdo necessário e preserve condições relevantes de acesso, formato, idioma, acessibilidade ou disponibilidade sem conexão. Mantenha o formato em aberto quando qualquer apresentação adequada servir.",
+          "Aproveite exigências conhecidas de {{card:compliance.requirements}}, {{card:interaction.accessibility}} e {{card:interaction.internationalization}}. Preserve a diferença entre material necessário na próxima entrega e previsão futura.",
+          "Se o cliente pedir ajuda interativa, pesquisa ou edição de artigos, distinga o conteúdo a consultar da funcionalidade do produto em {{card:scope.functional-scope}}. Diferencie também as orientações de uso dos documentos gerados pela atividade, como recibos e faturas.",
+          "Inclua especificações, registros de decisões de arquitetura ou documentação do código quando houver destinatário e finalidade definidos para a entrega. Preserve os padrões internos de documentação da empresa independentemente da resposta.",
+          "Use `true` em **Há necessidade específica de documentação para a próxima entrega?** quando houver material a disponibilizar e detalhe as necessidades. Use `false` sem lista somente quando a dispensa estiver confirmada e não houver demanda ou dúvida pendente. O silêncio do cliente mantém a questão em aberto quando aplicável."
+        ]
+      }
     }
   ]
 }

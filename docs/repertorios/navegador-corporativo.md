@@ -47,6 +47,8 @@ Em [Acessibilidade do produto](../../definitions/cards/interaction.accessibility
 
 Em [Internacionalização do produto](../../definitions/cards/interaction.internationalization.json), compare o painel da loja com o comprovante do comprador. A coluna **Idiomas** indica o que estará disponível na próxima entrega. A coluna **Preparação** permite registrar a necessidade de acrescentar uma tradução mais tarde. Os exemplos de atendimento por voz e de mostrador numérico distinguem **Direção** inaplicável de conteúdo sem idioma.
 
+Em [Documentação do produto](../../definitions/cards/product.documentation.json), o exemplo da filial reúne dois públicos. Compare o guia de fechamento do operador com o roteiro que o responsável precisa consultar sem internet. A dispensa confirmada na calculadora pessoal aparece como **Não**, sem tabela de materiais.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |
