@@ -126,6 +126,34 @@
           "Se houver uma dúvida concreta, preserve o que já estiver claro e mantenha a resposta incompleta até esclarecer a pendência. Prossiga com os demais assuntos. Identifique como **previsão futura** o que depender de uma evolução do produto e exclua o que estiver fora do escopo."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "operation.observability",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Uma atividade de {{card:scope.functional-scope}} ocorrer sem acompanhamento direto ou depender de uma atualização esperada, como uma importação agendada ou uma sincronização entre filiais.",
+            "Uma interrupção, lentidão, falha parcial ou informação desatualizada puder passar despercebida e comprometer o uso do produto ou uma decisão.",
+            "O cliente indicar necessidade de consultar o funcionamento do produto, acompanhar tendências, receber avisos ou localizar a origem de problemas."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar quem precisa perceber o que acontece durante a operação, em que momento e para tomar qual decisão.\n\n| Situação | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Consulta de estado | Antes de abrir a loja, a gerência confere se os preços de hoje já chegaram a todas as filiais. |\n| Ausência de uma execução esperada | A expedição precisa saber se a importação da madrugada nem chegou a começar. |\n| Falha parcial | O estoque foi atualizado em nove depósitos. O responsável precisa identificar o depósito que ficou de fora. |\n| Interrupção e recuperação | O atendimento precisa saber quando o pagamento por cartão parar e quando puder oferecer essa opção novamente. |\n| Evolução do funcionamento | O suporte acompanha a frequência de erros e o tempo de resposta por filial para perceber uma piora gradual. |\n| Localização de uma falha | Ao receber uma reclamação, o suporte precisa descobrir em qual etapa o pedido parou entre a loja, o pagamento e a expedição. |",
+          "Parta das atividades de {{card:scope.functional-scope}}. Escolha uma situação em que descobrir um problema tarde demais faria diferença. Aproveite o que já estiver definido e use a tabela para exemplificar situações próximas da realidade do cliente.",
+          "**Exemplo de abordagem com o cliente**\n“Você comentou que os preços são atualizados de madrugada. Se essa atualização não acontecer, como vocês precisam descobrir isso?”",
+          "Pergunte apenas o que faltar, uma questão por vez. Por exemplo, “Até que momento a gerência precisa saber disso para decidir se pode abrir a loja?” Se o cliente dispensar avisos, esclareça se ainda precisa consultar a situação por iniciativa própria.",
+          "Considere o que deve acontecer, o que pode acontecer só em parte e o que pode deixar de acontecer sem uma falha visível. Quando a retomada mudar a decisão de quem acompanha, esclareça também como a recuperação deve ser percebida.",
+          "Registre uma linha por necessidade distinta. Identifique a situação, quem acompanha e o que precisa saber ou conseguir descobrir. Explicite como a informação será percebida, em que momento e para qual finalidade. Diferencie consulta, aviso espontâneo e investigação sob demanda. Agrupe situações com as mesmas expectativas.",
+          "Consulte, quando disponíveis, {{card:technology.integrations}}, {{card:data.privacy}}, {{card:access.control}} e {{card:compliance.requirements}}. Respeite os limites de visibilidade já definidos. Use o papel da pessoa, da equipe ou do sistema destinatário. Dispense nomes pessoais, endereços e credenciais.",
+          "Quando a finalidade for comprovar uma operação passada, considere {{card:audit.operations}}. Se a necessidade for perceber um desvio enquanto ele afeta o serviço ou localizar sua origem, registre-a aqui. Preserve metas de desempenho já informadas para o aprofundamento próprio.",
+          "Use `hasMonitoringNeeds` igual a `true` e preencha `needs` quando houver uma necessidade específica. Use `false` e omita a lista apenas quando a dispensa estiver confirmada. Preserve as informações já obtidas e mantenha dúvidas em aberto. Identifique como **previsão futura** o que depender de uma evolução e exclua o que estiver fora do escopo.",
+          "Preserve prazos, canais de aviso, ferramentas ou indicadores exigidos expressamente pelo cliente. Aceite marcos como “antes da abertura da loja”. Evite inventar valores ou exigir que o cliente escolha registros, métricas ou ferramentas de monitoramento. Reserve os padrões internos da software house e as decisões técnicas para as etapas correspondentes."
+        ]
+      }
     }
   ]
 }

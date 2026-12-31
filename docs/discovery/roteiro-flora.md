@@ -168,3 +168,11 @@ Distinga a inaplicabilidade do ramo, a dispensa confirmada e a dúvida em aberto
 [Exigências de conformidade do produto](../../definitions/cards/compliance.requirements.json) é obrigatório no Briefing e depende diretamente de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json). Aproveite as exigências já mencionadas e esclareça a origem, a abrangência e o efeito de cada uma. O cliente pode saber que o banco precisa aprovar uma remessa de teste mesmo sem conhecer o nome oficial do manual.
 
 Registre as exigências conhecidas em `requirements` com `hasKnownRequirements: true`. Use `false` sem lista apenas quando o cliente confirmar que desconhece exigências específicas. Essa resposta descreve o conhecimento declarado no Briefing. Uma consulta pendente ao banco mantém o cartão incompleto, preservando as demais respostas. A confirmação normativa exige avaliação própria.
+
+### Cartão 19 — Observabilidade e acompanhamento da operação
+
+[Observabilidade e acompanhamento da operação](../../definitions/cards/operation.observability.json) depende diretamente de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json). É obrigatório no Briefing quando houver atividades sem supervisão, desvios que possam passar despercebidos e prejudicar o uso ou uma necessidade expressa de acompanhamento. Basta uma dessas situações.
+
+Identifique quem precisa perceber ou investigar cada situação, em que momento e para qual decisão. O gerente pode dispensar alertas e ainda precisar consultar a última atualização antes de abrir a loja. Nesse caso, registre a consulta em `needs` com `hasMonitoringNeeds: true`. Reserve `false` sem lista para a dispensa confirmada de acompanhamento específico pelo cliente.
+
+Separe a necessidade de perceber que uma atualização parou da necessidade de comprovar quem a autorizou e da meta de tempo para concluí-la. A primeira pertence a este cartão, a segunda à [auditoria](../../definitions/cards/audit.operations.json) e a terceira ao desempenho. A software house define seus próprios padrões de diagnóstico nas etapas posteriores.

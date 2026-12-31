@@ -71,6 +71,7 @@ final class NavigationTest extends TestCase
                 'access.control' => ['scope.functional-scope', 'technology.integrations'],
                 'audit.operations' => ['scope.functional-scope'],
                 'compliance.requirements' => ['scope.functional-scope'],
+                'operation.observability' => ['scope.functional-scope'],
             ],
         ];
         foreach ($expected as $dimension => $cards) {

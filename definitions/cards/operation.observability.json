@@ -1,0 +1,236 @@
+{
+  "id": "operation.observability",
+  "title": "Observabilidade e acompanhamento da operação",
+  "version": 1,
+  "intent": "Identificar quais situações do funcionamento do produto precisam ser percebidas ou investigadas, por quem, em que momento e para orientar quais decisões.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se há necessidades específicas de acompanhamento da operação**. A dispensa confirmada pelo cliente é suficiente quando não restar uma dúvida concreta sobre consultas, avisos ou investigação de problemas.\n\nPara cada necessidade, a resposta deve identificar **a situação, quem acompanha e o que precisa saber**. Deve esclarecer como e quando a informação precisa estar disponível e qual decisão ou ação ela orienta. Uma consulta por iniciativa própria, um aviso espontâneo ou uma investigação sob demanda podem atender a necessidades diferentes.\n\nQuando fizer diferença, a resposta deve distinguir uma execução que nem começou, uma execução parcial e uma interrupção, além da retomada do funcionamento. O momento pode ser expresso por um marco da atividade, como a abertura da loja. Uma previsão futura pode ter menor detalhamento e deve preservar seu caráter de possibilidade.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando faltar uma situação relevante, o destinatário, a informação necessária ou o momento em que ela ainda será útil.\n\n- Expressões como “monitorar tudo”, “ter logs” ou “criar um painel” deixam a finalidade em aberto quando usadas isoladamente.\n- A dispensa de alertas não esclarece se alguém precisa consultar o estado da operação ou investigar problemas.\n- Uma confirmação de início é insuficiente quando a decisão depende da conclusão de todas as etapas.\n- Um aviso emitido depois do momento de decisão é insuficiente para a finalidade declarada.\n- Uma meta de velocidade, uma exigência de auditoria ou o nome de uma ferramenta, por si só, não esclarece como perceber ou investigar um desvio.\n- Uma dúvida pendente ou o silêncio do cliente não confirma a dispensa de acompanhamento.",
+    "examples": [
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Atualização de preços",
+              "audience": "Gerente da loja",
+              "expectation": "Antes de abrir a loja, consultar se os preços de hoje chegaram à sua filial. Basta a consulta, sem aviso."
+            },
+            {
+              "situation": "Filiais sem atualização",
+              "audience": "Suporte da rede",
+              "expectation": "Receber aviso das filiais pendentes ao fim da rotina noturna, a tempo de corrigir a falha antes da abertura."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A mesma rotina atende a duas necessidades. O gerente consulta o resultado e o suporte precisa ser avisado sem esperar uma consulta."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Importação de pedidos",
+              "audience": "Expedição",
+              "expectation": "Se a importação da madrugada nem começar, receber um aviso antes de carregar os caminhões para conferir os pedidos por outra via."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A falta de execução é o problema. Um aviso emitido apenas quando a rotina falha depois de iniciada deixaria esse caso descoberto."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Atualização de estoque",
+              "audience": "Responsável pelos depósitos",
+              "expectation": "Ao preparar a reposição, consultar quais depósitos ainda exibem saldos antigos para suspender os pedidos dessas unidades."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta identifica o efeito de uma falha parcial e a decisão que depende de distinguir as unidades afetadas."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Pagamento por cartão",
+              "audience": "Atendentes do caixa",
+              "expectation": "Receber aviso assim que a opção ficar indisponível e quando voltar a funcionar para orientar os compradores."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A interrupção e a recuperação mudam o que os atendentes podem oferecer ao cliente."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Pedidos parados",
+              "audience": "Suporte da loja",
+              "expectation": "Durante o atendimento, consultar em que etapa o pedido parou entre loja, pagamento e expedição para encaminhar o problema à equipe responsável."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A consulta sob demanda localiza a etapa afetada sem antecipar como os sistemas serão instrumentados."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Piora gradual nas consultas",
+              "audience": "Operação da rede",
+              "expectation": "Comparar semanalmente a duração das consultas e a frequência de erros por filial para priorizar a investigação das unidades que pioraram."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta esclarece quais indicadores comparar, quando e com qual finalidade. A meta de desempenho pode ser definida separadamente."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": false
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente confirmou que a rotina local de organização de fotos em segundo plano dispensa consultas, avisos e diagnóstico específicos. O resumo normal ao abrir o aplicativo já atende ao uso pessoal."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Previsão futura de sincronização offline",
+              "audience": "Vendedor",
+              "expectation": "Ao recuperar a conexão, consultar quais vendas continuam pendentes de envio para evitar registrá-las novamente."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O acompanhamento está associado a uma possibilidade de evolução e não antecipa um compromisso da próxima entrega."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Sistema inteiro",
+              "audience": "Suporte",
+              "expectation": "Guardar logs e criar um painel."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Faltam a situação concreta, as informações que o suporte precisa obter e a decisão que o painel deve ajudar a tomar."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": false
+        },
+        "evaluation": "insufficient",
+        "reason": "A gerência dispensou notificações, mas precisa consultar antes da abertura se os preços foram atualizados. A resposta perdeu essa necessidade."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Importação de pedidos",
+              "audience": "Expedição",
+              "expectation": "Receber uma confirmação de início da importação antes de liberar a carga."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A equipe só pode liberar a carga quando todos os pedidos estiverem disponíveis. Saber que a importação começou é insuficiente."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Falha na atualização de preços",
+              "audience": "Gerência",
+              "expectation": "Receber no encerramento do dia o resumo das lojas afetadas para decidir se podem abrir naquela manhã."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A informação chegaria depois do momento em que a decisão precisa ser tomada."
+      },
+      {
+        "answer": {
+          "hasMonitoringNeeds": true,
+          "needs": [
+            {
+              "situation": "Busca no catálogo",
+              "audience": "Equipe da loja",
+              "expectation": "Exibir os resultados em até dois segundos."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A resposta indica uma meta de desempenho. Falta esclarecer se é preciso acompanhar desvios e como a equipe pretende usar essa informação."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Acompanhamento da operação",
+    "additionalProperties": false,
+    "required": [
+      "hasMonitoringNeeds"
+    ],
+    "properties": {
+      "hasMonitoringNeeds": {
+        "type": "boolean",
+        "title": "Há necessidades específicas de acompanhamento?",
+        "description": "Inclui consultas, avisos e investigação sob demanda."
+      },
+      "needs": {
+        "type": "array",
+        "title": "Necessidades de acompanhamento",
+        "minItems": 1,
+        "uniqueItems": true,
+        "description": "Preencha uma linha por necessidade. Omita a lista quando a dispensa estiver confirmada.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "situation",
+            "audience",
+            "expectation"
+          ],
+          "properties": {
+            "situation": {
+              "title": "Situação",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Atividade, condição ou desvio a acompanhar. Identifique aqui uma previsão futura quando pertinente."
+            },
+            "audience": {
+              "title": "Quem acompanha",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Pessoa, papel, equipe ou sistema que precisa da informação."
+            },
+            "expectation": {
+              "title": "Acompanhamento esperado",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "O que deve ser possível perceber ou investigar, como, quando e para qual decisão ou ação."
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -734,6 +734,29 @@ test('Conformidade distingue as origens das exigências e as avaliações de dua
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
 })
 
+test('Observabilidade distingue consulta sem aviso, alerta e dispensa de acompanhamento no celular', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Observabilidade e acompanhamento da operação').click()
+  await sheet(frame, 'Observabilidade e acompanhamento da operação').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Escopo funcional do produto'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const examples = panel.locator('.examples > li')
+  const prices = examples.filter({ hasText: 'Filiais sem atualização' })
+  assert.equal(await prices.locator('dd').first().innerText(), 'Sim')
+  const table = prices.getByRole('table')
+  assert.deepEqual(await table.locator('th').allTextContents(), ['Situação', 'Quem acompanha', 'Acompanhamento esperado'])
+  assert.deepEqual(await table.locator('tbody tr td:nth-child(2)').allTextContents(), ['Gerente da loja', 'Suporte da rede'])
+  const personal = examples.filter({ hasText: 'organização de fotos em segundo plano' })
+  assert.equal(await personal.locator('dd').first().innerText(), 'Não')
+  assert.equal(await personal.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await selectCardTab(frame, 'Cartão')
+  await click(frame.locator('#knowledge-instructions'), 'Auditoria e rastreabilidade das operações')
+  await sheet(frame, 'Auditoria e rastreabilidade das operações').waitFor()
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

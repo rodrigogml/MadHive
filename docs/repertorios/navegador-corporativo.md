@@ -39,6 +39,8 @@ Em [Auditoria e rastreabilidade das operações](../../definitions/cards/audit.o
 
 Em [Exigências de conformidade do produto](../../definitions/cards/compliance.requirements.json), compare a homologação de remessas pelo banco e a aprovação interna de pagamentos. A tabela distingue **Origem**, **Abrangência** e **Exigência**. Nos exemplos com resposta **Não**, a justificativa da avaliação distingue a ausência de exigências conhecidas de uma verificação ainda pendente.
 
+Em [Observabilidade e acompanhamento da operação](../../definitions/cards/operation.observability.json), a aba **Exemplos de avaliação** mostra como a mesma atualização de preços gera duas necessidades. O gerente consulta o resultado e o suporte recebe um aviso. Compare as colunas **Quem acompanha** e **Acompanhamento esperado** para identificar quando a informação precisa chegar a cada um.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |
