@@ -103,6 +103,29 @@
           "Registre exigências expressas do cliente. Reserve o detalhamento dos eventos, dos prazos de retenção, das permissões de consulta e dos mecanismos de registro para os aprofundamentos próprios. Se a preocupação for detectar uma queda ou acompanhar a lentidão do serviço, trate-a em observabilidade."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "compliance.requirements",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar exigências que condicionem seu uso, sua oferta ou sua aceitação.\n\n| Origem possível | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Legislação ou regulamentação mencionada pelo cliente | O cliente cita a LGPD ao pedir que o portal receba solicitações sobre os dados pessoais dos usuários. |\n| Regras de um setor ou órgão | Um laboratório precisa entregar resultados no formato aceito pelo órgão que os recebe. |\n| Política interna | A rede exige que a pessoa que solicita um pagamento seja diferente de quem o aprova. |\n| Contrato com um cliente ou parceiro | Um hospital só aceita relatórios de atendimento que identifiquem a unidade responsável. |\n| Manual de integração ou homologação | O banco exige a aprovação de uma remessa de teste antes de aceitar pagamentos reais. |\n| Padrão de acessibilidade ou certificação | Um edital indica um padrão de acessibilidade para o portal público. |",
+          "Parta das atividades de {{card:scope.functional-scope}}. Aproveite as exigências já mencionadas. Escolha uma situação próxima do produto e use a tabela apenas para contextualizar a conversa. Dispense a leitura de uma lista de siglas.",
+          "**Exemplo de abordagem com o cliente**\n“Para vocês poderem usar ou oferecer esse sistema, existe alguma regra da empresa, do setor ou de um parceiro que ele precise seguir?”",
+          "Se o cliente citar apenas uma norma ou um documento, esclareça o efeito esperado. Por exemplo, “Você comentou que o banco precisa aprovar as remessas. O que o sistema precisa demonstrar para o banco aceitar a primeira remessa?”",
+          "Registre uma linha por exigência distinta. Identifique de onde ela vem, a parte do produto a que se aplica e o que precisa ser atendido. Preserve o nome, a versão ou o trecho do documento quando informados. Aceite a descrição da fonte em linguagem comum quando o nome oficial for desconhecido.",
+          "Esclareça a abrangência quando a regra variar por país, unidade, público, canal, parceiro ou tipo de operação. Distinga uma exigência de aceitação de uma preferência. Inclua condições contratuais apenas pelo efeito sobre o produto. Deixe de fora prazos da equipe, orçamento de desenvolvimento e gestão do contrato.",
+          "Quando disponíveis, consulte {{card:technology.integrations}}, {{card:data.categories}}, {{card:data.privacy}}, {{card:access.control}} e {{card:audit.operations}}. Reaproveite os nomes e limites já definidos. Registre aqui a origem e o efeito da exigência, sem repetir o levantamento desses cartões.",
+          "Trate as referências como informações prestadas pelo cliente. Se o contexto sugerir uma exigência ainda não mencionada, esclareça a dúvida sem atribuir uma obrigação por conta própria. Reserve a confirmação jurídica ou normativa e a escolha dos mecanismos técnicos para as análises correspondentes.",
+          "Use `hasKnownRequirements` igual a `true` e preencha `requirements` quando houver exigências conhecidas. Use `false` e omita a lista apenas quando o cliente confirmar que não conhece exigências específicas para o escopo considerado. Essa resposta descreve o conhecimento do cliente no Briefing.",
+          "Se houver uma dúvida concreta, preserve o que já estiver claro e mantenha a resposta incompleta até esclarecer a pendência. Prossiga com os demais assuntos. Identifique como **previsão futura** o que depender de uma evolução do produto e exclua o que estiver fora do escopo."
+        ]
+      }
     }
   ]
 }

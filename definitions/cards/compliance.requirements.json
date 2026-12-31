@@ -1,0 +1,236 @@
+{
+  "id": "compliance.requirements",
+  "title": "Exigências de conformidade do produto",
+  "version": 1,
+  "intent": "Identificar quais exigências legais, regulatórias, contratuais ou institucionais o cliente conhece, de onde vêm, a que partes do produto se aplicam e como condicionam seu uso, sua oferta ou sua aceitação.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se o cliente conhece exigências específicas que o produto precisa atender**. A confirmação de que o cliente desconhece exigências específicas para o escopo considerado é suficiente quando não houver nenhuma questão concreta em aberto. Essa confirmação descreve o conhecimento do cliente no Briefing.\n\nPara cada exigência conhecida, a resposta deve identificar **a origem, a parte do produto afetada e o que precisa ser atendido**. A origem pode ser descrita em linguagem comum. O nome oficial, o número da norma e a cláusula exata podem ficar em aberto quando a fonte e seu efeito já estiverem claros.\n\nQuando a exigência variar por localidade, unidade, público, canal, parceiro ou operação, a resposta deve delimitar onde ela se aplica. Deve distinguir uma condição obrigatória de uma preferência e preservar como previsão futura as exigências associadas somente a uma possível evolução do produto.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando houver dúvida concreta sobre a existência ou o alcance de uma exigência, quando faltar uma condição conhecida ou quando a descrição não permitir compreender seu efeito sobre o produto.\n\n- Uma sigla ou o nome de uma norma, isoladamente, deixa em aberto a parte afetada e o resultado esperado.\n- Uma funcionalidade desejada sem indicação de sua origem ou de seu caráter obrigatório pode ser apenas uma preferência.\n- Uma exigência de um parceiro apresentada como regra de todos os parceiros altera indevidamente sua abrangência.\n- Uma consulta pendente, o silêncio do cliente ou uma hipótese deduzida apenas do setor de atuação não sustentam uma conclusão.\n- Uma condição restrita à gestão da equipe ou do contrato de desenvolvimento não esclarece o que o produto deve atender.",
+    "examples": [
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "Manual do banco",
+              "scope": "Remessas de pagamento",
+              "requirement": "Obter o aceite de uma remessa de teste antes do primeiro envio real."
+            },
+            {
+              "source": "Política da rede",
+              "scope": "Aprovação de pagamentos",
+              "requirement": "Impedir que o solicitante aprove o próprio pagamento."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "As duas exigências afetam pagamentos. Uma condiciona a entrada em operação com o banco e a outra estabelece uma regra interna de aprovação."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "LGPD, segundo a orientação recebida pelo cliente",
+              "scope": "Portal do cliente · Dados pessoais",
+              "requirement": "Permitir que o titular solicite a correção de seus dados e acompanhe o pedido."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente associou uma referência a uma necessidade concreta. A resposta preserva o que ele espera do portal, sem emitir parecer jurídico."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "Instruções do órgão que recebe os resultados do laboratório",
+              "scope": "Exportação de resultados",
+              "requirement": "Gerar o arquivo no modelo aceito pelo órgão, com a unidade de medida de cada resultado."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A fonte e a condição de aceitação estão claras mesmo sem o número do documento."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "Contrato com a rede de hospitais",
+              "scope": "Relatórios enviados às unidades da rede",
+              "requirement": "Identificar a unidade responsável em cada atendimento. A condição vale apenas para os hospitais dessa rede."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta delimita a abrangência contratual e evita estender a regra a outros clientes."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "Edital informado pela prefeitura",
+              "scope": "Portal público · Solicitação de serviços",
+              "requirement": "Permitir concluir todas as etapas da solicitação usando apenas o teclado."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A condição de aceitação é concreta. O detalhamento da navegação por tela pode ser feito na Especificação."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "Manual de homologação da transportadora",
+              "scope": "Previsão futura de integração com a transportadora",
+              "requirement": "Demonstrar a troca de uma remessa de teste e o recebimento da confirmação antes de ativar a integração."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A exigência acompanha uma possibilidade de evolução e permanece separada da próxima entrega."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": false
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente confirmou que desconhece exigências específicas para a calculadora de uso pessoal. Não indicou nenhuma verificação pendente."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "LGPD",
+              "scope": "Sistema inteiro",
+              "requirement": "Cumprir a LGPD."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A resposta repete a referência. Falta esclarecer qual situação do produto motivou a menção e qual resultado o cliente espera."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "Preferência do gerente",
+              "scope": "Relatórios",
+              "requirement": "Usar PDF porque o gerente prefere esse formato."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O gerente aceita outros formatos. A preferência pode orientar o produto, mas não foi apresentada como condição de aceitação."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "Contrato da rede de hospitais",
+              "scope": "Todos os relatórios de todos os clientes",
+              "requirement": "Identificar a unidade em cada atendimento."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O contrato citado se aplica somente à rede contratante. A resposta estendeu a obrigação aos demais clientes."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": false
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente precisa conferir com o banco se existe homologação para a remessa prevista. A dúvida foi registrada como ausência de exigências."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "Política interna",
+              "scope": "Pagamentos",
+              "requirement": "Exigir duas aprovações."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A política vale somente acima de determinado valor. Falta delimitar quais pagamentos estão sujeitos à regra."
+      },
+      {
+        "answer": {
+          "hasKnownRequirements": true,
+          "requirements": [
+            {
+              "source": "Contrato de desenvolvimento",
+              "scope": "Equipe de desenvolvimento",
+              "requirement": "Enviar relatório semanal do andamento do projeto."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O compromisso trata da gestão do desenvolvimento. Nenhum efeito sobre o produto foi identificado."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Exigências de conformidade do produto",
+    "additionalProperties": false,
+    "required": [
+      "hasKnownRequirements"
+    ],
+    "properties": {
+      "hasKnownRequirements": {
+        "type": "boolean",
+        "title": "O cliente conhece exigências específicas?",
+        "description": "Registra o que o cliente confirmou no Briefing."
+      },
+      "requirements": {
+        "type": "array",
+        "title": "Exigências conhecidas",
+        "minItems": 1,
+        "uniqueItems": true,
+        "description": "Preencha quando houver exigências conhecidas. Omita se o cliente confirmar que desconhece exigências específicas.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "scope",
+            "requirement"
+          ],
+          "properties": {
+            "source": {
+              "title": "Origem",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Lei, órgão, contrato, política, manual, edital ou outra fonte indicada pelo cliente."
+            },
+            "scope": {
+              "title": "Abrangência",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Parte do produto e situações a que a exigência se aplica. Indique aqui uma previsão futura quando pertinente."
+            },
+            "requirement": {
+              "title": "Exigência",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Condição que o produto precisa atender e seu efeito esperado."
+            }
+          }
+        }
+      }
+    }
+  }
+}

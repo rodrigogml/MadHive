@@ -70,6 +70,7 @@ final class NavigationTest extends TestCase
                 'data.privacy' => ['data.categories'],
                 'access.control' => ['scope.functional-scope', 'technology.integrations'],
                 'audit.operations' => ['scope.functional-scope'],
+                'compliance.requirements' => ['scope.functional-scope'],
             ],
         ];
         foreach ($expected as $dimension => $cards) {

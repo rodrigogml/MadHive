@@ -709,6 +709,31 @@ test('Auditoria apresenta as operações a reconstituir e distingue a dispensa c
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
 })
 
+test('Conformidade distingue as origens das exigências e as avaliações de duas respostas negativas', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Exigências de conformidade do produto').click()
+  await sheet(frame, 'Exigências de conformidade do produto').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Escopo funcional do produto'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const examples = panel.locator('.examples > li')
+  const bank = examples.filter({ hasText: 'Manual do banco' })
+  assert.equal(await bank.locator('dd').first().innerText(), 'Sim')
+  const table = bank.getByRole('table')
+  assert.deepEqual(await table.locator('th').allTextContents(), ['Origem', 'Abrangência', 'Exigência'])
+  assert.deepEqual(await table.locator('tbody tr td:first-child').allTextContents(), ['Manual do banco', 'Política da rede'])
+  const confirmed = examples.filter({ hasText: 'calculadora de uso pessoal' })
+  const pending = examples.filter({ hasText: 'precisa conferir com o banco' })
+  for (const example of [confirmed, pending]) {
+    assert.equal(await example.locator('dd').first().innerText(), 'Não')
+    assert.equal(await example.getByRole('table').count(), 0)
+  }
+  assert.equal(await confirmed.getByText('Suficiente', { exact: true }).count(), 1)
+  assert.equal(await pending.getByText('Insuficiente', { exact: true }).count(), 1)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

@@ -37,6 +37,8 @@ Em [Controle de acesso e autenticação](../../definitions/cards/access.control.
 
 Em [Auditoria e rastreabilidade das operações](../../definitions/cards/audit.operations.json), a aba **Exemplos de avaliação** mostra a tabela **Operações a reconstituir** nas respostas positivas. Compare a alteração de preço com o desconto excepcional para ver por que operações que afetam a mesma venda podem exigir comprovações diferentes. O exemplo do mural de avisos ilustra a dispensa confirmada, sem tabela.
 
+Em [Exigências de conformidade do produto](../../definitions/cards/compliance.requirements.json), compare a homologação de remessas pelo banco e a aprovação interna de pagamentos. A tabela distingue **Origem**, **Abrangência** e **Exigência**. Nos exemplos com resposta **Não**, a justificativa da avaliação distingue a ausência de exigências conhecidas de uma verificação ainda pendente.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

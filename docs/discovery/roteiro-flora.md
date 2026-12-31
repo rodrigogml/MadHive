@@ -162,3 +162,9 @@ Registre o ator, o contexto, as atividades permitidas, os limites e a exigência
 Para cada necessidade, registre a operação, a finalidade da conferência e o que deve ser possível comprovar. O horário de envio de uma remessa, por exemplo, pode esclarecer quando a loja agiu. Para comprovar o aceite, é preciso conhecer a resposta da transportadora.
 
 Distinga a inaplicabilidade do ramo, a dispensa confirmada e a dúvida em aberto. Só a dispensa confirmada corresponde a `needsTraceability: false`, sem lista. Quando a resposta for positiva, preencha `operations`. A coerência entre as duas partes integra a avaliação de suficiência.
+
+### Cartão 18 — Exigências de conformidade do produto
+
+[Exigências de conformidade do produto](../../definitions/cards/compliance.requirements.json) é obrigatório no Briefing e depende diretamente de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json). Aproveite as exigências já mencionadas e esclareça a origem, a abrangência e o efeito de cada uma. O cliente pode saber que o banco precisa aprovar uma remessa de teste mesmo sem conhecer o nome oficial do manual.
+
+Registre as exigências conhecidas em `requirements` com `hasKnownRequirements: true`. Use `false` sem lista apenas quando o cliente confirmar que desconhece exigências específicas. Essa resposta descreve o conhecimento declarado no Briefing. Uma consulta pendente ao banco mantém o cartão incompleto, preservando as demais respostas. A confirmação normativa exige avaliação própria.
