@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, type Component } from 'vue'
+import { computed, nextTick, provide, ref, watch, type Component } from 'vue'
 import { Minus, X } from '@lucide/vue'
 import { windows as systemWindows, type WindowCategory, type WindowId as SystemId } from '../workspace/systemWindows'
 import { iconFor } from '../iconography/symbols'
 import { documentFormat, type DocumentTarget } from '../documents/documentFormats'
-import { useDocumentWindows } from '../documents/useDocumentWindows'
+import PendingEdits from '../documents/PendingEdits.vue'
+import { useDocumentWindows, protectEditsKey, type ProtectEdits } from '../documents/useDocumentWindows'
 import { applyDocumentChanges } from '../documents/documentChanges'
 import MediaEditor from '../documents/MediaEditor.vue'
 import IconographyBrowser from '../iconography/IconographyBrowser.vue'
@@ -31,6 +32,9 @@ const emit = defineEmits<{ retry: []; selectProject: []; catalog: [projects: Pro
 type WindowId = SystemId | 'media-editor'
 type WindowInfo = { title: string; context: string; icon: Component; category: WindowCategory | 'document' }
 const editor = useDocumentWindows()
+const confirmation = ref<InstanceType<typeof PendingEdits>>()
+const protect: ProtectEdits = (action, scope) => confirmation.value!.protect(action, scope)
+provide(protectEditsKey, protect)
 const EditorIcon = iconFor('media-editor')
 const windows = computed<Record<string, WindowInfo>>(() => ({
   ...systemWindows,
@@ -52,9 +56,10 @@ const dirty = ref<Partial<Record<WindowId, boolean>>>({})
 const busy = ref<Partial<Record<WindowId, boolean>>>({})
 const tasks = computed(() => opened.value.map(id => {
   const { title, icon } = windows.value[id]
-  return { id, icon, title, changed: !!dirty.value[id] }
+  return { id, icon, title, changed: id === 'media-editor' ? editor.dirty.value : !!dirty.value[id] }
 }))
-const hasDrafts = computed(() => opened.value.some(id => dirty.value[id]))
+const hasDrafts = computed(() => tasks.value.some(task => task.changed))
+const editorDirty = editor.dirty
 const stage = ref<HTMLElement>()
 const tools = ref<InstanceType<typeof WorkspaceTools>>()
 const toolHandlesBack = computed(() => !!tools.value?.handlesBack)
@@ -62,9 +67,11 @@ const knowledge = ref<InstanceType<typeof KnowledgeBrowser>[]>([])
 const iconography = ref<InstanceType<typeof IconographyBrowser>[]>([])
 let previous: WindowId[] = []
 
-function openDocument(target: DocumentTarget) {
+async function openDocument(target: DocumentTarget) {
   const format = documentFormat(target.name, target.asText, target.asHex)
   if (!props.currentProject || !format) return
+  if (editor.edits.size && !await protect('trocar o modo de abertura', doc =>
+    doc.path === target.path && doc.name === target.name && doc.format !== format)) return
   editor.register(props.currentProject, target, format)
   open('media-editor')
 }
@@ -128,7 +135,8 @@ function goBack() {
   else minimize()
   return true
 }
-function close(id: WindowId) {
+async function close(id: WindowId) {
+  if (id === 'media-editor' && editor.edits.size && !await protect('fechar o Media Editor')) return
   if (busy.value[id]) return
   if (dirty.value[id] && !window.confirm('Fechar ' + windows.value[id].title + ' e descartar as alterações desta janela?')) return
   delete dirty.value[id]
@@ -155,7 +163,7 @@ watch(() => props.layout, layout => {
   mobileTool.value = undefined
   openedTools.value = []
 })
-defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDrafts })
+defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDrafts, editorDirty, protect })
 </script>
 
 <template>
@@ -175,7 +183,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
           <Minus :size="18" />
         </button>
         <button class="icon" title="Fechar" :aria-label="'Fechar ' + windows[id].title"
-          :disabled="busy[id]" @click="close(id)"><X :size="19" /></button>
+          :disabled="busy[id] || (id === 'media-editor' && editor.saving.value)" @click="close(id)"><X :size="19" /></button>
       </header>
       <MediaEditor v-if="id === 'media-editor'" :session="editor" :active="visibleWindow === id"
         :project-id="currentProject" @open-document="openDocument" @browse="browseFiles" @select-project="emit('selectProject')" />
@@ -212,9 +220,10 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
     </template>
     <WorkspaceWindowSwitcher :phone="layout === 'phone'" :windows="tasks" :active="visibleWindow" @activate="open" />
   </div>
+  <PendingEdits ref="confirmation" :session="editor" />
   <WorkspaceTools ref="tools" :phone="layout === 'phone'" :mobile-tool="mobileTool" :project-id="currentProject"
     :project-name="projectName" :project-revision="projectRevision" @open="openTool"
-    :editor-active="visibleWindow === 'media-editor'" @open-editor="open('media-editor')"
+    :editor-dirty="editorDirty" :editor-active="visibleWindow === 'media-editor'" @open-editor="open('media-editor')"
     @document-changes="applyDocumentChanges(editor.documents, $event)"
     @open-chat="openReviewChat" @open-document="openDocument" />
 </template>

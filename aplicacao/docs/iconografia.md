@@ -28,6 +28,14 @@ O significado determina a seção. A biblioteca que forneceu o desenho e o lugar
 - **[Media Editor](documentos/media-editor.svg)** usa o caderno com a abelha `media-editor` no atalho lateral, na barra inferior, no cabeçalho e em **Janelas abertas**. O símbolo acompanha a janela ao alternar arquivos. Cada aba mantém o ícone de seu próprio tipo.
 - No [leitor de texto](navegacao.md#abrir-um-documento), **¶ Mostrar caracteres ocultos** (`whitespace`) revela espaços, tabulações e fins de linha. **Ir para linha** (`go-to-line`) leva a uma linha específica. **Números de linha** (`line-numbers`) controla a numeração na margem.
 
+### Edição e alterações não salvas
+
+O [ponto vermelho](../resources/js/iconography/IconWithChanges.vue) no canto superior direito do ícone identifica alterações não salvas. Cada aba e cada item da lista de abas indica a situação do próprio arquivo. O atalho e a tarefa do Media Editor mantêm um único ponto enquanto houver alguma aba alterada.
+
+Em **Janelas abertas**, o mesmo sinal identifica qualquer janela com alterações, inclusive Projetos e Executor. No celular, o botão da lista também indica se há alguma pendência. O nome acessível do botão ou da aba permanece estável. A descrição e a dica de tela informam **Alterações não salvas**.
+
+Use `edit-document` para **Editar** e `cancel-edit` para **Cancelar edição**. **Desfazer** (`undo`) e **Refazer** (`redo`) percorrem o histórico da edição. **Salvar** (`save-document`) mantém a edição aberta. **Salvar e fechar** (`save-and-close`) encerra a edição após a gravação e retorna à leitura na mesma aba. Reserve `save`, a marca de verificação, para confirmar a gravação concluída.
+
 ### Plataforma e aparência
 
 ![Web e Ícones e controles no catálogo](conhecimento/icones-web-escala.png)

@@ -5,14 +5,24 @@ import type { DocumentMode } from './analysis/types'
 
 defineProps<{
   format: DocumentFormat; pending: boolean; unavailable: boolean; mode: DocumentMode; formatted: boolean
-  preview: boolean; structure: boolean; analyzed: boolean
+  preview?: boolean; structure: boolean; analyzed?: boolean; editable?: boolean
+  editing?: { dirty: boolean; saving: boolean; canUndo: boolean; canRedo: boolean }
 }>()
-defineEmits<{ refresh: []; download: []; mode: [mode: DocumentMode] }>()
+defineEmits<{
+  refresh: []; download: []; mode: [mode: DocumentMode]; edit: []; save: []; saveClose: []; cancelEdit: []
+  undo: []; redo: []; find: []; jump: []
+}>()
 const navigation = defineModel<'find' | 'line' | null>('navigation', { required: true })
 const expanded = defineModel<boolean>('expanded', { required: true })
 const wrap = defineModel<boolean>('wrap', { required: true })
 const numbers = defineModel<boolean>('numbers', { required: true })
 const marks = defineModel<boolean>('marks', { required: true })
+const Edit = iconFor('edit-document')
+const Save = iconFor('save-document')
+const SaveClose = iconFor('save-and-close')
+const Cancel = iconFor('cancel-edit')
+const Undo = iconFor('undo')
+const Redo = iconFor('redo')
 const Structure = iconFor('tree-view')
 const Pilcrow = iconFor('whitespace')
 const Find = iconFor('search')
@@ -24,18 +34,44 @@ const Wrap = iconFor('wrap-lines')
 </script>
 
 <template>
-  <div class="document-tools" role="group" aria-label="Leitura do documento">
-    <div v-if="preview || formatted" class="modes" role="group" aria-label="Modo de leitura">
-      <button v-if="preview" type="button" :aria-pressed="mode === 'preview'" @click="$emit('mode', 'preview')">Visualização</button>
-      <button v-if="formatted" type="button" :aria-pressed="mode === 'formatted'" @click="$emit('mode', 'formatted')">Formatado</button>
-      <button type="button" :aria-pressed="mode === 'raw'" @click="$emit('mode', 'raw')">Raw</button>
+  <div class="document-tools" role="group" :aria-label="editing ? 'Edição do documento' : 'Leitura do documento'">
+    <div v-if="editing" class="edit-actions">
+      <button type="button" class="primary" title="Salvar (Ctrl+S)" aria-label="Salvar" aria-keyshortcuts="Control+s Meta+s"
+        :disabled="!editing.dirty || editing.saving || unavailable" @click="$emit('save')">
+        <Save :size="17" aria-hidden="true" />{{ editing.saving ? 'Salvando…' : 'Salvar' }}
+      </button>
+      <button type="button" title="Salvar e voltar à leitura" aria-label="Salvar e fechar"
+        :disabled="editing.saving || (editing.dirty && unavailable)" @click="$emit('saveClose')">
+        <SaveClose :size="17" aria-hidden="true" />Salvar e fechar
+      </button>
+      <button type="button" title="Cancelar edição" aria-label="Cancelar edição" :disabled="editing.saving" @click="$emit('cancelEdit')">
+        <Cancel :size="17" aria-hidden="true" />
+      </button>
     </div>
-    <strong v-else>{{ analyzed ? 'Raw' : documentFormats[format].label }}</strong>
-    <button v-if="structure" class="structure" type="button" :aria-expanded="expanded" aria-label="Estrutura"
-      title="Estrutura" @click="expanded = !expanded">
-      <Structure :size="17" aria-hidden="true" /><span>Estrutura</span>
-    </button>
+    <template v-else>
+      <button v-if="editable" type="button" class="edit" title="Editar" :disabled="pending || unavailable" @click="$emit('edit')">
+        <Edit :size="17" aria-hidden="true" />Editar
+      </button>
+      <div v-if="preview || formatted" class="modes" role="group" aria-label="Modo de leitura">
+        <button v-if="preview" type="button" :aria-pressed="mode === 'preview'" @click="$emit('mode', 'preview')">Visualização</button>
+        <button v-if="formatted" type="button" :aria-pressed="mode === 'formatted'" @click="$emit('mode', 'formatted')">Formatado</button>
+        <button type="button" :aria-pressed="mode === 'raw'" @click="$emit('mode', 'raw')">Raw</button>
+      </div>
+      <strong v-else>{{ analyzed ? 'Raw' : documentFormats[format].label }}</strong>
+    </template>
     <div class="commands">
+      <template v-if="editing">
+        <button type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" :disabled="!editing.canUndo || editing.saving" @click="$emit('undo')">
+          <Undo :size="17" aria-hidden="true" />
+        </button>
+        <button type="button" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" :disabled="!editing.canRedo || editing.saving" @click="$emit('redo')">
+          <Redo :size="17" aria-hidden="true" />
+        </button>
+      </template>
+      <button v-if="structure" class="structure" type="button" :aria-expanded="expanded" aria-label="Estrutura"
+        title="Estrutura" @click="expanded = !expanded">
+        <Structure :size="17" aria-hidden="true" /><span>Estrutura</span>
+      </button>
       <template v-if="format !== 'pdf' && mode !== 'preview'">
         <button type="button" title="Números de linha" aria-label="Números de linha" :aria-pressed="numbers" @click="numbers = !numbers">
           <Numbers :size="17" aria-hidden="true" />
@@ -48,18 +84,18 @@ const Wrap = iconFor('wrap-lines')
           <Pilcrow :size="17" aria-hidden="true" />
         </button>
         <button type="button" title="Buscar no texto (Ctrl+F)" aria-label="Buscar no texto" aria-keyshortcuts="Control+f Meta+f"
-          :aria-expanded="navigation === 'find'" @click="navigation = navigation === 'find' ? null : 'find'">
+          :aria-expanded="editing ? undefined : navigation === 'find'" @click="editing ? $emit('find') : navigation = navigation === 'find' ? null : 'find'">
           <Find :size="17" aria-hidden="true" />
         </button>
         <button type="button" title="Ir para linha (Ctrl+G)" aria-label="Ir para linha" aria-keyshortcuts="Control+g Meta+g"
-          :aria-expanded="navigation === 'line'" @click="navigation = navigation === 'line' ? null : 'line'">
+          :aria-expanded="editing ? undefined : navigation === 'line'" @click="editing ? $emit('jump') : navigation = navigation === 'line' ? null : 'line'">
           <GoTo :size="17" aria-hidden="true" />
         </button>
       </template>
-      <button type="button" title="Atualizar" aria-label="Atualizar" :disabled="pending || unavailable" @click="$emit('refresh')">
+      <button v-if="!editing" type="button" title="Atualizar" aria-label="Atualizar" :disabled="pending || unavailable" @click="$emit('refresh')">
         <Refresh :size="17" aria-hidden="true" /><span>Atualizar</span>
       </button>
-      <button type="button" title="Baixar" aria-label="Baixar" :disabled="unavailable" @click="$emit('download')">
+      <button v-if="!editing" type="button" title="Baixar" aria-label="Baixar" :disabled="unavailable" @click="$emit('download')">
         <Download :size="17" aria-hidden="true" /><span>Baixar</span>
       </button>
     </div>

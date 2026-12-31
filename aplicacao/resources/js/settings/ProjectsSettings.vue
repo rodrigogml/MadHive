@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { protectEditsKey } from '../documents/useDocumentWindows'
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { Check, ImageUp, Plus, RefreshCw, Search } from '@lucide/vue'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import { iconFor } from '../iconography/symbols'
@@ -12,6 +13,7 @@ import { useProjectEditor } from './useProjectEditor'
 
 const FolderSearchIcon = iconFor('browse-folder')
 const DeleteIcon = iconFor('delete')
+const protect = inject(protectEditsKey)!
 const props = defineProps<{ projects: Project[]; currentProject?: string }>()
 const emit = defineEmits<{
   dirty: [value: boolean]
@@ -72,7 +74,10 @@ function load(id: string, reload = false) {
     return
   }
   return run('Carregando projeto…', async () => {
-    synchronize(await projectsApi.get(id))
+    const project = await projectsApi.get(id)
+    if (id === props.currentProject && saved.value.id === id && saved.value.path !== project.path
+      && !await protect('recarregar a pasta do projeto')) return
+    synchronize(project)
     if (reload) notice.value = 'Projeto recarregado.'
   })
 }
@@ -102,6 +107,7 @@ function confirm() {
   if (action.value === 'switch') return load(destination.value)
   if (action.value === 'reload') return load(saved.value.id, true)
   return run('Removendo projeto…', async () => {
+    if (saved.value.id === props.currentProject && !await protect('remover o projeto')) return
     await projectsApi.remove(saved.value.id)
     const entries = props.projects.filter(item => item.id !== saved.value.id)
     emit('catalog', entries)
@@ -164,6 +170,7 @@ function save() {
       notice.value = 'O projeto já está salvo.'
       return
     }
+    if (saved.value.id === props.currentProject && saved.value.path !== data.path && !await protect('alterar a pasta do projeto')) return
     const result = await projectsApi.save(saved.value.id, data)
     synchronize(result)
     query.value = ''

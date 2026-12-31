@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ChevronRight, X } from '@lucide/vue'
 import { iconFor } from '../iconography/symbols'
+import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue'
 import ProjectFiles from './ProjectFiles.vue'
 import type { DocumentChanges } from '../documents/documentChanges'
 import type { DocumentTarget } from '../documents/documentFormats'
@@ -11,6 +12,7 @@ const props = defineProps<{
   phone: boolean
   mobileTool?: ToolId
   editorActive?: boolean
+  editorDirty?: boolean
   projectId?: string
   projectName?: string
   projectRevision: number
@@ -196,9 +198,9 @@ defineExpose({ handleBack, handlesBack, activateTool })
             <span v-if="item.id === chatTool.id" class="tool-divider" aria-hidden="true"></span>
           </template>
         </div>
-        <button id="show-media-editor" type="button" class="tool-button" aria-label="Media Editor" title="Media Editor"
-          :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
-          <EditorIcon :size="18" />
+        <button id="show-media-editor" type="button" class="tool-button" aria-label="Media Editor"
+          v-bind="changesHint('Media Editor', editorDirty)" :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
+          <IconWithChanges :dirty="editorDirty"><EditorIcon :size="18" /></IconWithChanges>
         </button>
       </div>
     </div>
@@ -223,9 +225,9 @@ defineExpose({ handleBack, handlesBack, activateTool })
         :aria-current="mobileTool === chatTool.id ? 'page' : undefined" @click="emit('open', chatTool.id)">
         <component :is="chatTool.icon" :size="22" aria-hidden="true" />
       </button>
-      <button id="show-media-editor" type="button" aria-label="Media Editor" title="Media Editor"
-        :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
-        <EditorIcon :size="22" />
+      <button id="show-media-editor" type="button" aria-label="Media Editor"
+        v-bind="changesHint('Media Editor', editorDirty)" :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
+        <IconWithChanges :dirty="editorDirty"><EditorIcon :size="22" /></IconWithChanges>
       </button>
       <button id="show-tools" type="button" aria-label="Ferramentas" aria-haspopup="dialog"
         aria-controls="tool-sheet" :aria-expanded="sheetOpen" @click="openSheet">

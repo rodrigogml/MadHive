@@ -131,3 +131,15 @@ test('o worker libera recursos ao concluir, ao falhar ou quando o leitor fecha',
   assert.match((await read('cancelar')).error, /indisponível/)
   assert.equal(closures, 4)
 })
+
+test('estrutura do rascunho Markdown reconhece títulos Setext e ATX, preserva offsets e ignora cercas', () => {
+  const text = 'Guia\r\n====\r\n\r\n## Detalhes ##\r\n\r\n~~~md\r\n# Ignorado\r\n~~~\r\n\r\n## Detalhes\r\n\r\n# Fim'
+  const tree = outline(analyzeSource(text, 'markdown').blocks)
+  assert.deepEqual(tree.map(item => [item.label, item.depth]), [
+    ['Guia', 0], ['Detalhes', 1], ['Detalhes', 1], ['Fim', 0],
+  ])
+  assert.equal(tree[0].to, text.indexOf('# Fim'))
+  assert.equal(tree[1].from, text.indexOf('## Detalhes'))
+  assert.equal(tree[1].to, text.lastIndexOf('## Detalhes'))
+  assert.equal(tree[3].to, text.length)
+})

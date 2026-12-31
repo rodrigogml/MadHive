@@ -1,6 +1,6 @@
 # Media Editor · uma janela, várias abas
 
-O **Media Editor** reúne os arquivos de um projeto em uma janela de somente leitura. Abrir dez arquivos produz dez abas e uma única entrada na barra de tarefas. Cada aba conserva o leitor e as ferramentas próprios do seu arquivo.
+O **Media Editor** reúne os arquivos de um projeto em uma janela. Os arquivos abrem em leitura. Use **Editar** para [alterar e salvar textos, Markdown e código](#editar-e-salvar). Abrir dez arquivos produz dez abas e uma única entrada na barra de tarefas. Cada aba conserva o leitor e as ferramentas próprios do seu arquivo.
 
 ![Media Editor com dez arquivos, estrutura de uma classe JavaScript e explorador fixado no desktop](desktop-editor.png)
 
@@ -15,12 +15,12 @@ No celular, o caderno fica entre **Chat** e **Ferramentas** na barra inferior. *
 | Ação | Resultado |
 | --- | --- |
 | Clicar no caderno | Abrir, restaurar ou focar a mesma janela, sempre na última aba ativa. Sem projeto, orientar a seleção. Sem abas, oferecer **Abrir arquivos do projeto**. |
-| Abrir pelo explorador, busca, teclado, toque ou link do Markdown | Ativar o editor e abrir a aba correspondente. Se já existe, trazê-la à frente sem recarregar. Um vínculo com âncora também reposiciona o leitor. |
+| Abrir pelo explorador, busca, teclado, toque ou link do Markdown | Ativar o editor e abrir a aba correspondente. Se já existe, trazê-la à frente sem recarregar. Na leitura, um vínculo com âncora também reposiciona o leitor. Um rascunho aberto tem prioridade sobre o vínculo. |
 | Abrir arquivos homônimos | Mostrar a parte mínima do caminho que distingue os nomes, como `web/config.json` e `api/config.json`. O cabeçalho mantém o projeto e o caminho completo acessível. |
 | Alternar abas | Retomar posição, busca, modo, estrutura, blocos, página, zoom ou aba da planilha conforme o leitor. Pausar mídia ao ocultar e aguardar comando para retomar. |
-| Fechar uma aba | Retirar somente aquele arquivo. Ao fechar a ativa, voltar à última usada ou à vizinha. Fechar a última deixa a janela vazia. |
+| Fechar uma aba | Resolver as alterações pendentes daquela aba e retirar somente aquele arquivo. Ao fechar a ativa, voltar à última usada ou à vizinha. Fechar a última deixa a janela vazia. |
 | Minimizar | Manter a tarefa, as abas e o estado dos leitores em memória. |
-| Fechar a janela | Remover a tarefa. Na mesma sessão do projeto, lembrar os caminhos, a ordem e a aba selecionada. Liberar os leitores. Ao reabrir, consultar o arquivo ativo e carregar os demais sob demanda. |
+| Fechar a janela | Confirmar as alterações de todas as abas e remover a tarefa. Na mesma sessão do projeto, lembrar os caminhos, a ordem e a aba selecionada. Liberar os leitores. Ao reabrir, consultar o arquivo ativo e carregar os demais sob demanda. |
 | Reabrir um arquivo enquanto o editor está fechado | Restaurar o conjunto e selecionar o arquivo solicitado. Uma aba fechada individualmente só volta se for aberta de novo. |
 
 **Duração da sessão.** A lista lembrada dura enquanto o mesmo projeto e a mesma raiz estiverem ativos naquela página. Fechar o projeto, mudar de raiz, sair ou recarregar encerra a sessão. A relação de arquivos fica somente em memória. Minimizar é a opção para preservar exatamente o que está na tela.
@@ -47,9 +47,41 @@ A escolha explícita de texto ou hexadecimal muda o leitor do mesmo caminho. Os 
 > [!IMPORTANT]
 > Se você mover ou renomear um arquivo ou pasta no explorador da IDE, as abas acompanham a mudança confirmada. Em caso de exclusão, substituição incerta, conflito entre abas ou mudança de leitor, o aviso preserva a leitura disponível e bloqueia novas consultas ao caminho. Feche a aba afetada e abra o arquivo desejado pelo explorador. Alterações externas à IDE só são percebidas em uma nova consulta.
 
+## Editar e salvar
+
+Quando o servidor autoriza a edição, **Editar** aparece à esquerda dos modos de leitura. A área de escrita sempre começa com a fonte original, inclusive se o documento estava em **Formatado** ou **Visualização**. A indentação e as quebras geradas pelo leitor ficam restritas à leitura.
+
+![Código em edição com painel Estrutura e indicadores de alteração na aba, no caderno e na tarefa](desktop-edicao.png)
+
+| Comando | Efeito |
+| --- | --- |
+| **Salvar** ou Ctrl+S / ⌘S | Grava o texto, mantém o editor aberto e atualiza a versão usada na próxima gravação. |
+| **Salvar e fechar** | Encerra a edição após salvar. Volta à leitura na mesma aba e atualiza a prévia, inclusive a de Markdown. |
+| **Cancelar edição** | Volta à leitura. Quando há mudanças, oferece salvar, descartar ou continuar editando. |
+| **Desfazer** e **Refazer** | Percorrem o histórico da edição atual. Ao retornar ao último conteúdo salvo, o indicador desaparece. |
+| **Estrutura**, números, quebra de linhas, ¶, busca e salto | Ficam à direita. A árvore acompanha o rascunho após uma pausa na digitação, conforme a linguagem e os limites de análise. |
+
+O [ponto vermelho](../iconografia.md) no canto superior direito marca o arquivo na faixa e na lista de abas. A tarefa e o caderno permanecem marcados enquanto houver ao menos um arquivo alterado. No [celular](celular-edicao.png), a marca também aparece no seletor de janelas. Minimizar ou mudar de aba mantém texto, cursor e histórico em memória.
+
+### Fechar sem perder trabalho
+
+O X de uma aba oferece **Salvar**, **Descartar** e **Cancelar** quando há uma alteração pendente. Ao fechar a janela, confira os caminhos no [diálogo de alterações não salvas](salvar-abas.png). Use **Salvar todos**, **Descartar todos** ou marque **Descartar** nos arquivos específicos e confirme as escolhas. Esc cancela o fechamento.
+
+As gravações ocorrem uma por vez. Se houver um conflito, as anteriores permanecem salvas, as demais edições continuam abertas e nenhum descarte pendente é aplicado. Cancele o fechamento e confira o arquivo indicado. Em caso de alteração externa, copie o rascunho antes de descartar a edição e atualizar a leitura para reconciliar as versões.
+
+> [!IMPORTANT]
+> Os rascunhos ficam na memória da página. A IDE pede confirmação antes de trocar ou fechar o projeto, sair, mudar a pasta cadastrada ou invalidar uma edição pelo explorador. Ao fechar ou recarregar a página, o navegador pode exibir seu próprio aviso. Esse aviso depende do navegador e não oferece salvamento automático. O encerramento forçado do aplicativo pode perder rascunhos.
+
+### Contrato de gravação
+
+- A [prévia](../documentos.md#contrato-de-leitura) sinaliza a edição por `X-Edit-Version`. O arquivo precisa ser um texto integral em UTF-8 gravável. Os limites, incluindo o BOM, são **2 MiB** para texto e código e **1 MiB** para Markdown. Texto paginado, leitura convertida, nomes protegidos e formatos binários permanecem em leitura.
+- O [editor de texto](../../resources/js/documents/SourceEditor.vue) carrega o CodeMirror e a gramática sob demanda. Ele preserva as quebras LF, CRLF e CR do original, inclusive quando misturadas. O cliente separa a marca UTF-8 inicial do conteúdo editável e o servidor a repõe na gravação quando presente no original.
+- O cliente envia `POST /api/projects/{project}/files/save` com `path`, `name`, `version`, `text` e, na abertura manual como texto, `asText`. O texto inclui espaços e quebras literais e pode ser vazio. O cliente omite a marca BOM original. A resposta contém a prévia gravada e outra versão no cabeçalho.
+- O [serviço de gravação](../../app/Project/Service/ProjectTextEditor.php) revalida o acesso e compara projeto, raiz, caminho e todos os bytes originais. Ele prepara a resposta e um arquivo temporário na mesma pasta antes de substituir o original. Uma versão obsoleta ou bloqueio gera HTTP 409. A gravação não cria arquivos ausentes. Após uma movimentação, a próxima edição exige nova leitura pelo caminho confirmado.
+
 ## Integração e verificação
 
-As etapas 1 e 2 do [protótipo original](media-editor.html) estão implementadas. A [janela central](../../resources/js/settings/SettingsWindows.vue) registra uma única tarefa `media-editor`. O [atalho](../../resources/js/workspace/WorkspaceTools.vue) é independente das abas do painel. Cabe ao [Media Editor](../../resources/js/documents/MediaEditor.vue) organizar os [leitores](../../resources/js/documents/DocumentWindow.vue) dentro de cada aba.
+A implementação mantém o fluxo de abas do [protótipo original](media-editor.html). A [janela central](../../resources/js/settings/SettingsWindows.vue) registra uma única tarefa `media-editor`. O [atalho](../../resources/js/workspace/WorkspaceTools.vue) é independente das abas do painel. Cabe ao [Media Editor](../../resources/js/documents/MediaEditor.vue) organizar os [leitores](../../resources/js/documents/DocumentWindow.vue) dentro de cada aba.
 
 A [sessão](../../resources/js/documents/useDocumentWindows.ts) separa ordem de abertura, seleção e histórico. Ela pertence à raiz atual do projeto e sobrevive ao fechamento da janela. A [atualização dos caminhos](../../resources/js/documents/documentChanges.ts) considera o resultado de cada operação do explorador. Para um movimento com escolha automática de nome, o servidor devolve o nome definitivo em `destinationName`.
 
@@ -57,17 +89,4 @@ As abas visitadas mantêm os leitores montados enquanto a janela existe. O consu
 
 Após `npm run build` em `aplicacao/`, rode `npm run test:workspace`. Os testes usam arquivos de exemplo e cobrem [dez abas e retomada](../../tests/Browser/mediaEditor.mjs), [mudanças no explorador](../../tests/Browser/editorChanges.mjs) e [leitores, vínculos e arquivos homônimos](../../tests/Browser/documents.mjs). Defina `MH_CAPTURE_EDITOR=1` para renovar as capturas desta página. A [cobertura das extensões](cobertura.md) continua vinculada ao registro dos leitores.
 
-## Etapa 3 · Edição segura, em uma entrega posterior
-
-Começar por texto UTF-8 pequeno e Markdown. Editar o original, mantendo a formatação automática como recurso de leitura. Cada tipo de arquivo passa a declarar se permite edição, como validar e como salvar. Mostrar uma marca em cada aba alterada e um único indicador agregado na tarefa.
-
-| Situação | Proteção do trabalho |
-| --- | --- |
-| Fechar aba alterada | Oferecer **Salvar**, **Descartar** e **Cancelar**. |
-| Fechar a janela com várias alterações | Listar os arquivos pendentes com os caminhos. Permitir salvar todos ou decidir por arquivo. Cancelar mantém a sessão aberta. |
-| Falha de gravação, falta de permissão ou conflito de versão | Manter o rascunho e a aba abertos, apontar o arquivo afetado e impedir o fechamento automático. Não sobrescrever silenciosamente. |
-| Trocar projeto, alterar a raiz, remover, atualizar ou substituir um arquivo alterado | Resolver pendências antes de invalidar os caminhos ou substituir o conteúdo. Minimizar e alternar abas nunca pedem salvamento. |
-
-A escrita exigirá permissão no servidor, verificação da versão original completa e substituição segura. Recarregar ou fechar a página requer proteção própria para rascunhos. O diálogo interno de salvamento cobre somente operações controladas pela IDE.
-
-**Aceite.** Alterar dois arquivos, simular conflito no segundo e verificar que o primeiro continua salvo e o segundo continua editável. Repetir com cancelamento e descarte explícito. A integração futura com edição de imagens e documentos de escritório será avaliada por formato, considerando compatibilidade, privacidade e licenças. A janela e o modelo de abas permanecem os mesmos.
+Os cenários de [edição e conflitos](../../tests/Browser/editDocuments.mjs), [indicadores](../../tests/Browser/editIndicators.mjs) e [gravação no servidor](../../tests/Feature/ProjectFileSaveTest.php) usam exemplos isolados. Defina `MH_CAPTURE_EDIT=1` ao executar os testes de navegador para renovar as capturas de edição.

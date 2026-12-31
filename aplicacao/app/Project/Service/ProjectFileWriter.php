@@ -132,20 +132,39 @@ final class ProjectFileWriter
         }
     }
 
-    /** O próprio MadHive pode estar entre os projetos cadastrados no servidor. */
+    /** Não desmonta hard links nem substitui um arquivo protegido usando apenas a permissão da pasta. */
+    public static function canReplace(string $file): bool
+    {
+        clearstatcache(true);
+        $stat = @lstat($file);
+        $folder = dirname($file);
+
+        return $stat && ($stat['mode'] & 0170000) === 0100000 && $stat['nlink'] === 1
+            && ($stat['mode'] & 0222) && (@fileperms($folder) & 0222)
+            && ! is_link($file) && @realpath($file) === $file && is_writable($file) && is_writable($folder)
+            && ! self::protectedWebFile($folder, basename($file));
+    }
+
     private function protectWebRoot(string $parent, string $name, string $field): void
+    {
+        if (self::protectedWebFile($parent, $name)) {
+            throw ValidationException::withMessages([$field => 'O diretório público do MadHive não aceita scripts nem arquivos de configuração do servidor.']);
+        }
+    }
+
+    /** O próprio MadHive pode estar entre os projetos cadastrados no servidor. */
+    private static function protectedWebFile(string $parent, string $name): bool
     {
         $public = realpath(public_path());
         if ($public === false) {
-            return;
+            return false;
         }
         if (PHP_OS_FAMILY === 'Windows') {
             $public = mb_strtolower($public);
             $parent = mb_strtolower($parent);
         }
-        if (($parent === $public || str_starts_with($parent, $public.DIRECTORY_SEPARATOR))
-            && preg_match('/(?:\.(?:php\d*|phtml|phar)|^\.htaccess|^\.user\.ini|^web\.config)$/i', $name)) {
-            throw ValidationException::withMessages([$field => 'O diretório público do MadHive não aceita scripts nem arquivos de configuração do servidor.']);
-        }
+
+        return ($parent === $public || str_starts_with($parent, $public.DIRECTORY_SEPARATOR))
+            && preg_match('/(?:\.(?:php\d*|phtml|phar)|^\.htaccess|^\.user\.ini|^web\.config)$/i', $name);
     }
 }

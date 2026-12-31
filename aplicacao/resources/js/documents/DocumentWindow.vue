@@ -3,8 +3,9 @@ import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue
 import ContentLoading from '../workspace/ContentLoading.vue'
 import ProjectFileManager from '../workspace/ProjectFileManager.vue'
 import type { DocumentTarget } from './documentFormats'
-import type { OpenDocument } from './useDocumentWindows'
-import { EncodingError, readDocument, type DocumentContent } from './documentsApi'
+import type { DocumentEdit, OpenDocument } from './useDocumentWindows'
+import { editable, EncodingError, readDocument, type DocumentContent, type EditableContent } from './documentsApi'
+import TextEditing from './TextEditing.vue'
 import DocumentToolbar from './DocumentToolbar.vue'
 import TextReader from './TextReader.vue'
 import TextEncoding from './TextEncoding.vue'
@@ -21,7 +22,9 @@ import SvgPreview from './SvgPreview.vue'
 import PdfViewer from './PdfViewer.vue'
 
 const props = defineProps<{ document: OpenDocument; active: boolean }>()
-defineEmits<{ openDocument: [target: DocumentTarget] }>()
+const emit = defineEmits<{ openDocument: [target: DocumentTarget]; editing: [edit?: DocumentEdit]; cancelEdit: [] }>()
+const editing = ref(false)
+const editOffset = ref(0)
 const manager = ref<InstanceType<typeof ProjectFileManager>>()
 const markdown = ref<InstanceType<typeof MarkdownViewer>>()
 const content = shallowRef<DocumentContent>()
@@ -58,9 +61,10 @@ const failure = ref('')
 const missingHeading = ref(false)
 const revision = ref(0)
 let request: AbortController | undefined
+let loadedPath: string | undefined
 
-async function refresh(choice = encoding.value) {
-  if (props.document.issue || pending.value) return
+async function refresh(choice = encoding.value, saved?: EditableContent) {
+  if (editing.value || (props.document.issue && !saved) || pending.value) return
   const controller = new AbortController()
   request = controller
   pending.value = true
@@ -68,7 +72,8 @@ async function refresh(choice = encoding.value) {
   chooseEncoding.value = false
   missingHeading.value = false
   try {
-    const result = await readDocument(props.document, controller.signal, { encoding: choice || undefined })
+    const path = props.document.path + '/' + props.document.name
+    const result = saved ?? await readDocument(props.document, controller.signal, { encoding: choice || undefined })
     const analysis = await readAnalysis(props.document.name, result, controller.signal)
     if (controller.signal.aborted) return
     const previous = content.value && mode.value
@@ -80,6 +85,7 @@ async function refresh(choice = encoding.value) {
     encoding.value = result.kind !== 'pdf' && result.encoding && result.encoding !== choice ? '' : choice
     navigation.value = null
     content.value = result
+    loadedPath = path
     const tabular = analysis.table?.some(row => row.length > 1)
     mode.value = previous === 'raw' || (previous === 'preview' && canPreview.value) ? previous
       : analysis.formatted ? 'formatted' : result.kind === 'markdown' || tabular ? 'preview' : 'raw'
@@ -93,6 +99,27 @@ async function refresh(choice = encoding.value) {
   } finally {
     pending.value = false
   }
+}
+
+async function startEdit() {
+  if (!editable(content.value) || pending.value || props.document.issue) return
+  // A versão de escrita inclui o caminho. Um movimento confirmado invalida a chave anterior.
+  if (loadedPath !== props.document.path + '/' + props.document.name) {
+    await refresh()
+    await nextTick()
+    if (failure.value || !editable(content.value) || props.document.issue || !props.active) return
+  }
+  editOffset.value = visible() ?? 0
+  navigation.value = null
+  editing.value = true
+}
+
+async function finishEdit(saved: EditableContent, offset: number) {
+  editing.value = false
+  emit('editing')
+  if (saved !== content.value) await refresh('', saved)
+  await nextTick()
+  if (props.active && offset && saved.text) reveal(Math.min(offset, saved.text.length - 1))
 }
 
 function download() {
@@ -187,8 +214,11 @@ onBeforeUnmount(() => request?.abort())
 <template>
   <div class="document-window">
     <BinaryReader v-if="binary" :document="document" :active="active" @download="download" />
+    <TextEditing v-else-if="editing && editable(content)" :initial="content" :document="document" :active="active" :offset="editOffset"
+      v-model:expanded="showTree" v-model:wrap="wrap" v-model:numbers="numbers" v-model:marks="marks"
+      @ready="emit('editing', $event)" @finish="finishEdit" @cancel="emit('cancelEdit')" />
     <template v-else>
-      <DocumentToolbar :format="content?.kind ?? document.format" :pending="pending" :unavailable="!!document.issue" v-model:wrap="wrap"
+      <DocumentToolbar :editable="editable(content)" @edit="startEdit" :format="content?.kind ?? document.format" :pending="pending" :unavailable="!!document.issue" v-model:wrap="wrap"
         :mode="mode" :formatted="!!reading?.formatted" :preview="canPreview" :analyzed="!!reading?.error || !!reading?.highlights.length"
         :structure="!!tree.length" v-model:expanded="showTree" @mode="changeMode"
         v-model:numbers="numbers" v-model:marks="marks" v-model:navigation="navigation" @refresh="refresh()" @download="download" />

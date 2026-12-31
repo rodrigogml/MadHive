@@ -1,0 +1,289 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ArrowDown, ArrowUp, X } from '@lucide/vue'
+import { Compartment, EditorState, Prec, type Extension } from '@codemirror/state'
+import { drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers } from '@codemirror/view'
+import { defaultKeymap, history, historyKeymap, indentWithTab, redo, redoDepth, undo, undoDepth } from '@codemirror/commands'
+import {
+  bracketMatching, foldAll, foldGutter, foldKeymap, indentOnInput, indentUnit, syntaxHighlighting, unfoldAll,
+} from '@codemirror/language'
+import { highlightSelectionMatches } from '@codemirror/search'
+import { classHighlighter } from '@lezer/highlight'
+import { editorLineEndings, editorOffset, editorText, originalOffset, pastedText } from './editorLineEndings.ts'
+import { editorIndent, editorLanguage } from './editorLanguage.ts'
+import { editorMarks } from './editorMarks.ts'
+import { textMatches } from './textNavigation'
+
+const props = defineProps<{
+  text: string; name: string; active: boolean; wrap: boolean; numbers: boolean; marks: boolean; saving: boolean
+}>()
+const emit = defineEmits<{ change: [text: string]; save: []; locate: [offset: number] }>()
+const host = ref<HTMLElement>()
+const input = ref<HTMLInputElement>()
+const canUndo = ref(false)
+const canRedo = ref(false)
+const canFold = ref(false)
+const navigation = ref<'find' | 'line' | null>(null)
+const term = ref('')
+const line = ref('')
+const notice = ref('')
+const index = ref(0)
+const source = ref(props.text)
+const matches = computed(() => navigation.value === 'find' ? textMatches(source.value, term.value) : [])
+const result = computed(() => {
+  if (navigation.value !== 'find' || !term.value) return notice.value
+  return matches.value.length ? (index.value + 1) + ' de ' + matches.value.length : 'Nenhum resultado'
+})
+const settings = new Compartment()
+const grammar = new Compartment()
+let language: Extension = []
+let view: EditorView | undefined
+let returnFocus = false
+
+function options() {
+  return [
+    EditorState.readOnly.of(props.saving), EditorView.editable.of(!props.saving),
+    props.numbers ? lineNumbers() : [], props.wrap ? EditorView.lineWrapping : [], props.marks ? editorMarks : [],
+  ]
+}
+
+function stateFor(text: string) {
+  return EditorState.create({
+    doc: text,
+    extensions: [
+      editorLineEndings(text), history(), settings.of(options()), grammar.of(language),
+      EditorView.contentAttributes.of({
+        'aria-label': 'Editar texto', 'aria-multiline': 'true', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off',
+      }),
+      EditorState.phrases.of({
+        'Fold line': 'Recolher linha', 'Unfold line': 'Expandir linha', 'folded code': 'Código recolhido',
+        'unfold': 'Expandir', 'Folded lines': 'Linhas recolhidas', 'Unfolded lines': 'Linhas expandidas', 'to': 'a',
+      }),
+      EditorState.tabSize.of(4), indentUnit.of(editorIndent(props.name, text)), indentOnInput(),
+      drawSelection(), highlightActiveLine(), highlightSelectionMatches(), bracketMatching(),
+      syntaxHighlighting(classHighlighter),
+      keymap.of([...historyKeymap, ...foldKeymap, ...defaultKeymap, indentWithTab]),
+      EditorView.clipboardOutputFilter.of((text, state) => {
+        const { from, to } = state.selection.main
+        return from === to ? text : source.value.slice(originalOffset(state, from), originalOffset(state, to))
+      }),
+      Prec.high(EditorView.domEventHandlers({
+        keydown(event, editor) {
+          // Alguns teclados enviam "z" minúsculo com Shift, que o mapa padrão entende como desfazer.
+          if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.altKey || event.key.toLowerCase() !== 'z') return false
+          redo(editor)
+          return true
+        },
+        paste(event, editor) {
+          const raw = event.clipboardData?.getData('text/plain')
+          if (editor.state.readOnly || !raw || !/[\r\n]/.test(raw)) return false
+          editor.dispatch({
+            ...editor.state.replaceSelection(raw), annotations: pastedText.of(raw),
+            userEvent: 'input.paste', scrollIntoView: true,
+          })
+          return true
+        },
+      })),
+      EditorView.updateListener.of(update => {
+        if (!update.docChanged && !update.selectionSet) return
+        const { state } = update
+        if (update.docChanged) {
+          source.value = editorText(state)
+          emit('change', source.value)
+          canUndo.value = undoDepth(state) > 0
+          canRedo.value = redoDepth(state) > 0
+          index.value = 0
+        }
+        emit('locate', originalOffset(state, state.selection.main.from))
+      }),
+    ],
+  })
+}
+
+async function loadLanguage(name: string) {
+  canFold.value = false
+  const support = await editorLanguage(name).catch(() => undefined)
+  if (!view || name !== props.name) return
+  canFold.value = !!support
+  language = support ? [support, foldGutter()] : []
+  view.dispatch({ effects: grammar.reconfigure(language) })
+}
+
+function focus() {
+  if (props.active && !props.saving && !document.querySelector('dialog[open]')) view?.focus()
+}
+
+function select(from: number, to = from) {
+  view?.dispatch({ selection: { anchor: from, head: to }, effects: EditorView.scrollIntoView(from, { y: 'center' }) })
+}
+
+function goToOffset(offset: number) {
+  if (!view) return
+  navigation.value = null
+  select(editorOffset(view.state, offset))
+  focus()
+}
+
+async function navigate(mode: 'find' | 'line') {
+  navigation.value = mode
+  notice.value = ''
+  await nextTick()
+  input.value?.focus()
+  input.value?.select()
+}
+
+function dismiss() {
+  navigation.value = null
+  focus()
+}
+
+function find(direction: number) {
+  const count = matches.value.length
+  if (!view || !count) return
+  index.value = (index.value + direction + count) % count
+  const offset = matches.value[index.value]
+  select(editorOffset(view.state, offset), editorOffset(view.state, offset + term.value.length))
+}
+
+function jump() {
+  const number = Number(line.value)
+  if (!view || !Number.isSafeInteger(number) || number < 1 || number > view.state.doc.lines) {
+    notice.value = 'Linha não encontrada.'
+    return
+  }
+  select(view.state.doc.line(number).from)
+  dismiss()
+}
+
+function shortcut(event: KeyboardEvent) {
+  if (!props.active || event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
+  const key = event.key.toLowerCase()
+  if (!['f', 'g', 's'].includes(key)) return
+  const target = event.target
+  if (target instanceof Element && !host.value?.contains(target) && target !== input.value
+    && target.closest('.workspace-tools, [popover], input, [contenteditable], textarea')) return
+  event.preventDefault()
+  if (key !== 's') void navigate(key === 'f' ? 'find' : 'line')
+  else if (!props.saving && !event.repeat) emit('save')
+}
+
+function changeHistory(command: typeof undo) {
+  if (!view || props.saving) return false
+  const changed = command(view)
+  focus()
+  return changed
+}
+
+defineExpose({
+  goToOffset, focus, find: () => navigate('find'), jump: () => navigate('line'),
+  foldAll: (close: boolean) => view && (close ? foldAll(view) : unfoldAll(view)),
+  undo: () => changeHistory(undo), redo: () => changeHistory(redo), canUndo, canRedo, canFold,
+})
+
+watch([navigation, term], () => {
+  index.value = 0
+  if (navigation.value === 'find') find(0)
+}, { flush: 'post' })
+watch(() => props.text, value => {
+  if (value === source.value) return
+  source.value = value
+  navigation.value = null
+  canUndo.value = canRedo.value = false
+  view?.setState(stateFor(value))
+})
+watch(() => props.name, loadLanguage)
+watch([() => props.saving, () => props.wrap, () => props.numbers, () => props.marks], ([saving], [wasSaving]) => {
+  if (saving && !wasSaving) returnFocus = !!view?.hasFocus
+  view?.dispatch({ effects: settings.reconfigure(options()) })
+  if (!saving && wasSaving && returnFocus && document.activeElement === document.body) focus()
+})
+watch(() => props.active, active => { if (active) view?.requestMeasure() }, { flush: 'post' })
+onMounted(() => {
+  view = new EditorView({ state: stateFor(props.text), parent: host.value })
+  window.addEventListener('keydown', shortcut)
+  void loadLanguage(props.name)
+  focus()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', shortcut)
+  view?.destroy()
+  view = undefined
+})
+</script>
+
+<template>
+  <div class="source-editor">
+    <form v-if="navigation" class="navigate" aria-label="Navegar no texto" @submit.prevent="navigation === 'find' ? find(1) : jump()"
+      @keydown.esc.stop.prevent="dismiss">
+      <template v-if="navigation === 'find'">
+        <input ref="input" v-model="term" type="search" autocomplete="off" maxlength="512" placeholder="Buscar no texto"
+          aria-label="Buscar no texto" @keydown.shift.enter.prevent="find(-1)" />
+        <button type="button" class="icon" aria-label="Ocorrência anterior" title="Ocorrência anterior (Shift+Enter)"
+          :disabled="!term" @click="find(-1)"><ArrowUp :size="17" /></button>
+        <button class="icon" aria-label="Próxima ocorrência" title="Próxima ocorrência (Enter)"
+          :disabled="!term"><ArrowDown :size="17" /></button>
+      </template>
+      <template v-else>
+        <input ref="input" v-model="line" type="number" min="1" step="1" placeholder="Número da linha"
+          aria-label="Número da linha" @input="notice = ''" />
+        <button class="suggest">Ir</button>
+      </template>
+      <button type="button" class="icon" aria-label="Fechar navegação no texto" title="Fechar (Esc)" @click="dismiss">
+        <X :size="16" />
+      </button>
+      <output v-if="result" aria-live="polite">{{ result }}</output>
+    </form>
+    <div ref="host" class="code" :class="{ marks }"></div>
+  </div>
+</template>
+
+<style scoped>
+.source-editor { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; background: var(--paper) }
+.navigate {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); flex: none; color: var(--sub);
+  padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--line);
+}
+.navigate input { flex: 1 1 8rem; min-width: 0; max-width: 28rem }
+.navigate output { font-size: var(--font-size-xs); padding-inline: var(--space-2); overflow-wrap: anywhere }
+.suggest { margin: 0 }
+.code { flex: 1; min-height: 0; min-width: 0 }
+.code :deep(.cm-editor) { height: 100%; color: var(--text) }
+.code :deep(.cm-focused) { outline: none }
+.code :deep(.cm-scroller) { overflow: auto; overscroll-behavior: contain; font: var(--font-size-base)/1.65 var(--mono) }
+.code :deep(.cm-content) { padding-block: var(--space-3); caret-color: var(--text) }
+.code :deep(.cm-line) { padding-inline: var(--space-3) }
+.code :deep(.cm-gutters) { background: var(--surface); color: var(--muted); border-color: var(--line) }
+.code :deep(.cm-foldGutter .cm-gutterElement) { padding-inline: .5ch; color: var(--sub) }
+.code :deep(.cm-foldPlaceholder) { background: var(--wash); color: var(--accent); border-color: var(--line) }
+.code :deep(.cm-activeLine) { background: color-mix(in srgb, var(--primary) 7%, transparent) }
+.code :deep(.cm-cursor) { border-color: var(--text) }
+.code :deep(.cm-editor .cm-selectionBackground),
+.code :deep(.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground) {
+  background: color-mix(in srgb, var(--primary) 32%, transparent);
+}
+.code :deep(.cm-selectionMatch), .code :deep(.cm-matchingBracket) { background: var(--hover) }
+.code :deep(:is(.tok-keyword, .tok-typeName, .tok-macroName, .tok-bool, .tok-atom)) { color: var(--purple) }
+.code :deep(:is(.tok-className, .tok-propertyName, .tok-heading, .tok-link, .tok-url)) { color: var(--blue) }
+.code :deep(:is(.tok-string, .tok-string2, .tok-inserted)) { color: var(--green) }
+.code :deep(:is(.tok-number, .tok-definition, .tok-literal)) { color: var(--accent) }
+.code :deep(:is(.tok-meta, .tok-comment)) { color: var(--muted) }
+.code :deep(:is(.tok-invalid, .tok-deleted)) { color: var(--red) }
+.code :deep(:is(.tok-strong, .tok-heading)) { font-weight: 700 }
+.code :deep(.tok-emphasis) { font-style: italic }
+.marks :deep(.cm-line) { padding-right: 5ch }
+.marks :deep([data-mark]) { position: relative }
+.marks :deep([data-mark]::before) {
+  position: absolute; left: 0; color: var(--muted); pointer-events: none; user-select: none; white-space: nowrap;
+}
+.marks :deep([data-mark="SPACE"]::before) { content: '·' }
+.marks :deep([data-mark="TAB"]::before) { content: '→' }
+.marks :deep([data-mark="NBSP"]::before) { content: '°'; color: var(--blue) }
+.marks :deep([data-mark="ZWSP"]::before) { content: '┆'; color: var(--blue); left: -.5ch }
+.marks :deep(:is([data-mark="CR"], [data-mark$="LF"])::before) { content: '¶' attr(data-mark); font-size: .75em }
+@container (max-width: 36rem) {
+  .navigate { padding-inline: var(--space-2) }
+  .navigate input { flex-basis: 6rem }
+  .code :deep(.cm-scroller) { font-size: var(--font-size-sm) }
+}
+</style>

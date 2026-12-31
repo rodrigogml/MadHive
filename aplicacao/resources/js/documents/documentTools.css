@@ -1,4 +1,4 @@
-.document-tools, .modes, .commands, button { display: flex; align-items: center }
+.document-tools, .edit-actions, .modes, .commands, button { display: flex; align-items: center }
 .document-tools {
   flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1-5) var(--space-3);
   color: var(--sub); background: var(--surface); border-bottom: 1px solid var(--line);
@@ -10,7 +10,11 @@ button {
   justify-content: center; gap: var(--space-1-5); font-weight: 550;
 }
 .modes button { min-height: var(--control-sm); padding-inline: var(--space-3) }
-.commands { margin-left: auto; gap: var(--space-1) }
+.edit-actions { gap: var(--space-1); flex-wrap: wrap }
+.commands { margin-left: auto; gap: var(--space-1); justify-content: flex-end; flex-wrap: wrap }
+.edit, .edit-actions .primary { background: var(--wash); color: var(--accent) }
+.edit-actions .primary:enabled { background: var(--primary); color: var(--on-primary) }
+button:disabled { opacity: .55; cursor: default }
 button:hover { background: var(--hover); color: var(--text) }
 button[aria-pressed="true"], button[aria-expanded="true"] { color: var(--accent); background: var(--wash) }
 .modes button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary) }
@@ -26,10 +30,11 @@ button[aria-pressed="true"], button[aria-expanded="true"] { color: var(--accent)
   .commands button { padding-inline: var(--space-1) }
 }
 @container (max-width: 43rem) {
-  .structure { margin-left: auto }
+  .edit-actions button { padding-inline: var(--space-1-5); font-size: var(--font-size-sm) }
   .modes { flex-wrap: wrap }
   .modes button { font-size: var(--font-size-sm); padding-inline: var(--space-1-5) }
 }
 @container (max-width: 23rem) {
-  .structure span { display: none }
+  .commands { gap: 0 }
+  .commands button { min-width: 12cqi }
 }

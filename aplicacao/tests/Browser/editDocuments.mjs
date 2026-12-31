@@ -1,0 +1,263 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+const button = (root, name) => root.getByRole('button', { name, exact: true })
+const editor = page => page.locator('#window-media-editor')
+const edit = page => editor(page).getByRole('textbox', { name: 'Editar texto' })
+const pending = page => page.getByRole('dialog', { name: 'Alterações não salvas' })
+const code = 'export class Produto {\r\n  constructor(nome) { this.nome = nome; }\r\n\r\n  precoFinal(valor, taxa) {\r\n    return valor * (1 + taxa);\r\n  }\r\n}\r\n'
+const initial = {
+  'Produto.js': code, 'Guia.md': '# Apresentação\n\nO texto original.', 'notas.txt': 'Primeira linha',
+  'sem.txt': '', 'antigo.txt': 'Somente leitura', 'marca.txt': '\uFEFFum\r\ndois\ntrês\r',
+}
+
+async function mockFiles(page) {
+  const writes = []
+  const stored = new Map(Object.entries(initial))
+  const errors = []
+  const versions = new Map()
+  const entries = Array.from(stored.keys(), name => ({ name, type: 'file', path: '' }))
+  page.on('pageerror', err => errors.push(err.message))
+  function response(route, name) {
+    const text = stored.get(name)
+    const headers = name === 'antigo.txt' ? {} : { 'X-Edit-Version': versions.get(name) ?? 'a'.repeat(64) }
+    const json = name.endsWith('.md')
+      ? { kind: 'markdown', text, html: '<h1 data-document-heading="titulo" data-source-line="1" data-source-end="1">' + text.split('\n')[0].slice(2) + '</h1>' }
+      : { kind: 'text', text }
+    return route.fulfill({ headers, json })
+  }
+  await page.route('**/api/projects/mh/files?**', route => route.fulfill({
+    json: { entries, nextOffset: null, totals: { directories: 0, files: entries.length } },
+  }))
+  await page.route('**/api/projects/mh/files/preview', route => response(route, route.request().postDataJSON().name))
+  await page.route('**/api/projects/mh/files/save', route => {
+    const request = route.request()
+    const body = request.postDataJSON()
+    writes.push(body)
+    const { name, version, text } = body
+    if (version !== (versions.get(name) ?? 'a'.repeat(64))) {
+      return route.fulfill({ status: 409, json: { message: 'O arquivo mudou no disco.' } })
+    }
+    assert.equal(request.headers()['x-csrf-token'], 'test-token')
+    assert.equal(request.method(), 'POST')
+    versions.set(name, String(writes.length).padStart(64, '0'))
+    stored.set(name, (stored.get(name).startsWith('\uFEFF') ? '\uFEFF' : '') + text)
+    return response(route, name)
+  })
+  return { writes, errors, versions, stored }
+}
+
+async function capture(page, name) {
+  if (process.env.MH_CAPTURE_EDIT !== '1') return
+  await page.mouse.move(1, 1)
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: 'docs/documentos/' + name + '.png', animations: 'disabled' })
+}
+
+export function editDocumentTests({ workspace, openFileTool, click }) {
+  async function setup(t) {
+    const page = await workspace(t, 1440, 900)
+    const files = await mockFiles(page)
+    t.after(() => assert.deepEqual(files.errors, []))
+    const panel = await openFileTool(page)
+    await click(page, 'Fixar painel de ferramentas')
+    const open = name => click(panel, 'Abrir arquivo ' + name)
+    const start = async (name, text) => {
+      await open(name)
+      await click(editor(page), 'Editar')
+      await edit(page).waitFor()
+      if (text !== undefined) {
+        await edit(page).press('Control+a')
+        await page.keyboard.insertText(text)
+      }
+    }
+    return { page, panel, open, start, ...files }
+  }
+
+  test('Edição do código usa a fonte original, atualiza a estrutura e salva versões sucessivas na mesma aba', async t => {
+    const { page, open, writes, stored } = await setup(t)
+    await page.evaluate(() => window.madHiveAppearance.save({ theme: 'dark' }))
+    await open('Produto.js')
+    const root = editor(page)
+    assert.equal(await button(root, 'Formatado').getAttribute('aria-pressed'), 'true')
+    assert.equal(await edit(page).count(), 0)
+    assert.ok((await button(root, 'Editar').boundingBox()).x < (await button(root, 'Formatado').boundingBox()).x)
+    await click(root, 'Editar')
+    await edit(page).waitFor()
+    for (const name of ['Editar', 'Raw', 'Formatado', 'Atualizar']) assert.equal(await button(root, name).count(), 0)
+    assert.ok(await button(root, 'Salvar').isDisabled())
+    await click(root, 'Números de linha')
+    await edit(page).press('Control+End')
+    const addition = 'export function subtotal(itens) { return itens.length; }'
+    await page.keyboard.insertText(addition)
+    await click(root, 'Estrutura')
+    await root.getByRole('treeitem', { name: /subtotal/ }).waitFor()
+    await root.locator('.cm-content .tok-keyword').first().waitFor()
+    await capture(page, 'desktop-edicao')
+    await edit(page).press('Control+s')
+    await root.getByText('Alterações salvas.', { exact: true }).waitFor()
+    assert.equal(writes[0].text, code + addition)
+    await click(root, 'Buscar no texto')
+    const find = root.getByRole('searchbox', { name: 'Buscar no texto' })
+    await find.fill('taxa')
+    await find.press('Escape')
+    await click(root, 'Ir para linha')
+    const line = root.getByRole('spinbutton', { name: 'Número da linha' })
+    await line.fill('1')
+    await line.press('Enter')
+    await edit(page).press('Control+End')
+    await page.keyboard.insertText('  ')
+    await click(root, 'Salvar e fechar')
+    await button(root, 'Editar').waitFor()
+    assert.equal(writes[1].version, '1'.padStart(64, '0'))
+    assert.equal(stored.get('Produto.js'), code + addition + '  ')
+    await click(root, 'Raw')
+    // O DOM do leitor representa CRLF por LF. As duas gravações acima preservam os bytes originais.
+    assert.equal(await root.getByRole('region', { name: 'Texto original' }).locator('pre').textContent(), stored.get('Produto.js').replaceAll('\r\n', '\n'))
+    assert.equal(await root.getByRole('tab').count(), 1)
+  })
+
+  test('Edição do Markdown restaura a prévia salva e só descarta alterações posteriores com confirmação', async t => {
+    const { page, start, writes } = await setup(t)
+    await start('Guia.md', '# Atualizado')
+    const root = editor(page)
+    await click(root, 'Estrutura')
+    await root.getByRole('treeitem', { name: 'Atualizado' }).waitFor()
+    await click(root, 'Salvar')
+    await root.getByText('Alterações salvas.').waitFor()
+    await edit(page).press('End')
+    await page.keyboard.insertText(' depois')
+    await click(root, 'Cancelar edição')
+    await click(pending(page), 'Cancelar')
+    assert.match(await edit(page).innerText(), /depois/)
+    await click(root, 'Cancelar edição')
+    await click(pending(page), 'Descartar')
+    await root.getByRole('article').getByRole('heading', { name: 'Atualizado', exact: true }).waitFor()
+    assert.equal(writes.length, 1)
+  })
+
+  test('Edição protege uma aba, o projeto, a sessão e a troca de leitor até resolver o rascunho', async t => {
+    const { page, start, writes, panel } = await setup(t)
+    await start('sem.txt', '  rascunho  ')
+    for (const action of ['Fechar sem.txt', 'Fechar projeto', 'Sair']) {
+      await click(page, action)
+      await pending(page).getByText('sem.txt').waitFor()
+      await page.keyboard.press('Escape')
+      await pending(page).waitFor({ state: 'hidden' })
+      assert.equal(await edit(page).textContent(), '  rascunho  ')
+    }
+    await button(panel, 'sem.txt').click({ button: 'right' })
+    await click(page, 'Abrir em hexadecimal')
+    await click(pending(page), 'Cancelar')
+    assert.ok(await edit(page).isVisible())
+    assert.equal(await page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))), true)
+    await click(page, 'Fechar sem.txt')
+    await click(pending(page), 'Salvar')
+    await editor(page).getByText('Nenhum arquivo aberto').waitFor()
+    assert.deepEqual(writes.map(item => item.text), ['  rascunho  '])
+    assert.equal(await page.evaluate(() => window.dispatchEvent(new Event('beforeunload', { cancelable: true }))), true)
+  })
+
+  test('Edição não fecha a janela se um arquivo mudou e mantém os demais rascunhos após gravação parcial', async t => {
+    const { page, start, versions, writes, stored } = await setup(t)
+    await start('notas.txt', 'nota salva')
+    await start('Guia.md', '# Manter')
+    await start('sem.txt', 'outro rascunho')
+    versions.set('Guia.md', 'd'.repeat(64))
+    await click(page, 'Fechar Media Editor')
+    const dialog = pending(page)
+    await dialog.getByText('Guia.md').waitFor()
+    await capture(page, 'salvar-abas')
+    await click(dialog, 'Salvar todos')
+    await dialog.getByRole('alert').filter({ hasText: 'O arquivo mudou no disco.' }).waitFor()
+    await click(dialog, 'Cancelar')
+    assert.equal(stored.get('notas.txt'), 'nota salva')
+    assert.equal(stored.get('Guia.md'), initial['Guia.md'])
+    const tab = name => editor(page).getByRole('tab', { name, exact: true })
+    assert.equal(await tab('notas.txt').locator('.changed').count(), 0)
+    assert.equal(await tab('Guia.md').locator('.changed').count(), 1)
+    assert.equal(await edit(page).textContent(), 'outro rascunho')
+    await tab('Guia.md').click()
+    assert.equal(await edit(page).textContent(), '# Manter')
+    await click(page, 'Fechar Media Editor')
+    await dialog.getByRole('checkbox', { name: 'Descartar Guia.md' }).check()
+    await click(dialog, 'Confirmar escolhas')
+    await editor(page).waitFor({ state: 'detached' })
+    assert.deepEqual(writes.map(item => item.name), ['notas.txt', 'Guia.md', 'sem.txt'])
+    assert.equal(stored.get('sem.txt'), 'outro rascunho')
+    await click(page, 'Media Editor')
+    await editor(page).getByRole('article').getByText('Apresentação').waitFor()
+    assert.equal(await editor(page).getByRole('tab').count(), 3)
+  })
+
+  test('Edição preserva BOM e quebras mistas, recusa a edição sem versão e mantém o texto se a sessão expira', async t => {
+    const { page, open, start, stored } = await setup(t)
+    await open('antigo.txt')
+    await editor(page).getByText('Somente leitura').waitFor()
+    assert.equal(await button(editor(page), 'Editar').count(), 0)
+    await start('marca.txt')
+    await edit(page).press('Control+Home')
+    await page.keyboard.insertText('ABC')
+    await page.route('**/api/projects/mh/files/save', route => route.fulfill({ status: 419 }), { times: 1 })
+    await click(editor(page), 'Salvar e fechar')
+    await editor(page).getByRole('alert').filter({ hasText: 'A sessão expirou' }).waitFor()
+    assert.match(await edit(page).textContent(), /^ABCum/)
+    await click(editor(page), 'Salvar e fechar')
+    await button(editor(page), 'Editar').waitFor()
+    assert.equal(stored.get('marca.txt'), '\uFEFFABCum\r\ndois\ntrês\r')
+  })
+
+  test('Edição bloqueia remoção e renomeação no explorador enquanto o usuário mantiver a edição', async t => {
+    const { page, panel, start, writes } = await setup(t)
+    const requests = []
+    page.on('request', request => {
+      if (request.method() === 'POST' && /\/files(?:\/rename)?$/.test(request.url())) requests.push(request.url())
+    })
+    await start('notas.txt', 'pendência')
+    await click(panel, 'notas.txt')
+    await click(panel, 'Renomear')
+    const rename = page.getByRole('dialog', { name: 'Renomear' })
+    await rename.getByRole('textbox', { name: 'Novo nome' }).fill('outras.txt')
+    await click(rename, 'Renomear')
+    await click(pending(page), 'Cancelar')
+    await rename.waitFor()
+    await page.keyboard.press('Escape')
+    await rename.waitFor({ state: 'hidden' })
+    await click(panel, 'Excluir')
+    const deletion = page.getByRole('dialog', { name: /^Excluir/ })
+    await click(deletion, 'Excluir permanentemente')
+    await click(pending(page), 'Cancelar')
+    await deletion.waitFor()
+    await page.keyboard.press('Escape')
+    assert.deepEqual(requests, [])
+    assert.equal(await edit(page).textContent(), 'pendência')
+    assert.equal(writes.length, 0)
+  })
+
+  test('Edição impede duplo envio e fechamento durante a gravação de um texto vazio', async t => {
+    const { page, start, writes } = await setup(t)
+    let complete
+    const response = new Promise(resolve => { complete = resolve })
+    await page.route('**/api/projects/mh/files/save', async route => {
+      await response
+      return route.fallback()
+    })
+    await start('notas.txt')
+    await edit(page).press('Control+a')
+    await edit(page).press('Backspace')
+    await edit(page).press('Control+s')
+    await editor(page).getByText('Salvando…').first().waitFor()
+    assert.ok(await button(page, 'Fechar Media Editor').isDisabled())
+    assert.ok(await button(editor(page), 'Salvar e fechar').isDisabled())
+    await page.keyboard.press('Control+s')
+    await click(page, 'Fechar notas.txt')
+    assert.equal(await pending(page).count(), 0)
+    complete()
+    await editor(page).getByText('Alterações salvas.').waitFor()
+    assert.equal(writes.length, 1)
+    assert.equal(writes[0].text, '')
+    await click(editor(page), 'Salvar e fechar')
+    await editor(page).getByText('Este arquivo está vazio.').waitFor()
+    assert.equal(writes.length, 1)
+  })
+}

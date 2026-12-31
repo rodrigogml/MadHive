@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId } from 'vue'
+import { protectEditsKey } from '../documents/useDocumentWindows'
+import { computed, inject, onBeforeUnmount, ref, useId } from 'vue'
 import { iconFor } from '../iconography/symbols'
 import { operationChanges, type DocumentChanges } from '../documents/documentChanges'
 import { listProjectFiles, operateOnProjectFiles, type ConflictAction, type FileAction, type FileEntry, type FileResult } from './projectFilesApi'
 import ContentLoading from './ContentLoading.vue'
 import FileProgress from './FileProgress.vue'
 import ProjectFileName from './ProjectFileName.vue'
-import { entryKey, topLevelEntries } from './projectFileSelection'
+import { entryKey, selectedFolder, topLevelEntries } from './projectFileSelection'
 
+const protect = inject(protectEditsKey)!
 const props = defineProps<{ projectId: string; projectName?: string }>()
 const emit = defineEmits<{ complete: [results: FileResult[], action: FileAction, changes: DocumentChanges] }>()
 const titleId = useId()
@@ -95,6 +97,13 @@ async function confirm(conflict?: ConflictAction) {
   error.value = ''
   const results: FileResult[] = []
   try {
+    const affected = new Set<string>()
+    for (const entry of entries.value) {
+      if (action.value !== 'copy') affected.add(entryKey(entry))
+      if (conflict === 'replace') affected.add(entryKey({ path: destination.value, name: entry.name }))
+    }
+    if (affected.size && !await protect(labels[action.value].toLowerCase() + ' os itens', file =>
+      file.projectId === props.projectId && !!selectedFolder(entryKey(file), affected))) return
     const collisions = await operateOnProjectFiles(props.projectId, entries.value, {
       operation: action.value, destination: destination.value, conflict,
     }, item => {

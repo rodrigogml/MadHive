@@ -27,6 +27,66 @@
     ]
   },
   {
+    "id": "edit-document",
+    "title": "Editar",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Pencil",
+    "use": "Iniciar a edição de um documento que está aberto para leitura.",
+    "avoid": "Criar um arquivo ou indicar que há alterações pendentes.",
+    "examples": ["Editar texto", "Editar documento"]
+  },
+  {
+    "id": "undo",
+    "title": "Desfazer",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Undo2",
+    "use": "Reverter a última alteração do histórico de edição.",
+    "avoid": "Voltar à janela anterior ou descartar todo o rascunho.",
+    "examples": ["Desfazer alteração de texto"]
+  },
+  {
+    "id": "redo",
+    "title": "Refazer",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Redo2",
+    "use": "Reaplicar uma alteração desfeita no histórico de edição.",
+    "avoid": "Recarregar o documento ou repetir uma solicitação ao servidor.",
+    "examples": ["Refazer alteração de texto"]
+  },
+  {
+    "id": "save-document",
+    "title": "Salvar",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Save",
+    "use": "Gravar as alterações do documento atual e mantê-lo aberto.",
+    "avoid": "Baixar uma cópia ou apenas confirmar que a gravação terminou.",
+    "examples": ["Salvar arquivo", "Salvar alterações"]
+  },
+  {
+    "id": "save-and-close",
+    "title": "Salvar e fechar",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "SaveCheck",
+    "use": "Gravar as alterações e encerrar a edição para voltar à leitura na mesma aba.",
+    "avoid": "Fechar a aba ou salvar todos os documentos abertos.",
+    "examples": ["Salvar e fechar a edição do documento"]
+  },
+  {
+    "id": "cancel-edit",
+    "title": "Cancelar edição",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "CircleX",
+    "use": "Solicitar o encerramento da edição sem gravar as alterações.",
+    "avoid": "Excluir um arquivo ou limpar o conteúdo de um campo.",
+    "examples": ["Cancelar edição do documento"]
+  },
+  {
     "id": "search",
     "title": "Buscar",
     "scope": "general",

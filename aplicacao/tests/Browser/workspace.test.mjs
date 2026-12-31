@@ -9,6 +9,8 @@ import { packageTests } from './packages.mjs'
 import { documentTests } from './documents.mjs'
 import { mediaEditorTests } from './mediaEditor.mjs'
 import { editorChangesTests } from './editorChanges.mjs'
+import { editIndicatorTests } from './editIndicators.mjs'
+import { editDocumentTests } from './editDocuments.mjs'
 import { documentSectionTests } from './documentSections.mjs'
 import { markupTests } from './markup.mjs'
 import { structureTests } from './structure.mjs'
@@ -1789,6 +1791,8 @@ test('Arquivos do projeto mantém o caminho em uma linha e abre a hierarquia pel
 documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
 mediaEditorTests({ workspace, openFileTool, systemBack, openWindow, click })
 editorChangesTests({ workspace, openFileTool, click })
+editIndicatorTests({ workspace, openFileTool, click })
+editDocumentTests({ workspace, openFileTool, click })
 mediaTests({ workspace, openFileTool })
 binaryTests({ workspace, openFileTool })
 packageTests({ workspace, openFileTool })

@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="Id extends string">
 import { computed, ref, watch, type Component } from 'vue'
 import { X } from '@lucide/vue'
+import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue'
 import WindowSwitcherIcon from './WindowSwitcherIcon.vue'
 import '../../css/workspace-sheet.css'
 
@@ -12,6 +13,7 @@ const props = defineProps<{
 const emit = defineEmits<{ activate: [id: Id] }>()
 const sheet = ref<HTMLDialogElement>()
 const expanded = ref(false)
+const hasChanges = computed(() => props.windows.some(item => item.changed))
 
 // A lista móvel começa pela janela atual. A barra mantém a ordem de abertura.
 const choices = computed(() => {
@@ -37,8 +39,8 @@ watch(() => props.phone, () => {
   <template v-if="phone">
     <nav class="bottom-bar" aria-label="Navegação inferior">
       <button id="show-windows" type="button" aria-label="Janelas abertas" aria-haspopup="dialog"
-        aria-controls="window-sheet" :aria-expanded="expanded" @click="showWindows">
-        <WindowSwitcherIcon class="switch-icon" />
+        v-bind="changesHint('Janelas abertas', hasChanges)" aria-controls="window-sheet" :aria-expanded="expanded" @click="showWindows">
+        <IconWithChanges :dirty="hasChanges"><WindowSwitcherIcon class="switch-icon" /></IconWithChanges>
       </button>
       <span id="mobile-tools"></span>
     </nav>
@@ -51,8 +53,9 @@ watch(() => props.phone, () => {
         <h2 id="window-sheet-title"><WindowSwitcherIcon class="switch-icon" /> Janelas abertas</h2>
         <p v-if="!choices.length">Nenhuma janela aberta.</p>
         <button v-for="item in choices" :key="item.id" class="choice" type="button"
+          :aria-label="item.title" v-bind="changesHint(item.title, item.changed)"
           :aria-controls="'window-' + item.id" :aria-current="active === item.id || undefined" @click="select(item.id)">
-          <component :is="item.icon" :size="18" aria-hidden="true" />
+          <IconWithChanges :dirty="item.changed"><component :is="item.icon" :size="18" /></IconWithChanges>
           <span>{{ item.title }}</span>
           <strong v-if="active === item.id" aria-hidden="true">✓</strong>
           <small v-if="item.changed">Alterações pendentes</small>
@@ -64,13 +67,13 @@ watch(() => props.phone, () => {
     <div class="tasks">
       <div v-for="item in windows" :key="item.id" class="task">
         <button :id="'task-' + item.id" type="button" :aria-pressed="active === item.id"
-          :aria-controls="'window-' + item.id" :title="item.changed ? item.title + ' · Alterações não salvas' : item.title"
-          :aria-label="'Ativar ' + item.title + (item.changed ? ', alterações pendentes' : '')"
-          @click="select(item.id)">
+          :aria-controls="'window-' + item.id" v-bind="changesHint(item.title, item.changed)"
+          :aria-label="'Ativar ' + item.title" @click="select(item.id)">
           <span class="task-symbol" aria-hidden="true">
-            <component :is="item.icon" class="task-icon" :size="22" :stroke-width="1.8" />
+            <IconWithChanges :dirty="item.changed">
+              <component :is="item.icon" class="task-icon" :size="22" :stroke-width="1.8" />
+            </IconWithChanges>
           </span>
-          <span v-if="item.changed" class="changed" aria-hidden="true"></span>
           <span v-if="active === item.id" class="active-pill" aria-hidden="true"></span>
         </button>
       </div>
@@ -103,10 +106,6 @@ watch(() => props.phone, () => {
 .active-pill {
   position: absolute; bottom: var(--space-half); width: var(--space-4); height: calc(3 * var(--size-unit));
   border-radius: var(--radius-xl); background: var(--primary);
-}
-.changed {
-  position: absolute; top: var(--space-1); right: var(--space-1);
-  width: var(--space-1-5); height: var(--space-1-5); border-radius: 50%; background: var(--accent);
 }
 @media (hover: hover) {
   .task button:hover, .bottom-bar :deep(button:hover) { color: var(--text) }

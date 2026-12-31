@@ -52,7 +52,7 @@ O [controle de navegação](../resources/js/workspace/useWorkspaceBack.ts) combi
 
 No tablet e no desktop, cada janela aberta tem um ícone na barra de tarefas. A janela ativa ganha uma pequena ampliação e uma pílula amarela sob o ícone. O fundo permanece transparente. Ao passar o ponteiro, o ícone se eleva e o título aparece. A marca permanece no lugar. A levitação respeita a preferência do sistema por movimento reduzido. A barra desaparece ao fechar a última janela.
 
-O ponto acima do ícone indica **alterações não salvas**. Ele pode aparecer também em uma janela minimizada. A dica sobre o ícone identifica a pendência. O ponto desaparece ao salvar ou descartar as edições.
+O ponto vermelho no canto superior direito do ícone indica **alterações não salvas**. Ele pode aparecer também em uma janela minimizada. A dica sobre o ícone identifica a pendência. O ponto desaparece ao salvar ou descartar as edições.
 
 No celular, toque no ícone de janelas da barra inferior. O [painel inferior](configuracoes/celular-janelas.png) mostra o ícone de cada janela à esquerda do nome, sem moldura. A janela ativa aparece primeiro, com uma marca de seleção à direita. Escolha outra janela ou feche a lista pelo X, pelo fundo ou por Esc. Minimizar mantém a janela na lista.
 
@@ -102,7 +102,7 @@ Quando disponível, abra [**Estrutura**](documentos.md#modos-e-estrutura) e esco
 
 Nos modos de fonte, use **¶ Mostrar caracteres ocultos** para ver espaços, tabulações e fins de linha. Use **Buscar no texto** (`Ctrl+F` ou `⌘F`) ou **Ir para linha** (`Ctrl+G` ou `⌘G`). Informe o número do modo atual a partir de 1 e pressione Enter. Para usar um número da fonte original, escolha **Raw**.
 
-Os arquivos ocupam abas da mesma janela do [Media Editor](documentos/media-editor.md). **Listar abas** permite procurar por nome ou pasta. Abrir de novo o mesmo caminho recupera a leitura. Para consultar as alterações do servidor, use **Atualizar** na aba. Minimizar mantém os leitores. Fechar a janela guarda a lista de abas somente durante a sessão atual do projeto.
+Os arquivos ocupam abas da mesma janela do [Media Editor](documentos/media-editor.md). **Listar abas** permite procurar por nome ou pasta. Abrir de novo o mesmo caminho recupera a leitura. Para consultar as alterações do servidor, use **Atualizar** na aba. Para texto, código e Markdown compatíveis, use [**Editar**](documentos/media-editor.md#editar-e-salvar). **Salvar e fechar** retorna à leitura na mesma aba. Minimizar mantém os leitores e as edições. Fechar a janela pede confirmação para alterações pendentes e guarda a lista de abas somente durante a sessão atual do projeto.
 
 #### Buscar, ordenar e consultar detalhes
 
@@ -178,6 +178,7 @@ Em **Produto → Canais**, use **Ver cartão** para abrir a pergunta do especial
 | `POST /api/projects/{project}/files/upload` | Formulário `multipart/form-data` com `path` e um `file`. Exige a mesma origem e o token CSRF da sessão. HTTP 201 indica criação e 409 indica conflito. |
 | `POST /api/projects/{project}/files/download` | Recebe a seleção em JSON e devolve os bytes do arquivo ou um ZIP. Para uma pasta de origem, envie `path` e uma lista de nomes em `items`. Para várias origens, envie uma lista de pares `{path, name}` em `entries`. |
 | `POST /api/projects/{project}/files/share-content` | Recebe a pasta relativa em `path` e o nome do arquivo em `name`. Retorna o conteúdo do arquivo na sessão autenticada para a PWA encaminhá-lo ao seletor do sistema operacional. |
+| `POST /api/projects/{project}/files/save` | [Salva o texto integral](documentos/media-editor.md#contrato-de-gravação) com a versão de edição recebida na prévia. A resposta traz o conteúdo atualizado e o novo `X-Edit-Version`. |
 | `POST /api/projects/{project}/files/preview` | Recebe a pasta relativa em `path` e o nome em `name`. Para texto e Markdown, o leitor envia `paged: true`. **Abrir como texto** acrescenta `asText: true`. Veja o [contrato de leitura](documentos.md#contrato-de-leitura) para os detalhes de paginação e os demais modos de leitura. |
 | `POST /api/projects/{project}/files` | Executa `copy`, `move` ou `delete` com a mesma seleção usada no download. Copiar e mover aceitam `destination`, vazio na raiz. HTTP 409 com `conflicts` pede nova submissão com `conflict` igual a `rename`, `skip` ou `replace`. Com `progress: true`, o sucesso usa `application/x-ndjson`, uma linha por item com `path`, `name` e `status` igual a `done`, `skipped` ou `failed`. Em um movimento concluído com `conflict: "rename"`, `destinationName` informa o nome atribuído pelo servidor para a IDE atualizar as abas. A validação e os conflitos continuam em JSON antes da primeira alteração. |
 | `GET /api/projects/{project}/briefing` | Documento após validação do [schema de descoberta](../../docs/discovery/descoberta.schema.json). Retorna 404 para documento ausente, 403 para caminho inacessível e 422 para documento inválido. |

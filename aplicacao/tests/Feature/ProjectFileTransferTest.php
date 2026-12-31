@@ -204,6 +204,9 @@ final class ProjectFileTransferTest extends PilotTestCase
 
         try {
             $this->postJson(self::FILES.'/folder', ['path' => 'docs/atalho', 'name' => 'nova'])->assertForbidden();
+            $this->postJson(self::FILES.'/save', [
+                'path' => 'docs/atalho', 'name' => 'privado.txt', 'text' => 'alterado', 'version' => 'original',
+            ])->assertNotFound();
             $this->postJson(self::FILES.'/rename', ['path' => 'docs', 'name' => 'atalho', 'newName' => 'novo'])->assertUnprocessable();
             $this->post(self::FILES.'/upload', ['path' => 'docs/atalho', 'file' => UploadedFile::fake()->create('novo.txt')], self::FORM)
                 ->assertForbidden();

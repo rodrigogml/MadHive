@@ -1,0 +1,135 @@
+<script setup lang="ts">
+import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue'
+import DocumentToolbar from './DocumentToolbar.vue'
+import DocumentStructure from './DocumentStructure.vue'
+import { nodeAt, outline, type StructureNode } from './analysis/layout'
+import { readAnalysis } from './analysis/readAnalysis'
+import { saveDocument, type EditableContent } from './documentsApi'
+import type { DocumentEdit, OpenDocument } from './useDocumentWindows'
+
+const SourceEditor = defineAsyncComponent(() => import('./SourceEditor.vue'))
+const props = defineProps<{ document: OpenDocument; initial: EditableContent; active: boolean; offset: number }>()
+const emit = defineEmits<{
+  ready: [edit: DocumentEdit]; finish: [content: EditableContent, offset: number]; cancel: []
+}>()
+const wrap = defineModel<boolean>('wrap', { required: true })
+const marks = defineModel<boolean>('marks', { required: true })
+const numbers = defineModel<boolean>('numbers', { required: true })
+const showTree = defineModel<boolean>('expanded', { required: true })
+const editor = ref<InstanceType<typeof SourceEditor>>()
+const body = ref<HTMLElement>()
+const saved = shallowRef(props.initial)
+// A marca de ordem de bytes pertence à codificação e fica fora da área editável.
+const bom = props.initial.text.startsWith('\uFEFF') ? 1 : 0
+const initialText = props.initial.text.slice(bom)
+const draft = ref(initialText)
+const cursor = ref(Math.max(0, props.offset - bom))
+const baseline = computed(() => saved.value.text.slice(bom))
+const dirty = computed(() => draft.value !== baseline.value)
+const saving = ref(false)
+const message = ref('')
+const failure = ref('')
+const tree = shallowRef<StructureNode[]>([])
+const selected = computed(() => nodeAt(tree.value, cursor.value)?.id)
+const tools = computed(() => ({
+  dirty: dirty.value, saving: saving.value,
+  canUndo: !!editor.value?.canUndo, canRedo: !!editor.value?.canRedo,
+}))
+
+watch(editor, view => {
+  if (view && props.offset > bom && props.active) view.goToOffset(props.offset - bom)
+}, { flush: 'post' })
+
+// Analisa somente a versão mais recente após uma pausa na digitação.
+watch(draft, (text, previous, cleanup) => {
+  message.value = ''
+  const controller = new AbortController()
+  const timer = window.setTimeout(async () => {
+    const result = await readAnalysis(props.document.name, { kind: 'text', text }, controller.signal)
+    if (!controller.signal.aborted) tree.value = outline(result.blocks)
+  }, previous === undefined ? 0 : 320)
+  cleanup(() => {
+    clearTimeout(timer)
+    controller.abort()
+  })
+}, { immediate: true })
+
+function goTo(item: StructureNode) {
+  if (body.value && body.value.clientWidth <= 680) showTree.value = false
+  editor.value?.goToOffset(item.from)
+}
+
+async function save() {
+  if (saving.value) return false
+  if (!dirty.value) return true
+  if (props.document.issue) {
+    failure.value = 'Confira o caminho do arquivo.'
+    return false
+  }
+  message.value = failure.value = ''
+  saving.value = true
+  try {
+    saved.value = await saveDocument(props.document, saved.value, draft.value)
+    if (dirty.value) {
+      failure.value = 'Há novas alterações após a gravação. Salve novamente.'
+      return false
+    }
+    message.value = 'Alterações salvas.'
+    return true
+  } catch (reason) {
+    failure.value = reason instanceof Error && !(reason instanceof SyntaxError || reason instanceof TypeError)
+      ? reason.message : 'Não foi possível confirmar a gravação. Confira a conexão e a versão do arquivo.'
+    return false
+  } finally {
+    saving.value = false
+  }
+}
+
+function finish() {
+  emit('finish', saved.value, cursor.value + bom)
+}
+async function saveClose() {
+  if (await save()) finish()
+}
+onMounted(() => emit('ready', {
+  get dirty() { return dirty.value },
+  get saving() { return saving.value },
+  get error() { return failure.value },
+  save, finish,
+}))
+</script>
+
+<template>
+  <DocumentToolbar :format="initial.kind" :pending="false" :unavailable="!!document.issue" mode="raw"
+    :formatted="false" :structure="!!tree.length" :editing="tools" v-model:expanded="showTree"
+    v-model:wrap="wrap" v-model:marks="marks" v-model:numbers="numbers" :navigation="null"
+    @save="save" @save-close="saveClose" @cancel-edit="emit('cancel')"
+    @undo="editor?.undo()" @redo="editor?.redo()" @find="editor?.find()" @jump="editor?.jump()" />
+  <div v-if="failure" role="alert" class="save-error">{{ failure }} O texto foi mantido no editor.</div>
+  <div ref="body" class="editing-body">
+    <button v-if="showTree && tree.length" class="backdrop" type="button" aria-label="Voltar ao documento"
+      @click="showTree = false"></button>
+    <DocumentStructure v-if="showTree && tree.length" :tree="tree" :source="draft" :position="offset => offset"
+      :selected="selected" :can-fold="!!editor?.canFold" @close="showTree = false" @select="goTo" @fold-all="editor?.foldAll($event)" />
+    <SourceEditor ref="editor" :text="initialText" :name="document.name" :active="active" :wrap="wrap"
+      :numbers="numbers" :marks="marks" :saving="saving" @change="draft = $event" @save="save" @locate="cursor = $event" />
+  </div>
+  <footer>
+    <span role="status">{{ saving ? 'Salvando…' : dirty ? 'Alterações não salvas' : message || 'Edição' }}</span>
+    <span>UTF-8{{ bom ? ' com BOM' : '' }}</span>
+  </footer>
+</template>
+
+<style scoped>
+.editing-body { position: relative; display: flex; flex: 1; min-height: 0; min-width: 0 }
+.backdrop { display: none }
+@container (max-width: 680px) {
+  .outline { position: absolute; inset: 0 auto 0 0; z-index: 3; width: min(90%, 21rem); box-shadow: var(--shadow) }
+  .backdrop { display: block; position: absolute; inset: 0; z-index: 2; background: #0004; border-radius: 0 }
+}
+.save-error { padding: var(--space-2) var(--space-3); background: var(--wash); overflow-wrap: anywhere }
+footer {
+  display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: var(--font-size-sm);
+  background: var(--surface); border-top: 1px solid var(--line); padding: var(--space-2) var(--space-3);
+}
+</style>

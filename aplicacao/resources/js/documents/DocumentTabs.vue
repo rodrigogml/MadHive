@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { iconFor, fileIconFor } from '../iconography/symbols'
+import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue'
 import type { DocumentId, DocumentSession } from './useDocumentWindows'
 
 const props = defineProps<{ tabs: DocumentSession['tabs']['value']; current?: DocumentId; active: boolean }>()
@@ -71,11 +72,13 @@ defineExpose({ focusSelected })
       <div v-for="(tab, index) in tabs" :key="tab.id" class="tab" :class="{ selected: tab.id === current }"
         role="presentation" @auxclick.middle.prevent="emit('close', tab.id)">
         <button :id="'tab-' + tab.id" type="button" role="tab" :aria-selected="tab.id === current"
-          :aria-controls="'panel-' + tab.id" :tabindex="tab.id === current ? 0 : -1" :title="tab.title"
+          :aria-controls="'panel-' + tab.id" :tabindex="tab.id === current ? 0 : -1" v-bind="changesHint(tab.title, tab.dirty)"
           :aria-label="tab.title" @click="select(tab.id)" @keydown="move($event, index)"
           @keydown.delete.prevent="emit('close', tab.id)">
-          <component :is="fileIconFor(tab.document.name)" :size="17" aria-hidden="true" />
-          <span><bdi>{{ tab.label }}</bdi></span>
+          <IconWithChanges :dirty="tab.dirty">
+            <component :is="fileIconFor(tab.document.name)" :size="17" />
+          </IconWithChanges>
+          <span class="label"><bdi>{{ tab.label }}</bdi></span>
           <Warning v-if="tab.document.issue" class="attention" :size="15" aria-hidden="true" />
         </button>
         <button type="button" class="close" :aria-label="'Fechar ' + tab.title" :title="'Fechar ' + tab.title"
@@ -102,9 +105,11 @@ defineExpose({ focusSelected })
       <div class="results">
         <p v-if="!results.length" role="status">Nenhuma aba encontrada.</p>
         <button v-for="tab in results" :key="tab.id" type="button" :aria-label="tab.title"
-          :aria-current="tab.id === current || undefined" @click="select(tab.id)">
-          <component :is="fileIconFor(tab.document.name)" :size="19" aria-hidden="true" />
-          <span><bdi>{{ tab.document.name }}</bdi><small>{{ tab.document.path || 'Raiz do projeto' }}</small></span>
+          v-bind="changesHint(tab.title, tab.dirty)" :aria-current="tab.id === current || undefined" @click="select(tab.id)">
+          <IconWithChanges :dirty="tab.dirty">
+            <component :is="fileIconFor(tab.document.name)" :size="19" />
+          </IconWithChanges>
+          <span class="label"><bdi>{{ tab.document.name }}</bdi><small>{{ tab.document.path || 'Raiz do projeto' }}</small></span>
           <Warning v-if="tab.document.issue" class="attention" :size="16" aria-hidden="true" />
         </button>
       </div>
@@ -131,9 +136,9 @@ button :deep(svg) { flex: none }
 .tab:hover, .show-list:hover, .results button:hover { color: var(--text); background: var(--hover) }
 .tab.selected { color: var(--text); background: var(--paper); box-shadow: inset 0 3px var(--primary) }
 .tab [role="tab"] { min-width: 0; height: var(--tab-height); padding: 0 var(--space-2-5) 0 var(--space-3) }
-.tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tab .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .selected [role="tab"], .attention { color: var(--accent) }
-.selected [role="tab"] span { color: var(--text) }
+.selected [role="tab"] .label { color: var(--text) }
 .close { flex: none; width: 26px; height: 28px; justify-content: center; color: var(--muted) }
 .close:hover { background: var(--line); color: var(--text) }
 .show-list { height: var(--tab-height); padding: 0 var(--space-3); border-left: 1px solid var(--line); border-radius: 0 }
@@ -148,7 +153,7 @@ input {
 }
 .results { overflow-y: auto; overscroll-behavior: contain }
 .results button { width: 100%; padding: var(--space-2); text-align: start; gap: var(--space-3) }
-.results span { min-width: 0; flex: 1; overflow-wrap: anywhere }
+.results .label { min-width: 0; flex: 1; overflow-wrap: anywhere }
 small { display: block; color: var(--muted); font-size: var(--font-size-xs); font-weight: 450 }
 .results button[aria-current] { color: var(--accent); background: var(--wash) }
 p { margin: var(--space-3); color: var(--muted) }

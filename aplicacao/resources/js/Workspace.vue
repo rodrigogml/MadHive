@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, h, onMounted, onUnmounted, ref } from 'vue'
+import { computed, defineAsyncComponent, h, onMounted, onUnmounted, ref, watch } from 'vue'
 import { LogOut, RefreshCw, SunMoon } from '@lucide/vue'
 import { checkSession } from './access/session'
 import { useChat } from './chat/store'
@@ -58,9 +58,27 @@ useWorkspaceBack(() => {
   if (!settings.value?.goBack()) pilotView.value?.goBack()
 }, () => !!settings.value?.toolHandlesBack)
 
+function beforeUnload(event: BeforeUnloadEvent) {
+  event.preventDefault()
+  event.returnValue = true
+}
+watch(() => settings.value?.editorDirty, (dirty, _, cleanup) => {
+  if (!dirty) return
+  window.addEventListener('beforeunload', beforeUnload)
+  cleanup(() => window.removeEventListener('beforeunload', beforeUnload))
+})
+
+async function logout(event: MouseEvent) {
+  if (!settings.value?.editorDirty) return
+  event.preventDefault()
+  if (await settings.value.protect('sair do MadHive')) document.querySelector<HTMLFormElement>('#logout')?.requestSubmit()
+}
+
 function discardDrafts() {
-  return (!chat.hasDrafts && !pilotView.value?.hasDrafts && !settings.value?.hasDrafts)
-    || window.confirm('Sair desta página e descartar as alterações pendentes?')
+  if (!chat.hasDrafts && !pilotView.value?.hasDrafts && !settings.value?.hasDrafts) return true
+  if (!window.confirm('Sair desta página e descartar as alterações pendentes?')) return false
+  window.removeEventListener('beforeunload', beforeUnload)
+  return true
 }
 const { progress, start, move, end, cancel } = usePullToRefresh(() => {
   if (reloading.value || !discardDrafts()) return
@@ -81,12 +99,14 @@ async function loadProjects() {
   }
 }
 
-function select(id: string | null) {
+async function select(id: string | null) {
   const url = id ? '/?project=' + encodeURIComponent(id) : '/'
   if (pilot) {
     if (discardDrafts()) location.assign(url)
     return
   }
+  if (id !== projectId.value && settings.value?.editorDirty
+    && !await settings.value.protect(id ? 'trocar de projeto' : 'fechar o projeto')) return
   projectId.value = id
   history.replaceState(history.state, '', url)
 }
@@ -140,7 +160,7 @@ onUnmounted(() => {
     <button class="icon" title="Aparência" aria-label="Aparência" popovertarget="appearance">
       <SunMoon :size="19" />
     </button>
-    <button type="submit" form="logout" class="icon" aria-label="Sair" title="Sair"><LogOut :size="18" /></button>
+    <button type="submit" form="logout" class="icon" @click="logout" aria-label="Sair" title="Sair"><LogOut :size="18" /></button>
     <ProjectSelector ref="selector" :projects="projects ?? []" :pending="!projects && !failed" :selected="project" @select="select" />
   </header>
   <div v-if="progress || reloading" class="pull-refresh" role="status"

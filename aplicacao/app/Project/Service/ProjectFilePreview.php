@@ -31,23 +31,17 @@ final class ProjectFilePreview
      */
     public function read(Project $project, string $path, string $name, array $options = []): JsonResponse|BinaryFileResponse
     {
-        if (! $this->directories->projectEntryName($name)) {
-            throw ValidationException::withMessages(['name' => 'Informe apenas o nome do arquivo.']);
-        }
-        $file = $this->access->paths($project, $path, [$name])[$name];
-        $extension = mb_strtolower(pathinfo($name, PATHINFO_EXTENSION));
-        $kind = $this->format(mb_strtolower($name), $extension, $options['asText'] ?? false, $options['asHex'] ?? false);
+        [$file, $kind, $limit] = $this->resolve($project, $path, $name, $options['asText'] ?? false, $options['asHex'] ?? false);
         if ($kind === null) {
             return response()->json(['message' => 'Este formato não tem visualização disponível.'], 415);
         }
 
-        $limit = max(0, (int) config('madhive.preview.'.$kind));
         if ($kind === 'text' || $kind === 'markdown') {
-            return $this->texts->read($file, $path, $kind, $limit, $options);
+            return $this->texts->read($file, $path, $kind, $limit, $options, $project);
         }
 
         if (in_array($kind, ['image', 'font', 'media'], true)) {
-            return $this->media->read($file, $extension, $kind);
+            return $this->media->read($file, mb_strtolower(pathinfo($name, PATHINFO_EXTENSION)), $kind);
         }
         if ($kind !== 'pdf') {
             return $this->binaries->read($file, $kind, $options);
@@ -66,6 +60,19 @@ final class ProjectFilePreview
         }
 
         return response()->file($file, ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    /** @return array{string, ?string, int} Arquivo, leitor e limite integral compartilhados pela abertura e pela gravação. */
+    public function resolve(Project $project, string $path, string $name, bool $asText, bool $asHex = false): array
+    {
+        if (! $this->directories->projectEntryName($name)) {
+            throw ValidationException::withMessages(['name' => 'Informe apenas o nome do arquivo.']);
+        }
+        $file = $this->access->paths($project, $path, [$name])[$name];
+        $extension = mb_strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $kind = $this->format(mb_strtolower($name), $extension, $asText, $asHex);
+
+        return [$file, $kind, max(0, (int) config('madhive.preview.'.$kind))];
     }
 
     /** Aplica o catálogo compartilhado com a interface sem aceitar uma troca de extensão para contornar uma restrição. */

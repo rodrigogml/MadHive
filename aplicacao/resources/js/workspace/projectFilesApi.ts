@@ -27,7 +27,7 @@ export async function readProjectShareFile(project: string, path: string, name: 
   return new File([blob], name, { type: blob.type.split(';', 1)[0] })
 }
 
-export async function postProjectFiles(endpoint: string, input: object, signal?: AbortSignal) {
+export async function postProjectFiles(endpoint: string, input: object, signal?: AbortSignal, onExpired: 'reload' | 'keepDraft' = 'reload') {
   const token = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
   if (!token) throw new Error('Recarregue a página para renovar a sessão.')
   const headers = new Headers({ Accept: 'application/json', 'X-CSRF-TOKEN': token })
@@ -36,6 +36,9 @@ export async function postProjectFiles(endpoint: string, input: object, signal?:
     method: 'POST',
     headers, body: input instanceof FormData ? input : JSON.stringify(input), signal,
   })
+  if (onExpired === 'keepDraft' && (response.status === 401 || response.status === 419)) {
+    throw new Error('A sessão expirou. Copie o texto antes de entrar novamente.')
+  }
   if (!signal?.aborted) checkSession(response)
   return response
 }

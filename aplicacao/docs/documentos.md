@@ -1,7 +1,7 @@
 # Leitura de documentos do projeto
 
 > [!NOTE]
-> O [Media Editor](documentos/media-editor.md) reúne os leitores em abas de uma única janela de **somente leitura**. O caderno com a abelha abre a janela ou recupera a aba ativa.
+> O [Media Editor](documentos/media-editor.md) reúne os leitores em abas de uma única janela. Os arquivos abrem em **leitura**. Para escrever em texto, código-fonte ou Markdown UTF-8, escolha [**Editar**](documentos/media-editor.md#editar-e-salvar). O caderno com a abelha abre a janela ou recupera a aba ativa.
 
 Em [Arquivos do projeto](navegacao.md#arquivos-do-projeto), dê dois cliques ou toques no arquivo, pressione Enter com a linha em foco ou use o botão **Abrir** à direita. Um clique simples continua selecionando o item. O menu de contexto abre somente o arquivo indicado, inclusive com vários itens selecionados.
 
@@ -16,7 +16,7 @@ Cada caminho abre uma única aba. Por exemplo, `README.md` e `docs/README.md` po
 > [!IMPORTANT]
 > **Atualizar** consulta novamente o arquivo ativo. Se a atualização falhar, a aba avisa e conserva o conteúdo anterior. **Baixar** solicita o arquivo que está no servidor naquele momento. Ao mover ou renomear pelo explorador da IDE, as abas acompanham o novo caminho. Em caso de exclusão, conflito ou formato incompatível, a aba sinaliza o problema e bloqueia novas leituras. Feche essa aba e use o explorador para abrir o arquivo desejado.
 
-O X de uma aba encerra aquela leitura. O X da janela libera os leitores e guarda na memória os caminhos, a ordem e a seleção. Reabrir carrega a aba ativa e as demais sob demanda. Fechar, remover ou trocar de projeto, alterar a pasta cadastrada ou recarregar a aplicação descarta essa lista. O leitor não modifica arquivos nem anexa documentos ao Chat.
+O X de uma aba encerra aquela leitura. O editor pede confirmação para os arquivos com alterações pendentes. O X da janela libera os leitores e guarda na memória os caminhos, a ordem e a seleção. Reabrir carrega a aba ativa e as demais sob demanda. Fechar, remover ou trocar de projeto, alterar a pasta cadastrada ou recarregar a aplicação descarta essa lista. A edição usa a fonte original e exige gravação explícita. Abrir o arquivo não o anexa ao Chat.
 
 ## Formatos
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Project\Service;
 
+use App\Project\Entity\Project;
 use finfo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
@@ -35,7 +36,7 @@ final class ProjectTextPreview
      * @throws UnexpectedValueException Quando o arquivo não estiver disponível (HTTP 404).
      * @throws ValidationException Quando o intervalo solicitado for inválido (HTTP 422).
      */
-    public function read(string $file, string $path, string $kind, int $limit, array $options): JsonResponse
+    public function read(string $file, string $path, string $kind, int $limit, array $options, ?Project $project = null): JsonResponse
     {
         $handle = @fopen($file, 'rb');
         if (! $handle) {
@@ -91,17 +92,43 @@ final class ProjectTextPreview
             return $this->unsupported();
         }
         if ($split) {
-            $kind = 'text';
+            return response()->json([
+                'kind' => 'text', 'text' => $text, 'encoding' => $encoding,
+                'page' => compact('start', 'end', 'size', 'version'),
+            ]);
         }
+        $response = $this->document($path, $kind, $text, $paged ? $encoding : null);
+        if ($project && $encoding === 'utf-8' && (! $bom || $this->editableText($text)) && ProjectFileWriter::canReplace($file)) {
+            $response->headers->set('X-Edit-Version', $this->editVersion($project, $file, $text));
+        }
+
+        return $response;
+    }
+
+    /** A revisão para salvar cobre todos os bytes, inclusive o BOM, independentemente das amostras da paginação. */
+    public function editVersion(Project $project, string $file, string $bytes): string
+    {
+        return hash_hmac('sha256', $project->id."\0".$project->path."\0".$file."\0".$bytes, config('app.key'));
+    }
+
+    /** A marca UTF-8 não pode mascarar a assinatura de um arquivo binário na edição. */
+    public function editableText(string $text): bool
+    {
+        $start = str_starts_with($text, "\u{FEFF}") ? 3 : 0;
+
+        return mb_check_encoding($text, 'UTF-8') && ! $this->controls($text)
+            && ! $this->binary(substr($text, $start, self::SAMPLE_BYTES), strlen($text) - $start);
+    }
+
+    /** A abertura integral e o salvamento usam o mesmo renderizador, inclusive para links locais no Markdown. */
+    public function document(string $path, string $kind, string $text, ?string $encoding = 'utf-8'): JsonResponse
+    {
         $document = compact('kind', 'text');
         if ($kind === 'markdown') {
             $document['html'] = new ProjectMarkdownRenderer($path)->convert($text);
         }
-        if ($paged) {
+        if ($encoding !== null) {
             $document['encoding'] = $encoding;
-        }
-        if ($split) {
-            $document['page'] = compact('start', 'end', 'size', 'version');
         }
 
         return response()->json($document);

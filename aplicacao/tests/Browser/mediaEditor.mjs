@@ -29,7 +29,7 @@ async function files(page) {
         'Catalogo.js': code, 'cliente.xml': '<cliente/>', 'itens.json': '[{"id":1}]', 'site.html': '<p>Site</p>',
         'cores.css': 'body { color: red }', 'precos.csv': 'Item,Preço\nA,5', 'tarefas.ts': 'const id: number = 1',
       })[name] ?? 'Pesquisa em ' + name }
-    return route.fulfill({ json })
+    return route.fulfill({ headers: { 'X-Edit-Version': 'a'.repeat(64) }, json })
   })
   return reads
 }

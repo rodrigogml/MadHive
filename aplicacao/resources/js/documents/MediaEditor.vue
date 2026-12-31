@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { nextTick, ref, shallowReactive, watch } from 'vue'
+import { inject, nextTick, ref, shallowReactive, watch } from 'vue'
 import { iconFor } from '../iconography/symbols'
 import type { DocumentTarget } from './documentFormats'
-import type { DocumentId, DocumentSession, OpenDocument } from './useDocumentWindows'
+import { protectEditsKey, type DocumentEdit, type DocumentId, type DocumentSession, type OpenDocument } from './useDocumentWindows'
 import DocumentTabs from './DocumentTabs.vue'
 import DocumentWindow from './DocumentWindow.vue'
 
 const props = defineProps<{ session: DocumentSession; active: boolean; projectId?: string }>()
 defineEmits<{ openDocument: [target: DocumentTarget]; browse: []; selectProject: [] }>()
+const protect = inject(protectEditsKey)!
 const { tabs, current } = props.session
 const strip = ref<InstanceType<typeof DocumentTabs>>()
 const start = ref<HTMLButtonElement>()
@@ -28,7 +29,13 @@ watch([props.session.selected, () => props.active], ([tab, active]) => {
   if (active && tab && !tab.document.issue) visited.add(tab.id)
 }, { immediate: true })
 
+function editing(id: DocumentId, edit?: DocumentEdit) {
+  if (edit) props.session.edits.set(id, edit)
+  else props.session.edits.delete(id)
+}
+
 async function closeTab(id: DocumentId) {
+  if (!await protect('fechar a aba', (_, candidate) => candidate === id)) return
   props.session.remove(id)
   visited.delete(id)
   await nextTick()
@@ -47,6 +54,7 @@ async function closeTab(id: DocumentId) {
         <span>{{ notices[tab.document.issue] }} Feche a aba e abra o arquivo desejado pelo explorador.</span>
       </div>
       <DocumentWindow v-if="visited.has(tab.id)" :key="tab.document.format"
+        @editing="editing(tab.id, $event)" @cancel-edit="protect('sair da edição', (_, id) => id === tab.id)"
         :document="tab.document" :active="active && tab.id === current" @open-document="$emit('openDocument', $event)" />
     </div>
   </template>

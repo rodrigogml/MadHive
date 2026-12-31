@@ -8,10 +8,13 @@ use App\Project\Entity\Project;
 use App\Project\Service\ProjectFileDownload;
 use App\Project\Service\ProjectFilePreview;
 use App\Project\Service\ProjectFileWriter;
+use App\Project\Service\ProjectTextEditor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use UnexpectedValueException;
 
@@ -56,6 +59,48 @@ final class ProjectFileController
         } catch (UnexpectedValueException) {
             return response()->json(['message' => 'Arquivo indisponível. Atualize a lista e tente novamente.'], 404);
         }
+    }
+
+    /** Uma gravação só substitui o documento integral identificado pela versão recebida na abertura. */
+    public function save(Request $request, string $project, ProjectTextEditor $editor): JsonResponse
+    {
+        $record = $this->find($project);
+        $input = Validator::make($request->json()->all(), [
+            'path' => self::PATH,
+            'name' => ['required', 'string', 'max:4096'],
+            'text' => ['present', 'string'],
+            'version' => ['required', 'string', 'max:128'],
+            'asText' => ['sometimes', 'required', 'boolean:strict'],
+            'offset' => ['missing'],
+            'before' => ['missing'],
+            'page' => ['missing'],
+            'paged' => ['missing'],
+            'encoding' => ['missing'],
+            'asHex' => ['missing'],
+        ], [
+            'path.*' => 'Informe uma pasta relativa à raiz do projeto.',
+            'name.*' => 'Informe o nome do arquivo a salvar.',
+            'text.*' => 'Informe o texto completo do arquivo.',
+            'version.*' => 'Informe a versão recebida ao abrir o arquivo.',
+            'asText.*' => 'Informe se o arquivo foi aberto como texto.',
+            '*.missing' => 'Envie somente o texto integral em UTF-8.',
+        ])->validate();
+
+        return $this->write($record, function () use ($record, $input, $editor) {
+            // Uma troca de raiz ou remoção do cadastro precisa aguardar a publicação no disco.
+            return DB::transaction(function () use ($record, $input, $editor) {
+                $current = Project::query()->sharedLock()->find($record->id, ['id', 'path']);
+                if (! $current || $current->id !== $record->id || $current->path !== $record->path) {
+                    return response()->json(['message' => 'O projeto mudou. Confira a pasta antes de salvar.'], 409);
+                }
+                try {
+                    return $editor->save($current, $input['path'] ?? '', $input['name'], $input['text'],
+                        $input['version'], $input['asText'] ?? false);
+                } catch (UnexpectedValueException) {
+                    return response()->json(['message' => 'Arquivo indisponível. Confira se ele foi movido ou removido.'], 404);
+                }
+            });
+        });
     }
 
     public function folder(Request $request, string $project, ProjectFileWriter $writer): JsonResponse
@@ -146,14 +191,14 @@ final class ProjectFileController
     private function write(Project $project, callable $operation, int $status = 200): JsonResponse
     {
         try {
-            $name = Cache::lock('project-files:'.$project->id, 120)->get($operation);
+            $result = Cache::lock('project-files:'.$project->id, 120)->get($operation);
         } catch (UnexpectedValueException) {
             return response()->json(['message' => 'Não foi possível acessar a pasta do projeto.'], 403);
         }
-        if ($name === false) {
+        if ($result === false) {
             return response()->json(['message' => 'Há outra operação de arquivos em andamento.'], 409);
         }
 
-        return response()->json(['name' => $name], $status);
+        return $result instanceof JsonResponse ? $result : response()->json(['name' => $result], $status);
     }
 }

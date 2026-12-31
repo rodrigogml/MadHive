@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue'
+import { protectEditsKey } from '../documents/useDocumentWindows'
+import { computed, inject, nextTick, onBeforeUnmount, ref, useId } from 'vue'
 import { downloadProjectFiles, saveProjectName, uploadProjectFile, type FileEntry, type FileResult } from './projectFilesApi'
-import { fileSize, modifiedDate } from './projectFileSelection'
+import { entryKey, fileSize, modifiedDate } from './projectFileSelection'
 import FileProgress from './FileProgress.vue'
 import ProjectFileName from './ProjectFileName.vue'
 
+const protect = inject(protectEditsKey)!
 const props = defineProps<{ projectId: string; projectName?: string }>()
 const emit = defineEmits<{
   changed: [path: string, name: string, previous?: FileEntry]
@@ -98,6 +100,14 @@ async function submit() {
         total.value = size
       })
     } else {
+      if (mode.value === 'rename' && item.value) {
+        const source = entryKey(item.value)
+        if (!await protect('renomear o item', file => file.projectId === props.projectId
+          && (entryKey(file) === source || entryKey(file).startsWith(source + '/')))) {
+          busy.value = false
+          return
+        }
+      }
       await saveProjectName(props.projectId, path.value, name.value, item.value?.name)
       if (current.signal.aborted) return
       emit('changed', path.value, name.value, item.value)

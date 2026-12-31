@@ -1,4 +1,5 @@
 import { computed, ref, shallowReactive } from 'vue'
+import type { InjectionKey } from 'vue'
 import type { DocumentFormat, DocumentTarget } from './documentFormats'
 
 export type DocumentId = `document-${number}`
@@ -11,6 +12,17 @@ export type OpenDocument = {
   heading?: { fragment: string }
   issue?: 'missing' | 'collision' | 'uncertain' | 'format'
 }
+
+export type DocumentEdit = {
+  readonly dirty: boolean
+  readonly saving: boolean
+  readonly error: string
+  save(): Promise<boolean>
+  finish(): void
+}
+export type EditScope = (document: OpenDocument, id: DocumentId) => boolean
+export type ProtectEdits = (action: string, scope?: EditScope) => Promise<boolean>
+export const protectEditsKey: InjectionKey<ProtectEdits> = Symbol('protectEdits')
 
 export type DocumentSession = ReturnType<typeof useDocumentWindows>
 
@@ -45,7 +57,11 @@ function describeTabs(documents: Map<DocumentId, OpenDocument>) {
 /** A sessão pertence à raiz atual. Os leitores vivem só enquanto a janela estiver aberta. */
 export function useDocumentWindows() {
   const documents = shallowReactive(new Map<DocumentId, OpenDocument>())
-  const tabs = computed(() => describeTabs(documents))
+  const edits = shallowReactive(new Map<DocumentId, DocumentEdit>())
+  const descriptions = computed(() => describeTabs(documents))
+  const tabs = computed(() => descriptions.value.map(tab => ({ ...tab, dirty: !!edits.get(tab.id)?.dirty })))
+  const dirty = computed(() => tabs.value.some(tab => tab.dirty))
+  const saving = computed(() => Array.from(edits.values()).some(edit => edit.saving))
   const current = ref<DocumentId>()
   const selected = computed(() => tabs.value.find(tab => tab.id === current.value))
   let sequence = 0
@@ -65,7 +81,7 @@ export function useDocumentWindows() {
     const heading = fragment === undefined ? undefined : { fragment }
     for (const [id, document] of documents) {
       if (document.projectId !== projectId || document.path !== path || document.name !== name) continue
-      if (!document.issue) {
+      if (!document.issue && !edits.has(id)) {
         if (format !== document.format) documents.set(id, { projectId, path, name, format, heading, asText })
         else if (heading) documents.set(id, { ...document, heading })
       }
@@ -86,6 +102,7 @@ export function useDocumentWindows() {
   }
 
   function remove(id: DocumentId) {
+    edits.delete(id)
     documents.delete(id)
     recent = recent.filter(other => other !== id)
     history = history.filter(other => other !== id)
@@ -97,6 +114,7 @@ export function useDocumentWindows() {
 
   /** Uma âncora já atendida não deve disparar outra navegação ao reabrir a janela. */
   function suspend() {
+    edits.clear()
     history = []
     for (const [id, document] of documents) {
       if (document.heading) documents.set(id, { ...document, heading: undefined })
@@ -107,8 +125,9 @@ export function useDocumentWindows() {
     current.value = undefined
     history = []
     recent = []
+    edits.clear()
     documents.clear()
   }
 
-  return { documents, tabs, current, selected, register, select, remove, goBack, suspend, clear }
+  return { documents, edits, dirty, saving, tabs, current, selected, register, select, remove, goBack, suspend, clear }
 }
