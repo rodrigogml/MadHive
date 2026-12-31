@@ -1,0 +1,36 @@
+{
+  "id": "future-outlook",
+  "title": "Visão de Futuro",
+  "version": 1,
+  "stage": "briefing",
+  "children": [
+    {
+      "card": {
+        "id": "operation.growth",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "O alcance das atividades de {{card:scope.functional-scope}} puder variar de forma relevante com o público atendido, o uso simultâneo, as unidades de operação ou os equipamentos conectados.",
+            "O volume, o ritmo ou a concentração de transações, processamento ou dados acumulados puder mudar de forma relevante, inclusive em uso individual ou automatizado.",
+            "Houver uma previsão ou dúvida concreta sobre a escala futura de uso ou de operação do produto."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar como a escala de uso e de operação poderá mudar ao longo do tempo.\n\n| Aspecto | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Público e alcance | Um portal atende uma escola e poderá atender toda a rede. |\n| Uso simultâneo e picos | A abertura das inscrições poderá concentrar as turmas no mesmo horário, sem aumentar o total de alunos. |\n| Unidades e equipamentos | Uma loja piloto poderá dar lugar a dezenas de filiais. Novos sensores poderão enviar leituras ao mesmo serviço. |\n| Transações | Os pedidos diários poderão aumentar com a entrada de um distribuidor. |\n| Processamento | Um lote mensal poderá passar a ser processado a cada hora. |\n| Acúmulo de dados | Um fotógrafo poderá incorporar o acervo de vários anos ao aplicativo de uso pessoal. |",
+          "Parta das atividades de {{card:scope.functional-scope}}. Aproveite os públicos de {{card:users.primary-actors}}, as integrações de {{card:technology.integrations}}, os dados de {{card:data.categories}} e os cenários de {{card:operation.performance}} quando já conhecidos. Considere a evolução da escala mesmo se as funcionalidades permanecerem iguais.",
+          "Escolha uma atividade representativa e aprofunde uma dúvida por vez. Use a tabela como apoio. Aproveite o que o cliente já informou e dispense perguntas sobre aspectos esclarecidos ou irrelevantes.",
+          "**Exemplo de abordagem com o cliente**\n“Você comentou que as cinco lojas vão usar o mesmo sistema. Como imagina o uso dele na rede depois dessa primeira etapa?”",
+          "Se a pessoa disser “queremos chegar a 80 lojas”, esclareça o que isso representa. Por exemplo, “Em que situação vocês chegariam a essas 80 lojas?” Se a capacidade da próxima entrega ainda estiver em dúvida, esclareça separadamente quanto o sistema já precisa atender.",
+          "Registre uma linha por aspecto e cenário distinto. Identifique o que varia, a referência atual ou inicial quando conhecida e a evolução prevista. Para um produto novo, use a situação imaginada para o início da operação. Preserve unidades, intervalos, estimativas e incertezas. Aceite descrições qualitativas que deixem clara a mudança. Evite estimar transações, armazenamento ou simultaneidade a partir da quantidade de usuários.",
+          "Distinga cadastros de acessos simultâneos, volume acumulado de ritmo de entrada e média de pico. Se a mudança estiver na concentração do uso, preserve essa informação mesmo quando o total permanecer estável.",
+          "Use seis ou doze meses como referências de conversa quando úteis. Aceite outros períodos, acontecimentos ou condições, como a aprovação de um piloto. Registre os riscos conhecidos e seus efeitos sobre a previsão quando informados. Omita os campos opcionais sem informação. Evite exigir datas, números ou uma lista de riscos.",
+          "Mantenha em {{card:scope.functional-scope}} as novas funcionalidades e em {{card:operation.performance}} a capacidade exigida desde a próxima entrega. Registre aqui a evolução esperada do uso. Preserve o caráter de possibilidade de cada cenário. Reserve escolhas de arquitetura e infraestrutura para o Planejamento.",
+          "Use `expectsScaleChange` igual a `true` com os cenários em `scenarios` quando houver perspectiva concreta de mudança. Use `false` sem lista somente quando estiver confirmado que não se prevê mudança relevante nos aspectos aplicáveis. Se a pessoa ainda não souber se haverá mudança, preserve a dúvida como pendência. Se souber o que poderá mudar, mas desconhecer a quantidade ou a data, registre a previsão qualitativa."
+        ]
+      }
+    }
+  ]
+}

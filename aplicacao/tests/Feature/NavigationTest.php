@@ -77,6 +77,9 @@ final class NavigationTest extends TestCase
                 'interaction.internationalization' => ['scope.functional-scope'],
                 'product.documentation' => ['scope.functional-scope'],
             ],
+            'future-outlook' => [
+                'operation.growth' => ['scope.functional-scope'],
+            ],
         ];
         foreach ($expected as $dimension => $cards) {
             $references = array_column(array_column($dimensions[$dimension]['children'], 'card'), null, 'id');

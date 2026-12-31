@@ -49,6 +49,8 @@ Em [Internacionalização do produto](../../definitions/cards/interaction.intern
 
 Em [Documentação do produto](../../definitions/cards/product.documentation.json), o exemplo da filial reúne dois públicos. Compare o guia de fechamento do operador com o roteiro que o responsável precisa consultar sem internet. A dispensa confirmada na calculadora pessoal aparece como **Não**, sem tabela de materiais.
 
+A oitava dimensão, [Visão de Futuro](../../definitions/navigation/future-outlook.json), começa com [Crescimento previsto de uso e operação](../../definitions/cards/operation.growth.json). Nos exemplos, compare a expansão para 80 lojas condicionada a uma parceria com as duas estimativas de cadastros para seis e doze meses. O traço indica um campo opcional sem valor. A estabilidade confirmada aparece como **Não**, sem tabela de cenários.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

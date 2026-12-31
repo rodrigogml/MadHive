@@ -853,6 +853,35 @@ test('Documentação do produto distingue material por público, integração se
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
 })
 
+test('Visão de Futuro apresenta cenários de crescimento e distingue estabilidade de dados opcionais ausentes', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Visão de Futuro').waitFor()
+  const roots = frame.locator('[role="treeitem"][aria-level="1"]')
+  assert.equal(await roots.nth(7).textContent(), 'Visão de Futuro')
+  await item(frame, 'Visão de Futuro').locator('.twisty').click()
+  const title = 'Crescimento previsto de uso e operação'
+  await item(frame, title).click()
+  await sheet(frame, title).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Escopo funcional do produto'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const examples = panel.locator('.examples > li')
+  const stores = examples.filter({ hasText: 'Lojas atendidas' })
+  assert.equal(await stores.locator('dd').first().innerText(), 'Sim')
+  const table = stores.getByRole('table')
+  assert.deepEqual(await table.locator('th').allTextContents(), ['Indicador', 'Referência', 'Previsão', 'Horizonte ou condição', 'Risco conhecido'])
+  assert.match(await table.locator('td').last().innerText(), /adesão parcial/)
+  const users = examples.filter({ hasText: 'Usuários cadastrados' }).getByRole('table')
+  assert.deepEqual(await users.locator('tbody tr td:nth-child(4)').allTextContents(), ['Em seis meses.', 'Em doze meses.'])
+  const school = examples.filter({ hasText: 'Uma escola piloto' })
+  assert.equal(await school.getByRole('table').locator('td').last().innerText(), '—')
+  const stable = examples.filter({ hasText: 'A rede confirmou' })
+  assert.equal(await stable.locator('dd').first().innerText(), 'Não')
+  assert.equal(await stable.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

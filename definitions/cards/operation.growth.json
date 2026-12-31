@@ -1,0 +1,291 @@
+{
+  "id": "operation.growth",
+  "title": "Crescimento previsto de uso e operação",
+  "version": 1,
+  "intent": "Identificar como a escala de uso e de operação do produto poderá mudar ao longo do tempo, quais atividades e volumes serão afetados e em que condições essa evolução é esperada, mesmo que as funcionalidades permaneçam as mesmas.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se há perspectiva de mudança relevante na escala de uso ou de operação do produto**. A confirmação de que se espera manter a escala atual ou inicial é suficiente quando abranger os aspectos relevantes e não houver dúvida concreta pendente.\n\nPara cada cenário, a resposta deve identificar **o que poderá mudar e qual evolução se prevê**. A situação de referência deve estar clara quando necessária para interpretar a mudança. Uma previsão qualitativa é suficiente quando delimitar a alteração esperada, como passar de uma escola piloto para toda a rede municipal.\n\nAs estimativas numéricas devem ter significado claro, com unidade e período de medição quando pertinentes. A resposta deve distinguir, conforme o caso, cadastros de acessos simultâneos, ritmo de entrada de volume acumulado e movimento habitual de pico.\n\nA resposta deve preservar os horizontes, as condições, os riscos conhecidos e o grau de incerteza que afetem a interpretação dos cenários. A ausência de data ou quantidade exata é aceitável quando a evolução pretendida estiver clara. Uma previsão de uso futuro deve permanecer distinta da capacidade exigida para a próxima entrega.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando deixar em aberto uma mudança relevante ou distorcer a perspectiva informada.\n\n- “Vai crescer muito” ou “precisa ser escalável” deixam o aspecto e a direção concreta da mudança indefinidos.\n- Uma quantidade sem unidade ou período é ambígua quando admite interpretações diferentes.\n- Um novo módulo, por si só, não esclarece a evolução do uso.\n- O total de usuários pode permanecer estável enquanto aumentam os picos, os dados acumulados ou as operações automáticas.\n- Uma estimativa perde seu significado quando uma condição relevante é omitida, uma possibilidade vira obrigação imediata ou uma medida é convertida em outra sem fundamento.\n- O silêncio ou a dúvida sobre a existência de uma mudança não equivalem à confirmação de estabilidade.",
+    "examples": [
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Lojas atendidas",
+              "baseline": "5 lojas",
+              "projection": "Até 80 lojas",
+              "horizon": "Se a parceria for aprovada.",
+              "risk": "Uma adesão parcial reduziria o número de lojas."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A expansão depende da parceria. A estimativa de até 80 lojas preserva a incerteza e não estabelece a capacidade obrigatória da próxima entrega."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Escolas atendidas",
+              "baseline": "Uma escola piloto",
+              "projection": "Toda a rede municipal",
+              "horizon": "Após a aprovação do piloto."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A mudança de alcance está clara mesmo sem uma contagem de escolas ou uma data. As atividades poderão continuar iguais."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Usuários cadastrados",
+              "baseline": "2 mil cadastros",
+              "projection": "Cerca de 5 mil cadastros",
+              "horizon": "Em seis meses."
+            },
+            {
+              "indicator": "Usuários cadastrados",
+              "baseline": "2 mil cadastros",
+              "projection": "Entre 8 e 10 mil cadastros",
+              "horizon": "Em doze meses."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente forneceu duas estimativas para o mesmo indicador. Os números representam o total de cadastros. A simultaneidade continua desconhecida."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Pico de inscrições",
+              "baseline": "Uma turma por horário",
+              "projection": "Todas as turmas poderão iniciar as inscrições ao mesmo tempo.",
+              "horizon": "Na próxima campanha conjunta."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A quantidade de alunos permanece estável. A concentração das inscrições em um único horário muda o pico de uso."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Acervo de fotos",
+              "baseline": "Somente os trabalhos deste ano",
+              "projection": "Incluir os arquivos de dez anos de trabalho.",
+              "horizon": "Quando o acervo antigo for digitalizado."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Uma única pessoa continuará usando o aplicativo. O acervo crescerá de forma relevante, mesmo sem estimativa em gigabytes."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Leituras de sensores",
+              "baseline": "12 sensores enviando uma leitura por minuto cada.",
+              "projection": "Até 60 sensores com a mesma frequência de envio.",
+              "horizon": "Se as outras linhas de produção aderirem."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O crescimento de uma integração automática está descrito pelas fontes e pela frequência de envio. Não há interface humana."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Pedidos recebidos",
+              "projection": "Até 20 mil pedidos por dia, segundo a estimativa do distribuidor.",
+              "horizon": "Após a entrada do distribuidor."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A operação ainda não começou. O patamar previsto e sua condição estão claros, embora o cliente ainda não conheça o movimento inicial."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Atendimentos simultâneos",
+              "baseline": "Cerca de 40 no lançamento",
+              "projection": "Possibilidade de chegar a 500.",
+              "horizon": "Com a abertura de novas unidades."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente exige capacidade para 100 atendimentos simultâneos desde a próxima entrega. Essa exigência é distinta dos 40 estimados no lançamento e dos 500 cogitados para depois."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": false
+        },
+        "evaluation": "sufficient",
+        "reason": "A rede confirmou que deve manter as mesmas unidades, o ritmo de vendas e os picos atuais. O novo relatório solicitado não altera de forma relevante a escala de operação."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Volume",
+              "baseline": "Atual",
+              "projection": "Vai crescer muito."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta identificar o que deve crescer. Pode ser a quantidade de lojas, o movimento de pedidos ou o tamanho do acervo."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Acessos simultâneos",
+              "baseline": "2 mil cadastros",
+              "projection": "10 mil acessos simultâneos."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente estimou 10 mil contas cadastradas. A resposta converteu cadastros em acessos simultâneos sem confirmação."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Filiais atendidas",
+              "baseline": "5 filiais",
+              "projection": "Suportar 80 filiais desde a próxima entrega."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Atender 80 filiais depende de uma parceria em negociação. A resposta eliminou a condição e transformou uma hipótese em exigência imediata."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Movimentação",
+              "baseline": "500 pedidos por dia",
+              "projection": "Chegar a 3 mil."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Não ficou claro se os 3 mil pedidos correspondem a um dia, a um mês ou a um pico de campanha."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": true,
+          "scenarios": [
+            {
+              "indicator": "Módulos",
+              "baseline": "Financeiro",
+              "projection": "Adicionar controle de estoque e emissão de notas."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A resposta descreve novas funcionalidades. Continua em aberto a mudança de escala que o cliente mencionou para as vendas."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": false
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente respondeu “ainda não sei se o uso vai mudar”. A incerteza sobre a própria mudança foi registrada como estabilidade confirmada."
+      },
+      {
+        "answer": {
+          "expectsScaleChange": false
+        },
+        "evaluation": "insufficient",
+        "reason": "A equipe permanecerá com dez usuários, mas o cliente informou que o acervo de todas as filiais será incorporado. A resposta ignorou o crescimento dos dados."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Evolução da escala de uso e operação",
+    "additionalProperties": false,
+    "required": [
+      "expectsScaleChange"
+    ],
+    "properties": {
+      "expectsScaleChange": {
+        "type": "boolean",
+        "title": "Há previsão de mudança relevante na escala de uso ou de operação?",
+        "description": "Considere também variações no ritmo, nos picos e nos volumes acumulados."
+      },
+      "scenarios": {
+        "type": "array",
+        "title": "Cenários de evolução",
+        "description": "Registre uma linha por cenário quando houver previsão de mudança. Omita a lista quando a estabilidade estiver confirmada.",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "indicator",
+            "projection"
+          ],
+          "properties": {
+            "indicator": {
+              "title": "Indicador",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "O que poderá mudar e em qual atividade ou contexto."
+            },
+            "baseline": {
+              "title": "Referência",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Situação atual ou estimativa inicial, quando conhecida."
+            },
+            "projection": {
+              "title": "Previsão",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Mudança qualitativa ou quantitativa esperada. Preserve unidades, intervalos e incertezas."
+            },
+            "horizon": {
+              "title": "Horizonte ou condição",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Período, acontecimento ou condição associados à mudança, quando informados."
+            },
+            "risk": {
+              "title": "Risco conhecido",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Fator conhecido que pode afetar a previsão e seu efeito esperado."
+            }
+          }
+        }
+      }
+    }
+  }
+}

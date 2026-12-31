@@ -210,3 +210,13 @@ Registre em `languages` apenas as traduções e variantes oferecidas na próxima
 Identifique o público, a atividade e o material a consultar. Preserve condições que afetem a utilidade da orientação, como a disponibilidade sem internet durante uma queda de conexão. Se o cliente pedir uma central de ajuda com pesquisa, registre a capacidade de pesquisar no cartão 8 e o conteúdo necessário aqui.
 
 Use `hasDocumentationNeeds: true` com uma linha em `needs` por necessidade da próxima entrega. Reserve `false` sem lista para uma dispensa confirmada que contemple os públicos envolvidos. Os padrões internos de documentação da empresa permanecem válidos em qualquer caso.
+
+## 9. Dimensão Visão de Futuro
+
+### Cartão 24 — Crescimento previsto de uso e operação
+
+[Crescimento previsto de uso e operação](../../definitions/cards/operation.growth.json) abre [Visão de Futuro](../../definitions/navigation/future-outlook.json). É obrigatório no Briefing quando a escala de uso ou de operação puder variar de forma relevante ou houver uma previsão ou dúvida concreta sobre ela. A única dependência direta é o [escopo funcional](../../definitions/cards/scope.functional-scope.json). As mesmas funcionalidades podem atender uma loja piloto e, mais tarde, toda a rede.
+
+Registre cada mudança em `scenarios` com o indicador e a previsão. Preserve a referência inicial, o horizonte ou a condição e os riscos conhecidos quando pertinentes. Uma expansão qualitativa pode ser suficiente. Reserve `expectsScaleChange: false` para estabilidade confirmada. A dúvida sobre a própria mudança fica pendente.
+
+Se a empresa prevê 40 atendimentos simultâneos no lançamento, exige capacidade para 100 desde a próxima entrega e cogita chegar a 500 após a expansão, registre a evolução de 40 para 500 aqui. A exigência de 100 pertence a [Desempenho e capacidade de operação](../../definitions/cards/operation.performance.json).
