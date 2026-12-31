@@ -192,3 +192,11 @@ Use `hasPerformanceNeeds: true` com os cenários em `scenarios` quando houver ne
 Identifique a tarefa ou o conteúdo, a barreira ou exigência e o resultado esperado. Reaproveite os públicos, os nomes das interfaces e as exigências já conhecidas. Registre necessidades distintas em `needs` com `hasKnownAccessibilityNeeds: true`. Uma dúvida concreta mantém o cartão incompleto.
 
 Use `false` sem lista apenas quando o cliente confirmar que desconhece necessidades específicas e não houver barreira, exigência ou dúvida pendente. Os padrões gerais de acessibilidade da empresa continuam valendo. Investigue idiomas, direção de escrita e cobertura de dispositivos separadamente.
+
+### Cartão 22 — Internacionalização do produto
+
+[Internacionalização do produto](../../definitions/cards/interaction.internationalization.json) depende diretamente de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json). É obrigatório no Briefing quando houver interação em linguagem humana, conteúdo destinado a pessoas ou necessidade de adaptação regional, direção de escrita ou preparação para outros idiomas. Isso inclui relatórios gerados por serviços sem interface própria.
+
+Reúna os contextos com a mesma cobertura. Separe a tela de atendimento do comprovante quando o operador e o comprador precisarem de idiomas ou formatos diferentes. Para cada contexto, confirme os idiomas da próxima entrega, a direção de escrita, os formatos regionais e a preparação necessária para outras línguas. Exibir mensagens em árabe em um painel em português pode exigir leitura RTL somente no conteúdo recebido.
+
+Registre em `languages` apenas as traduções e variantes oferecidas na próxima entrega. Em `preparation`, distinga uma capacidade exigida desde já de uma previsão futura. Reserve as máscaras e regras detalhadas de entrada para a Especificação.

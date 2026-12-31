@@ -45,6 +45,8 @@ Em [Desempenho e capacidade de operação](../../definitions/cards/operation.per
 
 Em [Acessibilidade do produto](../../definitions/cards/interaction.accessibility.json), o exemplo do portal de inscrições mostra duas necessidades no mesmo **Contexto**. Compare as colunas **Barreira ou exigência** e **Resultado esperado** para distinguir a conclusão da inscrição por teclado do uso com texto ampliado. A ficha também apresenta um extrato destinado a pessoas, produzido por um serviço sem tela própria.
 
+Em [Internacionalização do produto](../../definitions/cards/interaction.internationalization.json), compare o painel da loja com o comprovante do comprador. A coluna **Idiomas** indica o que estará disponível na próxima entrega. A coluna **Preparação** permite registrar a necessidade de acrescentar uma tradução mais tarde. Os exemplos de atendimento por voz e de mostrador numérico distinguem **Direção** inaplicável de conteúdo sem idioma.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

@@ -210,6 +210,35 @@
           "Trate idiomas, direção de escrita e cobertura de dispositivos nos assuntos próprios. Inclua aqui uma particularidade de idioma ou dispositivo apenas se ela afetar diretamente o acesso à atividade. Reserve os padrões gerais da empresa, os critérios detalhados de aceite e as soluções técnicas para as fases correspondentes."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "interaction.internationalization",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Algum canal de {{card:interaction.channels}} apresentar, receber ou reproduzir linguagem humana, inclusive em terminal ou voz.",
+            "O produto gerar conteúdo destinado a pessoas, como relatórios, mensagens, comprovantes ou alertas, mesmo sem interface própria.",
+            "Houver uma necessidade de adaptação regional, de escrita em outra direção ou de preparação para novos idiomas."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para determinar os idiomas, a direção de escrita, as convenções regionais e a preparação necessária para outras línguas.\n\n| Aspecto | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Idiomas da próxima entrega | O portal do cliente oferece português do Brasil e espanhol. A equipe interna usa apenas português do Brasil. |\n| Variantes regionais | As lojas do Brasil e de Portugal usam português, mas esperam vocabulário e formatos locais diferentes. |\n| Conteúdos fora da interface | O operador trabalha em português e emite um comprovante em inglês para o comprador. |\n| Escolha do idioma | O comprador recebe mensagens no idioma escolhido no cadastro. Um contrato precisa apresentar os dois idiomas no mesmo documento. |\n| Direção da escrita | O portal em árabe usa leitura e disposição da direita para a esquerda. Um painel em português pode precisar exibir apenas alguns trechos em árabe. |\n| Convenções regionais | Datas, números, horários, unidades e valores monetários podem seguir a região da filial ou do destinatário. |\n| Preparação para expansão | A próxima entrega será em português. A empresa já quer poder acrescentar espanhol depois, mesmo sem entregar a tradução agora. |",
+          "Parta das atividades de {{card:scope.functional-scope}}. Reutilize os públicos de {{card:users.primary-actors}} e os nomes dos canais e interfaces de {{card:interaction.channel-interfaces}} quando aplicáveis. Considere também os conteúdos de {{card:data.categories}} e as exigências de {{card:compliance.requirements}} já conhecidas.",
+          "Escolha uma situação concreta. Aproveite as respostas anteriores, agrupe contextos equivalentes e aprofunde uma dúvida por vez. Use a tabela como apoio à conversa.",
+          "**Exemplo de abordagem com o cliente**\n“Você comentou que a equipe atende turistas. Em quais idiomas o comprador precisa receber o comprovante?”",
+          "Se a equipe usar apenas português, esclareça se a mesma definição vale para a tela de atendimento. Mesmo com um único idioma, verifique a preparação para o futuro. Por exemplo, “O espanhol pode ficar para depois. Vocês precisam que o sistema já fique preparado para acrescentar essa tradução?”",
+          "Registre uma linha por cobertura distinta. Identifique o canal e a interface ou o conteúdo e seu destinatário. Em **Idiomas**, liste apenas os idiomas oferecidos na próxima entrega. Preserve variantes ou códigos informados, sem exigir que o cliente conheça códigos. Esclareça a escolha do idioma ou a apresentação simultânea de traduções quando fizer diferença.",
+          "Diferencie o idioma dos comandos e das mensagens do idioma dos dados inseridos pelo usuário. Confirme o idioma do produto independentemente da língua da conversa. Use `not-applicable` em **Idiomas** somente para um contexto sem conteúdo linguístico, como um mostrador exclusivamente numérico.",
+          "Confirme a direção de escrita em cada contexto com texto. Use `ltr` para esquerda à direita, `rtl` para direita à esquerda, `by-language` quando a disposição alternar entre as duas conforme o idioma e `not-applicable` quando a direção não se aplicar, como em áudio puro. Se a disposição e os trechos de conteúdo seguirem direções diferentes, descreva ambos com a alternativa `other` da enumeração extensível. Esclareça se um terminal ou outro canal impõe uma limitação.",
+          "Em **Formatos regionais**, registre quais convenções seguir e o que permanece fixo. Uma indicação como “Padrão brasileiro” basta quando atender ao contexto. Esclareça diferenças entre apresentação de valores e conversão de moeda ou unidade. Reserve máscaras, separadores e regras detalhadas de entrada para a Especificação.",
+          "Em **Preparação**, explicite o que já deve estar preparado na próxima entrega, inclusive para escrita da direita para a esquerda quando pertinente. Use “Nenhuma adicional” quando isso estiver confirmado. Preserve como **previsão futura** uma expansão ainda hipotética. Mantenha dúvidas em aberto e exclua o que estiver fora do escopo.",
+          "Se as definições forem uniformes, apresente um resumo para confirmação. Por exemplo, “Então o aplicativo e os comprovantes ficam em português do Brasil, com leitura da esquerda para a direita e formatos brasileiros, sem preparação adicional para outras línguas. Está correto?” Use somente as definições sustentadas pela conversa."
+        ]
+      }
     }
   ]
 }

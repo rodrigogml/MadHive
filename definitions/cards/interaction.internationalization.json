@@ -1,0 +1,348 @@
+{
+  "id": "interaction.internationalization",
+  "title": "Internacionalização do produto",
+  "version": 1,
+  "intent": "Identificar quais idiomas e variantes regionais o produto deve oferecer na próxima entrega, como a direção da escrita e os formatos locais se aplicam a cada contexto e que preparação para outros idiomas já é necessária.",
+  "sufficiency": {
+    "sufficient": "A resposta deve definir, para cada contexto relevante, **os idiomas da próxima entrega, a direção de escrita, os formatos regionais e a preparação necessária para outras línguas**. Uma única definição é suficiente quando a mesma cobertura se aplica a todo o produto.\n\nA resposta deve tornar claras as diferenças entre interfaces, públicos e conteúdos. Quando houver mais de um idioma, deve esclarecer se são alternativas ou se aparecem juntos quando essa diferença afetar o uso. Deve preservar as variantes regionais relevantes. Um único idioma é uma resposta válida, inclusive quando houver preparação para futuras traduções.\n\nQuando houver texto, a resposta deve esclarecer se a escrita da direita para a esquerda se aplica à disposição da interface, ao conteúdo ou a ambos. Quando houver diferenças regionais, deve indicar qual referência orienta a apresentação de datas, horários, números, moedas ou unidades relevantes. Uma referência regional comum é suficiente quando não houver exceções.\n\nA resposta deve distinguir uma tradução oferecida agora, uma capacidade que precisa estar disponível agora para uso posterior e uma previsão futura sem compromisso na próxima entrega.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando deixar algum contexto relevante sem cobertura ou quando uma indefinição impedir compreender o que deve ser oferecido na próxima entrega.\n\n- “Será multilíngue” deixa os idiomas e sua abrangência em aberto.\n- Informar um único idioma deixa a resposta incompleta se ainda houver dúvida sobre preparação para traduções ou suporte à escrita da direita para a esquerda.\n- O idioma da entrevista ou dos dados digitados não basta para determinar o idioma da interface.\n- A direção dos textos inseridos pode ser diferente da disposição dos controles.\n- Uma regra regional única é insuficiente quando existem diferenças conhecidas entre os públicos atendidos.\n- Uma tradução futura apresentada como entrega confirmada ou uma conversão monetária deduzida da troca de idioma altera a necessidade declarada.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "context": "Web · Painel da loja",
+            "languages": [
+              "Português do Brasil"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Padrão brasileiro.",
+            "preparation": "Nenhuma adicional."
+          },
+          {
+            "context": "Comprovante do comprador · Idioma do cadastro",
+            "languages": [
+              "Português do Brasil",
+              "Inglês"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Datas e números conforme o comprador. Valores em reais.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O operador usa português. O comprovante acompanha o idioma do comprador, preservando a moeda da venda."
+      },
+      {
+        "answer": [
+          {
+            "context": "Desktop e terminal · Calculadora",
+            "languages": [
+              "Português do Brasil"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Padrão brasileiro.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A mesma cobertura vale para os dois canais. O cliente confirmou um único idioma e dispensou preparação adicional."
+      },
+      {
+        "answer": [
+          {
+            "context": "Web · Portal do cliente",
+            "languages": [
+              "Português do Brasil"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Padrão brasileiro.",
+            "preparation": "Preparar desde já a inclusão de espanhol. A tradução fica para uma entrega futura. Sem previsão de RTL."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O espanhol ainda não é oferecido. A preparação para adicioná-lo já faz parte da próxima entrega."
+      },
+      {
+        "answer": [
+          {
+            "context": "Web · Portal do viajante · Idioma escolhido na entrada",
+            "languages": [
+              "Inglês",
+              "Árabe"
+            ],
+            "direction": "by-language",
+            "regionalFormats": "Datas e números conforme a região escolhida. Preços em euros.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O portal oferece inglês da esquerda para a direita e árabe da direita para a esquerda. A disposição acompanha o idioma selecionado."
+      },
+      {
+        "answer": [
+          {
+            "context": "Avisos por e-mail aos assinantes",
+            "languages": [
+              "Árabe"
+            ],
+            "direction": "rtl",
+            "regionalFormats": "Datas no padrão acordado para o Egito.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Há um único idioma e a escrita da direita para a esquerda é necessária desde a próxima entrega."
+      },
+      {
+        "answer": [
+          {
+            "context": "Web · Atendimento",
+            "languages": [
+              "Português do Brasil"
+            ],
+            "direction": {
+              "other": "Painel LTR. Mensagens recebidas em árabe preservam a leitura RTL."
+            },
+            "regionalFormats": "Padrão brasileiro.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Os controles permanecem em português. Exibir o texto enviado pelo cliente em árabe não exige traduzir a interface."
+      },
+      {
+        "answer": [
+          {
+            "context": "Web · Loja brasileira",
+            "languages": [
+              "Português do Brasil"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Brasil. Preços em reais.",
+            "preparation": "Nenhuma adicional."
+          },
+          {
+            "context": "Web · Loja portuguesa",
+            "languages": [
+              "Português de Portugal"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Portugal. Preços em euros.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "As duas lojas usam variantes distintas do português e têm definições próprias para os preços."
+      },
+      {
+        "answer": [
+          {
+            "context": "Contrato em PDF · Duas versões no mesmo documento",
+            "languages": [
+              "Português do Brasil",
+              "Inglês"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Datas e valores seguem o padrão brasileiro nas duas versões.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O documento é bilíngue mesmo sem uma interface própria. O leitor recebe os dois textos juntos."
+      },
+      {
+        "answer": [
+          {
+            "context": "Atendimento exclusivamente por voz",
+            "languages": [
+              "Português do Brasil"
+            ],
+            "direction": "not-applicable",
+            "regionalFormats": "Horários falados no fuso da filial.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A voz exige idioma. Sem texto ou apresentação visual, a direção de escrita é inaplicável."
+      },
+      {
+        "answer": [
+          {
+            "context": "Mostrador com números e símbolos apenas",
+            "languages": "not-applicable",
+            "direction": "not-applicable",
+            "regionalFormats": "Número decimal com vírgula e medida em quilogramas.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O mostrador tem uma convenção regional definida, embora não contenha palavras ou frases."
+      },
+      {
+        "answer": [
+          {
+            "context": "Aplicativo principal",
+            "languages": [
+              "Português do Brasil"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Padrão brasileiro.",
+            "preparation": "A decidir."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O idioma da próxima entrega está claro. A necessidade de preparar o aplicativo para traduções futuras continua em aberto."
+      },
+      {
+        "answer": [
+          {
+            "context": "Web · Painel da loja",
+            "languages": [
+              "Português do Brasil"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Padrão brasileiro.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A loja também precisa enviar comprovantes a compradores estrangeiros. Falta esclarecer os idiomas e formatos desses documentos."
+      },
+      {
+        "answer": [
+          {
+            "context": "Web · Atendimento",
+            "languages": [
+              "Português do Brasil",
+              "Árabe"
+            ],
+            "direction": "by-language",
+            "regionalFormats": "Padrão brasileiro.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O cliente pediu apenas a leitura de mensagens em árabe no painel em português. A resposta acrescenta uma tradução e uma mudança de disposição que não foram solicitadas."
+      },
+      {
+        "answer": [
+          {
+            "context": "Web · Portal do cliente",
+            "languages": [
+              "Português do Brasil",
+              "Espanhol"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Padrão brasileiro.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O espanhol foi citado apenas como possibilidade de expansão. A resposta o incluiu na próxima entrega."
+      },
+      {
+        "answer": [
+          {
+            "context": "Web · Loja internacional · Idioma escolhido",
+            "languages": [
+              "Português do Brasil",
+              "Inglês"
+            ],
+            "direction": "ltr",
+            "regionalFormats": "Converter os preços de reais para dólares sempre que o idioma mudar para inglês.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A loja confirmou que vende em reais. A tradução para o inglês foi indevidamente associada à conversão da moeda."
+      },
+      {
+        "answer": [
+          {
+            "context": "Web · Portal de viagens",
+            "languages": [
+              "Inglês",
+              "Árabe"
+            ],
+            "direction": {
+              "other": "A confirmar."
+            },
+            "regionalFormats": "Padrão da região selecionada.",
+            "preparation": "Nenhuma adicional."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O cliente ainda não informou se o portal inteiro muda de direção ou se apenas determinados conteúdos terão leitura da direita para a esquerda."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Cobertura de idiomas e formatos por contexto",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "languages",
+        "direction",
+        "regionalFormats",
+        "preparation"
+      ],
+      "properties": {
+        "context": {
+          "title": "Contexto",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Canal e interface, conteúdo ou público. Indique aqui como os idiomas são distribuídos quando isso fizer diferença."
+        },
+        "languages": {
+          "title": "Idiomas",
+          "description": "Idiomas e variantes oferecidos na próxima entrega. Use a opção sem idioma apenas para conteúdo sem linguagem humana.",
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            {
+              "type": "string",
+              "enum": {
+                "not-applicable": "Sem idioma"
+              }
+            }
+          ]
+        },
+        "direction": {
+          "title": "Direção",
+          "type": "string",
+          "openEnum": {
+            "ltr": "LTR",
+            "rtl": "RTL",
+            "by-language": "LTR ou RTL conforme o idioma",
+            "not-applicable": "Não se aplica"
+          },
+          "description": "Direção de escrita e disposição na próxima entrega. Descreva diferenças entre a interface e trechos de conteúdo."
+        },
+        "regionalFormats": {
+          "title": "Formatos regionais",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Referência para apresentação de datas, horários, números, moedas e unidades, com as exceções relevantes."
+        },
+        "preparation": {
+          "title": "Preparação",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "O que precisa estar preparado na próxima entrega para idiomas ou direções adicionais. Diferencie previsão futura de compromisso atual."
+        }
+      }
+    }
+  }
+}

@@ -807,6 +807,24 @@ test('Acessibilidade distingue necessidades no mesmo portal e inclui documentos 
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
 })
 
+test('Internacionalização apresenta idiomas por contexto e mantém a última coluna acessível no celular', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Internacionalização do produto').click()
+  await sheet(frame, 'Internacionalização do produto').waitFor()
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const tables = panel.getByRole('table')
+  const receipt = tables.filter({ hasText: 'Comprovante do comprador' })
+  assert.deepEqual(await receipt.locator('th').allTextContents(), ['Contexto', 'Idiomas', 'Direção', 'Formatos regionais', 'Preparação'])
+  assert.deepEqual(await receipt.locator('tbody tr').last().locator('li').allTextContents(), ['Português do Brasil', 'Inglês'])
+  assert.equal(await tables.filter({ hasText: 'Atendimento exclusivamente por voz' }).locator('td').nth(2).innerText(), 'Não se aplica')
+  assert.equal(await tables.filter({ hasText: 'Mostrador com números' }).locator('td').nth(1).innerText(), 'Sem idioma')
+  assert.match(await tables.filter({ hasText: 'Painel LTR' }).locator('td').nth(2).innerText(), /RTL/)
+  await receipt.locator('th').last().scrollIntoViewIfNeeded()
+  assert.ok(await receipt.locator('th').last().evaluate(el => el.getBoundingClientRect().right <= el.closest('article').getBoundingClientRect().right + 1))
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }
