@@ -7,7 +7,7 @@ import { mediaTests } from './media.mjs'
 import { binaryTests } from './binary.mjs'
 import { packageTests } from './packages.mjs'
 import { documentTests } from './documents.mjs'
-import { mediaEditorTests } from './mediaEditor.mjs'
+import { madEditorTests } from './madEditor.mjs'
 import { editorChangesTests } from './editorChanges.mjs'
 import { editIndicatorTests } from './editIndicators.mjs'
 import { editDocumentTests } from './editDocuments.mjs'
@@ -1679,7 +1679,7 @@ test('Arquivos do projeto pagina e navega pelas pastas sem abrir formatos sem su
   assert.equal(await document.getAttribute('aria-pressed'), 'true')
   await document.dblclick()
   assert.equal(await panel.getByRole('button', { name: 'Abrir arquivo dados.xyz' }).count(), 0)
-  assert.equal(await page.locator('#window-media-editor').count(), 0)
+  assert.equal(await page.locator('#window-mad-editor').count(), 0)
   assert.deepEqual(calls, [{ path: '', offset: 0 }])
   await panel.getByRole('button', { name: 'Carregar mais' }).click()
   await panel.getByText('último.txt').waitFor()
@@ -1790,7 +1790,7 @@ test('Arquivos do projeto mantém o caminho em uma linha e abre a hierarquia pel
 })
 
 documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
-mediaEditorTests({ workspace, openFileTool, systemBack, openWindow, click })
+madEditorTests({ workspace, openFileTool, systemBack, openWindow, click })
 editorChangesTests({ workspace, openFileTool, click })
 editIndicatorTests({ workspace, openFileTool, click })
 editDocumentTests({ workspace, openFileTool, click })
@@ -1857,7 +1857,7 @@ test('Arquivos do projeto preserva o ícone nos dois temas e abre código como t
   await file.press('Enter')
   await page.getByRole('tabpanel', { name: 'Workspace.vue', exact: true }).getByText(source, { exact: true }).waitFor()
   await assertFileIcon(page.getByRole('tab', { name: 'Workspace.vue', exact: true }), 'vue-component')
-  await page.locator('#window-media-editor .window-header .mh-media-editor').waitFor()
+  await page.locator('#window-mad-editor .window-header .mh-mad-editor').waitFor()
   assert.equal(reads.length, 1)
   assert.equal(reads[0].name, 'Workspace.vue')
   assert.equal(reads[0].paged, true)
@@ -2496,7 +2496,7 @@ test('a barra já recebe toques na abertura e na retomada com a área visível m
       const rect = button.getBoundingClientRect()
       return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('button')?.ariaLabel
     }))
-    assert.deepEqual(hits, ['Janelas abertas', 'Chat', 'Media Editor', 'Ferramentas'])
+    assert.deepEqual(hits, ['Janelas abertas', 'Chat', 'MadEditor', 'Ferramentas'])
   }
   await checkBar(766)
   await page.evaluate(() => {
@@ -2527,7 +2527,7 @@ test('a barra inferior divide a largura em quatro alvos e abre o Chat diretament
       const icon = button.querySelector('svg').getBoundingClientRect()
       return { name: button.ariaLabel, x, width, center: icon.x + icon.width / 2 }
     }))
-    assert.deepEqual(targets.map(target => target.name), ['Janelas abertas', 'Chat', 'Media Editor', 'Ferramentas'])
+    assert.deepEqual(targets.map(target => target.name), ['Janelas abertas', 'Chat', 'MadEditor', 'Ferramentas'])
     for (const [i, target] of targets.entries()) {
       assert.ok(Math.abs(target.width - width / 4) < 1)
       assert.ok(Math.abs(target.x - i * width / 4) < 1)

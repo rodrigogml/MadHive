@@ -25,14 +25,16 @@ O significado determina a seção. A biblioteca que forneceu o desenho e o lugar
 - **[Cartões de definição](conhecimento/inicio.png)** usa o cartão com uma célula de colmeia ([opção 06](conhecimento/opcoes-cartoes.svg)). O menu, o título e os seletores de janelas usam `definition-cards`. Cada cartão na árvore, na lista e nos resultados de busca usa `definition-entry` com o mesmo desenho. As dimensões mantêm o ícone `FolderTree` e os grupos usam pastas.
 - **[Entrar na pasta](conhecimento/entrar-pasta.png)** usa `enter-folder`, uma pasta com seta interna. O ícone à esquerda do nome indica que a linha abre a subpasta. A confirmação do destino continua no botão **Escolher esta pasta**.
 - **[Enviar mensagem](conhecimento/enviar-mensagem.png)** usa o avião de papel `send` no botão de envio da conversa. O atalho **Enter** mantém a mesma ação.
-- **[Media Editor](documentos/media-editor.svg)** usa o caderno com a abelha `media-editor` no atalho lateral, na barra inferior, no cabeçalho e em **Janelas abertas**. O símbolo acompanha a janela ao alternar arquivos. Cada aba mantém o ícone de seu próprio tipo.
+- **[MadEditor](documentos/mad-editor.svg)** usa o caderno com a abelha `mad-editor` no atalho lateral, na barra inferior, no cabeçalho e em **Janelas abertas**. O símbolo acompanha a janela ao alternar arquivos. Cada aba mantém o ícone de seu próprio tipo.
 - No [leitor de texto](navegacao.md#abrir-um-documento), **¶ Mostrar caracteres ocultos** (`whitespace`) revela espaços, tabulações e fins de linha. **Ir para linha** (`go-to-line`) leva a uma linha específica. **Números de linha** (`line-numbers`) controla a numeração na margem.
 
 ### Edição e alterações não salvas
 
 **Novo arquivo** (`new-document`) usa uma folha com o sinal de adição. Na barra de organização e no menu de uma pasta, o comando inicia um arquivo no destino escolhido. **Salvar como** (`save-document-as`) usa o disquete com o sinal de adição para gravar o conteúdo atual em outro arquivo.
 
-O [ponto vermelho](../resources/js/iconography/IconWithChanges.vue) no canto superior direito do ícone identifica alterações não salvas. Cada aba e cada item da lista de abas indica a situação do próprio arquivo. O atalho e a tarefa do Media Editor mantêm um único ponto enquanto houver alguma aba alterada.
+Na faixa de abas do MadEditor, os disquetes sobrepostos de [**Salvar todos**](documentos/mad-editor.md#salvar-todos) (`save-all-documents`) ficam ao lado de **Novo arquivo**. O comando grava as alterações de todas as abas do projeto e mantém a edição aberta.
+
+O [ponto vermelho](../resources/js/iconography/IconWithChanges.vue) no canto superior direito do ícone identifica alterações não salvas. Cada aba e cada item da lista de abas indica a situação do próprio arquivo. O atalho e a tarefa do MadEditor mantêm um único ponto enquanto houver alguma aba alterada.
 
 Em **Janelas abertas**, o mesmo sinal identifica qualquer janela com alterações, inclusive Projetos e Executor. No celular, o botão da lista também indica se há alguma pendência. O nome acessível do botão ou da aba permanece estável. A descrição e a dica de tela informam **Alterações não salvas**.
 
@@ -49,7 +51,7 @@ Use `edit-document` para **Editar** e `cancel-edit` para **Cancelar edição**. 
 
 Em **Uso geral → Tipos de arquivo**, consulte os 64 símbolos adotados na [opção B](conhecimento/opcoes-arquivos.png). Cada ficha mostra os nomes e as extensões associados, um exemplo e a origem do desenho.
 
-O mesmo símbolo acompanha o arquivo na pasta, na busca, nas listas de confirmação, nos anexos do Chat, nas abas e na lista de arquivos abertos do Media Editor. O desenho identifica o tipo. A cor é herdada do elemento que exibe o ícone, conforme o tema e o estado de seleção.
+O mesmo símbolo acompanha o arquivo na pasta, na busca, nas listas de confirmação, nos anexos do Chat, nas abas e na lista de arquivos abertos do MadEditor. O desenho identifica o tipo. A cor é herdada do elemento que exibe o ícone, conforme o tema e o estado de seleção.
 
 ![Os 64 tipos de arquivo no catálogo e a ficha de um componente Vue](conhecimento/tipos-de-arquivo.png)
 

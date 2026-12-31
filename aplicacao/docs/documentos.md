@@ -1,7 +1,7 @@
 # Leitura de documentos do projeto
 
 > [!NOTE]
-> O [Media Editor](documentos/media-editor.md) reúne os leitores em abas de uma única janela. Os arquivos abrem em **leitura**. Para escrever em texto, código-fonte ou Markdown UTF-8, escolha [**Editar**](documentos/media-editor.md#editar-e-salvar). Use [**Novo arquivo** e **Salvar como**](documentos/media-editor.md#criar-um-arquivo-ou-salvar-como) para começar um texto ou gravar uma cópia no projeto. O caderno com a abelha abre a janela ou recupera a aba ativa.
+> O [MadEditor](documentos/mad-editor.md) reúne os leitores em abas de uma única janela. Os arquivos abrem em **leitura**. Para escrever em texto, código-fonte ou Markdown UTF-8, escolha [**Editar**](documentos/mad-editor.md#editar-e-salvar). Use [**Novo arquivo** e **Salvar como**](documentos/mad-editor.md#criar-um-arquivo-ou-salvar-como) para começar um texto ou gravar uma cópia no projeto. O caderno com a abelha abre a janela ou recupera a aba ativa.
 
 Em [Arquivos do projeto](navegacao.md#arquivos-do-projeto), dê dois cliques ou toques no arquivo, pressione Enter com a linha em foco ou use o botão **Abrir** à direita. Um clique simples continua selecionando o item. O menu de contexto abre somente o arquivo indicado, inclusive com vários itens selecionados.
 
@@ -143,7 +143,7 @@ Arquivos paginados ficam em **Raw**. Se a análise falhar ou exceder um limite, 
 
 Para adicionar uma extensão de texto, atualize o [registro compartilhado](../resources/document-formats.json) e os exemplos de teste. Se a extensão usar uma linguagem já analisada, inclua-a no seletor. Novos tipos de resposta exigem atualizar o [cliente](../resources/js/documents/documentFormats.ts), o contrato do servidor e o [conteúdo da aba](../resources/js/documents/DocumentWindow.vue). O identificador de cada aba permanece estável ao trocar o formato ou renomear o arquivo.
 
-O nome do arquivo determina o [ícone do explorador, da aba e da lista de abas](iconografia.md#tipos-de-arquivo). O cabeçalho e a barra de tarefas usam o caderno do Media Editor. Por exemplo, `requirements.txt` e `notas.txt` usam o mesmo leitor e conservam os símbolos de dependências e de texto simples, respectivamente.
+O nome do arquivo determina o [ícone do explorador, da aba e da lista de abas](iconografia.md#tipos-de-arquivo). O cabeçalho e a barra de tarefas usam o caderno do MadEditor. Por exemplo, `requirements.txt` e `notas.txt` usam o mesmo leitor e conservam os símbolos de dependências e de texto simples, respectivamente.
 
 ## Capturas de validação
 

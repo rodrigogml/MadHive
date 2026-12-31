@@ -1,5 +1,5 @@
 import {
-  CircleX, FilePlus2, Pencil, Redo2, Save, SaveCheck, SavePlus, Undo2,
+  CircleX, FilePlus2, Pencil, Redo2, Save, SaveAll, SaveCheck, SavePlus, Undo2,
   Eye, ListOrdered, Pilcrow, WrapText,
   Archive, Atom, AudioLines, Award, Binary, Bird, BookBookmark, Braces, BracesSigma, Brackets, CaseSensitive,
   CircleQuestionMark, Coffee, Container, Database, Diff, Feather, Film, FlaskConical, Gem, GitGraph, Hammer, Hash,
@@ -24,18 +24,18 @@ import DefinitionCardIcon from './DefinitionCardIcon.vue'
 import FolderEnterIcon from './FolderEnterIcon.vue'
 import FolderMoveIcon from './FolderMoveIcon.vue'
 import FolderSearchIcon from './FolderSearchIcon.vue'
-import MediaEditorIcon from './MediaEditorIcon.vue'
+import MadEditorIcon from './MadEditorIcon.vue'
 import WebGlobeIcon from './WebGlobeIcon.vue'
 
 const local = {
-  ControlScaleIcon, DefinitionCardIcon, FolderEnterIcon, FolderMoveIcon, FolderSearchIcon, MediaEditorIcon,
+  ControlScaleIcon, DefinitionCardIcon, FolderEnterIcon, FolderMoveIcon, FolderSearchIcon, MadEditorIcon,
   WebGlobeIcon, WindowSwitcherIcon,
   ...fileMarks,
 }
 
 // Importe apenas os desenhos publicados no catálogo para que o bundle não inclua toda a Lucide.
 export const symbols: Readonly<Record<string, Component>> = {
-  CircleX, FilePlus2, Pencil, Redo2, Save, SaveCheck, SavePlus, Undo2,
+  CircleX, FilePlus2, Pencil, Redo2, Save, SaveAll, SaveCheck, SavePlus, Undo2,
   Eye, ListOrdered, Pilcrow, WrapText,
   Archive, Atom, AudioLines, Award, Binary, Bird, BookBookmark, Braces, BracesSigma, Brackets, CaseSensitive,
   CircleQuestionMark, Coffee, Container, Database, Diff, Feather, Film, FlaskConical, Gem, GitGraph, Hammer, Hash,

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Media Editor · Estudo de navegação do MadHive</title>
+<title>MadEditor · Estudo de navegação do MadHive</title>
 <style>
 @font-face{font-family:Inter;src:url(../../../prototipos/assets/inter.woff2);font-weight:100 900}
 @font-face{font-family:JetBrains;src:url(../../../prototipos/assets/jetbrains-mono.woff2)}
@@ -107,12 +107,12 @@ input{width:100%;border:1px solid var(--line);padding:9px;background:var(--paper
 </header>
 <main>
   <div id="stage">
-    <section id="editor" aria-label="Media Editor">
+    <section id="editor" aria-label="MadEditor">
       <div class="row">
-        <span class="brand"><img class="bee" src="media-editor.svg" alt=""></span>
-        <div class="heading"><span id="path"></span><h1>Media Editor</h1></div>
-        <button id="min" aria-label="Minimizar Media Editor" data-icon="minus"></button>
-        <button id="close" aria-label="Fechar Media Editor" data-icon="x"></button>
+        <span class="brand"><img class="bee" src="mad-editor.svg" alt=""></span>
+        <div class="heading"><span id="path"></span><h1>MadEditor</h1></div>
+        <button id="min" aria-label="Minimizar MadEditor" data-icon="minus"></button>
+        <button id="close" aria-label="Fechar MadEditor" data-icon="x"></button>
       </div>
       <div id="strip">
         <div id="tabs" role="tablist" aria-label="Arquivos abertos"></div>
@@ -135,14 +135,14 @@ input{width:100%;border:1px solid var(--line);padding:9px;background:var(--paper
     <div id="idle" hidden></div>
     <footer aria-label="Barra de tarefas">
       <button id="other" aria-label="Cartões de definição" data-icon="book-open"></button>
-      <button id="task" aria-label="Ativar Media Editor"><img class="bee" alt="" src="media-editor.svg"></button>
+      <button id="task" aria-label="Ativar MadEditor"><img class="bee" alt="" src="mad-editor.svg"></button>
       <button id="windows" aria-label="Janelas abertas" data-icon="app-window"></button>
     </footer>
   </div>
   <aside id="pane" hidden></aside>
   <nav id="rail" aria-label="Ferramentas">
     <button id="chat" aria-label="Chat" data-icon="message-square"></button>
-    <button id="launch" aria-label="Media Editor"><img class="bee" alt="" src="media-editor.svg"></button>
+    <button id="launch" aria-label="MadEditor"><img class="bee" alt="" src="mad-editor.svg"></button>
     <hr>
     <button id="files" aria-label="Arquivos do projeto" data-icon="folder-tree"></button>
   </nav>
@@ -157,7 +157,7 @@ input{width:100%;border:1px solid var(--line);padding:9px;background:var(--paper
 // Modelo local de interação. Cada caminho representa um arquivo fictício.
 const $ = selector => document.querySelector(selector)
 const icon = id => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + window.symbols[id] + '</svg>'
-const bee = '<img class="bee" src="media-editor.svg" alt="">'
+const bee = '<img class="bee" src="mad-editor.svg" alt="">'
 for (const el of document.querySelectorAll('[aria-label]')) {
   if (el.tagName === 'BUTTON') el.title = el.getAttribute('aria-label')
   if (el.dataset.icon) el.innerHTML = icon(el.dataset.icon)
@@ -231,9 +231,9 @@ function view(state) {
   if (narrow()) showPanel('')
   if (visible) return renderTabs()
   const idle = $('#idle')
-  idle.innerHTML = '<strong>' + (state === 'other' ? 'Cartões de definição' : opened ? 'Media Editor minimizado' : 'Media Editor fechado') + '</strong>'
+  idle.innerHTML = '<strong>' + (state === 'other' ? 'Cartões de definição' : opened ? 'MadEditor minimizado' : 'MadEditor fechado') + '</strong>'
   if (state !== 'other') idle.innerHTML += '<span>' + tabs.length + ' abas na sessão deste projeto</span>'
-  action(idle, 'Retomar Media Editor', 'Retomar Media Editor', () => view('editor'))
+  action(idle, 'Retomar MadEditor', 'Retomar MadEditor', () => view('editor'))
 }
 function select(file) {
   if (!tabs.includes(file)) tabs.push(file)
@@ -363,7 +363,7 @@ function showList(windows) {
   $('#list').replaceChildren()
   if (windows) {
     action($('#list'),icon('book-open')+'Cartões de definição','Cartões de definição',() => { dialog.close(); view('other') },'file')
-    if (opened) action($('#list'),bee+'Media Editor','Media Editor',() => { dialog.close(); view('editor') },'file')
+    if (opened) action($('#list'),bee+'MadEditor','MadEditor',() => { dialog.close(); view('editor') },'file')
   } else tabs.forEach(file => listFile($('#list'),file))
   dialog.showModal()
   if (!windows) $('input').focus()

@@ -8,25 +8,25 @@ const click = (root, name) => button(root, name).click()
 const article = page => page.locator('.markdown-viewer:visible')
 const source = page => page.getByRole('region', { name: 'Texto original' })
 const tasks = page => page.locator('.window-tasks button')
-const editor = page => page.locator('#window-media-editor')
+const editor = page => page.locator('#window-mad-editor')
 const tab = (page, name) => editor(page).getByRole('tab', { name, exact: true })
 const documentPanel = (page, name) => editor(page).getByRole('tabpanel', { name, exact: true })
 const tabList = page => page.getByRole('dialog', { name: 'Abas abertas', exact: true })
 
 async function assertEditorIcon(root) {
-  const icon = root.locator('svg.mh-media-editor')
+  const icon = root.locator('svg.mh-mad-editor')
   await icon.waitFor()
   assert.equal(await icon.getAttribute('fill'), 'currentColor')
   assert.ok(await icon.evaluate(svg => getComputedStyle(svg).fill === getComputedStyle(svg).color))
 }
 
 async function restoreEditor(page) {
-  await click(page, 'Minimizar Media Editor')
+  await click(page, 'Minimizar MadEditor')
   await editor(page).waitFor({ state: 'hidden' })
   if (page.viewportSize().width < 640) {
     await click(page, 'Janelas abertas')
-    await click(page.locator('#window-sheet'), 'Media Editor')
-  } else await click(page, 'Ativar Media Editor')
+    await click(page.locator('#window-sheet'), 'MadEditor')
+  } else await click(page, 'Ativar MadEditor')
   await editor(page).waitFor()
 }
 
@@ -251,7 +251,7 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     })
   }
 
-  test('Documentos preservam o ícone de cada arquivo nas abas e o do Media Editor na tarefa única nos dois temas', async t => {
+  test('Documentos preservam o ícone de cada arquivo nas abas e o do MadEditor na tarefa única nos dois temas', async t => {
     const page = await workspace(t, 1440, 900)
     const { errors } = await documents(page)
     const panel = await openFileTool(page)
@@ -268,13 +268,13 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
       assert.equal(await tab(page, name).getAttribute('aria-selected'), 'true')
     }
     await source(page).getByText('pytest').waitFor()
-    await editor(page).getByRole('heading', { name: 'Media Editor', exact: true }).waitFor()
+    await editor(page).getByRole('heading', { name: 'MadEditor', exact: true }).waitFor()
     assert.equal(await tasks(page).count(), 1)
     assert.equal(await editor(page).getByRole('tab').count(), files.length)
     for (const theme of ['light', 'dark']) {
       await page.evaluate(theme => window.madHiveAppearance.save({ theme }), theme)
       await assertEditorIcon(editor(page).locator('.window-header'))
-      await assertEditorIcon(button(page, 'Ativar Media Editor'))
+      await assertEditorIcon(button(page, 'Ativar MadEditor'))
       for (const [name, id] of files) {
         await assertFileIcon(button(panel, name), id)
         await assertFileIcon(tab(page, name), id)
@@ -379,7 +379,7 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     assert.equal(await editor(page).getByRole('tab').count(), 0)
     assert.equal(await editor(page).locator('.document-window').count(), 0)
     assert.equal(await tasks(page).count(), 1)
-    await click(page, 'Fechar Media Editor')
+    await click(page, 'Fechar MadEditor')
     assert.equal(await tasks(page).count(), 0)
     assert.deepEqual(errors, [])
   })
@@ -437,9 +437,9 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     await article(page).getByRole('heading', { name: 'Guia de navegação' }).waitFor()
     await click(page, 'Janelas abertas')
     const windows = page.locator('#window-sheet')
-    await assertEditorIcon(button(windows, 'Media Editor'))
+    await assertEditorIcon(button(windows, 'MadEditor'))
     assert.equal(await windows.locator('.choice').count(), 1)
-    await click(windows, 'Media Editor')
+    await click(windows, 'MadEditor')
     await documentPanel(page, 'docs/Guia.md').waitFor()
     await click(editor(page), 'Listar abas')
     for (const path of ['Guia.md', 'docs/Guia.md']) {

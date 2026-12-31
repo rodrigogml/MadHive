@@ -8,7 +8,9 @@ import { saveDocument, type EditableContent } from './documentsApi'
 import { saveAsKey, type DocumentEdit, type DocumentId, type OpenDocument } from './useDocumentWindows'
 
 const SourceEditor = defineAsyncComponent(() => import('./SourceEditor.vue'))
-const props = defineProps<{ tabId: DocumentId; document: OpenDocument; initial: EditableContent; active: boolean; offset: number }>()
+const props = defineProps<{
+  tabId: DocumentId; document: OpenDocument; initial: EditableContent; active: boolean; offset: number; savingAll: boolean
+}>()
 const emit = defineEmits<{
   ready: [edit: DocumentEdit]; finish: [content: EditableContent, offset: number]; cancel: []
 }>()
@@ -34,7 +36,7 @@ const failure = ref('')
 const tree = shallowRef<StructureNode[]>([])
 const selected = computed(() => nodeAt(tree.value, cursor.value)?.id)
 const tools = computed(() => ({
-  dirty: dirty.value, untitled: !!props.document.untitled, saving: saving.value,
+  dirty: dirty.value, untitled: !!props.document.untitled, saving: saving.value || props.savingAll,
   canUndo: !!editor.value?.canUndo, canRedo: !!editor.value?.canRedo,
 }))
 
@@ -125,7 +127,7 @@ onMounted(() => emit('ready', {
     <DocumentStructure v-if="showTree && tree.length" :tree="tree" :source="draft" :position="offset => offset"
       :selected="selected" :can-fold="!!editor?.canFold" @close="showTree = false" @select="goTo" @fold-all="editor?.foldAll($event)" />
     <SourceEditor ref="editor" :text="initialText" :name="document.name" :active="active" :wrap="wrap"
-      :numbers="numbers" :marks="marks" :saving="saving" @change="draft = $event" @save="save()" @locate="cursor = $event" />
+      :numbers="numbers" :marks="marks" :saving="tools.saving" @change="draft = $event" @save="save()" @locate="cursor = $event" />
   </div>
   <footer>
     <span role="status">{{ saving ? 'Salvando…' : dirty ? 'Alterações não salvas' : document.untitled ? 'Rascunho local' : message || 'Edição' }}</span>

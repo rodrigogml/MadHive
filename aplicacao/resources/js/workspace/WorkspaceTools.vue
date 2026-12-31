@@ -27,7 +27,7 @@ const emit = defineEmits<{
 }>()
 
 const ToolsIcon = iconFor('workspace-tools')
-const EditorIcon = iconFor('media-editor')
+const EditorIcon = iconFor('mad-editor')
 const PinIcon = iconFor('pin-tools')
 const UnpinIcon = iconFor('unpin-tools')
 const tool = ref<ToolId>(tools[0].id)
@@ -203,8 +203,8 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
             <span v-if="item.id === chatTool.id" class="tool-divider" aria-hidden="true"></span>
           </template>
         </div>
-        <button id="show-media-editor" type="button" class="tool-button" aria-label="Media Editor"
-          v-bind="changesHint('Media Editor', editorDirty)" :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
+        <button id="show-mad-editor" type="button" class="tool-button" aria-label="MadEditor"
+          v-bind="changesHint('MadEditor', editorDirty)" :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
           <IconWithChanges :dirty="editorDirty"><EditorIcon :size="18" /></IconWithChanges>
         </button>
       </div>
@@ -230,8 +230,8 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
         :aria-current="mobileTool === chatTool.id ? 'page' : undefined" @click="emit('open', chatTool.id)">
         <component :is="chatTool.icon" :size="22" aria-hidden="true" />
       </button>
-      <button id="show-media-editor" type="button" aria-label="Media Editor"
-        v-bind="changesHint('Media Editor', editorDirty)" :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
+      <button id="show-mad-editor" type="button" aria-label="MadEditor"
+        v-bind="changesHint('MadEditor', editorDirty)" :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
         <IconWithChanges :dirty="editorDirty"><EditorIcon :size="22" /></IconWithChanges>
       </button>
       <button id="show-tools" type="button" aria-label="Ferramentas" aria-haspopup="dialog"
@@ -280,7 +280,7 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
 /* O editor ocupa a segunda posição da grade sem integrar a navegação por setas das abas do painel. */
 .tool-shortcuts { display: grid; grid-template-columns: var(--rail-target); gap: var(--space-half) }
 .tool-tabs { display: contents }
-.tool-shortcuts #show-media-editor { grid-row: 2 }
+.tool-shortcuts #show-mad-editor { grid-row: 2 }
 .tool-divider { height: 1px; margin-block: var(--space-half); background: var(--rail-divider) }
 .tool-button {
   display: grid; flex: none; place-items: center; width: var(--rail-target);
@@ -291,7 +291,7 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
 }
 .tool-button:focus-visible { outline-offset: -2px }
 .tool-button:hover { background: var(--hover); color: var(--text) }
-.tool-button:is([aria-pressed="true"], [aria-selected="true"]), #show-media-editor[aria-current="page"] {
+.tool-button:is([aria-pressed="true"], [aria-selected="true"]), #show-mad-editor[aria-current="page"] {
   background: var(--wash); color: var(--accent);
 }
 .tool-panel {

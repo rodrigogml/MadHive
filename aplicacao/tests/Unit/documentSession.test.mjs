@@ -1,6 +1,84 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { reactive } from 'vue'
 import { useDocumentWindows } from '../../resources/js/documents/useDocumentWindows.ts'
+
+test('Salvar todos mantém a aba ativa e grava apenas alterações na ordem das abas', async () => {
+  const session = useDocumentWindows()
+  const first = session.register('mh', { path: 'docs', name: 'guia.md' }, 'markdown')
+  const clean = session.register('mh', { path: '', name: 'sem.txt' }, 'text')
+  const draft = session.newDraft('mh')
+  const reader = session.register('mh', { path: '', name: 'manual.pdf' }, 'pdf')
+  assert.deepEqual(await session.savePending(), { saved: 0 })
+  const writes = []
+  for (const id of [draft, clean, first]) {
+    session.edits.set(id, reactive({
+      dirty: id !== clean,
+      async save() {
+        assert.equal(session.saving.value, true)
+        writes.push(id)
+        this.dirty = false
+        return true
+      },
+      finish: () => assert.fail('Salvar todos deve manter a edição aberta'),
+    }))
+  }
+  assert.deepEqual(session.editedTabs((file, id) => file.untitled || id === first).map(item => item.title),
+    ['docs/guia.md', 'Sem título 1 (rascunho)'])
+  assert.deepEqual(await session.savePending(), { saved: 2 })
+  assert.deepEqual(writes, [first, draft])
+  assert.equal(session.current.value, reader)
+  assert.equal(session.dirty.value, false)
+  assert.equal(session.saving.value, false)
+  assert.equal(session.edits.size, 3)
+  assert.equal(session.goBack(), true)
+  assert.equal(session.current.value, draft)
+})
+
+test('um conflito ou cancelamento interrompe o lote sem repetir as gravações confirmadas', async () => {
+  const session = useDocumentWindows()
+  const ids = ['a', 'b', 'c'].map(name => session.register('mh', { path: '', name }, 'text'))
+  const writes = []
+  for (const id of ids) {
+    session.edits.set(id, reactive({
+      dirty: true, error: id === ids[1] ? 'Versão alterada' : '',
+      async save() {
+        writes.push(id)
+        if (this.error || id === ids[2]) return false
+        this.dirty = false
+        return true
+      },
+    }))
+  }
+  assert.deepEqual(await session.savePending(), {
+    saved: 1, stopped: { id: ids[1], title: 'b', error: 'Versão alterada' },
+  })
+  assert.deepEqual(writes, ids.slice(0, 2))
+  session.edits.get(ids[1]).error = ''
+  assert.deepEqual(await session.savePending(), { saved: 1, stopped: { id: ids[2], title: 'c', error: '' } })
+  assert.deepEqual(writes, [ids[0], ids[1], ids[1], ids[2]])
+  assert.deepEqual(session.tabs.value.map(tab => tab.dirty), [false, false, true])
+  assert.equal(session.savingAll.value, false)
+})
+
+test('a sessão bloqueia lotes sobrepostos e respeita a seleção confirmada no fechamento', async () => {
+  const session = useDocumentWindows()
+  const first = session.newDraft('mh')
+  const second = session.newDraft('mh')
+  let release
+  const request = new Promise(resolve => { release = resolve })
+  const edit = reactive({ saving: true, dirty: true, save: () => request })
+  session.edits.set(first, edit)
+  session.edits.set(second, { dirty: true, save: () => assert.fail('Aba fora do escopo') })
+  assert.equal(await session.savePending(), undefined)
+  edit.saving = false
+  const batch = session.savePending(session.editedTabs((_, id) => id === first))
+  assert.equal(session.savingAll.value, true)
+  assert.equal(await session.savePending(), undefined)
+  release(true)
+  assert.deepEqual(await batch, { saved: 1 })
+  assert.equal(session.saving.value, false)
+})
 
 test('as abas distinguem homônimos pelo menor sufixo e voltam ao nome simples ao fechar outra', () => {
   const { tabs, selected, register, remove } = useDocumentWindows()

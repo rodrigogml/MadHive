@@ -1,27 +1,23 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import { iconFor } from '../iconography/symbols'
-import type { DocumentEdit, DocumentId, DocumentSession, ProtectEdits } from './useDocumentWindows'
+import type { DocumentId, DocumentSession, EditedTab, ProtectEdits } from './useDocumentWindows'
 
 const props = defineProps<{ session: DocumentSession }>()
 const Save = iconFor('save-document')
+const SaveAll = iconFor('save-all-documents')
 const dialog = ref<HTMLDialogElement>()
 const action = ref('')
-const items = shallowRef<{ id: DocumentId; title: string; edit: DocumentEdit }[]>([])
+const items = shallowRef<EditedTab[]>([])
 const remaining = computed(() => items.value.filter(item => item.edit.dirty))
 const discard = ref<DocumentId[]>([])
-const busy = ref(false)
+const busy = props.session.saving
 const error = ref('')
 let decide: ((ok: boolean) => void) | undefined
 
 const protect: ProtectEdits = async (reason, scope) => {
-  if (decide) return false
-  const affected = props.session.tabs.value.flatMap(({ id, title, document }) => {
-    const edit = props.session.edits.get(id)
-    if (!edit || (scope && !scope(document, id))) return []
-    return [{ id, title: document.untitled ? title + ' (rascunho)' : title, edit }]
-  })
-  if (affected.some(item => item.edit.saving)) return false
+  if (decide || busy.value) return false
+  const affected = props.session.editedTabs(scope)
   if (affected.some(item => item.edit.dirty)) {
     action.value = reason
     items.value = affected
@@ -48,26 +44,15 @@ function finish(ok: boolean) {
 // Só descarta as escolhas explícitas depois que todas as gravações pedidas forem confirmadas.
 async function save() {
   if (busy.value) return
-  busy.value = true
   error.value = ''
-  try {
-    const selected = remaining.value.length > 1 ? discard.value : []
-    for (const { id, edit, title } of remaining.value) {
-      if (selected.includes(id)) continue
-      if (!await edit.save()) {
-        if (!edit.error) {
-          busy.value = false
-          finish(false)
-          return
-        }
-        error.value = title + ' — ' + edit.error
-        return
-      }
-    }
-  } finally {
-    busy.value = false
+  const selected = remaining.value.length > 1 ? discard.value : []
+  const result = await props.session.savePending(remaining.value.filter(item => !selected.includes(item.id)))
+  if (!result) return
+  if (result.stopped?.error) {
+    error.value = result.stopped.title + ' — ' + result.stopped.error
+    return
   }
-  finish(true)
+  finish(!result.stopped)
 }
 defineExpose({ protect })
 </script>
@@ -94,7 +79,7 @@ defineExpose({ protect })
           {{ remaining.length > 1 ? 'Descartar todos' : 'Descartar' }}
         </button>
         <button type="button" class="save" :disabled="busy" @click="save">
-          <Save :size="16" aria-hidden="true" />
+          <component :is="remaining.length > 1 ? SaveAll : Save" :size="16" aria-hidden="true" />
           {{ busy ? 'Salvando…' : discard.length && remaining.length > 1 ? 'Confirmar escolhas' : remaining.length > 1 ? 'Salvar todos' : 'Salvar' }}
         </button>
       </footer>

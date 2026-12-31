@@ -4,9 +4,12 @@ import { iconFor, fileIconFor } from '../iconography/symbols'
 import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue'
 import type { DocumentId, DocumentSession } from './useDocumentWindows'
 
-const props = defineProps<{ tabs: DocumentSession['tabs']['value']; current?: DocumentId; active: boolean }>()
-const emit = defineEmits<{ select: [id: DocumentId]; close: [id: DocumentId]; create: [] }>()
+const props = defineProps<{
+  tabs: DocumentSession['tabs']['value']; current?: DocumentId; active: boolean; canSaveAll: boolean; savingAll: boolean
+}>()
+const emit = defineEmits<{ select: [id: DocumentId]; close: [id: DocumentId]; create: []; saveAll: [] }>()
 const New = iconFor('new-document')
+const SaveAll = iconFor('save-all-documents')
 const Draft = iconFor('text-document')
 const List = iconFor('list-view')
 const Close = iconFor('close')
@@ -92,6 +95,11 @@ defineExpose({ focusSelected })
     <button type="button" class="create" aria-label="Novo arquivo" title="Novo arquivo" @click="emit('create')">
       <New :size="18" aria-hidden="true" />
     </button>
+    <button type="button" class="save-all" aria-label="Salvar todos" title="Salvar todos (Ctrl+Alt+S)"
+      aria-keyshortcuts="Control+Alt+s Meta+Alt+s" :disabled="!canSaveAll" :aria-busy="savingAll" @click="emit('saveAll')">
+      <SaveAll :size="18" aria-hidden="true" />
+      <span>{{ savingAll ? 'Salvando…' : 'Salvar todos' }}</span>
+    </button>
     <button type="button" class="show-list" aria-label="Listar abas" :title="'Listar abas (' + tabs.length + ')'"
       aria-haspopup="dialog" @click="showList">
       <List :size="18" aria-hidden="true" /> {{ tabs.length }}
@@ -138,7 +146,7 @@ defineExpose({ focusSelected })
 button { font-weight: 550; gap: var(--space-2); border-radius: var(--radius-sm) }
 button:focus-visible { outline-offset: -2px }
 button :deep(svg) { flex: none }
-.tab:hover, .create:hover, .show-list:hover, .results button:hover { color: var(--text); background: var(--hover) }
+.tab:hover, .create:hover, .save-all:enabled:hover, .show-list:hover, .results button:hover { color: var(--text); background: var(--hover) }
 .tab.selected { color: var(--text); background: var(--paper); box-shadow: inset 0 3px var(--primary) }
 .tab [role="tab"] { min-width: 0; height: var(--tab-height); padding: 0 var(--space-2-5) 0 var(--space-3) }
 .tab .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -146,8 +154,14 @@ button :deep(svg) { flex: none }
 .selected [role="tab"] .label { color: var(--text) }
 .close { flex: none; width: 26px; height: 28px; justify-content: center; color: var(--muted) }
 .close:hover { background: var(--line); color: var(--text) }
-.create, .show-list { height: var(--tab-height); padding: 0 var(--space-3); border-left: 1px solid var(--line); border-radius: 0 }
-.create { color: var(--accent); min-width: var(--tab-height); justify-content: center }
+.create, .save-all, .show-list { height: var(--tab-height); padding: 0 var(--space-3); border-left: 1px solid var(--line); border-radius: 0 }
+.create, .save-all { color: var(--accent); min-width: var(--tab-height); justify-content: center }
+.save-all:disabled { color: var(--muted); opacity: .65; cursor: default }
+.save-all:enabled { background: var(--wash) }
+@container stage (max-width: 44rem) {
+  .save-all span { display: none }
+  .create, .save-all, .show-list { padding-inline: var(--space-2) }
+}
 dialog { width: min(30rem, 94vw); max-width: none; padding: 0; background: var(--paper); box-shadow: var(--shadow-float) }
 dialog::backdrop { background: var(--backdrop) }
 .list-body { max-height: 76dvh; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) }

@@ -1,12 +1,12 @@
-# Media Editor · uma janela, várias abas
+# MadEditor · uma janela, várias abas
 
-O **Media Editor** reúne os arquivos de um projeto em uma janela. Os arquivos abrem em leitura. Use **Editar** para [alterar e salvar textos, Markdown e código](#editar-e-salvar). Abrir dez arquivos produz dez abas e uma única entrada na barra de tarefas. Cada aba conserva o leitor e as ferramentas próprios do seu arquivo.
+O **MadEditor** reúne os arquivos de um projeto em uma janela. Os arquivos abrem em leitura. Use **Editar** para [alterar e salvar textos, Markdown e código](#editar-e-salvar). Abrir dez arquivos produz dez abas e uma única entrada na barra de tarefas. Cada aba conserva o leitor e as ferramentas próprios do seu arquivo.
 
-![Media Editor com dez arquivos, estrutura de uma classe JavaScript e explorador fixado no desktop](desktop-editor.png)
+![MadEditor com dez arquivos, estrutura de uma classe JavaScript e explorador fixado no desktop](desktop-editor.png)
 
 ## Onde encontrar
 
-No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat → Media Editor → divisor → Arquivos do projeto**. O [caderno com a abelha](media-editor.svg) traz a janela para a área central. Um painel fixado mantém a largura e a ferramenta selecionada. Um painel sobreposto se recolhe ao abrir um arquivo.
+No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat → MadEditor → divisor → Arquivos do projeto**. O [caderno com a abelha](mad-editor.svg) traz a janela para a área central. Um painel fixado mantém a largura e a ferramenta selecionada. Um painel sobreposto se recolhe ao abrir um arquivo.
 
 No celular, o caderno fica entre **Chat** e **Ferramentas** na barra inferior. **Janelas abertas** lista o editor uma só vez. Use [**Listar abas**](celular-editor.png) dentro dele para procurar um arquivo. A rotação da tela preserva a aba ativa e o estado do explorador.
 
@@ -51,7 +51,7 @@ A escolha explícita de texto ou hexadecimal muda o leitor do mesmo caminho. Os 
 
 Com um projeto aberto, escolha onde começar o texto.
 
-- **No Media Editor**, use **Novo arquivo** na tela inicial ou o ícone de folha com um sinal de mais ao lado de **Listar abas**. A aba **Sem título** permite escrever antes de escolher o nome. Ao salvar pela primeira vez, a IDE sugere a pasta da aba anterior ou a raiz do projeto. É possível salvar um arquivo vazio.
+- **No MadEditor**, use **Novo arquivo** na tela inicial ou a folha com o sinal de mais na faixa de abas. A aba **Sem título** permite escrever antes de escolher o nome. Ao salvar pela primeira vez, a IDE sugere a pasta da aba anterior ou a raiz do projeto. É possível salvar um arquivo vazio.
 - **Em Arquivos do projeto**, use [**Novo arquivo**](celular-novo-arquivo.png) na barra ou no menu de uma pasta. A IDE sugere a pasta selecionada se ela for o único item marcado. Nos demais casos, sugere a pasta atual. Confira o caminho e o nome e escolha **Criar arquivo**. O arquivo vazio já existe no disco quando a aba abre para digitação. Cancelar a edição mantém o arquivo.
 
 ![Diálogo Salvar como com a pasta docs selecionada e o nome Início.md](salvar-como.png)
@@ -70,6 +70,7 @@ Quando o servidor autoriza a edição, **Editar** aparece à esquerda dos modos 
 | Comando | Efeito |
 | --- | --- |
 | **Salvar** ou Ctrl+S / ⌘S | Grava o texto, mantém o editor aberto e atualiza a versão usada na próxima gravação. |
+| [**Salvar todos**](#salvar-todos) ou Ctrl+Alt+S / ⌘⌥S | Grava as alterações pendentes do projeto na ordem das abas, sem fechar nenhuma. |
 | **Salvar como** ou Ctrl+Shift+S / ⌘⇧S | Escolhe a pasta e o nome dentro do projeto e mantém a aba no modo atual. |
 | **Salvar e fechar** | Encerra a edição após salvar. Volta à leitura na mesma aba e atualiza a prévia, inclusive a de Markdown. |
 | **Cancelar edição** | Volta à leitura. Quando há mudanças, oferece salvar, descartar ou continuar editando. |
@@ -77,6 +78,14 @@ Quando o servidor autoriza a edição, **Editar** aparece à esquerda dos modos 
 | **Estrutura**, números, quebra de linhas, ¶, busca e salto | Ficam à direita. A árvore acompanha o rascunho após uma pausa na digitação, conforme a linguagem e os limites de análise. |
 
 O [ponto vermelho](../iconografia.md) no canto superior direito marca o arquivo na faixa e na lista de abas. A tarefa e o caderno permanecem marcados enquanto houver ao menos um arquivo alterado. No [celular](celular-edicao.png), a marca também aparece no seletor de janelas. Minimizar ou mudar de aba mantém texto, cursor e histórico em memória.
+
+### Salvar todos
+
+Na faixa de abas do MadEditor, ao lado de **Novo arquivo**, clique em **Salvar todos**. O botão fica disponível quando há alterações pendentes, inclusive se a aba ativa estiver em leitura. No celular, procure o ícone dos dois disquetes.
+
+O editor percorre as abas com alterações da esquerda para a direita. Para cada rascunho sem título, escolha a pasta e o nome em **Salvar como**. A aba ativa, o modo de cada arquivo e o histórico de edição ficam preservados.
+
+Se ocorrer um erro ou você cancelar a escolha de um destino, a sequência para naquele arquivo. As gravações já concluídas permanecem no disco. As abas ainda pendentes mantêm o ponto vermelho. Se o erro ocorrer em outra aba, clique em **Ver arquivo** no aviso para consultá-la. Ao acionar **Salvar todos** novamente, o editor só tenta gravar o que ainda está pendente.
 
 ### Fechar sem perder trabalho
 
@@ -98,12 +107,12 @@ As gravações ocorrem uma por vez. Se houver um conflito, as anteriores permane
 
 ## Integração e verificação
 
-A implementação mantém o fluxo de abas do [protótipo original](media-editor.html). A [janela central](../../resources/js/settings/SettingsWindows.vue) registra uma única tarefa `media-editor`. O [atalho](../../resources/js/workspace/WorkspaceTools.vue) é independente das abas do painel. Cabe ao [Media Editor](../../resources/js/documents/MediaEditor.vue) organizar os [leitores](../../resources/js/documents/DocumentWindow.vue) dentro de cada aba.
+O [protótipo de navegação](mad-editor.html) e sua [captura](mad-editor.png) mostram o fluxo original de abas em leitura. A [janela central](../../resources/js/settings/SettingsWindows.vue) registra uma única tarefa `mad-editor`. O [atalho](../../resources/js/workspace/WorkspaceTools.vue) é independente das abas do painel. Cabe ao [MadEditor](../../resources/js/documents/MadEditor.vue) organizar os [leitores](../../resources/js/documents/DocumentWindow.vue) dentro de cada aba.
 
 A [sessão](../../resources/js/documents/useDocumentWindows.ts) separa ordem de abertura, seleção e histórico. Ela pertence à raiz atual do projeto e sobrevive ao fechamento da janela. A [atualização dos caminhos](../../resources/js/documents/documentChanges.ts) considera o resultado de cada operação do explorador. Para um movimento com escolha automática de nome, o servidor devolve o nome definitivo em `destinationName`.
 
 As abas visitadas mantêm os leitores montados enquanto a janela existe. O consumo de memória cresce com a quantidade e o tamanho dos arquivos abertos. Fechar a aba ou a janela libera os leitores correspondentes. A janela reaberta monta apenas os leitores selecionados a partir daquele momento.
 
-Após `npm run build` em `aplicacao/`, rode `npm run test:workspace`. Os testes usam arquivos de exemplo e cobrem [dez abas e retomada](../../tests/Browser/mediaEditor.mjs), [mudanças no explorador](../../tests/Browser/editorChanges.mjs) e [leitores, vínculos e arquivos homônimos](../../tests/Browser/documents.mjs). Defina `MH_CAPTURE_EDITOR=1` para renovar as capturas desta página. A [cobertura das extensões](cobertura.md) continua vinculada ao registro dos leitores.
+Após `npm run build` em `aplicacao/`, rode `npm run test:workspace`. Os testes usam arquivos de exemplo e cobrem [dez abas e retomada](../../tests/Browser/madEditor.mjs), [mudanças no explorador](../../tests/Browser/editorChanges.mjs) e [leitores, vínculos e arquivos homônimos](../../tests/Browser/documents.mjs). Defina `MH_CAPTURE_EDITOR=1` para renovar as capturas desta página. A [cobertura das extensões](cobertura.md) continua vinculada ao registro dos leitores.
 
 Os cenários de [criação e Salvar como](../../tests/Browser/fileCreation.mjs), [edição e conflitos](../../tests/Browser/editDocuments.mjs), [indicadores](../../tests/Browser/editIndicators.mjs) e [gravação no servidor](../../tests/Feature/ProjectFileSaveTest.php) usam exemplos isolados. Defina `MH_CAPTURE_CREATE=1` ou `MH_CAPTURE_EDIT=1` ao executar os testes de navegador para renovar as capturas de criação ou edição.

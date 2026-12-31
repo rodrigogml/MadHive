@@ -9,7 +9,7 @@ import { useDocumentDestination } from '../documents/useDocumentDestination'
 import PendingEdits from '../documents/PendingEdits.vue'
 import { useDocumentWindows, protectEditsKey, type ProtectEdits } from '../documents/useDocumentWindows'
 import { applyDocumentChanges } from '../documents/documentChanges'
-import MediaEditor from '../documents/MediaEditor.vue'
+import MadEditor from '../documents/MadEditor.vue'
 import IconographyBrowser from '../iconography/IconographyBrowser.vue'
 import ProjectsSettings from './ProjectsSettings.vue'
 import CodexSettings from '../codex/CodexSettings.vue'
@@ -31,17 +31,17 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ retry: []; selectProject: []; catalog: [projects: Project[], moved?: string] }>()
 
-type WindowId = SystemId | 'media-editor'
+type WindowId = SystemId | 'mad-editor'
 type WindowInfo = { title: string; context: string; icon: Component; category: WindowCategory | 'document' }
 const editor = useDocumentWindows()
 const confirmation = ref<InstanceType<typeof PendingEdits>>()
 const protect: ProtectEdits = (action, scope) => confirmation.value!.protect(action, scope)
 provide(protectEditsKey, protect)
-const EditorIcon = iconFor('media-editor')
+const EditorIcon = iconFor('mad-editor')
 const windows = computed<Record<string, WindowInfo>>(() => ({
   ...systemWindows,
-  'media-editor': {
-    title: 'Media Editor', icon: EditorIcon, category: 'document',
+  'mad-editor': {
+    title: 'MadEditor', icon: EditorIcon, category: 'document',
     context: [projectName.value, editor.selected.value?.title].filter(Boolean).join(' · '),
   },
 }))
@@ -58,7 +58,7 @@ const dirty = ref<Partial<Record<WindowId, boolean>>>({})
 const busy = ref<Partial<Record<WindowId, boolean>>>({})
 const tasks = computed(() => opened.value.map(id => {
   const { title, icon } = windows.value[id]
-  return { id, icon, title, changed: id === 'media-editor' ? editor.dirty.value : !!dirty.value[id] }
+  return { id, icon, title, changed: id === 'mad-editor' ? editor.dirty.value : !!dirty.value[id] }
 }))
 const hasDrafts = computed(() => tasks.value.some(task => task.changed))
 const editorDirty = editor.dirty
@@ -75,13 +75,13 @@ async function openDocument(target: DocumentTarget) {
   if (editor.edits.size && !await protect('trocar o modo de abertura', doc =>
     !doc.untitled && doc.path === target.path && doc.name === target.name && doc.format !== format)) return
   editor.register(props.currentProject, target, format)
-  open('media-editor')
+  open('mad-editor')
 }
 const { destination, newFileAt } = useDocumentDestination(editor, () => props.currentProject, (file, fromExplorer) => {
   tools.value?.fileCreated(file.path, file.name)
   if (fromExplorer) {
     tools.value?.dismissPreview()
-    open('media-editor', false)
+    open('mad-editor', false)
   }
 })
 
@@ -133,7 +133,7 @@ function minimize() {
 }
 function goBack() {
   if (!active.value) return false
-  if (active.value === 'media-editor' && editor.goBack()) {
+  if (active.value === 'mad-editor' && editor.goBack()) {
     nextTick(() => stage.value?.querySelector<HTMLElement>('#tab-' + editor.current.value)?.focus({ preventScroll: true }))
     return true
   }
@@ -146,13 +146,13 @@ function goBack() {
   return true
 }
 async function close(id: WindowId) {
-  if (id === 'media-editor' && editor.edits.size && !await protect('fechar o Media Editor')) return
+  if (id === 'mad-editor' && editor.edits.size && !await protect('fechar o MadEditor')) return
   if (busy.value[id]) return
   if (dirty.value[id] && !window.confirm('Fechar ' + windows.value[id].title + ' e descartar as alterações desta janela?')) return
   delete dirty.value[id]
   delete busy.value[id]
   opened.value = opened.value.filter(item => item !== id)
-  if (id === 'media-editor') editor.suspend()
+  if (id === 'mad-editor') editor.suspend()
   previous = previous.filter(item => item !== id)
   if (active.value !== id) return
   const other = opened.value.at(-1)
@@ -163,7 +163,7 @@ async function close(id: WindowId) {
 // Uma mudança de raiz invalida inclusive as leituras minimizadas e seus vínculos no histórico.
 watch([() => props.currentProject, () => props.projectRevision], (_, [previousProject]) => {
   editor.clear()
-  if (previousProject && opened.value.includes('media-editor')) close('media-editor')
+  if (previousProject && opened.value.includes('mad-editor')) close('mad-editor')
 })
 watch(() => props.currentProject, () => {
   if (opened.value.includes('briefing')) close('briefing')
@@ -185,7 +185,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
         <span class="window-symbol icon-frame" aria-hidden="true">
           <component :is="windows[id].icon" :size="24" />
         </span>
-        <div class="title-block" :class="{ 'document-title': id === 'media-editor' }">
+        <div class="title-block" :class="{ 'document-title': id === 'mad-editor' }">
           <span :title="windows[id].context">{{ windows[id].context }}</span>
           <h1 :id="'title-' + id" tabindex="-1" :title="windows[id].title">{{ windows[id].title }}</h1>
         </div>
@@ -193,9 +193,9 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
           <Minus :size="18" />
         </button>
         <button class="icon" title="Fechar" :aria-label="'Fechar ' + windows[id].title"
-          :disabled="busy[id] || (id === 'media-editor' && editor.saving.value)" @click="close(id)"><X :size="19" /></button>
+          :disabled="busy[id] || (id === 'mad-editor' && editor.saving.value)" @click="close(id)"><X :size="19" /></button>
       </header>
-      <MediaEditor v-if="id === 'media-editor'" :session="editor" :active="visibleWindow === id"
+      <MadEditor v-if="id === 'mad-editor'" :session="editor" :active="visibleWindow === id"
         :project-id="currentProject" @open-document="openDocument" @browse="browseFiles" @select-project="emit('selectProject')" />
       <KnowledgeBrowser v-else-if="id === 'knowledge'" ref="knowledge" :active="visibleWindow === id" @open-chat="openReviewChat" />
       <IconographyBrowser v-else-if="id === 'iconography'" ref="iconography" :active="visibleWindow === id" />
@@ -234,7 +234,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
   <DocumentDestination v-if="currentProject" ref="destination" :key="projectKey" :project-id="currentProject" :project-name="projectName" />
   <WorkspaceTools ref="tools" :phone="layout === 'phone'" :mobile-tool="mobileTool" :project-id="currentProject"
     :project-name="projectName" :project-revision="projectRevision" @open="openTool"
-    :editor-dirty="editorDirty" :editor-active="visibleWindow === 'media-editor'" @open-editor="open('media-editor')"
+    :editor-dirty="editorDirty" :editor-active="visibleWindow === 'mad-editor'" @open-editor="open('mad-editor')"
     @new-document="newFileAt" @document-changes="applyDocumentChanges(editor.documents, $event)"
     @open-chat="openReviewChat" @open-document="openDocument" />
 </template>

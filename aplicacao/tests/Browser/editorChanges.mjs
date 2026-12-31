@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 export function editorChangesTests({ workspace, openFileTool, click }) {
-  test('Media Editor acompanha renomeação e movimento de pasta e mantém a leitura após exclusão', async t => {
+  test('MadEditor acompanha renomeação e movimento de pasta e mantém a leitura após exclusão', async t => {
     const page = await workspace(t, 1440, 900)
-    const editor = page.locator('#window-media-editor')
+    const editor = page.locator('#window-mad-editor')
     const tab = name => editor.getByRole('tab', { name, exact: true })
     const text = editor.getByRole('region', { name: 'Texto original' }).locator('pre')
     const reads = []

@@ -111,10 +111,10 @@ export function mediaTests({ workspace, openFileTool }) {
       return el.src
     })
     await page.waitForFunction(() => document.querySelector('audio').currentTime > 0)
-    await click(page, 'Minimizar Media Editor')
+    await click(page, 'Minimizar MadEditor')
     await page.waitForFunction(() => document.querySelector('audio').paused)
     const position = await audio.evaluate(el => el.currentTime)
-    await click(page, 'Ativar Media Editor')
+    await click(page, 'Ativar MadEditor')
     await page.getByRole('tabpanel', { name: 'faixa.wav', exact: true }).waitFor()
     assert.deepEqual(await audio.evaluate(el => [el.currentTime, el.paused]), [position, true])
     await click(page, 'Fechar faixa.wav')

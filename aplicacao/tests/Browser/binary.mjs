@@ -66,7 +66,7 @@ export function binaryTests({ workspace, openFileTool }) {
     await button(panel, 'amostra.xyz').click({ button: 'right' })
     await button(panel, 'Abrir em hexadecimal').click()
     await opened.getByRole('table', { name: 'Bytes por posição' }).waitFor()
-    assert.equal(await page.locator('#window-media-editor').getByRole('tab').count(), 1)
+    assert.equal(await page.locator('#window-mad-editor').getByRole('tab').count(), 1)
     assert.equal(await page.locator('.document-window').count(), 1)
     assert.equal(requests.length, 2)
     assert.equal(requests[1].asText, undefined)

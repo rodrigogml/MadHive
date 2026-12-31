@@ -3,7 +3,7 @@ const { size = 24, strokeWidth = 1.8 } = defineProps<{ size?: number | string; s
 </script>
 
 <template>
-  <svg class="lucide mh-media-editor" :width="size" :height="size" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <svg class="lucide mh-mad-editor" :width="size" :height="size" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <g fill="none" stroke="currentColor" :stroke-width="strokeWidth" stroke-linecap="round">
       <rect x="3.8" y="2" width="17.7" height="20" rx="2.6" />
       <path d="M2 6.5h3.8M2 12h3.8M2 17.5h3.8" />

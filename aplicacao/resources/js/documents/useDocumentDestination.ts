@@ -38,7 +38,7 @@ export function useDocumentDestination(
           if (file.untitled || !samePath(file, target)) continue
           throw new Error(id === source?.id
             ? 'Este é o arquivo de origem. Escolha outro nome ou outra pasta.'
-            : 'Esse arquivo já está aberto no Media Editor. Escolha outro destino ou feche a outra aba.')
+            : 'Esse arquivo já está aberto no MadEditor. Escolha outro destino ou feche a outra aba.')
         }
         const file: OpenDocument = {
           ...target, projectId, format, asText: documentFormat(target.name) ? undefined : true,

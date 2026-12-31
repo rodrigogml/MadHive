@@ -87,6 +87,16 @@
     "examples": ["Salvar como outro nome", "Salvar em outra pasta"]
   },
   {
+    "id": "save-all-documents",
+    "title": "Salvar todos",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "SaveAll",
+    "use": "Gravar as alterações de todas as abas em uma única ação.",
+    "avoid": "Salvar apenas a aba atual ou encerrar a edição.",
+    "examples": ["Salvar todos os documentos alterados", "Salvar alterações em várias abas"]
+  },
+  {
     "id": "save-and-close",
     "title": "Salvar e fechar",
     "scope": "general",
@@ -1936,17 +1946,17 @@
     ]
   },
   {
-    "id": "media-editor",
-    "title": "Media Editor",
+    "id": "mad-editor",
+    "title": "MadEditor",
     "scope": "madhive",
-    "category": "Media Editor",
+    "category": "MadEditor",
     "identity": true,
-    "symbol": "MediaEditorIcon",
+    "symbol": "MadEditorIcon",
     "use": "Abrir ou restaurar a janela que reúne os arquivos do projeto em abas.",
     "avoid": "Indicar o tipo de um arquivo ou abrir o explorador de pastas.",
     "examples": [
       "Caderno com a abelha na barra lateral e na barra inferior",
-      "Título do Media Editor e atalho em Janelas abertas"
+      "Título do MadEditor e atalho em Janelas abertas"
     ]
   },
   {

@@ -39,7 +39,7 @@ No celular e no tablet, a área livre da gaveta preserva o menu aberto. Para fec
 O botão e o gesto **Voltar** tratam uma etapa por vez em celulares, tablets, dispositivos de toque e na aplicação instalada.
 
 1. Um diálogo, a gaveta ou uma lista aberta recebem o pedido primeiro. As regras de cancelamento da operação continuam valendo.
-2. A ferramenta em uso recebe **Voltar**. Em **Arquivos do projeto**, o comando sobe um nível até a raiz. Uma ferramenta sem navegação interna consome o comando. Em **Cartões de definição**, seguir um vínculo permite retornar à ficha anterior. No celular, o próximo passo leva à árvore ou à busca. No [Media Editor](documentos/media-editor.md), **Voltar** recupera a última aba visitada ainda aberta. No **Briefing**, Voltar recolhe o índice aberto, recupera a leitura anterior à busca e permite refazer o caminho entre cartões.
+2. A ferramenta em uso recebe **Voltar**. Em **Arquivos do projeto**, o comando sobe um nível até a raiz. Uma ferramenta sem navegação interna consome o comando. Em **Cartões de definição**, seguir um vínculo permite retornar à ficha anterior. No celular, o próximo passo leva à árvore ou à busca. No [MadEditor](documentos/mad-editor.md), **Voltar** recupera a última aba visitada ainda aberta. No **Briefing**, Voltar recolhe o índice aberto, recupera a leitura anterior à busca e permite refazer o caminho entre cartões.
 3. A janela anterior reaparece quando disponível. No fim da sequência, **Voltar** fecha o Briefing e mantém o projeto selecionado. Nas demais janelas, minimiza a janela ativa e preserva as edições pendentes.
 4. Na área de trabalho, o MadHive consome o pedido em silêncio. **Sair** na barra superior continua sendo o comando de logout.
 
@@ -64,14 +64,14 @@ Para ajustar o tema e as escalas da interface, use **[Aparência](aparencia.md)*
 
 ## Painel de ferramentas
 
-No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat**, **Media Editor**, o divisor e **Arquivos do projeto**. As setas para cima e para baixo alternam as ferramentas do painel. O caderno do [Media Editor](documentos/media-editor.md) abre uma janela central e mantém a ferramenta fixada.
+No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat**, **MadEditor**, o divisor e **Arquivos do projeto**. As setas para cima e para baixo alternam as ferramentas do painel. O caderno do [MadEditor](documentos/mad-editor.md) abre uma janela central e mantém a ferramenta fixada.
 
 - Ao escolher uma aba, o painel se abre sobre as janelas. Clique fora, mova o foco para outro controle ou pressione Esc para recolhê-lo.
 - Use o primeiro ícone para manter o painel aberto e reservar sua largura no layout. Ao desafixar, o painel volta a sobrepor as janelas e se recolhe quando perde o foco.
 - No [desktop](ferramentas/desktop-largura-painel.png) e no [tablet](ferramentas/tablet-largura-painel.png), o painel ocupa inicialmente **30% da largura visível**, incluindo a barra de ícones, com mínimo de 240 px. A proporção acompanha a janela até o primeiro ajuste manual. No [celular](ferramentas/celular-largura-painel.png), a ferramenta ocupa toda a largura.
 - Arraste a borda esquerda para ajustar a largura. Com a borda em foco, use as setas esquerda e direita. Home e End ajustam para o mínimo e o máximo. O limite é de 50% da largura visível quando fixado e 80% quando sobreposto.
 
-No celular, a barra inferior fica disponível [desde a abertura](ferramentas/celular-abertura.png), mesmo sem projeto ou janela aberta. As quatro áreas de toque são **Janelas abertas**, **Chat**, **Media Editor** e **Ferramentas**. A chave de boca abre a [lista de ferramentas](ferramentas/celular-lista-ferramentas.png). Cada ferramenta ocupa a área da janela. Use **X** para retornar à janela anterior com o foco no botão correspondente.
+No celular, a barra inferior fica disponível [desde a abertura](ferramentas/celular-abertura.png), mesmo sem projeto ou janela aberta. As quatro áreas de toque são **Janelas abertas**, **Chat**, **MadEditor** e **Ferramentas**. A chave de boca abre a [lista de ferramentas](ferramentas/celular-lista-ferramentas.png). Cada ferramenta ocupa a área da janela. Use **X** para retornar à janela anterior com o foco no botão correspondente.
 
 Na [abertura e retomada da aplicação](ferramentas/abertura.png), a área de trabalho do celular respeita a altura visível informada pelo navegador. Isso mantém a barra ao alcance quando parte da página fica encoberta. Durante o zoom por gesto, o navegador controla a ampliação.
 
@@ -102,7 +102,9 @@ Quando disponível, abra [**Estrutura**](documentos.md#modos-e-estrutura) e esco
 
 Nos modos de fonte, use **¶ Mostrar caracteres ocultos** para ver espaços, tabulações e fins de linha. Use **Buscar no texto** (`Ctrl+F` ou `⌘F`) ou **Ir para linha** (`Ctrl+G` ou `⌘G`). Informe o número do modo atual a partir de 1 e pressione Enter. Para usar um número da fonte original, escolha **Raw**.
 
-Os arquivos ocupam abas da mesma janela do [Media Editor](documentos/media-editor.md). **Listar abas** permite procurar por nome ou pasta. Abrir de novo o mesmo caminho recupera a leitura. Para consultar as alterações do servidor, use **Atualizar** na aba. Para texto, código e Markdown compatíveis, use [**Editar**](documentos/media-editor.md#editar-e-salvar). **Salvar e fechar** retorna à leitura na mesma aba. Minimizar mantém os leitores e as edições. Fechar a janela pede confirmação para alterações pendentes e guarda a lista de abas somente durante a sessão atual do projeto.
+Os arquivos ocupam abas da mesma janela do [MadEditor](documentos/mad-editor.md). **Listar abas** permite procurar por nome ou pasta. Abrir de novo o mesmo caminho recupera a leitura. Para consultar as alterações do servidor, use **Atualizar** na aba.
+
+Para texto, código e Markdown compatíveis, use [**Editar**](documentos/mad-editor.md#editar-e-salvar). Na faixa de abas, [**Salvar todos**](documentos/mad-editor.md#salvar-todos) grava as alterações pendentes e mantém as abas abertas. **Salvar e fechar** retorna à leitura na mesma aba. Minimizar mantém os leitores e as edições. Fechar a janela pede confirmação para alterações pendentes e guarda a lista de abas somente durante a sessão atual do projeto.
 
 #### Buscar, ordenar e consultar detalhes
 
@@ -112,7 +114,7 @@ Use **Ordenar por** para escolher nome, tamanho ou data de modificação em cada
 
 #### Criar, renomear e transferir
 
-- **Novo arquivo** abre o [seletor de nome e pasta](documentos/media-editor.md#criar-um-arquivo-ou-salvar-como). Use a barra para criar na pasta atual ou na única pasta selecionada. O menu de contexto de uma pasta também oferece esse comando. Ao confirmar, o arquivo vazio abre em edição no Media Editor e a lista mantém a busca e a seleção.
+- **Novo arquivo** abre o [seletor de nome e pasta](documentos/mad-editor.md#criar-um-arquivo-ou-salvar-como). Use a barra para criar na pasta atual ou na única pasta selecionada. O menu de contexto de uma pasta também oferece esse comando. Ao confirmar, o arquivo vazio abre em edição no MadEditor e a lista mantém a busca e a seleção.
 - **Criar pasta** cria uma subpasta no local indicado na barra de navegação. Informe apenas o nome.
 - **Renomear** atua sobre o único item selecionado ou o item do menu de contexto. Para arquivos, o campo seleciona inicialmente o nome sem a extensão.
 - **Enviar arquivos** permite escolher um ou vários arquivos no dispositivo. Confira a pasta de destino e confirme o envio. Cada arquivo segue em um pedido separado, sujeito aos limites de upload do servidor. O resultado identifica eventuais falhas por arquivo.
@@ -179,7 +181,7 @@ Em **Produto → Canais**, use **Ver cartão** para abrir a pergunta do especial
 | `POST /api/projects/{project}/files/upload` | Formulário `multipart/form-data` com `path` e um `file`. Exige a mesma origem e o token CSRF da sessão. HTTP 201 indica criação e 409 indica conflito. |
 | `POST /api/projects/{project}/files/download` | Recebe a seleção em JSON e devolve os bytes do arquivo ou um ZIP. Para uma pasta de origem, envie `path` e uma lista de nomes em `items`. Para várias origens, envie uma lista de pares `{path, name}` em `entries`. |
 | `POST /api/projects/{project}/files/share-content` | Recebe a pasta relativa em `path` e o nome do arquivo em `name`. Retorna o conteúdo do arquivo na sessão autenticada para a PWA encaminhá-lo ao seletor do sistema operacional. |
-| `POST /api/projects/{project}/files/save` | [Salva o texto integral](documentos/media-editor.md#contrato-de-gravação) com a versão de edição recebida na prévia. A resposta traz o conteúdo atualizado e o novo `X-Edit-Version`. |
+| `POST /api/projects/{project}/files/save` | [Salva o texto integral](documentos/mad-editor.md#contrato-de-gravação) com a versão de edição recebida na prévia. A resposta traz o conteúdo atualizado e o novo `X-Edit-Version`. |
 | `POST /api/projects/{project}/files/preview` | Recebe a pasta relativa em `path` e o nome em `name`. Para texto e Markdown, o leitor envia `paged: true`. **Abrir como texto** acrescenta `asText: true`. Veja o [contrato de leitura](documentos.md#contrato-de-leitura) para os detalhes de paginação e os demais modos de leitura. |
 | `POST /api/projects/{project}/files` | Executa `copy`, `move` ou `delete` com a mesma seleção usada no download. Copiar e mover aceitam `destination`, vazio na raiz. HTTP 409 com `conflicts` pede nova submissão com `conflict` igual a `rename`, `skip` ou `replace`. Com `progress: true`, o sucesso usa `application/x-ndjson`, uma linha por item com `path`, `name` e `status` igual a `done`, `skipped` ou `failed`. Em um movimento concluído com `conflict: "rename"`, `destinationName` informa o nome atribuído pelo servidor para a IDE atualizar as abas. A validação e os conflitos continuam em JSON antes da primeira alteração. |
 | `GET /api/projects/{project}/briefing` | Documento após validação do [schema de descoberta](../../docs/discovery/descoberta.schema.json). Retorna 404 para documento ausente, 403 para caminho inacessível e 422 para documento inválido. |

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 const button = (root, name) => root.getByRole('button', { name, exact: true })
-const editor = page => page.locator('#window-media-editor')
+const editor = page => page.locator('#window-mad-editor')
 const edit = page => editor(page).getByRole('textbox', { name: 'Editar texto' })
 const pending = page => page.getByRole('dialog', { name: 'Alterações não salvas' })
 const code = 'export class Produto {\r\n  constructor(nome) { this.nome = nome; }\r\n\r\n  precoFinal(valor, taxa) {\r\n    return valor * (1 + taxa);\r\n  }\r\n}\r\n'
@@ -73,6 +73,101 @@ export function editDocumentTests({ workspace, openFileTool, click }) {
     }
     return { page, panel, open, start, ...files }
   }
+
+  test('MadEditor permite Salvar todos em leitura, na ordem das abas, sem trocar seus modos', async t => {
+    const { page, start, open, writes } = await setup(t)
+    const root = editor(page)
+    const tab = name => root.getByRole('tab', { name, exact: true })
+    const saveAll = button(root, 'Salvar todos')
+    await start('notas.txt')
+    assert.ok(await saveAll.isDisabled())
+    await start('Guia.md', '# Revisão')
+    await start('sem.txt')
+    await tab('notas.txt').click()
+    await edit(page).press('Control+a')
+    await page.keyboard.insertText('Primeiro na lista')
+    await open('antigo.txt')
+    await root.getByText('Somente leitura', { exact: true }).waitFor()
+    assert.ok(await saveAll.isEnabled())
+    const [create, save, strip] = await Promise.all([
+      button(root, 'Novo arquivo').boundingBox(), saveAll.boundingBox(),
+      root.getByRole('tablist', { name: 'Arquivos abertos' }).boundingBox(),
+    ])
+    const center = box => box.y + box.height / 2
+    assert.ok(Math.abs(center(save) - center(create)) < 5 && Math.abs(center(save) - center(strip)) < 5)
+    assert.ok(Math.abs(save.x - create.x) < save.width + create.width)
+    const task = button(page, 'Ativar MadEditor').locator('.changed')
+    await task.waitFor()
+    let release
+    const firstSave = new Promise(resolve => { release = resolve })
+    await page.route('**/api/projects/mh/files/save', async route => {
+      await firstSave
+      return route.fallback()
+    }, { times: 1 })
+    try {
+      const started = page.waitForRequest('**/api/projects/mh/files/save')
+      await saveAll.click()
+      assert.equal((await started).postDataJSON().name, 'notas.txt')
+      assert.ok(await saveAll.isDisabled())
+      assert.equal(await tab('antigo.txt').getAttribute('aria-selected'), 'true')
+      await page.keyboard.press('Control+Alt+s')
+      assert.deepEqual(writes, [])
+    } finally {
+      release()
+    }
+    await task.waitFor({ state: 'detached' })
+    assert.deepEqual(writes.map(({ name, text }) => [name, text]), [
+      ['notas.txt', 'Primeiro na lista'], ['Guia.md', '# Revisão'],
+    ])
+    assert.equal(await root.getByRole('tab').count(), 4)
+    assert.equal(await root.getByRole('tab').locator('.changed').count(), 0)
+    assert.equal(await tab('antigo.txt').getAttribute('aria-selected'), 'true')
+    assert.ok(await root.getByText('Somente leitura', { exact: true }).isVisible())
+    assert.ok(await saveAll.isDisabled())
+    for (const { name, text } of writes) {
+      await tab(name).click()
+      assert.equal(await edit(page).textContent(), text)
+      assert.ok(await button(root, 'Salvar').isDisabled())
+    }
+    await tab('sem.txt').click()
+    await edit(page).waitFor()
+    assert.ok(await saveAll.isDisabled())
+  })
+
+  test('MadEditor interrompe Ctrl+Alt+S no conflito e retoma somente as abas ainda alteradas', async t => {
+    const { page, start, versions, writes, stored } = await setup(t)
+    const root = editor(page)
+    const tab = name => root.getByRole('tab', { name, exact: true })
+    await start('notas.txt', 'já salvo')
+    await start('Guia.md', '# Conservar')
+    await start('sem.txt', 'aguardando')
+    versions.set('Guia.md', 'd'.repeat(64))
+    await edit(page).press('Control+Alt+s')
+    await root.getByRole('alert').filter({ hasText: 'Guia.md' }).filter({ hasText: 'O arquivo mudou no disco.' }).waitFor()
+    assert.equal(await tab('sem.txt').getAttribute('aria-selected'), 'true')
+    assert.equal(await edit(page).textContent(), 'aguardando')
+    assert.deepEqual(writes.map(item => item.name), ['notas.txt', 'Guia.md'])
+    assert.equal(stored.get('notas.txt'), 'já salvo')
+    assert.equal(stored.get('Guia.md'), initial['Guia.md'])
+    assert.equal(stored.get('sem.txt'), '')
+    assert.equal(await tab('notas.txt').locator('.changed').count(), 0)
+    assert.equal(await tab('Guia.md').locator('.changed').count(), 1)
+    assert.equal(await tab('sem.txt').locator('.changed').count(), 1)
+    await tab('notas.txt').click()
+    assert.equal(await edit(page).textContent(), 'já salvo')
+    await click(root, 'Ver arquivo')
+    assert.equal(await tab('Guia.md').getAttribute('aria-selected'), 'true')
+    assert.equal(await button(root, 'Ver arquivo').count(), 0)
+    assert.equal(await edit(page).textContent(), '# Conservar')
+    versions.delete('Guia.md')
+    await click(root, 'Salvar todos')
+    await tab('sem.txt').locator('.changed').waitFor({ state: 'detached' })
+    assert.deepEqual(writes.map(item => item.name), ['notas.txt', 'Guia.md', 'Guia.md', 'sem.txt'])
+    assert.equal(stored.get('Guia.md'), '# Conservar')
+    assert.equal(stored.get('sem.txt'), 'aguardando')
+    assert.equal(await tab('Guia.md').getAttribute('aria-selected'), 'true')
+    assert.ok(await button(root, 'Salvar todos').isDisabled())
+  })
 
   test('Edição do código usa a fonte original, atualiza a estrutura e salva versões sucessivas na mesma aba', async t => {
     const { page, open, writes, stored } = await setup(t)
@@ -164,7 +259,7 @@ export function editDocumentTests({ workspace, openFileTool, click }) {
     await start('Guia.md', '# Manter')
     await start('sem.txt', 'outro rascunho')
     versions.set('Guia.md', 'd'.repeat(64))
-    await click(page, 'Fechar Media Editor')
+    await click(page, 'Fechar MadEditor')
     const dialog = pending(page)
     await dialog.getByText('Guia.md').waitFor()
     await capture(page, 'salvar-abas')
@@ -179,13 +274,13 @@ export function editDocumentTests({ workspace, openFileTool, click }) {
     assert.equal(await edit(page).textContent(), 'outro rascunho')
     await tab('Guia.md').click()
     assert.equal(await edit(page).textContent(), '# Manter')
-    await click(page, 'Fechar Media Editor')
+    await click(page, 'Fechar MadEditor')
     await dialog.getByRole('checkbox', { name: 'Descartar Guia.md' }).check()
     await click(dialog, 'Confirmar escolhas')
     await editor(page).waitFor({ state: 'detached' })
     assert.deepEqual(writes.map(item => item.name), ['notas.txt', 'Guia.md', 'sem.txt'])
     assert.equal(stored.get('sem.txt'), 'outro rascunho')
-    await click(page, 'Media Editor')
+    await click(page, 'MadEditor')
     await editor(page).getByRole('article').getByText('Apresentação').waitFor()
     assert.equal(await editor(page).getByRole('tab').count(), 3)
   })
@@ -247,8 +342,9 @@ export function editDocumentTests({ workspace, openFileTool, click }) {
     await edit(page).press('Backspace')
     await edit(page).press('Control+s')
     await editor(page).getByText('Salvando…').first().waitFor()
-    assert.ok(await button(page, 'Fechar Media Editor').isDisabled())
+    assert.ok(await button(page, 'Fechar MadEditor').isDisabled())
     assert.ok(await button(editor(page), 'Salvar e fechar').isDisabled())
+    assert.ok(await button(editor(page), 'Salvar todos').isDisabled())
     await page.keyboard.press('Control+s')
     await click(page, 'Fechar notas.txt')
     assert.equal(await pending(page).count(), 0)

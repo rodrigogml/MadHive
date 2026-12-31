@@ -22,6 +22,8 @@ export type DocumentEdit = {
   save(): Promise<boolean>
   finish(): void
 }
+export type EditedTab = { id: DocumentId; title: string; edit: DocumentEdit }
+type BatchResult = { saved: number; stopped?: { id: DocumentId; title: string; error: string } }
 export type SaveAs = (id: DocumentId, text: string, bom: boolean) => Promise<EditableContent | undefined>
 export const saveAsKey: InjectionKey<SaveAs> = Symbol('saveAs')
 
@@ -67,13 +69,39 @@ export function useDocumentWindows() {
   const descriptions = computed(() => describeTabs(documents))
   const tabs = computed(() => descriptions.value.map(tab => ({ ...tab, dirty: !!edits.get(tab.id)?.dirty })))
   const dirty = computed(() => tabs.value.some(tab => tab.dirty))
-  const saving = computed(() => Array.from(edits.values()).some(edit => edit.saving))
+  const savingAll = ref(false)
+  const saving = computed(() => savingAll.value || Array.from(edits.values()).some(edit => edit.saving))
   const current = ref<DocumentId>()
   const selected = computed(() => tabs.value.find(tab => tab.id === current.value))
   let sequence = 0
   let unnamed = 0
   let history: DocumentId[] = []
   let recent: DocumentId[] = []
+
+  function editedTabs(scope?: EditScope): EditedTab[] {
+    return tabs.value.flatMap(({ id, title, document }) => {
+      const edit = edits.get(id)
+      if (!edit || (scope && !scope(document, id))) return []
+      return [{ id, title: document.untitled ? title + ' (rascunho)' : title, edit }]
+    })
+  }
+
+  /** Grava na ordem das abas, sem encerrar edições. Um cancelamento ou erro interrompe o lote. */
+  async function savePending(items = editedTabs()): Promise<BatchResult | undefined> {
+    if (saving.value) return
+    savingAll.value = true
+    let saved = 0
+    try {
+      for (const { id, title, edit } of items) {
+        if (!edit.dirty) continue
+        if (!await edit.save()) return { saved, stopped: { id, title, error: edit.error } }
+        saved++
+      }
+      return { saved }
+    } finally {
+      savingAll.value = false
+    }
+  }
 
   function select(id: DocumentId, remember = true) {
     if (!documents.has(id) || current.value === id) return
@@ -153,5 +181,8 @@ export function useDocumentWindows() {
     documents.clear()
   }
 
-  return { documents, initial, newDraft, edits, dirty, saving, tabs, current, selected, register, select, remove, goBack, suspend, clear }
+  return {
+    documents, initial, newDraft, edits, dirty, saving, savingAll, editedTabs, savePending,
+    tabs, current, selected, register, select, remove, goBack, suspend, clear,
+  }
 }

@@ -70,13 +70,13 @@ test('enviar mensagem e entrar na pasta têm símbolos próprios em vez de setas
   assert.equal(symbols.get('enter-folder'), 'FolderEnterIcon')
 })
 
-test('o caderno com a abelha identifica a janela do Media Editor e mantém o ícone da aba pelo tipo de arquivo', () => {
-  const matches = groupIcons(icons, 'madhive', 'Media Editor', 'caderno abelha')
+test('o caderno com a abelha identifica a janela do MadEditor e mantém o ícone da aba pelo tipo de arquivo', () => {
+  const matches = groupIcons(icons, 'madhive', 'MadEditor', 'caderno abelha')
   const [editor] = matches.get('Identidade do módulo')
-  assert.equal(editor.id, 'media-editor')
-  assert.equal(editor.symbol, 'MediaEditorIcon')
+  assert.equal(editor.id, 'mad-editor')
+  assert.equal(editor.symbol, 'MadEditorIcon')
   assert.equal(groupIcons(icons, 'general', '', editor.symbol).size, 0)
-  assert.equal(fileIconId('media-editor.svg'), 'svg-image')
+  assert.equal(fileIconId('mad-editor.svg'), 'svg-image')
 })
 
 test('Novo arquivo e Salvar como têm símbolos próprios e buscas distintas na categoria Ações', () => {
@@ -84,6 +84,15 @@ test('Novo arquivo e Salvar como têm símbolos próprios e buscas distintas na 
   assert.deepEqual(search('novo arquivo'), [['new-document', 'FilePlus2']])
   assert.deepEqual(search('salvar como'), [['save-document-as', 'SavePlus']])
   assert.deepEqual(search('save-document'), [['save-document', 'Save'], ['save-document-as', 'SavePlus']])
+})
+
+test('Salvar todos identifica a gravação de várias abas pelo nome, pelo símbolo e pelo exemplo', () => {
+  const action = icons.find(icon => icon.id === 'save-all-documents')
+  assert.equal(action.title, 'Salvar todos')
+  assert.equal(action.symbol, 'SaveAll')
+  for (const query of ['salvar todos', 'SaveAll', 'varias abas']) {
+    assert.deepEqual(groupIcons(icons, 'general', 'Ações', query).get('Ações'), [action])
+  }
 })
 
 test('a busca combina categoria, nome, identificador, componente e exemplos, ignorando acentos', () => {

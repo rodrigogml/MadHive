@@ -21,7 +21,9 @@ import BinaryReader from './BinaryReader.vue'
 import SvgPreview from './SvgPreview.vue'
 import PdfViewer from './PdfViewer.vue'
 
-const props = defineProps<{ tabId: DocumentId; document: OpenDocument; active: boolean; initial?: EditableContent }>()
+const props = defineProps<{
+  tabId: DocumentId; document: OpenDocument; active: boolean; initial?: EditableContent; savingAll: boolean
+}>()
 const emit = defineEmits<{ openDocument: [target: DocumentTarget]; editing: [edit?: DocumentEdit]; cancelEdit: []; discardDraft: [] }>()
 const saveAs = inject(saveAsKey)!
 const writer = ref<InstanceType<typeof TextEditing>>()
@@ -130,7 +132,7 @@ async function finishEdit(saved: EditableContent, offset: number) {
 }
 
 async function saveCopy() {
-  if (pending.value) return
+  if (pending.value || props.savingAll) return
   if (editing.value) return writer.value?.saveCopy()
   if (!canSaveAs(content.value)) return
   const text = content.value.text
@@ -244,11 +246,12 @@ onBeforeUnmount(() => request?.abort())
 <template>
   <div class="document-window">
     <BinaryReader v-if="binary" :document="document" :active="active" @download="download" />
-    <TextEditing v-else-if="editing" ref="writer" :initial="editing" :tab-id="tabId" :document="document" :active="active" :offset="editOffset"
+    <TextEditing v-else-if="editing" ref="writer" :initial="editing" :tab-id="tabId" :document="document"
+      :active="active" :offset="editOffset" :saving-all="savingAll"
       v-model:expanded="showTree" v-model:wrap="wrap" v-model:numbers="numbers" v-model:marks="marks"
       @ready="emit('editing', $event)" @finish="finishEdit" @cancel="emit('cancelEdit')" />
     <template v-else>
-      <DocumentToolbar :can-copy="canSaveAs(content)" @save-as="saveCopy" :editable="editable(content)" @edit="startEdit" :format="content?.kind ?? document.format" :pending="pending" :unavailable="!!document.issue" v-model:wrap="wrap"
+      <DocumentToolbar :can-copy="canSaveAs(content)" @save-as="saveCopy" :editable="editable(content)" @edit="startEdit" :format="content?.kind ?? document.format" :pending="pending || savingAll" :unavailable="!!document.issue" v-model:wrap="wrap"
         :mode="mode" :formatted="!!reading?.formatted" :preview="canPreview" :analyzed="!!reading?.error || !!reading?.highlights.length"
         :structure="!!tree.length" v-model:expanded="showTree" @mode="changeMode"
         v-model:numbers="numbers" v-model:marks="marks" v-model:navigation="navigation" @refresh="refresh()" @download="download" />
