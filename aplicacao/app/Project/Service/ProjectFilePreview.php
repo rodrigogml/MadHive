@@ -69,10 +69,17 @@ final class ProjectFilePreview
             throw ValidationException::withMessages(['name' => 'Informe apenas o nome do arquivo.']);
         }
         $file = $this->access->paths($project, $path, [$name])[$name];
+
+        return [$file, ...$this->reader($name, $asText, $asHex)];
+    }
+
+    /** @return array{?string, int} Leitor e limite em bytes, inclusive para um destino que ainda não existe. */
+    public function reader(string $name, bool $asText, bool $asHex = false): array
+    {
         $extension = mb_strtolower(pathinfo($name, PATHINFO_EXTENSION));
         $kind = $this->format(mb_strtolower($name), $extension, $asText, $asHex);
 
-        return [$file, $kind, max(0, (int) config('madhive.preview.'.$kind))];
+        return [$kind, max(0, (int) config('madhive.preview.'.$kind))];
     }
 
     /** Aplica o catálogo compartilhado com a interface sem aceitar uma troca de extensão para contornar uma restrição. */

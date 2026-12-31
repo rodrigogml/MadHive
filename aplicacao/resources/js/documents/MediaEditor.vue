@@ -14,6 +14,7 @@ const strip = ref<InstanceType<typeof DocumentTabs>>()
 const start = ref<HTMLButtonElement>()
 const visited = shallowReactive(new Set<DocumentId>())
 const Editor = iconFor('media-editor')
+const New = iconFor('new-document')
 const Files = iconFor('project-files')
 const Project = iconFor('project-picker')
 const Warning = iconFor('warning')
@@ -30,12 +31,22 @@ watch([props.session.selected, () => props.active], ([tab, active]) => {
 }, { immediate: true })
 
 function editing(id: DocumentId, edit?: DocumentEdit) {
+  props.session.initial.delete(id)
   if (edit) props.session.edits.set(id, edit)
   else props.session.edits.delete(id)
 }
 
+function newDocument() {
+  if (props.projectId) props.session.newDraft(props.projectId)
+}
+
 async function closeTab(id: DocumentId) {
   if (!await protect('fechar a aba', (_, candidate) => candidate === id)) return
+  if (!props.session.documents.has(id)) return
+  await removeTab(id)
+}
+
+async function removeTab(id: DocumentId) {
   props.session.remove(id)
   visited.delete(id)
   await nextTick()
@@ -46,14 +57,15 @@ async function closeTab(id: DocumentId) {
 
 <template>
   <template v-if="tabs.length">
-    <DocumentTabs ref="strip" :tabs="tabs" :current="current" :active="active" @select="session.select" @close="closeTab" />
+    <DocumentTabs ref="strip" :tabs="tabs" :current="current" :active="active" @select="session.select" @close="closeTab" @create="newDocument" />
     <div v-for="tab in tabs" v-show="tab.id === current" :id="'panel-' + tab.id" :key="tab.id"
       class="document-panel" role="tabpanel" :aria-labelledby="'tab-' + tab.id">
       <div v-if="tab.document.issue" class="file-warning" role="status">
         <Warning :size="18" aria-hidden="true" />
         <span>{{ notices[tab.document.issue] }} Feche a aba e abra o arquivo desejado pelo explorador.</span>
       </div>
-      <DocumentWindow v-if="visited.has(tab.id)" :key="tab.document.format"
+      <DocumentWindow v-if="visited.has(tab.id)" :key="tab.document.format === 'markdown' ? 'text' : tab.document.format"
+        :tab-id="tab.id" :initial="session.initial.get(tab.id)" @discard-draft="removeTab(tab.id)"
         @editing="editing(tab.id, $event)" @cancel-edit="protect('sair da edição', (_, id) => id === tab.id)"
         :document="tab.document" :active="active && tab.id === current" @open-document="$emit('openDocument', $event)" />
     </div>
@@ -61,7 +73,10 @@ async function closeTab(id: DocumentId) {
   <div v-else class="empty-editor">
     <Editor :size="46" aria-hidden="true" />
     <h2>{{ projectId ? 'Nenhum arquivo aberto' : 'Selecione um projeto para abrir arquivos' }}</h2>
-    <button v-if="projectId" ref="start" type="button" @click="$emit('browse')">
+    <button v-if="projectId" type="button" @click="newDocument">
+      <New :size="18" aria-hidden="true" /> Novo arquivo
+    </button>
+    <button v-if="projectId" ref="start" class="browse" type="button" @click="$emit('browse')">
       <Files :size="18" aria-hidden="true" /> Abrir arquivos do projeto
     </button>
     <button v-else ref="start" type="button" @click="$emit('selectProject')">
@@ -81,6 +96,8 @@ async function closeTab(id: DocumentId) {
   display: flex; align-items: center; gap: var(--space-2); font-weight: 600;
   min-height: var(--control-lg); padding-inline: var(--space-4); background: var(--primary); color: var(--on-primary);
 }
+.empty-editor .browse { background: var(--surface); color: var(--text); border: 1px solid var(--line) }
+.empty-editor button:hover { box-shadow: inset 0 0 0 1px var(--accent) }
 .file-warning { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); background: var(--wash) }
 .file-warning svg { color: var(--accent); flex: none }
 </style>

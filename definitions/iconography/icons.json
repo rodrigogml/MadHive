@@ -27,6 +27,16 @@
     ]
   },
   {
+    "id": "new-document",
+    "title": "Novo arquivo",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "FilePlus2",
+    "use": "Iniciar um arquivo novo na pasta escolhida.",
+    "avoid": "Criar uma pasta ou enviar um arquivo do dispositivo.",
+    "examples": ["Novo arquivo de texto", "Criar arquivo na pasta selecionada"]
+  },
+  {
     "id": "edit-document",
     "title": "Editar",
     "scope": "general",
@@ -65,6 +75,16 @@
     "use": "Gravar as alterações do documento atual e mantê-lo aberto.",
     "avoid": "Baixar uma cópia ou apenas confirmar que a gravação terminou.",
     "examples": ["Salvar arquivo", "Salvar alterações"]
+  },
+  {
+    "id": "save-document-as",
+    "title": "Salvar como",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "SavePlus",
+    "use": "Gravar o conteúdo atual em outro arquivo, escolhendo o nome e a pasta de destino.",
+    "avoid": "Gravar no arquivo original, salvar todos os documentos ou baixar uma cópia.",
+    "examples": ["Salvar como outro nome", "Salvar em outra pasta"]
   },
   {
     "id": "save-and-close",

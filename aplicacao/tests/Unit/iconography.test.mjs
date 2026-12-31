@@ -79,6 +79,13 @@ test('o caderno com a abelha identifica a janela do Media Editor e mantém o íc
   assert.equal(fileIconId('media-editor.svg'), 'svg-image')
 })
 
+test('Novo arquivo e Salvar como têm símbolos próprios e buscas distintas na categoria Ações', () => {
+  const search = query => groupIcons(icons, 'general', 'Ações', query).get('Ações').map(({ id, symbol }) => [id, symbol])
+  assert.deepEqual(search('novo arquivo'), [['new-document', 'FilePlus2']])
+  assert.deepEqual(search('salvar como'), [['save-document-as', 'SavePlus']])
+  assert.deepEqual(search('save-document'), [['save-document', 'Save'], ['save-document-as', 'SavePlus']])
+})
+
 test('a busca combina categoria, nome, identificador, componente e exemplos, ignorando acentos', () => {
   const find = (term, category = '') => Array.from(groupIcons(icons, 'general', category, term).values()).flat().map(item => item.id)
   assert.deepEqual(find('  ACOES   TRASH2 '), ['delete'])

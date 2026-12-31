@@ -102,7 +102,7 @@ async function submit() {
     } else {
       if (mode.value === 'rename' && item.value) {
         const source = entryKey(item.value)
-        if (!await protect('renomear o item', file => file.projectId === props.projectId
+        if (!await protect('renomear o item', file => !file.untitled && file.projectId === props.projectId
           && (entryKey(file) === source || entryKey(file).startsWith(source + '/')))) {
           busy.value = false
           return

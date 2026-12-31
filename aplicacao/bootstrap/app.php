@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         // Na gravação do editor, texto vazio e texto ausente têm significados diferentes.
         $middleware->convertEmptyStringsToNull(except: [
-            fn (Request $request) => $request->is('api/projects/*/files/save'),
+            fn (Request $request) => $request->is('api/projects/*/files/save', 'api/projects/*/files/create'),
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

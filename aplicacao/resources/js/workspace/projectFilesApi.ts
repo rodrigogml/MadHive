@@ -27,7 +27,15 @@ export async function readProjectShareFile(project: string, path: string, name: 
   return new File([blob], name, { type: blob.type.split(';', 1)[0] })
 }
 
-export async function postProjectFiles(endpoint: string, input: object, signal?: AbortSignal, onExpired: 'reload' | 'keepDraft' = 'reload') {
+type Expiration = 'reload' | 'keepDraft'
+function checkFileSession(response: Response, onExpired: Expiration) {
+  if (onExpired === 'keepDraft' && (response.status === 401 || response.status === 419)) {
+    throw new Error('A sessão expirou. Copie o texto antes de entrar novamente.')
+  }
+  checkSession(response)
+}
+
+export async function postProjectFiles(endpoint: string, input: object, signal?: AbortSignal, onExpired: Expiration = 'reload') {
   const token = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
   if (!token) throw new Error('Recarregue a página para renovar a sessão.')
   const headers = new Headers({ Accept: 'application/json', 'X-CSRF-TOKEN': token })
@@ -36,15 +44,12 @@ export async function postProjectFiles(endpoint: string, input: object, signal?:
     method: 'POST',
     headers, body: input instanceof FormData ? input : JSON.stringify(input), signal,
   })
-  if (onExpired === 'keepDraft' && (response.status === 401 || response.status === 419)) {
-    throw new Error('A sessão expirou. Copie o texto antes de entrar novamente.')
-  }
-  if (!signal?.aborted) checkSession(response)
+  if (!signal?.aborted) checkFileSession(response, onExpired)
   return response
 }
 
 export async function listProjectFiles(project: string, path: string, offset: number, signal: AbortSignal,
-  filter = defaultFilter, all = false): Promise<FilePage> {
+  filter = defaultFilter, all = false, onExpired: Expiration = 'reload'): Promise<FilePage> {
   const { q, scope, sort, direction } = filter
   const query = new URLSearchParams({ path, offset: String(offset), sort, direction })
   if (q) {
@@ -53,7 +58,7 @@ export async function listProjectFiles(project: string, path: string, offset: nu
   }
   if (all) query.set('all', '1')
   const response = await fetch(url(project) + '?' + query, { headers: { Accept: 'application/json' }, signal })
-  if (!signal.aborted) checkSession(response)
+  if (!signal.aborted) checkFileSession(response, onExpired)
   if (!response.ok) throw new Error()
   const page: FilePage = await response.json()
   for (const entry of page.entries) entry.path ??= path

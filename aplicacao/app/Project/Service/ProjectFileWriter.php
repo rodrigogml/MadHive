@@ -79,11 +79,7 @@ final class ProjectFileWriter
     public function upload(string $root, string $path, UploadedFile $file): string
     {
         $name = $file->getClientOriginalPath();
-        $this->validateName($name, 'file');
-        $parent = $this->directories->projectFolder($root, $path);
-        $this->directories->entriesAt($parent);
-        $this->protectWebRoot($parent, $name, 'file');
-        $destination = $this->child($parent, $name);
+        $destination = $this->destination($root, $path, $name, 'file');
         $this->requireAvailable($destination);
         $input = @fopen($file->getPathname(), 'rb');
         if (! $input) {
@@ -108,6 +104,17 @@ final class ProjectFileWriter
         }
 
         return $name;
+    }
+
+    /** Valida a pasta e o nome. Cabe ao chamador reservar o destino exclusivamente na hora da criação. */
+    public function destination(string $root, string $path, string $name, string $field = 'name'): string
+    {
+        $this->validateName($name, $field);
+        $parent = $this->directories->projectFolder($root, $path);
+        $this->directories->entriesAt($parent);
+        $this->protectWebRoot($parent, $name, $field);
+
+        return $this->child($parent, $name);
     }
 
     private function validateName(string $name, string $field): void

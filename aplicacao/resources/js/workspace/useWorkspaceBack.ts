@@ -14,7 +14,8 @@ function dismissOverlay() {
     popover.hidePopover()
     return true
   }
-  const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[open]:focus-within')
+    ?? document.querySelector<HTMLDialogElement>('dialog[open]')
   if (!dialog) return false
   if (typeof dialog.requestClose === 'function') dialog.requestClose()
   else if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close()

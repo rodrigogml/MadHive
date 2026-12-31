@@ -1,5 +1,5 @@
 import {
-  CircleX, Pencil, Redo2, Save, SaveCheck, Undo2,
+  CircleX, FilePlus2, Pencil, Redo2, Save, SaveCheck, SavePlus, Undo2,
   Eye, ListOrdered, Pilcrow, WrapText,
   Archive, Atom, AudioLines, Award, Binary, Bird, BookBookmark, Braces, BracesSigma, Brackets, CaseSensitive,
   CircleQuestionMark, Coffee, Container, Database, Diff, Feather, Film, FlaskConical, Gem, GitGraph, Hammer, Hash,
@@ -35,7 +35,7 @@ const local = {
 
 // Importe apenas os desenhos publicados no catálogo para que o bundle não inclua toda a Lucide.
 export const symbols: Readonly<Record<string, Component>> = {
-  CircleX, Pencil, Redo2, Save, SaveCheck, Undo2,
+  CircleX, FilePlus2, Pencil, Redo2, Save, SaveCheck, SavePlus, Undo2,
   Eye, ListOrdered, Pilcrow, WrapText,
   Archive, Atom, AudioLines, Award, Binary, Bird, BookBookmark, Braces, BracesSigma, Brackets, CaseSensitive,
   CircleQuestionMark, Coffee, Container, Database, Diff, Feather, Film, FlaskConical, Gem, GitGraph, Hammer, Hash,

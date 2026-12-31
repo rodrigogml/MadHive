@@ -204,6 +204,8 @@ final class ProjectFileTransferTest extends PilotTestCase
 
         try {
             $this->postJson(self::FILES.'/folder', ['path' => 'docs/atalho', 'name' => 'nova'])->assertForbidden();
+            $this->postJson(self::FILES.'/create', ['path' => 'docs/atalho', 'name' => 'novo.md', 'text' => 'texto'])
+                ->assertForbidden()->assertHeaderMissing('X-Edit-Version');
             $this->postJson(self::FILES.'/save', [
                 'path' => 'docs/atalho', 'name' => 'privado.txt', 'text' => 'alterado', 'version' => 'original',
             ])->assertNotFound();
@@ -211,7 +213,7 @@ final class ProjectFileTransferTest extends PilotTestCase
             $this->post(self::FILES.'/upload', ['path' => 'docs/atalho', 'file' => UploadedFile::fake()->create('novo.txt')], self::FORM)
                 ->assertForbidden();
             $this->postJson(self::FILES.'/download', ['items' => ['docs']])->assertForbidden();
-            $disk->assertMissing(['externo/nova', 'externo/novo.txt']);
+            $disk->assertMissing(['externo/nova', 'externo/novo.txt', 'externo/novo.md']);
             self::assertSame('Privado', $disk->get('externo/privado.txt'));
         } finally {
             PHP_OS_FAMILY === 'Windows' ? rmdir($link) : unlink($link);

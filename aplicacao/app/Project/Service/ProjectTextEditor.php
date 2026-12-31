@@ -6,8 +6,9 @@ namespace App\Project\Service;
 
 use App\Project\Entity\Project;
 use Illuminate\Http\JsonResponse;
+use UnexpectedValueException;
 
-/** Substitui um texto integral já existente sob o bloqueio de arquivos do projeto. */
+/** Cria ou substitui um texto integral sob o bloqueio de arquivos do projeto. */
 final class ProjectTextEditor
 {
     private const BOM = "\u{FEFF}";
@@ -16,7 +17,75 @@ final class ProjectTextEditor
         private ProjectFilePreview $files,
         private ProjectTextPreview $texts,
         private ProjectFileAccess $access,
+        private ProjectFileWriter $writer,
     ) {}
+
+    /**
+     * Cria sem substituir outro item. O texto já inclui a marca UTF-8 quando fornecida.
+     * Uma colisão com arquivo editável permite confirmar a substituição por uma chamada separada a save.
+     */
+    public function create(Project $project, string $path, string $name, string $text, bool $asText): JsonResponse
+    {
+        $file = $this->writer->destination($project->path, $path, $name);
+        [$kind, $limit] = $this->files->reader($name, $asText);
+        if (! in_array($kind, ['text', 'markdown'], true)) {
+            return $this->unsupported();
+        }
+        if (strlen($text) > $limit) {
+            return $this->tooLarge();
+        }
+        if (! $this->texts->editableText($text)) {
+            return $this->unsupported();
+        }
+        clearstatcache(true);
+        if (@lstat($file) !== false) {
+            return $this->collision($project, $path, $name, $limit);
+        }
+        $response = $this->document($project, $file, $path, $kind, $text)->setStatusCode(201);
+        $folder = dirname($file);
+        clearstatcache(true);
+        if (@realpath($folder) !== $folder || ! (@fileperms($folder) & 0222) || ! is_writable($folder)) {
+            return $this->denied();
+        }
+        // A reserva exclusiva impede substituir inclusive um item criado após a consulta inicial.
+        $output = @fopen($file, 'xb');
+        if (! $output) {
+            clearstatcache(true);
+
+            return @lstat($file) !== false ? $this->collision($project, $path, $name, $limit) : $this->denied();
+        }
+        $created = fstat($output);
+        if (! $this->writeExclusive($output, $file, $text, $created)) {
+            if ($created && $this->sameFile($file, $created)) {
+                @unlink($file);
+            }
+
+            return $this->denied();
+        }
+
+        return $response;
+    }
+
+    /** Nunca envia o conteúdo do destino. Só uma leitura integral sob bloqueio pode oferecer a substituição. */
+    private function collision(Project $project, string $path, string $name, int $limit): JsonResponse
+    {
+        $message = 'Já existe um item com esse nome na pasta.';
+        try {
+            $file = $this->access->paths($project, $path, [$name])[$name];
+            $result = $this->withOriginal($file, $limit, function (string $original) use ($project, $file, $message) {
+                return response()->json(['message' => $message, 'bom' => str_starts_with($original, self::BOM)], 409, [
+                    'X-Edit-Version' => $this->texts->editVersion($project, $file, $original),
+                ]);
+            });
+            if ($result->headers->has('X-Edit-Version')) {
+                return $result;
+            }
+        } catch (UnexpectedValueException) {
+            // Uma pasta, um link ou outro item inacessível também reserva o nome, sem permitir substituição.
+        }
+
+        return response()->json(['message' => $message], 409);
+    }
 
     /**
      * Conserva a marca UTF-8 e as quebras recebidas. Recusa conteúdo parcial ou grande (413),
@@ -29,29 +98,14 @@ final class ProjectTextEditor
         if (! in_array($kind, ['text', 'markdown'], true)) {
             return $this->unsupported();
         }
-        if (! ProjectFileWriter::canReplace($file)) {
-            return $this->denied();
-        }
-        $source = @fopen($file, 'r+b');
-        if (! $source) {
-            return $this->denied();
-        }
-        try {
-            if (! @flock($source, LOCK_EX | LOCK_NB)) {
-                return response()->json(['message' => 'O arquivo está em uso. Aguarde e tente salvar novamente.'], 409);
-            }
-            $stat = fstat($source);
-            if (! $stat || ! $this->sameFile($file, $stat)) {
-                return $this->changed();
-            }
-            if (max(strlen($text), $stat['size']) > $limit) {
+
+        return $this->withOriginal($file, $limit, function (string $original, $source, array $stat) use (
+            $project, $path, $name, $file, $kind, $limit, $version, $text
+        ) {
+            if (strlen($text) > $limit) {
                 return $this->tooLarge();
             }
-            $original = @stream_get_contents($source, $limit + 1, 0);
-            if ($original === false || strlen($original) !== $stat['size']) {
-                return $this->changed();
-            }
-            if (! $this->texts->editableText($original) || ! $this->texts->editableText($text)) {
+            if (! $this->texts->editableText($text)) {
                 return $this->unsupported();
             }
             if (! hash_equals($this->texts->editVersion($project, $file, $original), $version)) {
@@ -64,8 +118,7 @@ final class ProjectTextEditor
             if (strlen($text) > $limit) {
                 return $this->tooLarge();
             }
-            $response = $this->texts->document($path, $kind, $text);
-            $response->headers->set('X-Edit-Version', $this->texts->editVersion($project, $file, $text));
+            $response = $this->document($project, $file, $path, $kind, $text);
             if ($text === $original) {
                 return $response;
             }
@@ -78,7 +131,7 @@ final class ProjectTextEditor
             $published = false;
             $staged = fstat($output);
             try {
-                if (! $this->stage($output, $temporary, $text) || ! $staged) {
+                if (! $this->writeExclusive($output, $temporary, $text, $staged)) {
                     return $this->denied();
                 }
                 // Repete a validação da árvore, inclusive junções no Windows, depois de gravar o temporário.
@@ -104,6 +157,47 @@ final class ProjectTextEditor
                     @unlink($temporary);
                 }
             }
+        });
+    }
+
+    private function document(Project $project, string $file, string $path, string $kind, string $text): JsonResponse
+    {
+        $response = $this->texts->document($path, $kind, $text);
+        $response->headers->set('X-Edit-Version', $this->texts->editVersion($project, $file, $text));
+
+        return $response;
+    }
+
+    /** Compartilha a verificação de substituição com a confirmação de colisão. */
+    private function withOriginal(string $file, int $limit, callable $operation): JsonResponse
+    {
+        if (! ProjectFileWriter::canReplace($file)) {
+            return $this->denied();
+        }
+        $source = @fopen($file, 'r+b');
+        if (! $source) {
+            return $this->denied();
+        }
+        try {
+            if (! @flock($source, LOCK_EX | LOCK_NB)) {
+                return response()->json(['message' => 'O arquivo está em uso. Aguarde e tente salvar novamente.'], 409);
+            }
+            $stat = fstat($source);
+            if (! $stat || ! $this->sameFile($file, $stat)) {
+                return $this->changed();
+            }
+            if ($stat['size'] > $limit) {
+                return $this->tooLarge();
+            }
+            $original = @stream_get_contents($source, $limit + 1, 0);
+            if ($original === false || strlen($original) !== $stat['size']) {
+                return $this->changed();
+            }
+            if (! $this->texts->editableText($original)) {
+                return $this->unsupported();
+            }
+
+            return $operation($original, $source, $stat);
         } finally {
             if (is_resource($source)) {
                 fclose($source);
@@ -111,12 +205,13 @@ final class ProjectTextEditor
         }
     }
 
-    /** O arquivo foi criado em modo exclusivo na mesma pasta, para que a publicação use uma única troca de nome. */
-    private function stage($output, string $temporary, string $text): bool
+    /** O destino recém-criado e o temporário da substituição exigem escrita integral e sincronização em disco. */
+    private function writeExclusive($output, string $file, string $text, array|false $created): bool
     {
         try {
-            $complete = (PHP_OS_FAMILY === 'Windows' || @chmod($temporary, 0600))
-                && @fwrite($output, $text) === strlen($text) && @fsync($output);
+            $complete = $created && $this->sameFile($file, $created) && @flock($output, LOCK_EX | LOCK_NB)
+                && (PHP_OS_FAMILY === 'Windows' || @chmod($file, 0600))
+                && @fwrite($output, $text) === strlen($text) && @fsync($output) && $this->sameFile($file, $created);
         } finally {
             $closed = @fclose($output);
         }

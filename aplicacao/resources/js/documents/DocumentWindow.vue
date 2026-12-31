@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import ProjectFileManager from '../workspace/ProjectFileManager.vue'
 import type { DocumentTarget } from './documentFormats'
-import type { DocumentEdit, OpenDocument } from './useDocumentWindows'
-import { editable, EncodingError, readDocument, type DocumentContent, type EditableContent } from './documentsApi'
+import { saveAsKey, type DocumentEdit, type DocumentId, type OpenDocument } from './useDocumentWindows'
+import { canSaveAs, editable, EncodingError, readDocument, type DocumentContent, type EditableContent } from './documentsApi'
 import TextEditing from './TextEditing.vue'
 import DocumentToolbar from './DocumentToolbar.vue'
 import TextReader from './TextReader.vue'
@@ -21,9 +21,12 @@ import BinaryReader from './BinaryReader.vue'
 import SvgPreview from './SvgPreview.vue'
 import PdfViewer from './PdfViewer.vue'
 
-const props = defineProps<{ document: OpenDocument; active: boolean }>()
-const emit = defineEmits<{ openDocument: [target: DocumentTarget]; editing: [edit?: DocumentEdit]; cancelEdit: [] }>()
-const editing = ref(false)
+const props = defineProps<{ tabId: DocumentId; document: OpenDocument; active: boolean; initial?: EditableContent }>()
+const emit = defineEmits<{ openDocument: [target: DocumentTarget]; editing: [edit?: DocumentEdit]; cancelEdit: []; discardDraft: [] }>()
+const saveAs = inject(saveAsKey)!
+const writer = ref<InstanceType<typeof TextEditing>>()
+const editing = shallowRef<EditableContent | undefined>(props.document.untitled
+  ? { kind: 'text', editVersion: '', text: '' } : props.initial)
 const editOffset = ref(0)
 const manager = ref<InstanceType<typeof ProjectFileManager>>()
 const markdown = ref<InstanceType<typeof MarkdownViewer>>()
@@ -76,7 +79,7 @@ async function refresh(choice = encoding.value, saved?: EditableContent) {
     const result = saved ?? await readDocument(props.document, controller.signal, { encoding: choice || undefined })
     const analysis = await readAnalysis(props.document.name, result, controller.signal)
     if (controller.signal.aborted) return
-    const previous = content.value && mode.value
+    const previous = loadedPath === path && content.value && mode.value
     reading.value = analysis
     warning.value = analysis.error ?? ''
     collapsed.value = new Set()
@@ -111,16 +114,43 @@ async function startEdit() {
   }
   editOffset.value = visible() ?? 0
   navigation.value = null
-  editing.value = true
+  editing.value = content.value
 }
 
 async function finishEdit(saved: EditableContent, offset: number) {
-  editing.value = false
+  editing.value = undefined
   emit('editing')
+  if (!saved.editVersion) {
+    emit('discardDraft')
+    return
+  }
   if (saved !== content.value) await refresh('', saved)
   await nextTick()
   if (props.active && offset && saved.text) reveal(Math.min(offset, saved.text.length - 1))
 }
+
+async function saveCopy() {
+  if (pending.value) return
+  if (editing.value) return writer.value?.saveCopy()
+  if (!canSaveAs(content.value)) return
+  const text = content.value.text
+  const bom = text.startsWith('\uFEFF')
+  const saved = await saveAs(props.tabId, bom ? text.slice(1) : text, bom)
+  if (saved) await refresh('', saved)
+}
+
+watch(() => props.active && (!!editing.value || canSaveAs(content.value)), (active, _, cleanup) => {
+  if (!active) return
+  const shortcut = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || !event.shiftKey || !(event.ctrlKey || event.metaKey)
+      || event.key.toLowerCase() !== 's' || document.querySelector('dialog[open]')) return
+    if (event.target instanceof Element && event.target.closest('.workspace-tools, [popover]')) return
+    event.preventDefault()
+    if (!event.repeat) void saveCopy()
+  }
+  window.addEventListener('keydown', shortcut)
+  cleanup(() => window.removeEventListener('keydown', shortcut))
+}, { immediate: true })
 
 function download() {
   if (props.document.issue) return
@@ -207,18 +237,18 @@ watch([() => props.document.heading, markdown, () => props.active], async ([head
 }, { flush: 'post' })
 
 watch(() => props.document.issue, issue => { if (issue) request?.abort() })
-if (!binary) void refresh()
+if (!binary && !editing.value) void refresh()
 onBeforeUnmount(() => request?.abort())
 </script>
 
 <template>
   <div class="document-window">
     <BinaryReader v-if="binary" :document="document" :active="active" @download="download" />
-    <TextEditing v-else-if="editing && editable(content)" :initial="content" :document="document" :active="active" :offset="editOffset"
+    <TextEditing v-else-if="editing" ref="writer" :initial="editing" :tab-id="tabId" :document="document" :active="active" :offset="editOffset"
       v-model:expanded="showTree" v-model:wrap="wrap" v-model:numbers="numbers" v-model:marks="marks"
       @ready="emit('editing', $event)" @finish="finishEdit" @cancel="emit('cancelEdit')" />
     <template v-else>
-      <DocumentToolbar :editable="editable(content)" @edit="startEdit" :format="content?.kind ?? document.format" :pending="pending" :unavailable="!!document.issue" v-model:wrap="wrap"
+      <DocumentToolbar :can-copy="canSaveAs(content)" @save-as="saveCopy" :editable="editable(content)" @edit="startEdit" :format="content?.kind ?? document.format" :pending="pending" :unavailable="!!document.issue" v-model:wrap="wrap"
         :mode="mode" :formatted="!!reading?.formatted" :preview="canPreview" :analyzed="!!reading?.error || !!reading?.highlights.length"
         :structure="!!tree.length" v-model:expanded="showTree" @mode="changeMode"
         v-model:numbers="numbers" v-model:marks="marks" v-model:navigation="navigation" @refresh="refresh()" @download="download" />

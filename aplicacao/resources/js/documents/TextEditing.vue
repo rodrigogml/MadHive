@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, onMounted, ref, shallowRef, watch } from 'vue'
 import DocumentToolbar from './DocumentToolbar.vue'
 import DocumentStructure from './DocumentStructure.vue'
 import { nodeAt, outline, type StructureNode } from './analysis/layout'
 import { readAnalysis } from './analysis/readAnalysis'
 import { saveDocument, type EditableContent } from './documentsApi'
-import type { DocumentEdit, OpenDocument } from './useDocumentWindows'
+import { saveAsKey, type DocumentEdit, type DocumentId, type OpenDocument } from './useDocumentWindows'
 
 const SourceEditor = defineAsyncComponent(() => import('./SourceEditor.vue'))
-const props = defineProps<{ document: OpenDocument; initial: EditableContent; active: boolean; offset: number }>()
+const props = defineProps<{ tabId: DocumentId; document: OpenDocument; initial: EditableContent; active: boolean; offset: number }>()
 const emit = defineEmits<{
   ready: [edit: DocumentEdit]; finish: [content: EditableContent, offset: number]; cancel: []
 }>()
@@ -16,36 +16,38 @@ const wrap = defineModel<boolean>('wrap', { required: true })
 const marks = defineModel<boolean>('marks', { required: true })
 const numbers = defineModel<boolean>('numbers', { required: true })
 const showTree = defineModel<boolean>('expanded', { required: true })
+const saveAs = inject(saveAsKey)!
 const editor = ref<InstanceType<typeof SourceEditor>>()
 const body = ref<HTMLElement>()
 const saved = shallowRef(props.initial)
 // A marca de ordem de bytes pertence à codificação e fica fora da área editável.
-const bom = props.initial.text.startsWith('\uFEFF') ? 1 : 0
-const initialText = props.initial.text.slice(bom)
+const bom = computed(() => saved.value.text.startsWith('\uFEFF') ? 1 : 0)
+const initialText = props.initial.text.slice(bom.value)
 const draft = ref(initialText)
-const cursor = ref(Math.max(0, props.offset - bom))
-const baseline = computed(() => saved.value.text.slice(bom))
+const cursor = ref(Math.max(0, props.offset - bom.value))
+const baseline = computed(() => saved.value.text.slice(bom.value))
 const dirty = computed(() => draft.value !== baseline.value)
 const saving = ref(false)
+const choosing = ref(false)
 const message = ref('')
 const failure = ref('')
 const tree = shallowRef<StructureNode[]>([])
 const selected = computed(() => nodeAt(tree.value, cursor.value)?.id)
 const tools = computed(() => ({
-  dirty: dirty.value, saving: saving.value,
+  dirty: dirty.value, untitled: !!props.document.untitled, saving: saving.value,
   canUndo: !!editor.value?.canUndo, canRedo: !!editor.value?.canRedo,
 }))
 
 watch(editor, view => {
-  if (view && props.offset > bom && props.active) view.goToOffset(props.offset - bom)
+  if (view && props.offset > bom.value && props.active) view.goToOffset(props.offset - bom.value)
 }, { flush: 'post' })
 
 // Analisa somente a versão mais recente após uma pausa na digitação.
-watch(draft, (text, previous, cleanup) => {
+watch([draft, () => props.document.name], ([text, name], previous, cleanup) => {
   message.value = ''
   const controller = new AbortController()
   const timer = window.setTimeout(async () => {
-    const result = await readAnalysis(props.document.name, { kind: 'text', text }, controller.signal)
+    const result = await readAnalysis(name, { kind: 'text', text }, controller.signal)
     if (!controller.signal.aborted) tree.value = outline(result.blocks)
   }, previous === undefined ? 0 : 320)
   cleanup(() => {
@@ -59,17 +61,22 @@ function goTo(item: StructureNode) {
   editor.value?.goToOffset(item.from)
 }
 
-async function save() {
-  if (saving.value) return false
-  if (!dirty.value) return true
-  if (props.document.issue) {
+async function save(copy = false) {
+  if (saving.value || choosing.value) return false
+  const choose = copy || !!props.document.untitled
+  if (!dirty.value && !choose) return true
+  if (props.document.issue && !choose) {
     failure.value = 'Confira o caminho do arquivo.'
     return false
   }
   message.value = failure.value = ''
-  saving.value = true
+  choosing.value = choose
+  saving.value = !choose
   try {
-    saved.value = await saveDocument(props.document, saved.value, draft.value)
+    const result = choose ? await saveAs(props.tabId, draft.value, !!bom.value)
+      : await saveDocument(props.document, { version: saved.value.editVersion, bom: !!bom.value }, draft.value)
+    if (!result) return false
+    saved.value = result
     if (dirty.value) {
       failure.value = 'Há novas alterações após a gravação. Salve novamente.'
       return false
@@ -81,29 +88,35 @@ async function save() {
       ? reason.message : 'Não foi possível confirmar a gravação. Confira a conexão e a versão do arquivo.'
     return false
   } finally {
+    choosing.value = false
     saving.value = false
   }
 }
 
+function saveCopy() {
+  return save(true)
+}
+defineExpose({ saveCopy })
+
 function finish() {
-  emit('finish', saved.value, cursor.value + bom)
+  emit('finish', saved.value, cursor.value + bom.value)
 }
 async function saveClose() {
   if (await save()) finish()
 }
 onMounted(() => emit('ready', {
   get dirty() { return dirty.value },
-  get saving() { return saving.value },
+  get saving() { return saving.value || choosing.value },
   get error() { return failure.value },
   save, finish,
 }))
 </script>
 
 <template>
-  <DocumentToolbar :format="initial.kind" :pending="false" :unavailable="!!document.issue" mode="raw"
+  <DocumentToolbar :format="saved.kind" :pending="false" :unavailable="!!document.issue" mode="raw"
     :formatted="false" :structure="!!tree.length" :editing="tools" v-model:expanded="showTree"
     v-model:wrap="wrap" v-model:marks="marks" v-model:numbers="numbers" :navigation="null"
-    @save="save" @save-close="saveClose" @cancel-edit="emit('cancel')"
+    @save="save()" @save-as="saveCopy" @save-close="saveClose" @cancel-edit="emit('cancel')"
     @undo="editor?.undo()" @redo="editor?.redo()" @find="editor?.find()" @jump="editor?.jump()" />
   <div v-if="failure" role="alert" class="save-error">{{ failure }} O texto foi mantido no editor.</div>
   <div ref="body" class="editing-body">
@@ -112,10 +125,10 @@ onMounted(() => emit('ready', {
     <DocumentStructure v-if="showTree && tree.length" :tree="tree" :source="draft" :position="offset => offset"
       :selected="selected" :can-fold="!!editor?.canFold" @close="showTree = false" @select="goTo" @fold-all="editor?.foldAll($event)" />
     <SourceEditor ref="editor" :text="initialText" :name="document.name" :active="active" :wrap="wrap"
-      :numbers="numbers" :marks="marks" :saving="saving" @change="draft = $event" @save="save" @locate="cursor = $event" />
+      :numbers="numbers" :marks="marks" :saving="saving" @change="draft = $event" @save="save()" @locate="cursor = $event" />
   </div>
   <footer>
-    <span role="status">{{ saving ? 'Salvando…' : dirty ? 'Alterações não salvas' : message || 'Edição' }}</span>
+    <span role="status">{{ saving ? 'Salvando…' : dirty ? 'Alterações não salvas' : document.untitled ? 'Rascunho local' : message || 'Edição' }}</span>
     <span>UTF-8{{ bom ? ' com BOM' : '' }}</span>
   </footer>
 </template>

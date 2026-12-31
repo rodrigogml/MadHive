@@ -17,6 +17,8 @@ final class ProjectFileSaveTest extends PilotTestCase
 
     private const SAVE = self::FILES.'save';
 
+    private const CREATE = self::FILES.'create';
+
     private const PREVIEW = self::FILES.'preview';
 
     private FilesystemAdapter $disk;
@@ -42,6 +44,164 @@ final class ProjectFileSaveTest extends PilotTestCase
         self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $version);
 
         return $version;
+    }
+
+    public function test_cria_texto_codigo_e_markdown_integrais_e_devolve_a_mesma_versao_da_abertura(): void
+    {
+        $this->project();
+        foreach ([
+            ['vazio.txt', '', false],
+            [' código.TS', "  const nota = '🐝';  \r\n\r\n", false],
+            ['README', 'null', false],
+            ['rascunho', " \n ", true],
+            ['minha.extensao', 'true', true],
+            ['guia.MD', "\u{FEFF}# Olá\r\n\r\n[Leia](../leia.txt)", false],
+        ] as [$name, $text, $asText]) {
+            $target = ['path' => 'docs', 'name' => $name, 'asText' => $asText];
+            $created = $this->postJson(self::CREATE, $target + compact('text'))->assertCreated()
+                ->assertHeader('Cache-Control', 'no-store, private')->assertHeader('X-Edit-Version')
+                ->assertJsonPath('text', $text)->assertJsonPath('encoding', 'utf-8');
+            if ($name === 'guia.MD') {
+                $created->assertJsonPath('kind', 'markdown');
+                self::assertStringContainsString('data-document-link="../leia.txt"', $created->json('html'));
+            } else {
+                $created->assertJsonPath('kind', 'text');
+            }
+            self::assertSame($text, $this->disk->get('produto/docs/'.$name));
+            $this->postJson(self::PREVIEW, $target + ['paged' => true])->assertOk()
+                ->assertHeader('X-Edit-Version', $created->headers->get('X-Edit-Version'))->assertExactJson($created->json());
+        }
+        $version = $created->headers->get('X-Edit-Version');
+        $this->postJson(self::SAVE, $target + ['version' => $version, 'text' => '# Atualizado'])->assertOk();
+        self::assertSame("\u{FEFF}# Atualizado", $this->disk->get('produto/docs/guia.MD'));
+    }
+
+    public function test_criacao_recusa_credenciais_binarios_nomes_invalidos_e_trechos_sem_criar_arquivos(): void
+    {
+        $this->postJson(self::CREATE)->assertUnauthorized();
+        $this->project();
+        $this->post(self::CREATE)->assertUnsupportedMediaType();
+        $this->postJson(self::CREATE, [], ['Origin' => 'https://externo.invalid'])->assertForbidden();
+        $this->postJson('/api/projects/ausente/files/create')->assertNotFound();
+        $this->postJson(self::CREATE, ['name' => 'nota.txt'])->assertUnprocessable();
+        $input = ['name' => 'nota.txt', 'text' => 'novo'];
+        foreach ([['path' => '../fora'], ['name' => '../nota.txt'], ['name' => 'x\nota.txt'], ['name' => str_repeat('a', 256)],
+            ['name' => '.'], ['name' => '..'], ['name' => '   '], ['asText' => 'true'], ['asText' => ''], ['page' => []],
+            ['offset' => 0], ['before' => 1], ['paged' => false], ['version' => 'anterior'], ['version' => null],
+            ['asHex' => false], ['encoding' => 'utf-8'], ['text' => null], ['text' => true], ['text' => 0]] as $invalid) {
+            $this->postJson(self::CREATE, $invalid + $input)->assertUnprocessable()->assertHeaderMissing('X-Edit-Version');
+        }
+        if (PHP_OS_FAMILY === 'Windows') {
+            foreach (['NUL.txt', 'COM1.log', 'item.txt.', 'item.txt:fluxo'] as $name) {
+                $this->postJson(self::CREATE, compact('name') + $input)->assertUnprocessable();
+            }
+        }
+        $this->postJson(self::CREATE, $input + ['path' => 'ausente'])->assertForbidden();
+        foreach (['.env.example', 'tokens.txt', 'copia.pem.txt', 'sistema.dll', 'apresentacao.pdf', 'foto.png', 'base.db'] as $name) {
+            $this->postJson(self::CREATE, compact('name') + ['asText' => true] + $input)
+                ->assertUnsupportedMediaType()->assertHeaderMissing('X-Edit-Version');
+        }
+        foreach (['desconhecido', 'desconhecido.abcxyz'] as $name) {
+            $this->postJson(self::CREATE, compact('name') + $input)->assertUnsupportedMediaType();
+        }
+        foreach (["x\0y", "x\x01", '%PDF-1.7', "\u{FEFF}%PDF-1.7"] as $text) {
+            $this->postJson(self::CREATE, compact('text') + $input)->assertUnsupportedMediaType();
+        }
+        $this->app->usePublicPath($this->disk->path('produto/docs'));
+        $this->postJson(self::CREATE, ['path' => 'docs', 'name' => 'script.php'] + $input)->assertUnprocessable();
+        self::assertSame([], $this->disk->allFiles());
+        $this->disk->assertMissing('produto/ausente');
+    }
+
+    public function test_criacao_aplica_limites_em_bytes_antes_de_reservar_o_destino(): void
+    {
+        $this->project();
+        config(['madhive.preview.text' => 6, 'madhive.preview.markdown' => 4]);
+        foreach (['leia.txt' => 'ação', 'guia.md' => "\u{FEFF}1"] as $name => $text) {
+            $this->postJson(self::CREATE, ['name' => $name, 'text' => $text.'!'])->assertStatus(413)
+                ->assertHeaderMissing('X-Edit-Version');
+            $this->disk->assertMissing('produto/'.$name);
+            $this->postJson(self::CREATE, compact('name', 'text'))->assertCreated();
+            self::assertSame($text, $this->disk->get('produto/'.$name));
+        }
+    }
+
+    public function test_colisao_com_editavel_retorna_apenas_versao_e_indicador_de_bom_e_exige_salvar_para_substituir(): void
+    {
+        $this->project();
+        $message = 'Já existe um item com esse nome na pasta.';
+        foreach ([['guia.md', true, false], ['sem_extensao', false, true]] as [$name, $bom, $asText]) {
+            $target = compact('name', 'asText');
+            $mark = $bom ? "\u{FEFF}" : '';
+            $old = $mark.'texto original';
+            $this->disk->put('produto/'.$name, $old);
+            $input = $target + ['text' => 'outra versão'];
+            $version = $this->version($target);
+            $this->postJson(self::CREATE, $input)->assertConflict()->assertExactJson(compact('message', 'bom'))
+                ->assertHeader('Cache-Control', 'no-store, private')->assertHeader('X-Edit-Version', $version);
+            self::assertSame($old, $this->disk->get('produto/'.$name));
+            $this->disk->put('produto/'.$name, $old.' alterado');
+            $this->postJson(self::SAVE, $input + compact('version'))->assertConflict();
+            self::assertSame($old.' alterado', $this->disk->get('produto/'.$name));
+            $collision = $this->postJson(self::CREATE, $input)->assertConflict()->assertHeader('X-Edit-Version');
+            $this->postJson(self::SAVE, $input + ['version' => $collision->headers->get('X-Edit-Version')])->assertOk();
+            self::assertSame($mark.'outra versão', $this->disk->get('produto/'.$name));
+        }
+    }
+
+    public function test_criacao_nao_oferece_substituir_pastas_bloqueios_e_arquivos_protegidos_ou_incompativeis(): void
+    {
+        $this->project();
+        config(['madhive.preview.text' => 10]);
+        $input = ['text' => 'novo'];
+        $conflict = ['message' => 'Já existe um item com esse nome na pasta.'];
+        $folder = $this->disk->path('produto/docs');
+        self::assertTrue(chmod($folder, 0555));
+        try {
+            $this->postJson(self::CREATE, ['path' => 'docs', 'name' => 'novo.txt'] + $input)->assertForbidden()
+                ->assertHeaderMissing('X-Edit-Version');
+            $this->disk->assertMissing('produto/docs/novo.txt');
+        } finally {
+            chmod($folder, 0755);
+        }
+        $this->disk->makeDirectory('produto/pasta.txt');
+        $this->postJson(self::CREATE, ['name' => 'pasta.txt'] + $input)->assertConflict()
+            ->assertHeaderMissing('X-Edit-Version')->assertExactJson($conflict);
+        foreach (['legado.txt' => "caf\xe9", 'binario.txt' => "x\0y", 'grande.txt' => '12345678901', 'utf16.txt' => "\xff\xfeA\0"] as $name => $bytes) {
+            $this->disk->put('produto/'.$name, $bytes);
+            $this->postJson(self::CREATE, compact('name') + $input)->assertConflict()
+                ->assertHeaderMissing('X-Edit-Version')->assertExactJson($conflict);
+            self::assertSame($bytes, $this->disk->get('produto/'.$name));
+        }
+
+        $file = $this->disk->path('produto/nota.txt');
+        $this->disk->put('produto/nota.txt', 'anterior');
+        $input['name'] = 'nota.txt';
+        $lock = Cache::lock('project-files:editor', 120);
+        self::assertTrue($lock->get());
+        try {
+            $this->postJson(self::CREATE, $input)->assertConflict()->assertHeaderMissing('X-Edit-Version')
+                ->assertExactJson(['message' => 'Há outra operação de arquivos em andamento.']);
+        } finally {
+            $lock->release();
+        }
+        $handle = fopen($file, 'r+b');
+        self::assertTrue(flock($handle, LOCK_EX | LOCK_NB));
+        try {
+            $this->postJson(self::CREATE, $input)->assertConflict()->assertHeaderMissing('X-Edit-Version')->assertExactJson($conflict);
+        } finally {
+            fclose($handle);
+        }
+        self::assertTrue(chmod($file, 0444));
+        try {
+            $this->postJson(self::CREATE, $input)->assertConflict()->assertHeaderMissing('X-Edit-Version')->assertExactJson($conflict);
+        } finally {
+            chmod($file, 0644);
+        }
+        self::assertTrue(link($file, $this->disk->path('fora.txt')));
+        $this->postJson(self::CREATE, $input)->assertConflict()->assertHeaderMissing('X-Edit-Version')->assertExactJson($conflict);
+        self::assertSame('anterior', file_get_contents($file));
+        self::assertSame('anterior', $this->disk->get('fora.txt'));
     }
 
     public function test_salva_texto_utf8_exatamente_como_recebido_inclusive_vazio_e_literais_json(): void

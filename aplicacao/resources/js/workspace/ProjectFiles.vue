@@ -13,10 +13,15 @@ import { supportsNativeFileShare } from './nativeFileShare'
 import { defaultFilter, listProjectFiles, type FileAction, type FileEntry as Entry, type FileFilter, type FilePage, type FileResult } from './projectFilesApi'
 
 type Listing = FilePage & { path: string; filter: FileFilter }
-type Query = { path: string; offset: number; filter: FileFilter; all: boolean }
+type Query = { path: string; offset: number; filter: FileFilter; all: boolean; created?: string }
 
 const props = defineProps<{ projectId?: string; projectName?: string; active: boolean }>()
-const emit = defineEmits<{ openChat: []; openDocument: [target: DocumentTarget]; documentChanges: [changes: DocumentChanges] }>()
+const emit = defineEmits<{
+  openChat: []
+  openDocument: [target: DocumentTarget]
+  newDocument: [path: string]
+  documentChanges: [changes: DocumentChanges]
+}>()
 const FolderIcon = iconFor('folder')
 const OpenFile = iconFor('open-document')
 const CopyIcon = iconFor('copy')
@@ -30,6 +35,7 @@ const ClearSelection = iconFor('clear-file-selection')
 const ParentFolder = iconFor('file-parent-folder')
 const ChildFolder = iconFor('file-child-folder')
 const NewFolder = iconFor('create-folder')
+const NewFile = iconFor('new-document')
 const Rename = iconFor('rename-entry')
 const Upload = iconFor('upload-files')
 const Download = iconFor('download')
@@ -64,6 +70,8 @@ const loadingFolder = computed(() => !!request.value && request.value.path !== l
 const selected = ref(new Map<string, Entry>())
 const multi = ref(false)
 const selectedEntries = computed(() => [...selected.value.values()])
+const createdKey = ref<string>()
+let queuedCreation: Pick<Entry, 'path' | 'name'> | undefined
 const selectedFiles = computed(() => selectedEntries.value.filter(entry => entry.type === 'file'))
 const totalLabel = computed(() => {
   const { directories = 0, files = 0 } = listing.value?.totals ?? {}
@@ -87,23 +95,31 @@ let anchor: string | undefined
 let press: { x: number; y: number; timer: number; context: boolean } | undefined
 let longPressed = false
 
-async function load(path = '', offset = 0, options = filter.value, all = false) {
+async function load(path = '', offset = 0, options = filter.value, all = false, created?: string) {
   if (!props.projectId) return
   const previousRequest = request.value
   if (previousRequest?.path === path && previousRequest.offset === offset && previousRequest.filter === options && previousRequest.all === all) return
   contextMenu.value?.hidePopover()
   previousRequest?.controller.abort()
   const controller = new AbortController()
-  const current = { controller, path, offset, filter: options, all }
+  const current = { controller, path, offset, filter: options, all, created }
   request.value = current
-  if (container.value?.contains(document.activeElement) && document.activeElement !== search.value) {
+  if (!created && container.value?.contains(document.activeElement) && document.activeElement !== search.value) {
     heading.value?.focus({ preventScroll: true })
   }
   failed.value = undefined
   try {
-    const page = await listProjectFiles(props.projectId, path, offset, controller.signal, options, all)
+    const page = await listProjectFiles(props.projectId, path, offset, controller.signal, options, all, created ? 'keepDraft' : 'reload')
     if (controller.signal.aborted) return
     const previous = listing.value
+    // Uma criação pode deslocar itens para a página seguinte. Recompõe apenas as páginas já exibidas.
+    while (created && previous && page.nextOffset !== null && page.nextOffset < previous.entries.length) {
+      const next = await listProjectFiles(props.projectId, path, page.nextOffset, controller.signal, options, false, 'keepDraft')
+      if (controller.signal.aborted) return
+      if (next.nextOffset !== null && next.nextOffset <= page.nextOffset) throw new Error()
+      page.entries.push(...next.entries)
+      page.nextOffset = next.nextOffset
+    }
     if (all) {
       selected.value = new Map(page.entries.map(entry => [entryKey(entry), entry]))
       const visible = previous?.entries.length ?? 0
@@ -125,12 +141,34 @@ async function load(path = '', offset = 0, options = filter.value, all = false) 
       selected.value = new Map(entries.filter(entry => selected.value.has(entryKey(entry))).map(entry => [entryKey(entry), entry]))
     }
     listing.value = { ...page, path, entries, filter: options }
-    if (offset === 0 && !all) list.value?.scrollTo(0, 0)
+    if (offset === 0 && !all) {
+      createdKey.value = created
+      if (!created) list.value?.scrollTo(0, 0)
+    }
   } catch {
-    if (!controller.signal.aborted) failed.value = { path, offset, filter: options, all }
+    if (!controller.signal.aborted) failed.value = { path, offset, filter: options, all, created }
   } finally {
-    if (request.value === current) request.value = undefined
+    if (request.value === current) {
+      request.value = undefined
+      if (queuedCreation && !controller.signal.aborted) {
+        const { path, name } = queuedCreation
+        queuedCreation = undefined
+        fileCreated(path, name)
+      }
+    }
   }
+}
+
+/** Atualiza o resultado atual sem ativar a ferramenta, mudar de pasta ou substituir a seleção. */
+function fileCreated(path: string, name: string) {
+  if (pending.value) {
+    queuedCreation = { path, name }
+    return
+  }
+  const current = listing.value
+  if (!current || (current.path !== path && current.filter.scope !== 'project'
+    && !current.entries.some(entry => entry.type === 'directory' && entryKey(entry) === path))) return
+  return load(current.path, 0, current.filter, false, entryKey({ path, name }))
 }
 
 function navigate(path: string) {
@@ -175,6 +213,14 @@ function openEntry(entry: Entry, asText?: boolean, asHex?: boolean) {
   else if (documentFormat(entry.name, asText, asHex)) emit('openDocument', { path: entry.path, name: entry.name, asText, asHex })
 }
 
+function newDocument(folder?: Entry) {
+  if (!listing.value || pending.value || !props.active) return
+  if (folder) heading.value?.focus({ preventScroll: true })
+  contextMenu.value?.hidePopover()
+  const destination = folder ?? (selected.value.size === 1 ? selectedEntries.value[0] : undefined)
+  emit('newDocument', destination?.type === 'directory' ? entryKey(destination) : listing.value.path)
+}
+
 function doubleClick(entry: Entry, event: MouseEvent) {
   if (longPressed || pointerType === 'touch') return
   if (entry.type === 'file' && (multi.value || event.ctrlKey || event.metaKey || event.shiftKey)) return
@@ -184,6 +230,7 @@ function doubleClick(entry: Entry, event: MouseEvent) {
 function select(entry: Entry, event: MouseEvent) {
   if (longPressed && event.detail !== 0) return
   if (pending.value) return
+  createdKey.value = undefined
   const key = entryKey(entry)
   if (event.shiftKey && anchor && listing.value) {
     const entries = listing.value.entries
@@ -402,8 +449,8 @@ function goBack() {
 function retry() {
   if (!failed.value) return
   heading.value?.focus({ preventScroll: true })
-  const { path, offset, filter, all } = failed.value
-  void load(path, offset, filter, all)
+  const { path, offset, filter, all, created } = failed.value
+  void load(path, offset, filter, all, created)
 }
 
 watch(() => props.active, active => {
@@ -418,7 +465,7 @@ onBeforeUnmount(() => {
   request.value?.controller.abort()
   stopPress()
 })
-defineExpose({ goBack })
+defineExpose({ goBack, fileCreated })
 </script>
 
 <template>
@@ -459,6 +506,10 @@ defineExpose({ goBack })
         </button>
       </div>
       <div class="file-bar file-tools organize" role="group" aria-label="Organização de arquivos">
+        <button type="button" aria-label="Novo arquivo" title="Novo arquivo" aria-haspopup="dialog"
+          :disabled="pending || !listing" @click="newDocument()">
+          <NewFile :size="16" aria-hidden="true" /> <span>Novo arquivo</span>
+        </button>
         <button type="button" aria-label="Criar pasta" title="Criar pasta" :disabled="pending || !listing" @click="manage('folder')">
           <NewFolder :size="16" aria-hidden="true" /> <span>Criar pasta</span>
         </button>
@@ -518,14 +569,16 @@ defineExpose({ goBack })
           </p>
         </div>
         <p v-if="filter.q" class="matches">“{{ filter.q }}” · {{ filter.scope === 'project' ? 'Projeto inteiro' : 'Nesta pasta' }}</p>
-        <ContentLoading v-if="pending" :label="request?.all ? 'Selecionando todos…' : 'Carregando arquivos…'" />
+        <ContentLoading v-if="pending && !request?.created" :label="request?.all ? 'Selecionando todos…' : 'Carregando arquivos…'" />
         <div v-if="failed" class="file-error" role="alert">
           <p>{{ failed.all ? 'Não foi possível selecionar todos os itens.' : 'Não foi possível listar esta pasta.' }}</p>
           <button type="button" class="suggest" @click="retry">Tentar novamente</button>
         </div>
         <ul v-if="listing?.entries.length" class="entries" aria-label="Pastas e arquivos">
-          <li v-for="entry in listing.entries" :key="entryKey(entry)" :class="{ selected: selected.has(entryKey(entry)) }">
+          <li v-for="entry in listing.entries" :key="entryKey(entry)"
+            :class="{ selected: selected.has(entryKey(entry)), created: createdKey === entryKey(entry) }">
             <button type="button" class="entry" :class="entry.type" :aria-pressed="selected.has(entryKey(entry))"
+              :aria-description="createdKey === entryKey(entry) ? 'Arquivo salvo' : undefined"
               :aria-label="filter.scope === 'project' ? entryKey(entry) : entry.name"
               @pointerdown="startPress(entry, $event)" @pointermove="trackPress" @pointerup="releasePress(entry, $event)"
               @pointerleave="stopPress" @pointercancel="stopPress" @contextmenu.prevent="handleContext(entry, $event)"
@@ -566,9 +619,14 @@ defineExpose({ goBack })
       <div ref="contextMenu" popover="auto" class="file-context" tabindex="-1" role="group"
         :aria-label="contextItem ? 'Ações de ' + contextItem.name : 'Ações do item'">
         <strong>{{ contextItem?.name }}</strong>
-        <button v-if="contextItem?.type === 'directory'" type="button" @click="navigate(entryKey(contextItem))">
-          <FolderIcon :size="16" aria-hidden="true" /> Abrir pasta
-        </button>
+        <template v-if="contextItem?.type === 'directory'">
+          <button type="button" @click="navigate(entryKey(contextItem))">
+            <FolderIcon :size="16" aria-hidden="true" /> Abrir pasta
+          </button>
+          <button type="button" aria-haspopup="dialog" @click="newDocument(contextItem)">
+            <NewFile :size="16" aria-hidden="true" /> Novo arquivo
+          </button>
+        </template>
         <button v-else-if="contextItem && documentFormat(contextItem.name)" type="button" @click="openEntry(contextItem)">
           <OpenFile :size="16" aria-hidden="true" /> Abrir
         </button>
@@ -611,7 +669,7 @@ defineExpose({ goBack })
 }
 .file-bar { display: grid; flex: none; background: var(--surface) }
 .file-tools { grid-template-columns: repeat(5, minmax(0, 1fr)) }
-.file-tools.with-share { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+.file-tools.with-share, .organize { grid-template-columns: repeat(6, minmax(0, 1fr)) }
 .organize { border-top: 1px solid var(--line) }
 .selection-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--wash) }
 .file-bar button {
@@ -619,7 +677,7 @@ defineExpose({ goBack })
   min-width: 0; min-height: var(--control-lg); padding: var(--space-1); border-radius: 0;
   font-size: var(--font-size-xs); container-type: inline-size; flex-direction: column;
 }
-.file-bar button span { white-space: nowrap }
+.file-bar button span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .file-bar button + button { border-inline-start: 1px solid var(--line) }
 .file-bar button:hover:not(:disabled), .file-context button:hover { background: var(--hover) }
 .file-tools button[aria-pressed="true"] { background: var(--wash); color: var(--accent) }
@@ -627,6 +685,14 @@ defineExpose({ goBack })
 .danger { color: var(--red) }
 @container (max-width: 6em) {
   .file-tools button span { display: none }
+}
+@container (max-width: 7em) {
+  .organize button span { display: none }
+}
+@container (max-width: 263px) {
+  .organize { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .organize button:nth-child(4) { border-inline-start: 0 }
+  .organize button:nth-child(n + 4) { border-top: 1px solid var(--line) }
 }
 @container (max-width: 8em) {
   .file-tools .delivery-tool span { display: none }
@@ -699,6 +765,7 @@ defineExpose({ goBack })
 .open-entry { display: grid; place-items: center; flex: none; min-width: max(44px, var(--control-lg)) }
 .entries button:hover, .path-bar button:hover { background: var(--hover) }
 .entries .selected { background: var(--wash); box-shadow: inset 3px 0 var(--accent) }
+.entries .created:not(.selected) { background: var(--wash); box-shadow: inset 3px 0 var(--green) }
 .selection-mark { display: grid; place-items: center; width: 1rem; height: 1rem; flex: none; border: 1px solid var(--edge); color: var(--accent) }
 .file-error, .more { margin-top: var(--space-2) }
 @container (max-width: 16rem) {

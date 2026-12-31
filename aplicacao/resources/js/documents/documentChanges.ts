@@ -68,11 +68,11 @@ function changedDocuments(documents: ReadonlyMap<DocumentId, OpenDocument>, { pr
     destinations.add(item.to)
   }
   for (const document of documents.values()) {
-    if (document.projectId === projectId) occupied.add(entryKey(document))
+    if (!document.untitled && document.projectId === projectId) occupied.add(entryKey(document))
   }
   const changes = new Map<DocumentId, OpenDocument>()
   for (const [id, document] of documents) {
-    if (document.projectId !== projectId || (document.issue && document.issue !== 'format')) continue
+    if (document.untitled || document.projectId !== projectId || (document.issue && document.issue !== 'format')) continue
     const key = entryKey(document)
     const source = sources.get(key) ?? sources.get(selectedFolder(document.path, folders))
     if (source?.kind === 'move') {

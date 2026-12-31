@@ -15,6 +15,65 @@ test('as abas distinguem homônimos pelo menor sufixo e voltam ao nome simples a
   assert.equal(selected.value.label, 'a.txt')
 })
 
+test('rascunhos locais usam a raiz por padrão e pulam títulos já abertos', () => {
+  const { newDraft, register, selected, tabs, initial, remove, clear } = useDocumentWindows()
+  const first = newDraft('mh')
+  assert.deepEqual(selected.value.document, {
+    projectId: 'mh', path: '', name: 'Sem título 1', untitled: true, format: 'text',
+  })
+  assert.equal(initial.size, 0)
+  register('mh', { path: '', name: 'Sem título 2', asText: true }, 'text')
+  const third = newDraft('mh')
+  assert.equal(selected.value.id, third)
+  assert.deepEqual(tabs.value.map(tab => tab.title), ['Sem título 1', 'Sem título 2', 'Sem título 3'])
+  remove(first)
+  newDraft('mh')
+  assert.equal(selected.value.label, 'Sem título 4')
+  clear()
+  newDraft('outro')
+  assert.equal(selected.value.label, 'Sem título 1')
+  assert.equal(selected.value.document.projectId, 'outro')
+})
+
+test('a pasta sugerida pelo rascunho não reserva o caminho nem impede abrir um arquivo homônimo', () => {
+  const { register, newDraft, selected, tabs, goBack } = useDocumentWindows()
+  register('mh', { path: 'docs/guias', name: 'índice.md' }, 'markdown')
+  const draft = newDraft('mh')
+  assert.equal(selected.value.document.path, 'docs/guias')
+  assert.equal(selected.value.title, 'Sem título 1')
+  const target = { path: 'docs/guias', name: 'Sem título 1', asText: true }
+  const file = register('mh', target, 'text')
+  assert.notEqual(file, draft)
+  assert.equal(selected.value.title, 'docs/guias/Sem título 1')
+  assert.deepEqual(tabs.value.map(tab => tab.label), ['índice.md', 'Sem título 1', 'guias/Sem título 1'])
+  assert.equal(goBack(), true)
+  assert.equal(selected.value.id, draft)
+  assert.equal(register('mh', target, 'text'), file)
+})
+
+test('o conteúdo inicial pertence à aba criada e é liberado ao fechar a aba, a janela ou a sessão', () => {
+  const { register, newDraft, initial, remove, suspend, clear, tabs, current, goBack } = useDocumentWindows()
+  const first = register('mh', { path: '', name: 'um.txt' }, 'text')
+  const second = register('mh', { path: 'docs', name: 'dois.txt' }, 'text')
+  const content = { kind: 'text', text: '', encoding: 'utf-8', editVersion: 'b'.repeat(64) }
+  initial.set(first, { ...content, editVersion: 'a'.repeat(64) })
+  initial.set(second, content)
+  remove(first)
+  assert.equal(initial.has(first), false)
+  assert.equal(initial.get(second), content)
+  newDraft('mh')
+  newDraft('mh')
+  suspend()
+  assert.equal(initial.size, 0)
+  assert.deepEqual(tabs.value.map(tab => tab.id), [second])
+  assert.equal(current.value, second)
+  assert.equal(goBack(), false)
+  const third = register('mh', { path: '', name: 'três.txt' }, 'text')
+  initial.set(third, content)
+  clear()
+  assert.equal(initial.size, 0)
+})
+
 test('Voltar ignora repetições e abas fechadas, preserva a ordem e termina sem ciclos', () => {
   const session = useDocumentWindows()
   const { current, register, select, goBack, remove, tabs } = session
@@ -46,6 +105,8 @@ test('fechar uma janela retém a seleção e a ordem sem repetir uma âncora já
   const b = register('mh', { path: '', name: 'atual.txt' }, 'text')
   select(a)
   assert.equal(selected.value.document.heading.fragment, 'prazo')
+  assert.equal(register('mh', { ...file, fragment: 'revisão' }, 'markdown'), a)
+  assert.equal(selected.value.document.heading.fragment, 'revisão')
   suspend()
   assert.equal(goBack(), false)
   assert.deepEqual(tabs.value.map(tab => tab.id), [a, b])

@@ -11,6 +11,7 @@ import { mediaEditorTests } from './mediaEditor.mjs'
 import { editorChangesTests } from './editorChanges.mjs'
 import { editIndicatorTests } from './editIndicators.mjs'
 import { editDocumentTests } from './editDocuments.mjs'
+import { fileCreationTests } from './fileCreation.mjs'
 import { documentSectionTests } from './documentSections.mjs'
 import { markupTests } from './markup.mjs'
 import { structureTests } from './structure.mjs'
@@ -1793,6 +1794,7 @@ mediaEditorTests({ workspace, openFileTool, systemBack, openWindow, click })
 editorChangesTests({ workspace, openFileTool, click })
 editIndicatorTests({ workspace, openFileTool, click })
 editDocumentTests({ workspace, openFileTool, click })
+fileCreationTests({ workspace, openFileTool, click, systemBack })
 mediaTests({ workspace, openFileTool })
 binaryTests({ workspace, openFileTool })
 packageTests({ workspace, openFileTool })

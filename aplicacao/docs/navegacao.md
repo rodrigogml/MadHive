@@ -112,6 +112,7 @@ Use **Ordenar por** para escolher nome, tamanho ou data de modificação em cada
 
 #### Criar, renomear e transferir
 
+- **Novo arquivo** abre o [seletor de nome e pasta](documentos/media-editor.md#criar-um-arquivo-ou-salvar-como). Use a barra para criar na pasta atual ou na única pasta selecionada. O menu de contexto de uma pasta também oferece esse comando. Ao confirmar, o arquivo vazio abre em edição no Media Editor e a lista mantém a busca e a seleção.
 - **Criar pasta** cria uma subpasta no local indicado na barra de navegação. Informe apenas o nome.
 - **Renomear** atua sobre o único item selecionado ou o item do menu de contexto. Para arquivos, o campo seleciona inicialmente o nome sem a extensão.
 - **Enviar arquivos** permite escolher um ou vários arquivos no dispositivo. Confira a pasta de destino e confirme o envio. Cada arquivo segue em um pedido separado, sujeito aos limites de upload do servidor. O resultado identifica eventuais falhas por arquivo.

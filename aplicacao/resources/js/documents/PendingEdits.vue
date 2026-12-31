@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import { iconFor } from '../iconography/symbols'
-import type { DocumentEdit, DocumentSession, ProtectEdits } from './useDocumentWindows'
+import type { DocumentEdit, DocumentId, DocumentSession, ProtectEdits } from './useDocumentWindows'
 
 const props = defineProps<{ session: DocumentSession }>()
 const Save = iconFor('save-document')
 const dialog = ref<HTMLDialogElement>()
 const action = ref('')
-const items = shallowRef<{ title: string; edit: DocumentEdit }[]>([])
+const items = shallowRef<{ id: DocumentId; title: string; edit: DocumentEdit }[]>([])
 const remaining = computed(() => items.value.filter(item => item.edit.dirty))
-const discard = ref<string[]>([])
+const discard = ref<DocumentId[]>([])
 const busy = ref(false)
 const error = ref('')
 let decide: ((ok: boolean) => void) | undefined
@@ -18,7 +18,8 @@ const protect: ProtectEdits = async (reason, scope) => {
   if (decide) return false
   const affected = props.session.tabs.value.flatMap(({ id, title, document }) => {
     const edit = props.session.edits.get(id)
-    return edit && (!scope || scope(document, id)) ? [{ title, edit }] : []
+    if (!edit || (scope && !scope(document, id))) return []
+    return [{ id, title: document.untitled ? title + ' (rascunho)' : title, edit }]
   })
   if (affected.some(item => item.edit.saving)) return false
   if (affected.some(item => item.edit.dirty)) {
@@ -51,9 +52,14 @@ async function save() {
   error.value = ''
   try {
     const selected = remaining.value.length > 1 ? discard.value : []
-    for (const { edit, title } of remaining.value) {
-      if (selected.includes(title)) continue
+    for (const { id, edit, title } of remaining.value) {
+      if (selected.includes(id)) continue
       if (!await edit.save()) {
+        if (!edit.error) {
+          busy.value = false
+          finish(false)
+          return
+        }
         error.value = title + ' — ' + edit.error
         return
       }
@@ -73,10 +79,10 @@ defineExpose({ protect })
       <h2 id="edits-title">Alterações não salvas</h2>
       <p id="edits-question">Deseja salvar as alterações antes de {{ action }}?</p>
       <ul>
-        <li v-for="item in remaining" :key="item.title">
+        <li v-for="item in remaining" :key="item.id">
           <bdi>{{ item.title }}</bdi>
           <label v-if="remaining.length > 1">
-            <input v-model="discard" type="checkbox" :disabled="busy" :value="item.title"
+            <input v-model="discard" type="checkbox" :disabled="busy" :value="item.id"
               :aria-label="'Descartar ' + item.title"> Descartar
           </label>
         </li>

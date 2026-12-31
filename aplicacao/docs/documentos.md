@@ -1,7 +1,7 @@
 # Leitura de documentos do projeto
 
 > [!NOTE]
-> O [Media Editor](documentos/media-editor.md) reúne os leitores em abas de uma única janela. Os arquivos abrem em **leitura**. Para escrever em texto, código-fonte ou Markdown UTF-8, escolha [**Editar**](documentos/media-editor.md#editar-e-salvar). O caderno com a abelha abre a janela ou recupera a aba ativa.
+> O [Media Editor](documentos/media-editor.md) reúne os leitores em abas de uma única janela. Os arquivos abrem em **leitura**. Para escrever em texto, código-fonte ou Markdown UTF-8, escolha [**Editar**](documentos/media-editor.md#editar-e-salvar). Use [**Novo arquivo** e **Salvar como**](documentos/media-editor.md#criar-um-arquivo-ou-salvar-como) para começar um texto ou gravar uma cópia no projeto. O caderno com a abelha abre a janela ou recupera a aba ativa.
 
 Em [Arquivos do projeto](navegacao.md#arquivos-do-projeto), dê dois cliques ou toques no arquivo, pressione Enter com a linha em foco ou use o botão **Abrir** à direita. Um clique simples continua selecionando o item. O menu de contexto abre somente o arquivo indicado, inclusive com vários itens selecionados.
 

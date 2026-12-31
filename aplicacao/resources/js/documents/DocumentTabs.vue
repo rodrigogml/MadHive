@@ -5,7 +5,9 @@ import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue
 import type { DocumentId, DocumentSession } from './useDocumentWindows'
 
 const props = defineProps<{ tabs: DocumentSession['tabs']['value']; current?: DocumentId; active: boolean }>()
-const emit = defineEmits<{ select: [id: DocumentId]; close: [id: DocumentId] }>()
+const emit = defineEmits<{ select: [id: DocumentId]; close: [id: DocumentId]; create: [] }>()
+const New = iconFor('new-document')
+const Draft = iconFor('text-document')
 const List = iconFor('list-view')
 const Close = iconFor('close')
 const Warning = iconFor('warning')
@@ -76,7 +78,7 @@ defineExpose({ focusSelected })
           :aria-label="tab.title" @click="select(tab.id)" @keydown="move($event, index)"
           @keydown.delete.prevent="emit('close', tab.id)">
           <IconWithChanges :dirty="tab.dirty">
-            <component :is="fileIconFor(tab.document.name)" :size="17" />
+            <component :is="tab.document.untitled ? Draft : fileIconFor(tab.document.name)" :size="17" />
           </IconWithChanges>
           <span class="label"><bdi>{{ tab.label }}</bdi></span>
           <Warning v-if="tab.document.issue" class="attention" :size="15" aria-hidden="true" />
@@ -87,6 +89,9 @@ defineExpose({ focusSelected })
         </button>
       </div>
     </div>
+    <button type="button" class="create" aria-label="Novo arquivo" title="Novo arquivo" @click="emit('create')">
+      <New :size="18" aria-hidden="true" />
+    </button>
     <button type="button" class="show-list" aria-label="Listar abas" :title="'Listar abas (' + tabs.length + ')'"
       aria-haspopup="dialog" @click="showList">
       <List :size="18" aria-hidden="true" /> {{ tabs.length }}
@@ -107,9 +112,9 @@ defineExpose({ focusSelected })
         <button v-for="tab in results" :key="tab.id" type="button" :aria-label="tab.title"
           v-bind="changesHint(tab.title, tab.dirty)" :aria-current="tab.id === current || undefined" @click="select(tab.id)">
           <IconWithChanges :dirty="tab.dirty">
-            <component :is="fileIconFor(tab.document.name)" :size="19" />
+            <component :is="tab.document.untitled ? Draft : fileIconFor(tab.document.name)" :size="19" />
           </IconWithChanges>
-          <span class="label"><bdi>{{ tab.document.name }}</bdi><small>{{ tab.document.path || 'Raiz do projeto' }}</small></span>
+          <span class="label"><bdi>{{ tab.document.name }}</bdi><small>{{ tab.document.untitled ? 'Rascunho local' : tab.document.path || 'Raiz do projeto' }}</small></span>
           <Warning v-if="tab.document.issue" class="attention" :size="16" aria-hidden="true" />
         </button>
       </div>
@@ -133,7 +138,7 @@ defineExpose({ focusSelected })
 button { font-weight: 550; gap: var(--space-2); border-radius: var(--radius-sm) }
 button:focus-visible { outline-offset: -2px }
 button :deep(svg) { flex: none }
-.tab:hover, .show-list:hover, .results button:hover { color: var(--text); background: var(--hover) }
+.tab:hover, .create:hover, .show-list:hover, .results button:hover { color: var(--text); background: var(--hover) }
 .tab.selected { color: var(--text); background: var(--paper); box-shadow: inset 0 3px var(--primary) }
 .tab [role="tab"] { min-width: 0; height: var(--tab-height); padding: 0 var(--space-2-5) 0 var(--space-3) }
 .tab .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -141,7 +146,8 @@ button :deep(svg) { flex: none }
 .selected [role="tab"] .label { color: var(--text) }
 .close { flex: none; width: 26px; height: 28px; justify-content: center; color: var(--muted) }
 .close:hover { background: var(--line); color: var(--text) }
-.show-list { height: var(--tab-height); padding: 0 var(--space-3); border-left: 1px solid var(--line); border-radius: 0 }
+.create, .show-list { height: var(--tab-height); padding: 0 var(--space-3); border-left: 1px solid var(--line); border-radius: 0 }
+.create { color: var(--accent); min-width: var(--tab-height); justify-content: center }
 dialog { width: min(30rem, 94vw); max-width: none; padding: 0; background: var(--paper); box-shadow: var(--shadow-float) }
 dialog::backdrop { background: var(--backdrop) }
 .list-body { max-height: 76dvh; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) }

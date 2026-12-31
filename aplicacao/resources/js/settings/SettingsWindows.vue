@@ -4,6 +4,8 @@ import { Minus, X } from '@lucide/vue'
 import { windows as systemWindows, type WindowCategory, type WindowId as SystemId } from '../workspace/systemWindows'
 import { iconFor } from '../iconography/symbols'
 import { documentFormat, type DocumentTarget } from '../documents/documentFormats'
+import DocumentDestination from '../documents/DocumentDestination.vue'
+import { useDocumentDestination } from '../documents/useDocumentDestination'
 import PendingEdits from '../documents/PendingEdits.vue'
 import { useDocumentWindows, protectEditsKey, type ProtectEdits } from '../documents/useDocumentWindows'
 import { applyDocumentChanges } from '../documents/documentChanges'
@@ -71,26 +73,34 @@ async function openDocument(target: DocumentTarget) {
   const format = documentFormat(target.name, target.asText, target.asHex)
   if (!props.currentProject || !format) return
   if (editor.edits.size && !await protect('trocar o modo de abertura', doc =>
-    doc.path === target.path && doc.name === target.name && doc.format !== format)) return
+    !doc.untitled && doc.path === target.path && doc.name === target.name && doc.format !== format)) return
   editor.register(props.currentProject, target, format)
   open('media-editor')
 }
+const { destination, newFileAt } = useDocumentDestination(editor, () => props.currentProject, (file, fromExplorer) => {
+  tools.value?.fileCreated(file.path, file.name)
+  if (fromExplorer) {
+    tools.value?.dismissPreview()
+    open('media-editor', false)
+  }
+})
+
 function browseFiles() {
   if (props.layout === 'phone') openTool('files')
   else tools.value?.activateTool('files')
 }
-function open(id: WindowId) {
+function open(id: WindowId, focusTitle = true) {
   if (id === 'briefing' && !props.currentProject) return
   if (active.value && active.value !== id) {
     previous = [...previous.filter(item => item !== id), active.value]
   }
   mobileTool.value = undefined
-  activate(id)
+  activate(id, focusTitle)
 }
-function activate(id: WindowId) {
+function activate(id: WindowId, focusTitle = true) {
   if (!opened.value.includes(id)) opened.value.push(id)
   active.value = id
-  nextTick(() => {
+  if (focusTitle) nextTick(() => {
     if (visibleWindow.value === id) stage.value?.querySelector<HTMLElement>('#title-' + id)?.focus({ preventScroll: true })
   })
 }
@@ -221,10 +231,11 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
     <WorkspaceWindowSwitcher :phone="layout === 'phone'" :windows="tasks" :active="visibleWindow" @activate="open" />
   </div>
   <PendingEdits ref="confirmation" :session="editor" />
+  <DocumentDestination v-if="currentProject" ref="destination" :key="projectKey" :project-id="currentProject" :project-name="projectName" />
   <WorkspaceTools ref="tools" :phone="layout === 'phone'" :mobile-tool="mobileTool" :project-id="currentProject"
     :project-name="projectName" :project-revision="projectRevision" @open="openTool"
     :editor-dirty="editorDirty" :editor-active="visibleWindow === 'media-editor'" @open-editor="open('media-editor')"
-    @document-changes="applyDocumentChanges(editor.documents, $event)"
+    @new-document="newFileAt" @document-changes="applyDocumentChanges(editor.documents, $event)"
     @open-chat="openReviewChat" @open-document="openDocument" />
 </template>
 

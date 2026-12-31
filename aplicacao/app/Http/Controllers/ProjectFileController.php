@@ -64,12 +64,23 @@ final class ProjectFileController
     /** Uma gravação só substitui o documento integral identificado pela versão recebida na abertura. */
     public function save(Request $request, string $project, ProjectTextEditor $editor): JsonResponse
     {
+        return $this->writeDocument($request, $project, $editor, create: false);
+    }
+
+    /** Cria um arquivo em uma pasta existente. A substituição exige confirmação separada pelo endpoint de gravação. */
+    public function create(Request $request, string $project, ProjectTextEditor $editor): JsonResponse
+    {
+        return $this->writeDocument($request, $project, $editor, create: true);
+    }
+
+    private function writeDocument(Request $request, string $project, ProjectTextEditor $editor, bool $create): JsonResponse
+    {
         $record = $this->find($project);
         $input = Validator::make($request->json()->all(), [
             'path' => self::PATH,
-            'name' => ['required', 'string', 'max:4096'],
+            'name' => ['required', 'string', $create ? 'max:255' : 'max:4096'],
             'text' => ['present', 'string'],
-            'version' => ['required', 'string', 'max:128'],
+            'version' => $create ? ['missing'] : ['required', 'string', 'max:128'],
             'asText' => ['sometimes', 'required', 'boolean:strict'],
             'offset' => ['missing'],
             'before' => ['missing'],
@@ -79,19 +90,22 @@ final class ProjectFileController
             'asHex' => ['missing'],
         ], [
             'path.*' => 'Informe uma pasta relativa à raiz do projeto.',
-            'name.*' => 'Informe o nome do arquivo a salvar.',
+            'name.*' => $create ? 'Informe um nome de arquivo com até 255 caracteres.' : 'Informe o nome do arquivo a salvar.',
             'text.*' => 'Informe o texto completo do arquivo.',
-            'version.*' => 'Informe a versão recebida ao abrir o arquivo.',
+            'version.*' => $create ? 'A criação não aceita uma versão anterior.' : 'Informe a versão recebida ao abrir o arquivo.',
             'asText.*' => 'Informe se o arquivo foi aberto como texto.',
             '*.missing' => 'Envie somente o texto integral em UTF-8.',
         ])->validate();
 
-        return $this->write($record, function () use ($record, $input, $editor) {
+        return $this->write($record, function () use ($record, $input, $editor, $create) {
             // Uma troca de raiz ou remoção do cadastro precisa aguardar a publicação no disco.
-            return DB::transaction(function () use ($record, $input, $editor) {
+            return DB::transaction(function () use ($record, $input, $editor, $create) {
                 $current = Project::query()->sharedLock()->find($record->id, ['id', 'path']);
                 if (! $current || $current->id !== $record->id || $current->path !== $record->path) {
                     return response()->json(['message' => 'O projeto mudou. Confira a pasta antes de salvar.'], 409);
+                }
+                if ($create) {
+                    return $editor->create($current, $input['path'] ?? '', $input['name'], $input['text'], $input['asText'] ?? false);
                 }
                 try {
                     return $editor->save($current, $input['path'] ?? '', $input['name'], $input['text'],

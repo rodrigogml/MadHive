@@ -46,6 +46,7 @@ Route::middleware(['auth', WorkspaceContext::class])->group(function () use ($co
     });
     Route::controller(ProjectFileController::class)->prefix('api/projects/{project}/files')->group(function () {
         Route::post('preview', 'preview');
+        Route::post('create', 'create');
         Route::post('save', 'save');
         Route::post('folder', 'folder');
         Route::post('rename', 'rename');

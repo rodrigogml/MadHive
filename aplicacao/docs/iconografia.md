@@ -30,6 +30,8 @@ O significado determina a seção. A biblioteca que forneceu o desenho e o lugar
 
 ### Edição e alterações não salvas
 
+**Novo arquivo** (`new-document`) usa uma folha com o sinal de adição. Na barra de organização e no menu de uma pasta, o comando inicia um arquivo no destino escolhido. **Salvar como** (`save-document-as`) usa o disquete com o sinal de adição para gravar o conteúdo atual em outro arquivo.
+
 O [ponto vermelho](../resources/js/iconography/IconWithChanges.vue) no canto superior direito do ícone identifica alterações não salvas. Cada aba e cada item da lista de abas indica a situação do próprio arquivo. O atalho e a tarefa do Media Editor mantêm um único ponto enquanto houver alguma aba alterada.
 
 Em **Janelas abertas**, o mesmo sinal identifica qualquer janela com alterações, inclusive Projetos e Executor. No celular, o botão da lista também indica se há alguma pendência. O nome acessível do botão ou da aba permanece estável. A descrição e a dica de tela informam **Alterações não salvas**.

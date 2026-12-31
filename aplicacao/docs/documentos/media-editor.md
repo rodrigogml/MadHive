@@ -14,7 +14,7 @@ No celular, o caderno fica entre **Chat** e **Ferramentas** na barra inferior. *
 
 | Ação | Resultado |
 | --- | --- |
-| Clicar no caderno | Abrir, restaurar ou focar a mesma janela, sempre na última aba ativa. Sem projeto, orientar a seleção. Sem abas, oferecer **Abrir arquivos do projeto**. |
+| Clicar no caderno | Abrir, restaurar ou focar a mesma janela, sempre na última aba ativa. Sem projeto, orientar a seleção. Sem abas, oferecer **Novo arquivo** e **Abrir arquivos do projeto**. |
 | Abrir pelo explorador, busca, teclado, toque ou link do Markdown | Ativar o editor e abrir a aba correspondente. Se já existe, trazê-la à frente sem recarregar. Na leitura, um vínculo com âncora também reposiciona o leitor. Um rascunho aberto tem prioridade sobre o vínculo. |
 | Abrir arquivos homônimos | Mostrar a parte mínima do caminho que distingue os nomes, como `web/config.json` e `api/config.json`. O cabeçalho mantém o projeto e o caminho completo acessível. |
 | Alternar abas | Retomar posição, busca, modo, estrutura, blocos, página, zoom ou aba da planilha conforme o leitor. Pausar mídia ao ocultar e aguardar comando para retomar. |
@@ -47,6 +47,20 @@ A escolha explícita de texto ou hexadecimal muda o leitor do mesmo caminho. Os 
 > [!IMPORTANT]
 > Se você mover ou renomear um arquivo ou pasta no explorador da IDE, as abas acompanham a mudança confirmada. Em caso de exclusão, substituição incerta, conflito entre abas ou mudança de leitor, o aviso preserva a leitura disponível e bloqueia novas consultas ao caminho. Feche a aba afetada e abra o arquivo desejado pelo explorador. Alterações externas à IDE só são percebidas em uma nova consulta.
 
+## Criar um arquivo ou salvar como
+
+Com um projeto aberto, escolha onde começar o texto.
+
+- **No Media Editor**, use **Novo arquivo** na tela inicial ou o ícone de folha com um sinal de mais ao lado de **Listar abas**. A aba **Sem título** permite escrever antes de escolher o nome. Ao salvar pela primeira vez, a IDE sugere a pasta da aba anterior ou a raiz do projeto. É possível salvar um arquivo vazio.
+- **Em Arquivos do projeto**, use [**Novo arquivo**](celular-novo-arquivo.png) na barra ou no menu de uma pasta. A IDE sugere a pasta selecionada se ela for o único item marcado. Nos demais casos, sugere a pasta atual. Confira o caminho e o nome e escolha **Criar arquivo**. O arquivo vazio já existe no disco quando a aba abre para digitação. Cancelar a edição mantém o arquivo.
+
+![Diálogo Salvar como com a pasta docs selecionada e o nome Início.md](salvar-como.png)
+
+**Salvar como** funciona na leitura e na edição de texto integral em UTF-8. Abra uma pasta na lista ou use o caminho para subir de nível. Selecionar um arquivo preenche o nome. Para transformar um rascunho em Markdown, por exemplo, escolha `Início.md`. A mesma aba assume o novo caminho e as ferramentas da extensão. O próximo **Salvar** grava nesse destino. O arquivo de origem permanece intacto, e a cópia contém o texto atual, inclusive alterações pendentes, sem a formatação gerada para leitura.
+
+> [!IMPORTANT]
+> **Criar arquivo** exige um nome livre. **Salvar como** pede confirmação para substituir um texto editável. Use **Alterar nome** para escolher outro destino. A IDE recusa o próprio caminho de origem e caminhos abertos em outras abas. Se o destino mudar depois do aviso, confira a nova versão antes de tentar outra vez.
+
 ## Editar e salvar
 
 Quando o servidor autoriza a edição, **Editar** aparece à esquerda dos modos de leitura. A área de escrita sempre começa com a fonte original, inclusive se o documento estava em **Formatado** ou **Visualização**. A indentação e as quebras geradas pelo leitor ficam restritas à leitura.
@@ -56,6 +70,7 @@ Quando o servidor autoriza a edição, **Editar** aparece à esquerda dos modos 
 | Comando | Efeito |
 | --- | --- |
 | **Salvar** ou Ctrl+S / ⌘S | Grava o texto, mantém o editor aberto e atualiza a versão usada na próxima gravação. |
+| **Salvar como** ou Ctrl+Shift+S / ⌘⇧S | Escolhe a pasta e o nome dentro do projeto e mantém a aba no modo atual. |
 | **Salvar e fechar** | Encerra a edição após salvar. Volta à leitura na mesma aba e atualiza a prévia, inclusive a de Markdown. |
 | **Cancelar edição** | Volta à leitura. Quando há mudanças, oferece salvar, descartar ou continuar editando. |
 | **Desfazer** e **Refazer** | Percorrem o histórico da edição atual. Ao retornar ao último conteúdo salvo, o indicador desaparece. |
@@ -65,7 +80,7 @@ O [ponto vermelho](../iconografia.md) no canto superior direito marca o arquivo 
 
 ### Fechar sem perder trabalho
 
-O X de uma aba oferece **Salvar**, **Descartar** e **Cancelar** quando há uma alteração pendente. Ao fechar a janela, confira os caminhos no [diálogo de alterações não salvas](salvar-abas.png). Use **Salvar todos**, **Descartar todos** ou marque **Descartar** nos arquivos específicos e confirme as escolhas. Esc cancela o fechamento.
+O X de uma aba oferece **Salvar**, **Descartar** e **Cancelar** quando há uma alteração pendente. Ao fechar a janela, confira os caminhos no [diálogo de alterações não salvas](salvar-abas.png). Use **Salvar todos**, **Descartar todos** ou marque **Descartar** nos arquivos específicos e confirme as escolhas. Cada rascunho sem título que você salvar pede um destino. Cancelar essa escolha também cancela o fechamento. Rascunhos sem título vazios ou descartados saem da lista de abas.
 
 As gravações ocorrem uma por vez. Se houver um conflito, as anteriores permanecem salvas, as demais edições continuam abertas e nenhum descarte pendente é aplicado. Cancele o fechamento e confira o arquivo indicado. Em caso de alteração externa, copie o rascunho antes de descartar a edição e atualizar a leitura para reconciliar as versões.
 
@@ -76,7 +91,9 @@ As gravações ocorrem uma por vez. Se houver um conflito, as anteriores permane
 
 - A [prévia](../documentos.md#contrato-de-leitura) sinaliza a edição por `X-Edit-Version`. O arquivo precisa ser um texto integral em UTF-8 gravável. Os limites, incluindo o BOM, são **2 MiB** para texto e código e **1 MiB** para Markdown. Texto paginado, leitura convertida, nomes protegidos e formatos binários permanecem em leitura.
 - O [editor de texto](../../resources/js/documents/SourceEditor.vue) carrega o CodeMirror e a gramática sob demanda. Ele preserva as quebras LF, CRLF e CR do original, inclusive quando misturadas. O cliente separa a marca UTF-8 inicial do conteúdo editável e o servidor a repõe na gravação quando presente no original.
-- O cliente envia `POST /api/projects/{project}/files/save` com `path`, `name`, `version`, `text` e, na abertura manual como texto, `asText`. O texto inclui espaços e quebras literais e pode ser vazio. O cliente omite a marca BOM original. A resposta contém a prévia gravada e outra versão no cabeçalho.
+- O [diálogo de destino](../../resources/js/documents/DocumentDestination.vue) consulta a mesma listagem paginada do explorador. A [escolha do destino](../../resources/js/documents/useDocumentDestination.ts) usa `POST /api/projects/{project}/files/create` com `path`, `name` e `text`. Nomes sem extensão ou desconhecidos permitidos usam `asText: true`. A criação exclusiva recebe o texto completo, incluindo o BOM da origem quando houver. HTTP 201 devolve a prévia e a versão da nova aba.
+- Se o nome estiver ocupado, a criação retorna HTTP 409. Apenas um destino editável fornece `X-Edit-Version` e `bom` para uma possível substituição, sem enviar seu conteúdo. A confirmação de **Salvar como** usa a versão daquele destino.
+- O cliente envia `POST /api/projects/{project}/files/save` com `path`, `name`, `version`, `text` e, na abertura manual como texto, `asText`. O texto inclui espaços e quebras literais e pode ser vazio. O cliente omite o BOM e o servidor preserva a marca do destino. A resposta contém a prévia gravada e outra versão no cabeçalho.
 - O [serviço de gravação](../../app/Project/Service/ProjectTextEditor.php) revalida o acesso e compara projeto, raiz, caminho e todos os bytes originais. Ele prepara a resposta e um arquivo temporário na mesma pasta antes de substituir o original. Uma versão obsoleta ou bloqueio gera HTTP 409. A gravação não cria arquivos ausentes. Após uma movimentação, a próxima edição exige nova leitura pelo caminho confirmado.
 
 ## Integração e verificação
@@ -89,4 +106,4 @@ As abas visitadas mantêm os leitores montados enquanto a janela existe. O consu
 
 Após `npm run build` em `aplicacao/`, rode `npm run test:workspace`. Os testes usam arquivos de exemplo e cobrem [dez abas e retomada](../../tests/Browser/mediaEditor.mjs), [mudanças no explorador](../../tests/Browser/editorChanges.mjs) e [leitores, vínculos e arquivos homônimos](../../tests/Browser/documents.mjs). Defina `MH_CAPTURE_EDITOR=1` para renovar as capturas desta página. A [cobertura das extensões](cobertura.md) continua vinculada ao registro dos leitores.
 
-Os cenários de [edição e conflitos](../../tests/Browser/editDocuments.mjs), [indicadores](../../tests/Browser/editIndicators.mjs) e [gravação no servidor](../../tests/Feature/ProjectFileSaveTest.php) usam exemplos isolados. Defina `MH_CAPTURE_EDIT=1` ao executar os testes de navegador para renovar as capturas de edição.
+Os cenários de [criação e Salvar como](../../tests/Browser/fileCreation.mjs), [edição e conflitos](../../tests/Browser/editDocuments.mjs), [indicadores](../../tests/Browser/editIndicators.mjs) e [gravação no servidor](../../tests/Feature/ProjectFileSaveTest.php) usam exemplos isolados. Defina `MH_CAPTURE_CREATE=1` ou `MH_CAPTURE_EDIT=1` ao executar os testes de navegador para renovar as capturas de criação ou edição.

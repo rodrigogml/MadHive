@@ -23,7 +23,7 @@ button[aria-pressed="true"], button[aria-expanded="true"] { color: var(--accent)
   .modes button { min-height: 36px }
 }
 @container (max-width: 56rem) {
-  .commands span { display: none }
+  .commands span, .save-as span { display: none }
   .document-tools { padding-inline: var(--space-2) }
   .modes button { padding-inline: var(--space-2) }
   .commands { gap: 0; flex-wrap: wrap }

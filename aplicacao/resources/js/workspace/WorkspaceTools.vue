@@ -20,6 +20,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   open: [id: ToolId]
   openDocument: [target: DocumentTarget]
+  newDocument: [path: string]
   documentChanges: [changes: DocumentChanges]
   openEditor: []
   openChat: []
@@ -122,6 +123,9 @@ function openDocument(target: DocumentTarget) {
   dismissPreview()
   emit('openDocument', target)
 }
+function fileCreated(path: string, name: string) {
+  return files.value?.fileCreated(path, name)
+}
 function escapePreview(event: KeyboardEvent) {
   if (rail.value?.querySelector('[popover]:popover-open')) return
   if (!event.defaultPrevented && dismissPreview(true)) {
@@ -130,15 +134,16 @@ function escapePreview(event: KeyboardEvent) {
   }
 }
 function dismissOutside(event: Event) {
-  if (!rail.value?.contains(event.target as Node)) dismissPreview()
+  if (!rail.value?.contains(event.target as Node)) dismissOnBlur()
 }
-function onWindowBlur() {
-  dismissPreview()
+function dismissOnBlur() {
+  // O diálogo central recebe o foco. Cancelar deve devolver o usuário à mesma lista.
+  if (!document.querySelector('#document-destination[open]')) dismissPreview()
 }
 function onFocusOut(event: FocusEvent) {
   if (rail.value?.contains(event.relatedTarget as Node | null)) return
   railFocused.value = false
-  dismissPreview()
+  dismissOnBlur()
 }
 function handleBack() {
   if (!handlesBack.value) return false
@@ -166,16 +171,16 @@ watch(() => props.phone, () => {
 })
 onMounted(() => {
   window.addEventListener('resize', measureViewport)
-  window.addEventListener('blur', onWindowBlur)
+  window.addEventListener('blur', dismissOnBlur)
   document.addEventListener('pointerdown', dismissOutside, true)
 })
 onUnmounted(() => {
   window.removeEventListener('resize', measureViewport)
-  window.removeEventListener('blur', onWindowBlur)
+  window.removeEventListener('blur', dismissOnBlur)
   document.removeEventListener('pointerdown', dismissOutside, true)
 })
 
-defineExpose({ handleBack, handlesBack, activateTool })
+defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPreview })
 </script>
 
 <template>
@@ -253,7 +258,8 @@ defineExpose({ handleBack, handlesBack, activateTool })
   <div id="inactive-files" hidden></div>
   <Teleport defer :to="filesTarget">
     <ProjectFiles ref="files" :key="projectKey" :active="filesActive" :project-id="projectId" :project-name="projectName"
-      @open-chat="emit('openChat')" @open-document="openDocument" @document-changes="$emit('documentChanges', $event)" />
+      @open-chat="emit('openChat')" @open-document="openDocument" @new-document="emit('newDocument', $event)"
+      @document-changes="$emit('documentChanges', $event)" />
   </Teleport>
 </template>
 

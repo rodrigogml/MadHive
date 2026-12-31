@@ -103,7 +103,7 @@ async function confirm(conflict?: ConflictAction) {
       if (conflict === 'replace') affected.add(entryKey({ path: destination.value, name: entry.name }))
     }
     if (affected.size && !await protect(labels[action.value].toLowerCase() + ' os itens', file =>
-      file.projectId === props.projectId && !!selectedFolder(entryKey(file), affected))) return
+      !file.untitled && file.projectId === props.projectId && !!selectedFolder(entryKey(file), affected))) return
     const collisions = await operateOnProjectFiles(props.projectId, entries.value, {
       operation: action.value, destination: destination.value, conflict,
     }, item => {

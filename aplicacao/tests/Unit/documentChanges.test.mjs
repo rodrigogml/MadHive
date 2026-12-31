@@ -33,6 +33,28 @@ test('Mover pasta atualiza todos os descendentes e mantém prefixos semelhantes 
   assert.equal(documents.get('document-3'), nearby)
 })
 
+test('o caminho sugerido para um rascunho não ocupa o destino de um arquivo real', () => {
+  const draft = tab('destino', 'Sem título 1', { untitled: true })
+  const source = file('origem', draft.name)
+  const documents = tabs(draft, tab(source.path, source.name, { asText: true }))
+  applyDocumentChanges(documents, operationChanges('p', [source], [done(source)], 'move', 'destino'))
+  assert.equal(documents.get('document-1'), draft)
+  assert.deepEqual(documents.get('document-2'), tab('destino', draft.name, { asText: true }))
+})
+
+test('mover o arquivo homônimo ou excluir sua pasta não altera o rascunho local', () => {
+  const draft = tab('docs/sub', 'Sem título 1', { untitled: true })
+  const source = file(draft.path, draft.name)
+  const documents = tabs(draft, tab(source.path, source.name, { asText: true }), tab('docs', 'guia.txt'))
+  applyDocumentChanges(documents, operationChanges('p', [source], [done(source)], 'move', ''))
+  assert.equal(documents.get('document-1'), draft)
+  assert.equal(documents.get('document-2').path, '')
+  const parent = folder('', 'docs')
+  applyDocumentChanges(documents, operationChanges('p', [parent], [done(parent)], 'delete', ''))
+  assert.equal(documents.get('document-1'), draft)
+  assert.equal(documents.get('document-3').issue, 'missing')
+})
+
 test('Nomes novos usam o caminho confirmado pelo servidor para cada origem da busca', () => {
   const first = file('a', 'nota.txt')
   const second = file('b', 'nota.txt')

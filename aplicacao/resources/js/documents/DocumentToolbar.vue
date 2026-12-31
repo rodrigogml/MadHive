@@ -5,11 +5,11 @@ import type { DocumentMode } from './analysis/types'
 
 defineProps<{
   format: DocumentFormat; pending: boolean; unavailable: boolean; mode: DocumentMode; formatted: boolean
-  preview?: boolean; structure: boolean; analyzed?: boolean; editable?: boolean
-  editing?: { dirty: boolean; saving: boolean; canUndo: boolean; canRedo: boolean }
+  preview?: boolean; structure: boolean; analyzed?: boolean; editable?: boolean; canCopy?: boolean
+  editing?: { untitled: boolean; dirty: boolean; saving: boolean; canUndo: boolean; canRedo: boolean }
 }>()
 defineEmits<{
-  refresh: []; download: []; mode: [mode: DocumentMode]; edit: []; save: []; saveClose: []; cancelEdit: []
+  refresh: []; download: []; mode: [mode: DocumentMode]; edit: []; save: []; saveAs: []; saveClose: []; cancelEdit: []
   undo: []; redo: []; find: []; jump: []
 }>()
 const navigation = defineModel<'find' | 'line' | null>('navigation', { required: true })
@@ -19,6 +19,7 @@ const numbers = defineModel<boolean>('numbers', { required: true })
 const marks = defineModel<boolean>('marks', { required: true })
 const Edit = iconFor('edit-document')
 const Save = iconFor('save-document')
+const SaveAs = iconFor('save-document-as')
 const SaveClose = iconFor('save-and-close')
 const Cancel = iconFor('cancel-edit')
 const Undo = iconFor('undo')
@@ -37,8 +38,12 @@ const Wrap = iconFor('wrap-lines')
   <div class="document-tools" role="group" :aria-label="editing ? 'Edição do documento' : 'Leitura do documento'">
     <div v-if="editing" class="edit-actions">
       <button type="button" class="primary" title="Salvar (Ctrl+S)" aria-label="Salvar" aria-keyshortcuts="Control+s Meta+s"
-        :disabled="!editing.dirty || editing.saving || unavailable" @click="$emit('save')">
+        :disabled="(!editing.dirty && !editing.untitled) || editing.saving || unavailable" @click="$emit('save')">
         <Save :size="17" aria-hidden="true" />{{ editing.saving ? 'Salvando…' : 'Salvar' }}
+      </button>
+      <button type="button" class="save-as" title="Salvar como (Ctrl+Shift+S)" aria-label="Salvar como"
+        aria-keyshortcuts="Control+Shift+s Meta+Shift+s" :disabled="editing.saving" @click="$emit('saveAs')">
+        <SaveAs :size="17" aria-hidden="true" /><span>Salvar como</span>
       </button>
       <button type="button" title="Salvar e voltar à leitura" aria-label="Salvar e fechar"
         :disabled="editing.saving || (editing.dirty && unavailable)" @click="$emit('saveClose')">
@@ -51,6 +56,10 @@ const Wrap = iconFor('wrap-lines')
     <template v-else>
       <button v-if="editable" type="button" class="edit" title="Editar" :disabled="pending || unavailable" @click="$emit('edit')">
         <Edit :size="17" aria-hidden="true" />Editar
+      </button>
+      <button v-if="canCopy" type="button" class="save-as" title="Salvar como (Ctrl+Shift+S)" aria-label="Salvar como"
+        aria-keyshortcuts="Control+Shift+s Meta+Shift+s" :disabled="pending" @click="$emit('saveAs')">
+        <SaveAs :size="17" aria-hidden="true" /><span>Salvar como</span>
       </button>
       <div v-if="preview || formatted" class="modes" role="group" aria-label="Modo de leitura">
         <button v-if="preview" type="button" :aria-pressed="mode === 'preview'" @click="$emit('mode', 'preview')">Visualização</button>
