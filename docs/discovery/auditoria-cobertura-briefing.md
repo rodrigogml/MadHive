@@ -8,6 +8,8 @@
 >
 > **Item 1.2 concluído.** A [árvore de Interfaces e Canais](../../definitions/navigation/interfaces-channels.json) identifica as interfaces no cartão 7 antes de cruzá-las com os papéis, a cobertura e a conectividade nos cartões 4, 5 e 6. O [exemplo dos dois portais](roteiro-flora.md#exemplo-de-leitura-conjunta) mostra a distinção no mesmo navegador.
 >
+> **Item 1.3 concluído.** O [cartão 8](../../definitions/cards/scope.functional-scope.json) distingue **Entrega posterior confirmada** de **Previsão futura**. O [roteiro](roteiro-flora.md#cartão-8--escopo-funcional-do-produto) exemplifica as cinco classificações e o caso em que o cliente adiou a decisão.
+>
 > A análise abaixo preserva o retrato anterior às correções.
 
 ## Recorte e método

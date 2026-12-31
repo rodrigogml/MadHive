@@ -507,6 +507,7 @@ test('Escopo e Prioridades abre após os canais e distingue previsão futura de 
   const category = name => finance.getByRole('row').filter({ hasText: name }).locator('td').nth(1).innerText()
   assert.equal(await category('Fluxo de caixa'), 'Essencial')
   assert.equal(await category('Conciliação bancária'), 'Desejável')
+  assert.equal(await category('Emissão de NF-e'), 'Entrega posterior confirmada')
   assert.equal(await category('Gestão multiempresa'), 'Previsão futura')
   assert.equal(await category('Folha de pagamento'), 'Fora do escopo')
   const source = await selectCardTab(frame, 'Origem')

@@ -15,12 +15,15 @@
           "Considere as capacidades e diferenças funcionais identificadas em {{card:interaction.channel-interfaces}}, quando aplicável.",
           "Registre uma entrada para cada funcionalidade ou conjunto funcional suficientemente delimitado.",
           "Utilize a descrição complementar sempre que o nome da funcionalidade não esclarecer suficientemente sua abrangência.",
-          "Diferencie funcionalidades **essenciais**, **desejáveis**, consideradas como **previsão futura** e expressamente **fora do escopo**.",
+          "Classifique cada funcionalidade como **Essencial** ou **Desejável** para a próxima entrega, **Entrega posterior confirmada**, **Previsão futura** ou **Fora do escopo**.",
+          "Quando o cliente disser que algo ficará para depois e a intenção ainda estiver em aberto, esclareça se já decidiu incluir a funcionalidade após a próxima entrega ou se ainda considera essa possibilidade. Se apenas adiou a decisão, mantenha a dúvida pendente.",
+          "Separe em linhas distintas as partes de uma funcionalidade que tenham classificações diferentes. A disponibilidade de uma interface, por si só, não determina quando cada funcionalidade estará disponível nela.",
           "Preserve as denominações já estabelecidas para interfaces, atores e demais conceitos do produto.",
           "Investigue as perspectivas de evolução do produto, inclusive funcionalidades, módulos, integrações, públicos, mercados ou capacidades que o cliente imagine incorporar futuramente, mesmo quando ele apresentar inicialmente apenas as necessidades atuais.",
+          "Descreva as entregas posteriores confirmadas com detalhe suficiente para orientar decisões de arquitetura, tecnologias, integrações e organização do produto. Deixe a especificação detalhada para a etapa própria. Dispense datas, versões e prazos.",
           "Aprofunde as previsões futuras proporcionalmente ao seu potencial de influenciar a concepção do produto e as demais definições do projeto.",
           "Utilize o conhecimento obtido sobre as perspectivas futuras para orientar a investigação e o aprofundamento dos próximos cartões, quando pertinente.",
-          "Diferencie expectativas futuras de funcionalidades desejadas para o escopo atual. Preserve o caráter de possibilidade de cada previsão nas demais definições.",
+          "Preserve nas demais definições a distinção entre uma entrega posterior confirmada e uma possibilidade de evolução.",
           "Evite exigir detalhamento funcional, compromisso de implementação ou previsão de entrega para funcionalidades classificadas como **Previsão futura**.",
           "Evite o detalhamento prematuro das regras de negócio e especificações individuais das funcionalidades."
         ]

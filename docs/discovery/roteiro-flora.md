@@ -98,7 +98,21 @@ O canal web do ERP tem suporte em computadores, tablets e smartphones. As três 
 
 ### Cartão 8 — Escopo funcional do produto
 
-[Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) é obrigatório em [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json). Cada funcionalidade recebe uma classificação. **Essencial** e **Desejável** descrevem o escopo atual. **Previsão futura** registra uma direção possível de evolução, sem compromisso de entrega. **Fora do escopo** indica uma exclusão explícita. A descrição complementa o nome quando a abrangência precisa de esclarecimento.
+[Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) é obrigatório em [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json). Cada funcionalidade recebe uma única classificação. A descrição complementa o nome quando a abrangência precisa de esclarecimento.
+
+| O que o cliente diz sobre exportar extratos para Excel | Classificação |
+| --- | --- |
+| “Sem a exportação não consigo fazer o fechamento já na primeira versão.” | Essencial |
+| “Seria bom já ter, mas consigo trabalhar sem ela.” | Desejável |
+| “Já decidimos que entra depois da próxima versão. Ainda não temos data.” | Entrega posterior confirmada |
+| “Talvez queiramos exportar um dia.” | Previsão futura |
+| “Decidimos excluir a exportação do produto.” | Fora do escopo |
+
+“A exportação a gente vê depois” deixa em aberto se o cliente adiou a inclusão ou a decisão. Se o contexto ainda não esclarecer, pergunte “Vocês já decidiram incluir a exportação mais adiante ou ainda estão avaliando essa possibilidade?”. Enquanto houver dúvida, preserve a pendência.
+
+Separe partes que tenham classificações diferentes. O cliente pode exigir a consulta de extratos na próxima entrega e confirmar o envio automático apenas para depois. A disponibilidade do portal no [cartão 5](../../definitions/cards/interaction.channel-coverage.json) não determina a entrega de cada função.
+
+Ao sintetizar o Briefing, mantenha as funcionalidades confirmadas para depois separadas das possibilidades. Considere os requisitos conhecidos das primeiras nas decisões de arquitetura e avalie as possibilidades conforme seu impacto e grau de incerteza. Essa distinção dispensa cronograma, versão ou especificação antecipada.
 
 Mesmo quando o relato inicial se limita ao presente, a sondagem deve cobrir o que o cliente imagina para o futuro. Em um controle financeiro, a possibilidade de atender várias empresas pode motivar uma pergunta sobre isolamento dos dados. Essa expectativa, por si só, deixa em aberto a escolha da arquitetura. Se o cliente já esclareceu suas perspectivas ou informou que não prevê ampliações, a sondagem está atendida.
 

@@ -2,10 +2,10 @@
   "id": "scope.functional-scope",
   "title": "Escopo funcional do produto",
   "version": 1,
-  "intent": "Identificar as principais funcionalidades que o produto deve oferecer, distinguindo aquelas indispensáveis, desejáveis, previstas como possibilidades de evolução futura e expressamente excluídas do seu escopo, permitindo compreender tanto a abrangência funcional pretendida quanto as perspectivas de evolução do produto.",
+  "intent": "Identificar as principais funcionalidades do produto, distinguindo o que é indispensável ou desejável na próxima entrega, o que já foi decidido para entregas posteriores, as possibilidades de evolução futura e as exclusões expressas do escopo.",
   "sufficiency": {
-    "sufficient": "A resposta deve identificar as **principais funcionalidades do produto**, com detalhamento suficiente para compreender o que cada uma permitirá realizar e qual resultado se espera obter. Cada funcionalidade deve possuir uma classificação.\n\n- **Essencial** — Funcionalidade indispensável ao escopo atual do produto.\n- **Desejável** — Funcionalidade que se deseja incluir no escopo atual, cuja ausência é aceitável.\n- **Previsão futura** — Funcionalidade ou capacidade cuja incorporação futura é cogitada, sem compromisso de implementação ou previsão de entrega.\n- **Fora do escopo** — Funcionalidade expressamente descartada para o produto, considerando sua concepção conhecida.\n\nA resposta deve contemplar as necessidades dos principais usuários e permitir compreender o conjunto funcional mínimo necessário para que o produto cumpra seu propósito. Uma funcionalidade pode representar um conjunto de operações relacionadas, desde que sua abrangência seja suficientemente compreensível.\n\nA resposta deve identificar as funcionalidades, capacidades ou ampliações do produto cuja incorporação futura seja considerada pelo cliente, ainda que não existam decisões sobre sua implementação, prioridade ou momento de entrega.\n\nA descrição deve permitir compreender a natureza e a abrangência pretendida dessa evolução, especialmente quando puder influenciar decisões de arquitetura, organização funcional, tecnologias, armazenamento de dados, integrações, plataformas ou escalabilidade. A **previsão futura** admite um nível de detalhamento inferior ao das funcionalidades essenciais e desejáveis.\n\nÉ aceitável que não existam funcionalidades desejáveis ou expressamente descartadas. A ausência de perspectivas de evolução futura é aceitável quando essa possibilidade tiver sido considerada e não houver necessidades ou expectativas conhecidas.\n\nNão é necessário identificar individualmente todas as operações, telas, regras de negócio, validações, exceções ou comportamentos internos de cada funcionalidade.",
-    "insufficient": "A resposta deve ser considerada insuficiente quando apresentar apenas nomes genéricos de módulos, áreas de negócio ou funcionalidades cuja abrangência permaneça ambígua.\n\nTambém é insuficiente quando ocorrer uma das seguintes situações.\n\n- Omissão de funcionalidades indispensáveis ao propósito declarado do produto.\n- Falta de classificação de funcionalidades já identificadas.\n- Descrições excessivamente abrangentes para compreender o resultado esperado.\n- Classificação como **desejável** de uma funcionalidade cuja ausência inviabilize uma necessidade estabelecida como essencial.\n- Exclusões incompatíveis com as funcionalidades consideradas indispensáveis.\n\nA simples indicação de que o produto deverá possuir funcionalidades semelhantes às de outro sistema é insuficiente quando não esclarecer a abrangência funcional pretendida.\n\nA resposta deve ser considerada insuficiente quando apresentar perspectivas de evolução excessivamente genéricas, como “expandir futuramente”, “adicionar outros módulos” ou “transformar em um sistema completo”, sem esclarecer minimamente a direção dessa evolução.",
+    "sufficient": "A resposta deve identificar as **principais funcionalidades do produto**, com detalhamento suficiente para compreender o que cada uma permitirá realizar e qual resultado se espera obter. Cada funcionalidade deve possuir uma classificação.\n\n- **Essencial** — Funcionalidade indispensável à próxima entrega do produto.\n- **Desejável** — Funcionalidade que se deseja incluir na próxima entrega, cuja ausência é aceitável.\n- **Entrega posterior confirmada** — Funcionalidade cuja inclusão no produto já foi decidida e deverá ocorrer somente após a próxima entrega. A definição de data, versão, sequência ou prazo de implementação é dispensável.\n- **Previsão futura** — Funcionalidade ou capacidade cuja incorporação futura é cogitada, sem compromisso de implementação ou previsão de entrega.\n- **Fora do escopo** — Funcionalidade expressamente descartada para o produto, considerando sua concepção conhecida.\n\nA resposta deve contemplar as necessidades dos principais usuários e permitir compreender o conjunto funcional mínimo necessário para que o produto cumpra seu propósito. Uma funcionalidade pode representar um conjunto de operações relacionadas, desde que sua abrangência seja suficientemente compreensível.\n\nA resposta deve distinguir uma inclusão posterior confirmada de uma possibilidade de evolução ainda sujeita a decisão. Se partes de uma mesma funcionalidade tiverem destinos diferentes, a abrangência de cada parte e sua classificação devem ficar claras.\n\nA descrição deve permitir compreender a natureza e a abrangência pretendida dessa evolução, especialmente quando puder influenciar decisões de arquitetura, organização funcional, tecnologias, armazenamento de dados, integrações, plataformas ou escalabilidade. A **previsão futura** admite um nível de detalhamento inferior ao das funcionalidades essenciais e desejáveis.\n\nÉ aceitável que não existam funcionalidades desejáveis, confirmadas para depois ou expressamente descartadas. A ausência de perspectivas de evolução futura é aceitável quando essa possibilidade tiver sido considerada e não houver necessidades ou expectativas conhecidas.\n\nNão é necessário identificar individualmente todas as operações, telas, regras de negócio, validações, exceções ou comportamentos internos de cada funcionalidade.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando apresentar apenas nomes genéricos de módulos, áreas de negócio ou funcionalidades cuja abrangência permaneça ambígua.\n\nTambém é insuficiente quando ocorrer uma das seguintes situações.\n\n- Omissão de funcionalidades indispensáveis ao propósito declarado do produto.\n- Falta de classificação de funcionalidades já identificadas.\n- Descrições excessivamente abrangentes para compreender o resultado esperado.\n- Classificação como **desejável** de uma funcionalidade cuja ausência inviabilize uma necessidade estabelecida como essencial.\n- Registro de uma possibilidade como **entrega posterior confirmada** ou de uma inclusão já decidida como simples **previsão futura**.\n- Indefinição sobre a inclusão de uma funcionalidade na próxima entrega ou somente depois dela. Uma expressão como “depois a gente vê” deixa a decisão em aberto.\n- Exclusões incompatíveis com as funcionalidades consideradas indispensáveis.\n\nA simples indicação de que o produto deverá possuir funcionalidades semelhantes às de outro sistema é insuficiente quando não esclarecer a abrangência funcional pretendida.\n\nA resposta deve ser considerada insuficiente quando apresentar perspectivas de evolução excessivamente genéricas, como “expandir futuramente”, “adicionar outros módulos” ou “transformar em um sistema completo”, sem esclarecer minimamente a direção dessa evolução.",
     "examples": [
       {
         "answer": [
@@ -31,7 +31,7 @@
           },
           {
             "functionality": "Emissão de NF-e",
-            "classification": "future",
+            "classification": "committed-later",
             "description": "Emissão de documentos fiscais integrada às vendas e ao financeiro."
           },
           {
@@ -46,7 +46,7 @@
           }
         ],
         "evaluation": "sufficient",
-        "reason": "A resposta delimita o **escopo atual** do controle financeiro e identifica possibilidades de evolução para um sistema de gestão empresarial modular. O isolamento de dados por empresa merece investigação, embora a gestão multiempresa ainda seja uma previsão. A folha de pagamento foi descartada explicitamente."
+        "reason": "O cliente confirmou a emissão de NF-e para depois da próxima entrega, mesmo sem definir uma data. Estoque e gestão multiempresa ainda são possibilidades. O isolamento de dados por empresa merece investigação. A folha de pagamento foi descartada explicitamente."
       },
       {
         "answer": [
@@ -125,6 +125,26 @@
       {
         "answer": [
           {
+            "functionality": "Consulta de extratos",
+            "classification": "essential"
+          },
+          {
+            "functionality": "Exportação de extratos para Excel",
+            "classification": "desirable",
+            "description": "Permitir baixar a planilha durante a consulta."
+          },
+          {
+            "functionality": "Envio automático de extratos em Excel",
+            "classification": "committed-later",
+            "description": "Enviar a planilha mensalmente aos destinatários cadastrados."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O cliente precisa consultar os extratos já na próxima entrega. Aceita adiar o download manual caso necessário e já decidiu incluir o envio automático somente depois. As duas formas de obter a planilha têm classificações distintas."
+      },
+      {
+        "answer": [
+          {
             "functionality": "Financeiro",
             "classification": "essential"
           },
@@ -181,6 +201,22 @@
         ],
         "evaluation": "insufficient",
         "reason": "A resposta delimita o controle financeiro atual, mas “outros módulos” deixa em aberto a direção da evolução. Falta esclarecer quais necessidades futuras o cliente imagina atender."
+      },
+      {
+        "answer": [
+          { "functionality": "Consulta de extratos", "classification": "essential" },
+          { "functionality": "Exportação de extratos para Excel", "classification": "committed-later" }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O cliente disse “A exportação a gente vê depois”. A frase deixa em aberto se ele adiou a implementação ou a própria decisão de incluir a funcionalidade."
+      },
+      {
+        "answer": [
+          { "functionality": "Consulta de extratos", "classification": "essential" },
+          { "functionality": "Exportação de extratos para Excel", "classification": "future" }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O cliente afirmou “Já decidimos incluir a exportação para Excel depois da primeira versão”. A resposta perdeu a confirmação ao registrar uma simples previsão futura. A ausência de data não altera a decisão."
       }
     ]
   },
@@ -205,6 +241,7 @@
           "enum": {
             "essential": "Essencial",
             "desirable": "Desejável",
+            "committed-later": "Entrega posterior confirmada",
             "future": "Previsão futura",
             "out-of-scope": "Fora do escopo"
           }

@@ -21,7 +21,7 @@ O navegador mantém **Visão e Propósito** em primeiro lugar. Em [Usuários e R
 
 Nos exemplos do ERP, selecione **Interface** em **Linhas** e **Dispositivo** em **Colunas** para comparar os dois portais no mesmo navegador. O [exemplo de leitura conjunta](../discovery/roteiro-flora.md#exemplo-de-leitura-conjunta) mostra o efeito dessa distinção nas três matrizes.
 
-Na quarta dimensão, [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json), o cartão [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) apresenta uma linha por funcionalidade. A classificação **Previsão futura** distingue uma ideia para a evolução do produto de uma entrega já prevista em **Cobertura das interfaces**.
+Na quarta dimensão, [Escopo e Prioridades](../../definitions/navigation/scope-priorities.json), o cartão [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) apresenta uma linha por funcionalidade. No exemplo financeiro, a emissão de NF-e tem **Entrega posterior confirmada** (`committed-later`) e a gestão multiempresa permanece como **Previsão futura** (`future`). Interprete cada código pela enumeração de seu cartão. Em [Cobertura das interfaces](../../definitions/cards/interaction.channel-coverage.json), `future` representa a disponibilidade confirmada de uma interface em entrega futura.
 
 Na mesma dimensão, [Prioridades em caso de conflito](../../definitions/cards/scope.decision-priorities.json) mostra de uma a cinco prioridades em ordem decrescente de importância. A posição na tabela expressa a precedência. A ficha exibe os rótulos da [enumeração de prioridades](../../definitions/enumerations/product.priorities.json) e preserva o texto das escolhas personalizadas.
 

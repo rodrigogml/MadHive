@@ -279,9 +279,11 @@ final class EnumerationTest extends TestCase
         $reference = array_column(array_column($root['children'], 'card'), null, 'id')[$id];
         self::assertSame(['requiredWhen' => true], $reference['conditions']);
 
-        $card = array_column($catalog['cards'], null, 'id')[$id];
+        $cards = array_column($catalog['cards'], null, 'id');
+        $card = $cards[$id];
         $classifications = [
             'essential' => 'Essencial', 'desirable' => 'Desejável',
+            'committed-later' => 'Entrega posterior confirmada',
             'future' => 'Previsão futura', 'out-of-scope' => 'Fora do escopo',
         ];
         self::assertEquals($classifications, $card['answer']['items']['properties']['classification']['enum']);
@@ -295,6 +297,16 @@ final class EnumerationTest extends TestCase
         foreach ($examples as $example) {
             self::assertTrue($validator->validate($example['answer'], $schema)->isValid(), $example['reason']);
         }
+
+        $finance = array_find($examples, static fn (array $example) => $example['evaluation'] === 'sufficient'
+            && in_array('Gestão multiempresa', array_column($example['answer'], 'functionality'), true));
+        self::assertNotNull($finance);
+        $scope = array_column($finance['answer'], 'classification', 'functionality');
+        self::assertSame('committed-later', $scope['Emissão de NF-e']);
+        self::assertSame('future', $scope['Gestão multiempresa']);
+        $coverage = $cards['interaction.channel-coverage']['answer']['cell']['enum'];
+        self::assertSame('Entrega futura', $coverage['future']);
+        self::assertArrayNotHasKey('committed-later', $coverage);
 
         foreach (array_keys($classifications) as $code) {
             $item = (object) ['functionality' => 'Gestão multiempresa', 'classification' => $code];
@@ -311,7 +323,8 @@ final class EnumerationTest extends TestCase
         }
         foreach ([
             ['functionality' => ' '], ['classification' => null], ['classification' => 'next'],
-            ['classification' => 'Previsão futura'], ['classification' => (object) ['other' => 'Talvez']],
+            ['classification' => 'Previsão futura'], ['classification' => 'Entrega posterior confirmada'],
+            ['classification' => (object) ['other' => 'Talvez']],
             ['description' => ' '], ['coverage' => 'future'],
         ] as $change) {
             self::assertFalse($validator->validate([(object) ($change + $row)], $schema)->isValid(), json_encode($change));
