@@ -653,6 +653,23 @@ test('Dados e informações distingue o pré-requisito de escopo das referência
   await sheet(frame, 'Integrações do sistema').waitFor()
 })
 
+test('Sensibilidade e privacidade distingue cuidados na mesma categoria e remete ao levantamento dos dados', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Sensibilidade e privacidade dos dados').click()
+  await sheet(frame, 'Sensibilidade e privacidade dos dados').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Dados e informações do sistema'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const contacts = panel.getByRole('table').filter({ hasText: 'Celular pessoal do gerente' })
+  assert.deepEqual(await contacts.locator('th').allTextContents(), ['Categoria', 'Abrangência', 'Cuidado', 'Uso e divulgação'])
+  assert.deepEqual(await contacts.locator('tbody tr td:nth-child(3)').allTextContents(), ['Sem ressalva específica', 'Privacidade'])
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await selectCardTab(frame, 'Cartão')
+  await click(dependencies, 'Dados e informações do sistema')
+  await sheet(frame, 'Dados e informações do sistema').waitFor()
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

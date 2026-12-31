@@ -31,6 +31,8 @@ A sexta dimensão, [Contexto Técnico](../../definitions/navigation/technical-co
 
 A sétima dimensão, [Qualidade e Padrões](../../definitions/navigation/quality-standards.json), começa com [Dados e informações do sistema](../../definitions/cards/data.categories.json). A tabela nas instruções oferece exemplos para a conversa. Na aba **Exemplos de avaliação**, cada resposta associa **Categoria**, **Conteúdo** e **Finalidade**, inclusive para informações de uso temporário.
 
+Em [Sensibilidade e privacidade dos dados](../../definitions/cards/data.privacy.json), a coluna **Abrangência** distingue partes da mesma categoria quando os cuidados variam. O exemplo dos contatos da loja mostra como comparar o uso de um número público e o de um número pessoal. A seção **Dependências diretas** leva ao cartão que identifica as categorias.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

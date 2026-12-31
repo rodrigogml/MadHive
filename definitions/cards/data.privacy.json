@@ -1,0 +1,218 @@
+{
+  "id": "data.privacy",
+  "title": "Sensibilidade e privacidade dos dados",
+  "version": 1,
+  "intent": "Identificar quais informações do produto exigem cuidados de privacidade ou sigilo, quem ou o que pode ser afetado por uma exposição ou uso indevido e quais limites de utilização e divulgação devem ser respeitados.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer, para cada categoria de informação do produto, **o que pode ser utilizado ou divulgado, em que contexto e com quais limites**. Quando não houver cuidados específicos, a resposta deve deixar claro o uso considerado e a ausência confirmada de ressalvas para esse uso.\n\nQuando houver cuidados, a resposta deve identificar a informação ou combinação de informações envolvida, a pessoa, o grupo ou a organização que pode ser afetada e o uso ou a exposição que se deseja evitar. Uma descrição simples basta quando já tornar evidente o motivo do cuidado.\n\nA resposta deve distinguir partes da mesma categoria quando tiverem finalidades, destinatários ou limites diferentes. Deve contemplar também resultados derivados, informações de uso temporário e dados já publicados quando o contexto mudar a expectativa de privacidade ou sigilo.\n\nUma previsão futura pode ter menor detalhamento. A resposta deve preservar seu caráter de possibilidade.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando uma categoria relevante ficar sem avaliação, quando o limite de uso ou divulgação permanecer ambíguo ou quando uma decisão pendente for apresentada como ausência de ressalvas.\n\n- Expressões como *dados sensíveis*, *privado* ou *confidencial* deixam a resposta incompleta quando não esclarecem o que se deseja proteger e de qual uso ou exposição.\n- Uma declaração genérica para toda a categoria é insuficiente quando esconde diferenças entre partes dela.\n- A ausência de armazenamento, de nomes explícitos ou de dados sobre pessoas, por si só, não esclarece a expectativa de proteção.\n- A indicação de uma tecnologia ou norma, isoladamente, deixa os limites de uso indefinidos.\n- Regras incompatíveis para o mesmo contexto exigem esclarecimento.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "category": "Contatos da loja",
+            "scope": "Telefone comercial e horário de atendimento",
+            "concern": "none",
+            "expectation": "Podem ser publicados no site para orientar os visitantes."
+          },
+          {
+            "category": "Contatos da loja",
+            "scope": "Celular pessoal do gerente",
+            "concern": "privacy",
+            "expectation": "Usar somente para acionar o gerente em emergências internas. Não exibir o número aos visitantes."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta distingue o contato público do contato pessoal dentro da mesma categoria. A finalidade explica o limite."
+      },
+      {
+        "answer": [
+          {
+            "category": "Dados de entrega",
+            "concern": "privacy",
+            "expectation": "A loja pode enviar nome e endereço do destinatário à transportadora para entregar o pedido. Esses dados não devem alimentar campanhas de publicidade."
+          },
+          {
+            "category": "Andamento da entrega",
+            "concern": "privacy",
+            "expectation": "O comprador pode acompanhar o próprio pedido. A consulta não deve revelar as encomendas de outros compradores."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta delimita o uso permitido, a reutilização indesejada e o alcance da consulta. Os detalhes das permissões podem ser aprofundados depois."
+      },
+      {
+        "answer": [
+          {
+            "category": "Vendas por filial",
+            "concern": "confidentiality",
+            "expectation": "Usar o faturamento de cada unidade no acompanhamento interno da rede. Evitar expor o desempenho de cada loja aos concorrentes."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O sigilo comercial tem uma finalidade identificável mesmo quando os totais não identificam pessoas."
+      },
+      {
+        "answer": [
+          {
+            "category": "Parâmetros da simulação",
+            "concern": "privacy",
+            "expectation": "No terminal compartilhado, o valor financiado e o prazo informados devem ficar restritos à pessoa que está simulando."
+          },
+          {
+            "category": "Resultado da simulação",
+            "concern": "privacy",
+            "expectation": "Quem utilizar o terminal em seguida não deve ver as parcelas nem os juros da simulação anterior."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O cuidado se aplica às entradas e aos resultados visíveis no terminal, mesmo quando a calculadora não mantém histórico."
+      },
+      {
+        "answer": [
+          {
+            "category": "Comissões por equipe",
+            "concern": "both",
+            "expectation": "A diretoria pode comparar o custo das comissões. Os dados comerciais devem permanecer internos e o resultado de uma equipe com um único vendedor não deve revelar aos colegas quanto ele recebeu."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A resposta contempla o sigilo da empresa e a privacidade do vendedor. A consolidação por equipe ainda pode revelar um valor individual."
+      },
+      {
+        "answer": [
+          {
+            "category": "Informações de atendimento",
+            "concern": "none",
+            "expectation": "A loja confirmou que deseja publicar o endereço comercial e os horários de cada unidade para orientar visitas."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O site contém apenas as informações comerciais citadas. A ausência de ressalvas está delimitada à divulgação pretendida."
+      },
+      {
+        "answer": [
+          {
+            "category": "Movimentos de estoque",
+            "concern": "confidentiality",
+            "expectation": "Como previsão futura, compartilhar as saídas com o módulo interno de estoque sem expor a terceiros o volume de vendas por produto."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A expectativa de sigilo está associada a uma evolução possível. A integração continua fora da entrega atual."
+      },
+      {
+        "answer": [
+          {
+            "category": "Dados de entrega",
+            "concern": "privacy",
+            "expectation": "São dados sensíveis. Proteger bem."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "Falta esclarecer quais usos ou divulgações preocupam o cliente, como a reutilização do endereço para publicidade."
+      },
+      {
+        "answer": [
+          {
+            "category": "Contatos da loja",
+            "concern": "none",
+            "expectation": "Todos os telefones podem aparecer no site."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "Neste caso o cliente já reservou o celular pessoal do gerente para emergências internas. A resposta deixa de preservar a exceção."
+      },
+      {
+        "answer": [
+          {
+            "category": "Resultado da simulação",
+            "concern": "none",
+            "expectation": "A calculadora não grava o histórico."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O terminal é compartilhado. Ainda falta esclarecer se a pessoa seguinte pode ver os valores da simulação anterior."
+      },
+      {
+        "answer": [
+          {
+            "category": "Vendas por filial",
+            "concern": "none",
+            "expectation": "O relatório não contém nomes de pessoas."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "Falta avaliar se a divulgação do faturamento de cada unidade pode expor informações comerciais da rede."
+      },
+      {
+        "answer": [
+          {
+            "category": "Dados de entrega",
+            "concern": "privacy",
+            "expectation": "Usar criptografia e exigir login."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A resposta cita mecanismos técnicos e deixa em aberto para quais finalidades os dados podem ser utilizados ou repassados."
+      },
+      {
+        "answer": [
+          {
+            "category": "Comissões por equipe",
+            "concern": "none",
+            "expectation": "A diretoria ainda vai confirmar se os valores podem ser divulgados."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A divulgação continua em discussão. A resposta registra uma ausência de ressalvas que ainda não foi confirmada."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Privacidade e sigilo por categoria de informação",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "concern",
+        "expectation"
+      ],
+      "properties": {
+        "category": {
+          "title": "Categoria",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Nome do conjunto de informações avaliado."
+        },
+        "scope": {
+          "title": "Abrangência",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Parte da categoria ou situação em que esta expectativa se aplica. Omita quando abranger a categoria inteira."
+        },
+        "concern": {
+          "title": "Cuidado",
+          "type": "string",
+          "enum": {
+            "privacy": "Privacidade",
+            "confidentiality": "Sigilo",
+            "both": "Privacidade e sigilo",
+            "none": "Sem ressalva específica"
+          },
+          "description": "Natureza do cuidado esperado para o uso descrito. A ausência de ressalva exige confirmação."
+        },
+        "expectation": {
+          "title": "Uso e divulgação",
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Finalidade admitida, pessoa ou organização afetada e limite de uso ou exposição. Quando não houver ressalva, descreva o uso considerado."
+        }
+      }
+    }
+  }
+}

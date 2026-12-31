@@ -25,6 +25,29 @@
           "Reserve a classificação de sensibilidade, as permissões, os prazos de retenção e as medidas de proteção para os aprofundamentos próprios. Deixe a relação exaustiva de campos, a modelagem e as escolhas de armazenamento para as etapas posteriores."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "data.privacy",
+        "dependsOn": [
+          "data.categories"
+        ],
+        "conditions": {
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar os cuidados esperados no uso e na divulgação das informações.\n\n| Aspecto | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Informações sobre pessoas | Nome e endereço de um destinatário, fotos de um aluno, contatos particulares de funcionários. |\n| Informações comerciais ou institucionais | Margens de venda, propostas de preço, contratos, custos por filial ou projetos internos. |\n| Uso além da finalidade prevista | Utilizar o endereço de entrega em campanhas ou publicar uma foto enviada para atendimento. |\n| Resultados e combinações | Uma comissão média que revela quanto recebeu o único vendedor da equipe. |\n| Uso temporário | Valores de um financiamento que permanecem visíveis para a pessoa seguinte num terminal compartilhado. |\n| Divulgação intencional | Horários e telefone comercial publicados no site da loja. |",
+          "Parta das categorias de {{card:data.categories}}. Preserve os nomes e aproveite as finalidades já esclarecidas. Considere os atores de {{card:users.primary-actors}} e, quando disponíveis, as trocas de informações de {{card:technology.integrations}}.",
+          "Selecione exemplos próximos da realidade do cliente. Apresente em conjunto o que já estiver claro e aprofunde apenas as dúvidas. Evite repetir o levantamento ou fazer uma pergunta para cada categoria.",
+          "**Exemplo de abordagem com o cliente**\n“Você comentou que a loja tem um telefone comercial e o celular pessoal do gerente. Quais desses contatos podem aparecer no site e em que situações os demais podem ser usados?”",
+          "Considere também usos que o cliente queira evitar. Por exemplo, “Além de entregar o pedido, a loja pode usar o endereço do destinatário para outra finalidade?” Peça descrições ou exemplos fictícios. Dispense dados pessoais reais, documentos e credenciais.",
+          "Examine os resultados produzidos e as combinações que possam revelar algo sobre pessoas ou organizações. Considere também dados temporários e informações públicas utilizadas para outra finalidade.",
+          "Registre uma linha por categoria. Se os cuidados variarem, repita o nome da categoria e preencha **Abrangência** para distinguir as partes ou situações. Omita a abrangência quando a mesma definição valer para a categoria inteira. Preserve como **previsão futura** o que depender de uma evolução do escopo.",
+          "Use **Privacidade** quando o cuidado envolver pessoas e **Sigilo** quando envolver informações reservadas de uma organização. Use **Privacidade e sigilo** quando ambos se aplicarem. Descreva em linguagem simples o uso admitido e o que se deseja evitar.",
+          "Use **Sem ressalva específica** apenas quando essa conclusão estiver confirmada para o uso descrito. Mantenha dúvidas pendentes. Se surgir uma nova categoria de informação, esclareça sua finalidade e complete {{card:data.categories}} antes de concluir esta avaliação.",
+          "Reserve para aprofundamentos próprios a matriz de permissões, os prazos de retenção, a auditoria, as análises de conformidade e os mecanismos de proteção. Trate as opções deste cartão como descrições das expectativas do produto, sem atribuir classificações jurídicas."
+        ]
+      }
     }
   ]
 }

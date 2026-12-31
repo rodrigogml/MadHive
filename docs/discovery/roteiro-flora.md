@@ -142,3 +142,9 @@ Preserve as expectativas do cliente sobre o comportamento do produto. Por exempl
 [Dados e informações do sistema](../../definitions/cards/data.categories.json) é obrigatório no Briefing. Na dimensão [Qualidade e Padrões](../../definitions/navigation/quality-standards.json), sua única dependência direta é o escopo funcional (8). Consulte os atores (2) e as integrações (13) para completar o levantamento quando essas respostas estiverem disponíveis. Uma integração ainda em discussão permite avançar se as informações essenciais já estiverem claras.
 
 Registre a categoria, o conteúdo e a finalidade de cada conjunto de informações. Uma calculadora sem histórico, por exemplo, recebe parâmetros e apresenta resultados. Inclua ambos, mesmo que sejam descartados ao encerrar a simulação. Preserve a distinção entre uso atual e previsão futura. Reserve a sensibilidade, as permissões e a retenção para aprofundamentos próprios.
+
+### Cartão 15 — Sensibilidade e privacidade dos dados
+
+[Sensibilidade e privacidade dos dados](../../definitions/cards/data.privacy.json) é obrigatório no Briefing e depende diretamente de [Dados e informações do sistema](../../definitions/cards/data.categories.json). Para cada categoria, esclareça os usos e divulgações admitidos e os limites esperados pelo cliente. Consulte os atores e as integrações para entender quem pode ser afetado.
+
+Separe situações com expectativas diferentes dentro da mesma categoria. O telefone comercial da loja pode ser público e o celular do gerente ficar reservado a emergências internas. Use **Sem ressalva específica** apenas quando esse entendimento estiver confirmado. Uma dúvida continua pendente. Reserve as regras de acesso e as medidas de proteção para os aprofundamentos próprios.
