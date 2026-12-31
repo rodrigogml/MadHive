@@ -25,8 +25,8 @@ const blockedCopies = registry.blockedNames.map(name => name + '.')
 const blockedExtensions = new Set(registry.blockedExtensions)
 
 /**
- * Só o comando explícito permite solicitar texto desconhecido. Nomes sensíveis, inclusive
- * cópias como chave.pem.txt, ficam fora de todas as opções. O servidor revalida o acesso e os bytes.
+ * O nome e a extensão conhecidos têm prioridade sobre a detecção de arquivos sem sufixo.
+ * Nomes sensíveis, inclusive cópias como chave.pem.txt, ficam fora de todas as opções.
  */
 export function documentFormat(name: string | null | undefined, asText = false, asHex = false): DocumentFormat | undefined {
   if (!name || name === '.' || name === '..') return
@@ -44,6 +44,7 @@ export function documentFormat(name: string | null | undefined, asText = false, 
   if (asText && format && format !== 'markdown' && format !== 'text') return
   if (format) return format
   if (asText || /^dockerfile\.[^.]+$/.test(file) || /\.log\.\d+$/.test(file)) return 'text'
+  if (/^\.*[^.]+$/.test(file)) return 'auto'
 }
 
 /** Valida o texto por blocos, sem manter uma segunda versão do documento inteiro na memória. */

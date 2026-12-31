@@ -5,10 +5,11 @@ const button = (root, name) => root.getByRole('button', { name, exact: true })
 const data = Buffer.alloc(4101)
 for (let index = 0; index < data.length; index++) data[index] = index % 256
 
-async function listing(page, openFileTool, name, respond) {
+async function listing(page, openFileTool, names, respond) {
   const requests = []
+  const entries = (Array.isArray(names) ? names : [names]).map(name => ({ name, type: 'file' }))
   await page.route('**/api/projects/mh/files?**', route => route.fulfill({ json: {
-    entries: [{ name, type: 'file' }], nextOffset: null, totals: { directories: 0, files: 1 },
+    entries, nextOffset: null, totals: { directories: 0, files: entries.length },
   } }))
   await page.route('**/api/projects/mh/files/preview', route => {
     const request = route.request().postDataJSON()
@@ -23,6 +24,28 @@ async function listing(page, openFileTool, name, respond) {
 }
 
 export function binaryTests({ workspace, openFileTool }) {
+  test('Detecção de conteúdo abre sufixos binários e arquivos sem extensão por duplo clique', async t => {
+    const page = await workspace(t, 1440, 900)
+    const files = ['copia.SAV', 'registro.uniqueid46', 'relatorio', '.avulso']
+    const blocked = ['chave.pem.bak', 'token']
+    const { panel, requests } = await listing(page, openFileTool, [...files, ...blocked], ({ name }) => {
+      if (name === 'relatorio') return { path: 'docs/conhecimento/menu.png', contentType: 'image/png' }
+      if (name === 'registro.uniqueid46') return null
+      return { json: { kind: 'text', text: 'Conteúdo de ' + name } }
+    })
+    await button(page, 'Fixar painel de ferramentas').click()
+    for (const name of blocked) await button(panel, name).dblclick()
+    assert.equal(await page.locator('#window-mad-editor').count(), 0)
+    for (const name of files) {
+      await button(panel, name).dblclick()
+      const opened = page.getByRole('tabpanel', { name, exact: true })
+      if (name === 'relatorio') await button(opened, 'Ajustar').waitFor()
+      else if (name === 'registro.uniqueid46') await opened.getByRole('table', { name: 'Bytes por posição' }).waitFor()
+      else await opened.getByText('Conteúdo de ' + name, { exact: true }).waitFor()
+    }
+    assert.deepEqual(requests, files.map(name => ({ path: '', name, paged: true })))
+  })
+
   test('Detecção de conteúdo abre a imagem por duplo clique e troca de leitor ao atualizar a mesma aba', async t => {
     const page = await workspace(t, 1440, 900)
     const name = 'amostra.DAT'

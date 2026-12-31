@@ -7,7 +7,7 @@ import { documentFormat, withMarkdownAsText } from '../../resources/js/documents
 import { useDocumentWindows } from '../../resources/js/documents/useDocumentWindows.ts'
 
 test('o leitor reconhece os nomes convencionais, os padrões compostos e a extensão final sem distinguir a caixa', () => {
-  for (const name of ['pdf', 'texto.', 'nota.txt ', 'x.constructor']) {
+  for (const name of ['texto.', 'nota.txt ', 'x.constructor']) {
     assert.equal(documentFormat(name), undefined)
   }
   assert.equal(documentFormat('versão.1.Pdf'), 'pdf')
@@ -77,11 +77,15 @@ test('a cobertura concilia o inventário inteiro e garante uma rota de leitura p
   }
 })
 
-test('o detector atende aos sete sufixos mistos da auditoria e preserva as opções manuais e os bloqueios', () => {
-  const mixed = rows('lacunas-de-leitura.csv').filter(row => row.Diagnóstico === 'Manual · texto e hexadecimal estimados')
+test('o detector cobre os sete sufixos mistos e os 70 binários da auditoria com as opções manuais e os bloqueios', () => {
+  const audited = rows('lacunas-de-leitura.csv')
+  const mixed = audited.filter(row => row.Diagnóstico === 'Manual · texto e hexadecimal estimados')
+  const bytes = audited.filter(row => row.Diagnóstico === 'Manual · só hexadecimal estimado')
   assert.equal(mixed.length, 7)
-  assert.deepEqual([...registry.auto].sort(), mixed.map(row => row.Extensão.slice(1)).sort())
-  for (const { Extensão: suffix } of mixed) {
+  assert.equal(bytes.length, 70)
+  const automatic = [...mixed, ...bytes]
+  assert.deepEqual([...registry.auto].sort(), automatic.map(row => row.Extensão.slice(1)).sort())
+  for (const { Extensão: suffix } of automatic) {
     const name = 'amostra' + suffix.toUpperCase()
     assert.equal(documentFormat(name), 'auto', name)
     assert.equal(documentFormat(name, true), 'text', name)
@@ -91,9 +95,20 @@ test('o detector atende aos sete sufixos mistos da auditoria e preserva as opç�
   assert.equal(documentFormat('.phpunit.result.cache'), 'text')
 })
 
-test('a abertura manual inclui apenas os desconhecidos sem restrição, com ou sem extensão', () => {
+test('nomes sem extensão entram na detecção após os nomes convencionais e as restrições', () => {
+  for (const name of ['pdf', 'anotações', 'Relatório de visitas', '.avulso', 'd96aab5bfbe7']) {
+    assert.equal(documentFormat(name), 'auto', name)
+    assert.equal(documentFormat(name, true), 'text', name)
+    assert.equal(documentFormat(name, false, true), 'binary', name)
+  }
+  assert.equal(documentFormat('README'), 'text')
+  assert.equal(documentFormat('.gitignore'), 'text')
+  assert.equal(documentFormat('.oculto.PDF'), 'pdf')
+})
+
+test('a abertura manual continua disponível para extensões desconhecidas sem restrição', () => {
   for (const name of [
-    'anotações', 'exemplo.xyz', 'dockerfile.dev.xyz', '.avulso', 'logs.log.teste', 'amostra.6',
+    'exemplo.xyz', 'dockerfile.dev.xyz', '.avulso.xyz', 'logs.log.teste', 'amostra.6', 'x.uniqueid47', 'config.worktree',
   ]) {
     assert.equal(documentFormat(name), undefined, name)
     assert.equal(documentFormat(name, true), 'text', name)

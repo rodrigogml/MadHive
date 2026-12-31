@@ -185,6 +185,34 @@ final class ProjectFilePreviewTest extends PilotTestCase
         $this->postJson(self::URL, ['name' => '.phpunit.result.cache', 'paged' => true])->assertUnsupportedMediaType();
     }
 
+    public function test_deteccao_abrange_sufixos_binarios_do_inventario_e_arquivos_sem_extensao(): void
+    {
+        $disk = $this->project();
+        foreach (['relatorio', '.avulso', 'copia.BaK'] as $name) {
+            $disk->put('produto/'.$name, "%PDF-1.7\n%%EOF");
+            $request = ['name' => $name, 'paged' => true];
+            $this->postJson(self::URL, $request)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            $this->postJson(self::URL, $request + ['asHex' => true])->assertOk()->assertJsonPath('kind', 'binary');
+        }
+        foreach (['sem-sufixo', 'estado.sav'] as $name) {
+            $disk->put('produto/'.$name, 'registro');
+            $this->postJson(self::URL, ['name' => $name, 'paged' => true])->assertOk()
+                ->assertExactJson(['kind' => 'text', 'text' => 'registro', 'encoding' => 'utf-8']);
+        }
+        foreach (['objeto', 'item.uniqueid46'] as $name) {
+            $disk->put('produto/'.$name, "\0\xff");
+            $request = ['name' => $name, 'paged' => true];
+            $this->postJson(self::URL, $request)->assertOk()->assertHeaderMissing('X-Edit-Version')
+                ->assertJsonPath('kind', 'binary')->assertJsonPath('bytes', '00ff');
+            $this->postJson(self::URL, $request + ['asText' => true])->assertUnsupportedMediaType();
+        }
+        foreach (['credentials', '.env', 'privada.pem.bak', 'item.uniqueid47', 'README'] as $name) {
+            $disk->put('produto/'.$name, "\0\xff");
+            $this->postJson(self::URL, ['name' => $name, 'paged' => true])->assertUnsupportedMediaType()
+                ->assertJsonMissingPath('bytes');
+        }
+    }
+
     public function test_rejeita_formatos_nao_suportados_e_extensoes_incompativeis_com_o_conteudo(): void
     {
         $disk = $this->project();
@@ -352,9 +380,9 @@ final class ProjectFilePreviewTest extends PilotTestCase
     public function test_leitura_explicita_permite_desconhecido_sem_liberar_nomes_sensiveis_ou_binarios(): void
     {
         $disk = $this->project();
-        $disk->put('produto/sem-sufixo', 'registro');
-        $this->postJson(self::URL, ['name' => 'sem-sufixo'])->assertUnsupportedMediaType();
-        $this->postJson(self::URL, ['name' => 'sem-sufixo', 'asText' => true])->assertOk()
+        $disk->put('produto/item.xyz', 'registro');
+        $this->postJson(self::URL, ['name' => 'item.xyz'])->assertUnsupportedMediaType();
+        $this->postJson(self::URL, ['name' => 'item.xyz', 'asText' => true])->assertOk()
             ->assertExactJson(['kind' => 'text', 'text' => 'registro']);
         foreach (['.ENV.example', 'CredENtials.JSON', 'backup.PeM.txt', '.git-credentials.txt', 'Dockerfile.exe',
             'tokens.json', 'tokens.css.txt', 'chave.key', 'logo.png', 'docs.pdf', 'pacote.zip'] as $name) {

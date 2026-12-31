@@ -96,7 +96,7 @@ O [explorador](../resources/js/workspace/ProjectFiles.vue) usa a raiz do projeto
 
 Para [ler textos, código, documentos, imagens, mídia, fontes, pacotes, planilhas e binários](documentos.md), use o olho à direita do arquivo, **Abrir** no menu de contexto, Enter ou dois cliques ou toques na linha. A abertura funciona também nos resultados da busca. Em seleção múltipla, a linha continua marcando e desmarcando itens.
 
-Se o leitor não reconhecer o formato, inclusive em arquivos sem extensão, clique com o botão direito ou mantenha o toque e escolha **Abrir como texto**. Esse comando fica indisponível para nomes sensíveis, como `.env`, e formatos binários conhecidos. O servidor verifica o conteúdo ao abrir. Para consultar os bytes de um arquivo permitido, escolha **Abrir em hexadecimal**. Binários reconhecidos sem prévia própria abrem diretamente nessa visualização. Os [leitores da Fase 3](documentos.md#imagens-mídia-pacotes-e-binários) mantêm o arquivo original intacto.
+Em arquivos sem extensão ou com sufixos como `.bak`, `.sav` e `.dat`, o duplo clique usa a [detecção pelo conteúdo](documentos.md#formatos) quando não há leitor próprio. Para escolher o modo manualmente, clique com o botão direito ou mantenha o toque e use **Abrir como texto** ou **Abrir em hexadecimal**. O servidor verifica o conteúdo e mantém os bloqueios de nomes sensíveis, como `.env`. Binários reconhecidos sem prévia própria abrem diretamente em hexadecimal.
 
 Quando disponível, abra [**Estrutura**](documentos.md#modos-e-estrutura) e escolha uma função, tag, propriedade, seção ou registro. Alterne entre **Formatado**, **Raw** e **Visualização** para consultar o mesmo trecho nos modos oferecidos pelo arquivo.
 

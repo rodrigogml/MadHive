@@ -75,6 +75,19 @@ class CoverageTest(unittest.TestCase):
             self.assertEqual(auditar.grade(('.' + ext, ext, False, signature, bucket), formats), (expected, 'auto'))
         self.assertEqual(auditar.grade(('.cache', 'cache', True, 'text', 1), formats), ('Texto', 'text'))
 
+    def test_extensionless_and_previously_manual_binaries(self):
+        formats = auditar.catalog()
+        for label, ext, named, head, expected in [
+            ('(sem extensão)', '', False, 'sqlite', ('Específico', 'auto')),
+            ('(sem extensão)', 'avulso', False, 'text', ('Texto', 'auto')),
+            ('(sem extensão)', 'gitignore', True, 'text', ('Texto', 'text')),
+            ('(sem extensão)', '', False, 'restricted', ('Restrito', None)),
+            ('.sav', 'sav', False, 'binary', ('Hexadecimal', 'auto')),
+            ('.uniqueid46', 'uniqueid46', False, 'zip', ('Específico', 'auto')),
+            ('.uniqueid47', 'uniqueid47', False, 'binary', ('Hexadecimal', 'hex')),
+        ]:
+            self.assertEqual(auditar.grade((label, ext, named, head, 1), formats), expected)
+
     def test_grades(self):
         formats = auditar.catalog()
         for ext, kind, bucket, expected in [

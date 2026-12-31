@@ -26,7 +26,17 @@
     "ret", "revision", "saved", "sct", "server", "sfd", "stamp", "theme", "unicode", "wordpieces", "zi",
     "0", "1", "2", "3", "4", "5", "7", "8", "9", "10", "14"
   ],
-  "auto": ["dat", "model", "body", "cache", "pth", "nib", "tmp"],
+  "auto": [
+    "dat", "model", "body", "cache", "pth", "nib", "tmp",
+    "a99", "at", "b99", "bak", "cha", "coverage", "ctrl", "e500", "exp", "fd", "hyb", "index", "inv",
+    "lck", "lid", "mar", "mtimes", "nc", "ndrv", "probe", "sav", "tab_i", "values",
+    "uniqueid0", "uniqueid1", "uniqueid2", "uniqueid3", "uniqueid4", "uniqueid5", "uniqueid6", "uniqueid7",
+    "uniqueid8", "uniqueid9", "uniqueid10", "uniqueid11", "uniqueid12", "uniqueid13", "uniqueid14", "uniqueid15",
+    "uniqueid16", "uniqueid17", "uniqueid18", "uniqueid19", "uniqueid20", "uniqueid21", "uniqueid22", "uniqueid23",
+    "uniqueid24", "uniqueid25", "uniqueid26", "uniqueid27", "uniqueid28", "uniqueid29", "uniqueid30", "uniqueid31",
+    "uniqueid32", "uniqueid33", "uniqueid34", "uniqueid35", "uniqueid36", "uniqueid37", "uniqueid38", "uniqueid39",
+    "uniqueid40", "uniqueid41", "uniqueid42", "uniqueid43", "uniqueid44", "uniqueid45", "uniqueid46"
+  ],
   "markdown": ["md", "markdown", "mdown"],
   "pdf": ["pdf"],
   "names": [

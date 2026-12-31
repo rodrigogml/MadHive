@@ -54,6 +54,7 @@ final class ProjectFileSaveTest extends PilotTestCase
             [' código.TS', "  const nota = '🐝';  \r\n\r\n", false],
             ['README', 'null', false],
             ['rascunho', " \n ", true],
+            ['copia.bak', 'texto salvo', true],
             ['minha.extensao', 'true', true],
             ['guia.MD', "\u{FEFF}# Olá\r\n\r\n[Leia](../leia.txt)", false],
         ] as [$name, $text, $asText]) {
@@ -101,7 +102,7 @@ final class ProjectFileSaveTest extends PilotTestCase
             $this->postJson(self::CREATE, compact('name') + ['asText' => true] + $input)
                 ->assertUnsupportedMediaType()->assertHeaderMissing('X-Edit-Version');
         }
-        foreach (['desconhecido', 'desconhecido.abcxyz'] as $name) {
+        foreach (['desconhecido', 'desconhecido.abcxyz', 'copia.bak'] as $name) {
             $this->postJson(self::CREATE, compact('name') + $input)->assertUnsupportedMediaType();
         }
         foreach (["x\0y", "x\x01", '%PDF-1.7', "\u{FEFF}%PDF-1.7"] as $text) {

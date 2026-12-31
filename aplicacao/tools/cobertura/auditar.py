@@ -36,7 +36,8 @@ def grade(key, formats):
         return 'Nome inválido', None
     if head == 'error':
         return 'Erro', None
-    kind = formats.get(ext, 'text' if named else 'manual')
+    default = 'auto' if label == '(sem extensão)' else 'manual'
+    kind = formats.get(ext, 'text' if named else default)
     if kind == 'auto' and named:
         kind = 'text'
     if head == 'empty':

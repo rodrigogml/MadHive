@@ -22,7 +22,8 @@ final class ProjectFilePreview
     ) {}
 
     /**
-     * Entrega a resposta do leitor escolhido pelo nome ou, em formatos mistos, pelos bytes.
+     * Entrega a resposta do leitor escolhido pelo nome ou pelos bytes nos sufixos
+     * automáticos e nos arquivos sem extensão que não tenham leitor próprio.
      * A primeira leitura automática usa hexadecimal se o leitor recusar o conteúdo ou,
      * com paginação habilitada, exceder os limites. X-Preview-Fallback informa a recusa inicial.
      * Uma escolha explícita de texto ou hexadecimal tem precedência sobre a detecção.
@@ -190,6 +191,7 @@ final class ProjectFilePreview
             return 'text';
         }
 
-        return null;
+        // Pontos iniciais, por si só, não separam uma extensão do nome.
+        return preg_match('/^\.*[^.]+$/D', $name) ? 'auto' : null;
     }
 }

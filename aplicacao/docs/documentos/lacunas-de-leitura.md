@@ -1,9 +1,9 @@
 # O que ainda falta abrir no MadEditor
 
 > [!NOTE]
-> **Após a auditoria**, os 57 sufixos classificados como **Manual · texto provável** passaram a abrir diretamente como texto. Os sete sufixos mistos agora usam [detecção pelo conteúdo](../documentos.md#formatos). Dos 414 sufixos públicos, 243 têm leitor definido pelo nome, 7 escolhem o leitor pelos bytes, 78 abrem diretamente em hexadecimal, 75 dependem do menu e 11 são bloqueados.
+> **Após a auditoria**, 398 dos 414 sufixos públicos passaram a aceitar duplo clique. São 243 com leitor definido pelo nome, 77 com [detecção pelo conteúdo](../documentos.md#formatos) e 78 com abertura direta em hexadecimal. Os arquivos sem extensão também usam o detector quando não têm leitor próprio. Permanecem 11 sufixos bloqueados e cinco com abertura manual (`.journal`, `.hit`, `.uncertain`, `.out` e `.worktree`).
 
-A [lista de lacunas por extensão](lacunas-de-leitura.csv) e as tabelas abaixo preservam os resultados da auditoria de 31/12/2026 sobre o [inventário original](inventario-extensoes.csv) de `C:\x`. Para localizar os 57 sufixos, filtre a coluna **Diagnóstico** por **Manual · texto provável**. Consulte o [registro compartilhado](../../resources/document-formats.json) para conferir a abertura atual.
+A [lista de lacunas por extensão](lacunas-de-leitura.csv) e as tabelas abaixo preservam os resultados da auditoria de 31/12/2026 sobre o [inventário original](inventario-extensoes.csv) de `C:\x`. Na coluna **Diagnóstico**, os 57 sufixos marcados como **Manual · texto provável** agora abrem como texto. O detector cobre os sete marcados como **Manual · texto e hexadecimal estimados** e os 70 marcados como **Manual · só hexadecimal estimado**. Consulte o [registro compartilhado](../../resources/document-formats.json) para conferir a abertura atual.
 
 ## Abertura dos 418 sufixos na auditoria
 
