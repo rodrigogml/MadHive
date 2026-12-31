@@ -11,14 +11,13 @@ const props = defineProps<{
 const emit = defineEmits<{ openDocument: [target: DocumentTarget]; headings: [items: Heading[]] }>()
 const reader = ref<HTMLElement>()
 const content = ref<HTMLElement>()
-const links = new WeakMap<HTMLAnchorElement, DocumentTarget>()
 
 function follow(event: MouseEvent) {
   const link = event.target instanceof Element ? event.target.closest('a') : null
   if (!link) return
   event.preventDefault()
-  const target = links.get(link)
-  if (target) emit('openDocument', target)
+  const target = markdownTarget(props, link.dataset.documentLink)
+  if (props.active && target && documentFormat(target.name)) emit('openDocument', target)
 }
 
 /** A mesma âncora pode existir em vários documentos abertos. A busca fica nesta janela. */
@@ -109,8 +108,7 @@ watch([content, () => props.html], ([body], _, cleanup) => {
   })))
   for (const link of body.querySelectorAll('a')) {
     const target = markdownTarget(props, link.dataset.documentLink)
-    if (target && documentFormat(target.name)) links.set(link, target)
-    else link.removeAttribute('href')
+    if (!target || !documentFormat(target.name)) link.removeAttribute('href')
   }
   const urls = new Set<string>()
   const stop = watch(() => props.active, (active, _, pause) => {

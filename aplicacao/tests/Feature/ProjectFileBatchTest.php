@@ -150,6 +150,32 @@ final class ProjectFileBatchTest extends PilotTestCase
         $this->disk->assertMissing('produto/destino/pasta/outra');
     }
 
+    public function test_mover_com_nomes_novos_confirma_o_destino_efetivo_de_arquivos_e_pastas_no_progresso(): void
+    {
+        $this->disk->put('produto/destino/notas.txt', 'anterior');
+        $this->disk->put('produto/destino/guias/antigo.md', 'anterior');
+        $this->disk->put('produto/a/notas.txt', 'a');
+        $this->disk->put('produto/b/notas.txt', 'b');
+        $this->disk->put('produto/b/guias/ação.md', 'c');
+        $this->disk->put('produto/b/aberto.txt', 'd');
+        $response = $this->postJson(self::URL, [
+            'operation' => 'move', 'destination' => 'destino', 'conflict' => 'rename', 'progress' => true,
+            'entries' => [
+                ['path' => 'a', 'name' => 'notas.txt'],
+                ['path' => 'b', 'name' => 'notas.txt'],
+                ['path' => 'b', 'name' => 'guias'],
+                ['path' => 'b', 'name' => 'aberto.txt'],
+            ],
+        ])->assertOk();
+        $results = array_map(fn ($line) => json_decode($line, true, flags: JSON_THROW_ON_ERROR), explode("\n", trim($response->streamedContent())));
+        self::assertSame(['notas (1).txt', 'notas (2).txt', 'guias (1)', 'aberto.txt'], array_column($results, 'destinationName'));
+        self::assertSame(['notas.txt', 'notas.txt', 'guias', 'aberto.txt'], array_column($results, 'name'));
+        self::assertSame('a', $this->disk->get('produto/destino/notas (1).txt'));
+        self::assertSame('b', $this->disk->get('produto/destino/notas (2).txt'));
+        self::assertSame('c', $this->disk->get('produto/destino/guias (1)/ação.md'));
+        self::assertSame('anterior', $this->disk->get('produto/destino/notas.txt'));
+    }
+
     public function test_selecao_maior_que_uma_pagina_processa_todos_os_itens_da_pasta(): void
     {
         $names = [];

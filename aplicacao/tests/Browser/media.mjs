@@ -48,6 +48,7 @@ export function mediaTests({ workspace, openFileTool }) {
       return route.fulfill(response)
     })
     await click(await openFileTool(page), 'Abrir arquivo ' + name)
+    await page.getByRole('tabpanel', { name, exact: true }).waitFor()
     return page
   }
 
@@ -110,10 +111,11 @@ export function mediaTests({ workspace, openFileTool }) {
       return el.src
     })
     await page.waitForFunction(() => document.querySelector('audio').currentTime > 0)
-    await click(page, 'Minimizar faixa.wav')
+    await click(page, 'Minimizar Media Editor')
     await page.waitForFunction(() => document.querySelector('audio').paused)
     const position = await audio.evaluate(el => el.currentTime)
-    await click(page, 'Ativar faixa.wav')
+    await click(page, 'Ativar Media Editor')
+    await page.getByRole('tabpanel', { name: 'faixa.wav', exact: true }).waitFor()
     assert.deepEqual(await audio.evaluate(el => [el.currentTime, el.paused]), [position, true])
     await click(page, 'Fechar faixa.wav')
     await page.waitForFunction(url => window.released.includes(url), src)

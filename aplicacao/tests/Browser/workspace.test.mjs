@@ -7,6 +7,8 @@ import { mediaTests } from './media.mjs'
 import { binaryTests } from './binary.mjs'
 import { packageTests } from './packages.mjs'
 import { documentTests } from './documents.mjs'
+import { mediaEditorTests } from './mediaEditor.mjs'
+import { editorChangesTests } from './editorChanges.mjs'
 import { documentSectionTests } from './documentSections.mjs'
 import { markupTests } from './markup.mjs'
 import { structureTests } from './structure.mjs'
@@ -1674,7 +1676,7 @@ test('Arquivos do projeto pagina e navega pelas pastas sem abrir formatos sem su
   assert.equal(await document.getAttribute('aria-pressed'), 'true')
   await document.dblclick()
   assert.equal(await panel.getByRole('button', { name: 'Abrir arquivo dados.xyz' }).count(), 0)
-  assert.equal(await page.locator('.document-window').count(), 0)
+  assert.equal(await page.locator('#window-media-editor').count(), 0)
   assert.deepEqual(calls, [{ path: '', offset: 0 }])
   await panel.getByRole('button', { name: 'Carregar mais' }).click()
   await panel.getByText('último.txt').waitFor()
@@ -1785,6 +1787,8 @@ test('Arquivos do projeto mantém o caminho em uma linha e abre a hierarquia pel
 })
 
 documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
+mediaEditorTests({ workspace, openFileTool, systemBack, openWindow, click })
+editorChangesTests({ workspace, openFileTool, click })
 mediaTests({ workspace, openFileTool })
 binaryTests({ workspace, openFileTool })
 packageTests({ workspace, openFileTool })
@@ -1845,8 +1849,9 @@ test('Arquivos do projeto preserva o ícone nos dois temas e abre código como t
   }
   assert.deepEqual(reads, [])
   await file.press('Enter')
-  await page.getByText(source, { exact: true }).waitFor()
-  await assertFileIcon(page.locator('.window-header:visible'), 'vue-component')
+  await page.getByRole('tabpanel', { name: 'Workspace.vue', exact: true }).getByText(source, { exact: true }).waitFor()
+  await assertFileIcon(page.getByRole('tab', { name: 'Workspace.vue', exact: true }), 'vue-component')
+  await page.locator('#window-media-editor .window-header .mh-media-editor').waitFor()
   assert.equal(reads.length, 1)
   assert.equal(reads[0].name, 'Workspace.vue')
   assert.equal(reads[0].paged, true)
@@ -1887,7 +1892,7 @@ test('Abrir como texto exige o menu do desconhecido e não aparece em arquivos s
   assert.deepEqual(reads, [])
   await row('amostra.xyz').click({ button: 'right' })
   await click(menu('amostra.xyz'), 'Abrir como texto')
-  await page.getByText('Conteúdo da amostra', { exact: true }).waitFor()
+  await page.getByRole('tabpanel', { name: 'amostra.xyz', exact: true }).getByText('Conteúdo da amostra', { exact: true }).waitFor()
   assert.equal(reads.length, 1)
   assert.equal(reads[0].name, 'amostra.xyz')
   assert.equal(reads[0].path, '')
@@ -2485,7 +2490,7 @@ test('a barra já recebe toques na abertura e na retomada com a área visível m
       const rect = button.getBoundingClientRect()
       return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('button')?.ariaLabel
     }))
-    assert.deepEqual(hits, ['Janelas abertas', 'Chat', 'Ferramentas'])
+    assert.deepEqual(hits, ['Janelas abertas', 'Chat', 'Media Editor', 'Ferramentas'])
   }
   await checkBar(766)
   await page.evaluate(() => {
@@ -2504,7 +2509,7 @@ test('a barra já recebe toques na abertura e na retomada com a área visível m
   assert.equal(await page.locator('#tool-sheet-title .lucide-wrench').count(), 1)
 })
 
-test('a barra inferior divide a largura em três alvos e abre o Chat diretamente, sem perder a janela', async t => {
+test('a barra inferior divide a largura em quatro alvos e abre o Chat diretamente, sem perder a janela', async t => {
   const page = await workspace(t, 390, 844, true)
   const bar = page.getByRole('navigation', { name: 'Navegação inferior' })
   const chat = bar.getByRole('button', { name: 'Chat', exact: true })
@@ -2516,11 +2521,11 @@ test('a barra inferior divide a largura em três alvos e abre o Chat diretamente
       const icon = button.querySelector('svg').getBoundingClientRect()
       return { name: button.ariaLabel, x, width, center: icon.x + icon.width / 2 }
     }))
-    assert.deepEqual(targets.map(target => target.name), ['Janelas abertas', 'Chat', 'Ferramentas'])
+    assert.deepEqual(targets.map(target => target.name), ['Janelas abertas', 'Chat', 'Media Editor', 'Ferramentas'])
     for (const [i, target] of targets.entries()) {
-      assert.ok(Math.abs(target.width - width / 3) < 1)
-      assert.ok(Math.abs(target.x - i * width / 3) < 1)
-      assert.ok(Math.abs(target.center - (i + 0.5) * width / 3) < 1)
+      assert.ok(Math.abs(target.width - width / 4) < 1)
+      assert.ok(Math.abs(target.x - i * width / 4) < 1)
+      assert.ok(Math.abs(target.center - (i + 0.5) * width / 4) < 1)
     }
   }
   await openWindow(page, 'Projetos')

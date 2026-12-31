@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId } from 'vue'
 import { iconFor } from '../iconography/symbols'
+import { operationChanges, type DocumentChanges } from '../documents/documentChanges'
 import { listProjectFiles, operateOnProjectFiles, type ConflictAction, type FileAction, type FileEntry, type FileResult } from './projectFilesApi'
 import ContentLoading from './ContentLoading.vue'
 import FileProgress from './FileProgress.vue'
@@ -8,7 +9,7 @@ import ProjectFileName from './ProjectFileName.vue'
 import { entryKey, topLevelEntries } from './projectFileSelection'
 
 const props = defineProps<{ projectId: string; projectName?: string }>()
-const emit = defineEmits<{ complete: [results: FileResult[], action: FileAction] }>()
+const emit = defineEmits<{ complete: [results: FileResult[], action: FileAction, changes: DocumentChanges] }>()
 const titleId = useId()
 const ParentFolder = iconFor('file-parent-folder')
 const Folder = iconFor('folder')
@@ -119,7 +120,8 @@ async function confirm(conflict?: ConflictAction) {
     saving.value = false
   }
   dialog.value?.close()
-  emit('complete', results, action.value)
+  emit('complete', results, action.value,
+    operationChanges(props.projectId, entries.value, results, action.value, destination.value, conflict))
 }
 
 onBeforeUnmount(() => request?.abort())

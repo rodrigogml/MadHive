@@ -35,6 +35,7 @@ const pilot = ['/piloto', '/discovery'].includes(location.pathname.replace(/\/+$
 const pilotView = ref<InstanceType<typeof DiscoveryPilot>>()
 const briefingView = ref<InstanceType<typeof ProjectBriefing>>()
 const settings = ref<InstanceType<typeof SettingsWindows>>()
+const selector = ref<InstanceType<typeof ProjectSelector>>()
 const navigation = ref<InstanceType<typeof WorkspaceNavigation>>()
 const desktop = matchMedia('(min-width: 1024px)')
 const tablet = matchMedia('(min-width: 640px)')
@@ -140,7 +141,7 @@ onUnmounted(() => {
       <SunMoon :size="19" />
     </button>
     <button type="submit" form="logout" class="icon" aria-label="Sair" title="Sair"><LogOut :size="18" /></button>
-    <ProjectSelector :projects="projects ?? []" :pending="!projects && !failed" :selected="project" @select="select" />
+    <ProjectSelector ref="selector" :projects="projects ?? []" :pending="!projects && !failed" :selected="project" @select="select" />
   </header>
   <div v-if="progress || reloading" class="pull-refresh" role="status"
     :class="{ ready: progress === 1, reloading }" :style="{ '--progress': progress }">
@@ -152,7 +153,8 @@ onUnmounted(() => {
     <WorkspaceNavigation ref="navigation" :use-drawer="useDrawer" :project="project"
       :window-category="settings?.category" @drawer="drawer = $event" @navigate="navigate" />
     <SettingsWindows ref="settings" :layout="layout" :projects="projects" :current-project="project?.id"
-      :project-revision="projectRevision" :pilot="pilot" :failed="failed" @retry="loadProjects" @catalog="updateCatalog">
+      :project-revision="projectRevision" :pilot="pilot" :failed="failed" @select-project="selector?.open()"
+      @retry="loadProjects" @catalog="updateCatalog">
       <template #briefing>
         <ProjectBriefing v-if="project" ref="briefingView" :key="project.id + ':' + projectRevision" :project="project" />
       </template>

@@ -12,7 +12,7 @@ export type FilePage = { entries: FileEntry[]; nextOffset: number | null; totals
 export type FileAction = 'copy' | 'move' | 'delete'
 export type ConflictAction = 'rename' | 'skip' | 'replace'
 export type FileResult = {
-  name: string; path: string; status: 'done' | 'failed' | 'skipped' | 'unknown'; message?: string
+  name: string; path: string; status: 'done' | 'failed' | 'skipped' | 'unknown'; message?: string; destinationName?: string
 }
 
 const url = (project: string) => '/api/projects/' + encodeURIComponent(project) + '/files'

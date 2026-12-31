@@ -1856,6 +1856,20 @@
     ]
   },
   {
+    "id": "media-editor",
+    "title": "Media Editor",
+    "scope": "madhive",
+    "category": "Media Editor",
+    "identity": true,
+    "symbol": "MediaEditorIcon",
+    "use": "Abrir ou restaurar a janela que reúne os arquivos do projeto em abas.",
+    "avoid": "Indicar o tipo de um arquivo ou abrir o explorador de pastas.",
+    "examples": [
+      "Caderno com a abelha na barra lateral e na barra inferior",
+      "Título do Media Editor e atalho em Janelas abertas"
+    ]
+  },
+  {
     "id": "conversations",
     "title": "Conversas",
     "scope": "madhive",

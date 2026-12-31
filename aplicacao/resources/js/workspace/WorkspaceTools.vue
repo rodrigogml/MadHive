@@ -3,19 +3,28 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ChevronRight, X } from '@lucide/vue'
 import { iconFor } from '../iconography/symbols'
 import ProjectFiles from './ProjectFiles.vue'
+import type { DocumentChanges } from '../documents/documentChanges'
 import type { DocumentTarget } from '../documents/documentFormats'
 import { chatTool, menuTools, workspaceTools as tools, type ToolId } from './workspaceTools'
 
 const props = defineProps<{
   phone: boolean
   mobileTool?: ToolId
+  editorActive?: boolean
   projectId?: string
   projectName?: string
   projectRevision: number
 }>()
-const emit = defineEmits<{ open: [id: ToolId]; openDocument: [target: DocumentTarget]; openChat: [] }>()
+const emit = defineEmits<{
+  open: [id: ToolId]
+  openDocument: [target: DocumentTarget]
+  documentChanges: [changes: DocumentChanges]
+  openEditor: []
+  openChat: []
+}>()
 
 const ToolsIcon = iconFor('workspace-tools')
+const EditorIcon = iconFor('media-editor')
 const PinIcon = iconFor('pin-tools')
 const UnpinIcon = iconFor('unpin-tools')
 const tool = ref<ToolId>(tools[0].id)
@@ -103,6 +112,14 @@ function dismissPreview(restoreFocus = false) {
   preview.value = false
   return true
 }
+function openEditor() {
+  dismissPreview()
+  emit('openEditor')
+}
+function openDocument(target: DocumentTarget) {
+  dismissPreview()
+  emit('openDocument', target)
+}
 function escapePreview(event: KeyboardEvent) {
   if (rail.value?.querySelector('[popover]:popover-open')) return
   if (!event.defaultPrevented && dismissPreview(true)) {
@@ -168,15 +185,21 @@ defineExpose({ handleBack, handlesBack, activateTool })
         :title="pinned ? 'Desafixar painel' : 'Fixar painel'" :aria-pressed="pinned" @click="togglePin">
         <component :is="pinned ? UnpinIcon : PinIcon" :size="18" aria-hidden="true" />
       </button>
-      <div class="tool-tabs" role="tablist" aria-label="Ferramentas" aria-orientation="vertical" @keydown="moveTab">
-        <template v-for="item in tools" :key="item.id">
-          <button :id="'tool-tab-' + item.id" type="button" class="tool-button" role="tab"
-            :title="item.label" :aria-label="item.label" :aria-selected="expanded && tool === item.id"
-            :aria-controls="'tool-section-' + item.id" :tabindex="tool === item.id ? 0 : -1" @click="activateTool(item.id)">
-            <component :is="item.icon" :size="18" aria-hidden="true" />
-          </button>
-          <span v-if="item.id === chatTool.id" class="tool-divider" aria-hidden="true"></span>
-        </template>
+      <div class="tool-shortcuts">
+        <div class="tool-tabs" role="tablist" aria-label="Ferramentas" aria-orientation="vertical" @keydown="moveTab">
+          <template v-for="item in tools" :key="item.id">
+            <button :id="'tool-tab-' + item.id" type="button" class="tool-button" role="tab"
+              :title="item.label" :aria-label="item.label" :aria-selected="expanded && tool === item.id"
+              :aria-controls="'tool-section-' + item.id" :tabindex="tool === item.id ? 0 : -1" @click="activateTool(item.id)">
+              <component :is="item.icon" :size="18" aria-hidden="true" />
+            </button>
+            <span v-if="item.id === chatTool.id" class="tool-divider" aria-hidden="true"></span>
+          </template>
+        </div>
+        <button id="show-media-editor" type="button" class="tool-button" aria-label="Media Editor" title="Media Editor"
+          :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
+          <EditorIcon :size="18" />
+        </button>
       </div>
     </div>
     <div v-show="expanded" class="tool-panel" tabindex="-1">
@@ -199,6 +222,10 @@ defineExpose({ handleBack, handlesBack, activateTool })
       <button id="show-chat" type="button" :aria-label="chatTool.label" :title="chatTool.label"
         :aria-current="mobileTool === chatTool.id ? 'page' : undefined" @click="emit('open', chatTool.id)">
         <component :is="chatTool.icon" :size="22" aria-hidden="true" />
+      </button>
+      <button id="show-media-editor" type="button" aria-label="Media Editor" title="Media Editor"
+        :aria-current="editorActive ? 'page' : undefined" @click="openEditor">
+        <EditorIcon :size="22" />
       </button>
       <button id="show-tools" type="button" aria-label="Ferramentas" aria-haspopup="dialog"
         aria-controls="tool-sheet" :aria-expanded="sheetOpen" @click="openSheet">
@@ -224,7 +251,7 @@ defineExpose({ handleBack, handlesBack, activateTool })
   <div id="inactive-files" hidden></div>
   <Teleport defer :to="filesTarget">
     <ProjectFiles ref="files" :key="projectKey" :active="filesActive" :project-id="projectId" :project-name="projectName"
-      @open-chat="emit('openChat')" @open-document="emit('openDocument', $event)" />
+      @open-chat="emit('openChat')" @open-document="openDocument" @document-changes="$emit('documentChanges', $event)" />
   </Teleport>
 </template>
 
@@ -242,7 +269,10 @@ defineExpose({ handleBack, handlesBack, activateTool })
   padding: var(--space-2) var(--space-half); overflow-y: auto; overscroll-behavior: contain;
   background: var(--paper); border-inline-start: 1px solid var(--line);
 }
-.tool-tabs { display: grid; gap: var(--space-half) }
+/* O editor ocupa a segunda posição da grade sem integrar a navegação por setas das abas do painel. */
+.tool-shortcuts { display: grid; grid-template-columns: var(--rail-target); gap: var(--space-half) }
+.tool-tabs { display: contents }
+.tool-shortcuts #show-media-editor { grid-row: 2 }
 .tool-divider { height: 1px; margin-block: var(--space-half); background: var(--rail-divider) }
 .tool-button {
   display: grid; flex: none; place-items: center; width: var(--rail-target);
@@ -253,7 +283,7 @@ defineExpose({ handleBack, handlesBack, activateTool })
 }
 .tool-button:focus-visible { outline-offset: -2px }
 .tool-button:hover { background: var(--hover); color: var(--text) }
-.tool-button:is([aria-pressed="true"], [aria-selected="true"]) {
+.tool-button:is([aria-pressed="true"], [aria-selected="true"]), #show-media-editor[aria-current="page"] {
   background: var(--wash); color: var(--accent);
 }
 .tool-panel {

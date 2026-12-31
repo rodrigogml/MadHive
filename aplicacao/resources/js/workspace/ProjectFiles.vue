@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { fileIconFor, iconFor } from '../iconography/symbols'
 import { documentFormat, type DocumentTarget } from '../documents/documentFormats'
+import type { DocumentChanges } from '../documents/documentChanges'
 import ContentLoading from './ContentLoading.vue'
 import ProjectFileActions from './ProjectFileActions.vue'
 import ProjectFileDelivery from './ProjectFileDelivery.vue'
@@ -15,7 +16,7 @@ type Listing = FilePage & { path: string; filter: FileFilter }
 type Query = { path: string; offset: number; filter: FileFilter; all: boolean }
 
 const props = defineProps<{ projectId?: string; projectName?: string; active: boolean }>()
-const emit = defineEmits<{ openChat: []; openDocument: [target: DocumentTarget] }>()
+const emit = defineEmits<{ openChat: []; openDocument: [target: DocumentTarget]; documentChanges: [changes: DocumentChanges] }>()
 const FolderIcon = iconFor('folder')
 const OpenFile = iconFor('open-document')
 const CopyIcon = iconFor('copy')
@@ -335,9 +336,19 @@ function manage(mode: 'folder' | 'rename' | 'upload' | 'download' | 'details', e
   else void manager.value?.open(mode, listing.value.path)
 }
 
+function renameResult(previous: Entry, to?: string) {
+  if (!props.projectId) return
+  const from = entryKey(previous)
+  const directory = previous.type === 'directory'
+  emit('documentChanges', { projectId: props.projectId, items: [
+    to ? { kind: 'move', from, directory, to } : { kind: 'uncertain', from, directory },
+  ] })
+}
+
 function changed(path: string, name: string, previous?: Entry) {
   problems.value = []
   notice.value = previous ? 'Item renomeado para “' + name + '”.' : 'Pasta “' + name + '” criada.'
+  if (previous) renameResult(previous, entryKey({ path, name }))
   if (previous?.type === 'directory' && listing.value && filter.value.scope === 'project') {
     const oldPath = entryKey(previous)
     const newPath = entryKey({ path, name })
@@ -358,7 +369,8 @@ function changed(path: string, name: string, previous?: Entry) {
   void load(listing.value?.path)
 }
 
-function complete(results: FileResult[], action: FileAction | 'upload') {
+function complete(results: FileResult[], action: FileAction | 'upload', changes?: DocumentChanges) {
+  if (changes?.items.length) emit('documentChanges', changes)
   heading.value?.focus({ preventScroll: true })
   problems.value = results.filter(item => item.status !== 'done')
   const done = results.filter(item => item.status === 'done')
@@ -585,7 +597,7 @@ defineExpose({ goBack })
         </template>
       </div>
       <ProjectFileActions ref="actions" :project-id="projectId" :project-name="projectName" @complete="complete" />
-      <ProjectFileManager ref="manager" :project-id="projectId" :project-name="projectName" @changed="changed"
+      <ProjectFileManager ref="manager" :project-id="projectId" :project-name="projectName" @changed="changed" @uncertain="renameResult"
         @uploaded="complete($event, 'upload')" />
       <ProjectFileDelivery ref="delivery" :project-id="projectId" @open-chat="emit('openChat')" @download="download" />
     </template>

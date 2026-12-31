@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { bytePosition, byteRows, type HexContent } from './binaryPreview'
 
-const props = defineProps<{ content: HexContent }>()
+const props = defineProps<{ unavailable: boolean; content: HexContent }>()
 const emit = defineEmits<{ request: [page: { offset: number }] }>()
 const scroll = ref<HTMLElement>()
 const width = ref<4 | 8 | 16 | 32>(16)
@@ -11,6 +11,7 @@ const target = ref<number>()
 const rows = computed(() => byteRows(props.content, width.value))
 const end = computed(() => props.content.offset + props.content.bytes.length / 2)
 const position = computed(() => bytePosition(input.value, props.content.size))
+const outside = computed(() => position.value !== undefined && (position.value < props.content.offset || position.value >= end.value))
 const invalid = computed(() => input.value !== '' && position.value === undefined)
 const last = computed(() => Math.max(0, Math.ceil(props.content.size / props.content.limit) - 1) * props.content.limit)
 
@@ -24,9 +25,9 @@ function reveal() {
 
 async function jump() {
   const value = position.value
-  if (value === undefined) return
+  if (value === undefined || (props.unavailable && outside.value)) return
   target.value = value
-  if (value < props.content.offset || value >= end.value) {
+  if (outside.value) {
     emit('request', { offset: value - value % props.content.limit })
   } else {
     await nextTick()
@@ -63,14 +64,14 @@ onBeforeUnmount(() => observer.disconnect())
           <input v-model="input" aria-label="Posição do byte" placeholder="0 ou 0x00" spellcheck="false"
             :aria-invalid="invalid" title="Posição em decimal ou hexadecimal, a partir de zero">
         </label>
-        <button type="submit" :disabled="position === undefined">Ir</button>
+        <button type="submit" :disabled="position === undefined || (unavailable && outside)">Ir</button>
       </form>
       <span role="status">{{ content.offset }}–{{ end - 1 }} de {{ content.size }} bytes</span>
       <div class="pages">
-        <button type="button" :disabled="!content.offset" aria-label="Primeira página" @click="page(0)">«</button>
-        <button type="button" :disabled="!content.offset" @click="page(content.offset - content.limit)">Anterior</button>
-        <button type="button" :disabled="end === content.size" @click="page(end)">Próxima</button>
-        <button type="button" :disabled="end === content.size" aria-label="Última página" @click="page(last)">»</button>
+        <button type="button" :disabled="unavailable || !content.offset" aria-label="Primeira página" @click="page(0)">«</button>
+        <button type="button" :disabled="unavailable || !content.offset" @click="page(content.offset - content.limit)">Anterior</button>
+        <button type="button" :disabled="unavailable || end === content.size" @click="page(end)">Próxima</button>
+        <button type="button" :disabled="unavailable || end === content.size" aria-label="Última página" @click="page(last)">»</button>
       </div>
       <small v-if="invalid" role="alert">Informe uma posição de 0 a {{ content.size - 1 }} em decimal ou com prefixo 0x.</small>
     </div>

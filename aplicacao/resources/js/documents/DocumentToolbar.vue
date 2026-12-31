@@ -4,7 +4,7 @@ import { documentFormats, type DocumentFormat } from './documentFormats'
 import type { DocumentMode } from './analysis/types'
 
 defineProps<{
-  format: DocumentFormat; pending: boolean; mode: DocumentMode; formatted: boolean
+  format: DocumentFormat; pending: boolean; unavailable: boolean; mode: DocumentMode; formatted: boolean
   preview: boolean; structure: boolean; analyzed: boolean
 }>()
 defineEmits<{ refresh: []; download: []; mode: [mode: DocumentMode] }>()
@@ -56,10 +56,10 @@ const Wrap = iconFor('wrap-lines')
           <GoTo :size="17" aria-hidden="true" />
         </button>
       </template>
-      <button type="button" title="Atualizar" aria-label="Atualizar" :disabled="pending" @click="$emit('refresh')">
+      <button type="button" title="Atualizar" aria-label="Atualizar" :disabled="pending || unavailable" @click="$emit('refresh')">
         <Refresh :size="17" aria-hidden="true" /><span>Atualizar</span>
       </button>
-      <button type="button" title="Baixar" aria-label="Baixar" @click="$emit('download')">
+      <button type="button" title="Baixar" aria-label="Baixar" :disabled="unavailable" @click="$emit('download')">
         <Download :size="17" aria-hidden="true" /><span>Baixar</span>
       </button>
     </div>

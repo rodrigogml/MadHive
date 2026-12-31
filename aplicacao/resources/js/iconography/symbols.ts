@@ -23,10 +23,12 @@ import DefinitionCardIcon from './DefinitionCardIcon.vue'
 import FolderEnterIcon from './FolderEnterIcon.vue'
 import FolderMoveIcon from './FolderMoveIcon.vue'
 import FolderSearchIcon from './FolderSearchIcon.vue'
+import MediaEditorIcon from './MediaEditorIcon.vue'
 import WebGlobeIcon from './WebGlobeIcon.vue'
 
 const local = {
-  ControlScaleIcon, DefinitionCardIcon, FolderEnterIcon, FolderMoveIcon, FolderSearchIcon, WebGlobeIcon, WindowSwitcherIcon,
+  ControlScaleIcon, DefinitionCardIcon, FolderEnterIcon, FolderMoveIcon, FolderSearchIcon, MediaEditorIcon,
+  WebGlobeIcon, WindowSwitcherIcon,
   ...fileMarks,
 }
 

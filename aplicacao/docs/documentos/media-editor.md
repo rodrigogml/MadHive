@@ -1,25 +1,18 @@
 # Media Editor · uma janela, várias abas
 
-**Proposta para o MadHive.** Abrir dez arquivos deve produzir dez abas e **uma única entrada** do Media Editor na barra de tarefas. A janela segue o padrão visual das demais janelas da IDE. Cada aba conserva o leitor e as ferramentas próprios do seu arquivo.
+O **Media Editor** reúne os arquivos de um projeto em uma janela de somente leitura. Abrir dez arquivos produz dez abas e uma única entrada na barra de tarefas. Cada aba conserva o leitor e as ferramentas próprios do seu arquivo.
 
-[Experimentar o protótipo local](media-editor.html) · [Ver o ícone em SVG](media-editor.svg) · [Consultar os leitores atuais](../documentos.md)
-
-![Media Editor com dez abas, um arquivo JavaScript ativo e uma única tarefa do editor](media-editor.png)
-
-> [!NOTE]
-> Abra o HTML no navegador a partir do repositório. Ele usa exemplos fictícios e os recursos visuais locais. Experimente alternar entre `Catalogo.js` e `README.md`, procurar `config.json` na lista de abas, minimizar, fechar e retomar pelo caderno na lateral. Os conteúdos e controles ilustram a navegação. O protótipo não lê nem grava arquivos do projeto.
+![Media Editor com dez arquivos, estrutura de uma classe JavaScript e explorador fixado no desktop](desktop-editor.png)
 
 ## Onde encontrar
 
-No desktop e no tablet, manter o controle de fixação no topo. A ordem logo abaixo será **Chat → Media Editor → divisor → Arquivos do projeto**. Chat e Arquivos continuam abrindo no painel lateral. O caderno traz o editor para a área central, mesmo se o painel estiver recolhido. Um painel fixado mantém a largura e a ferramenta selecionada. Um painel sobreposto se recolhe ao abrir um arquivo.
+No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat → Media Editor → divisor → Arquivos do projeto**. O [caderno com a abelha](media-editor.svg) traz a janela para a área central. Um painel fixado mantém a largura e a ferramenta selecionada. Um painel sobreposto se recolhe ao abrir um arquivo.
 
-No celular, colocar o caderno entre **Chat** e **Ferramentas** na barra inferior. **Janelas abertas** lista o editor uma só vez. A lista de arquivos abertos fica dentro dele. A rotação da tela preserva a aba ativa e o estado do explorador.
-
-O [ícone proposto](media-editor.svg) combina três argolas de caderno com uma abelha de asas abertas e abdome listrado, inspirada na [marca do MadHive](../../public/madhive.svg). A silhueta simplificada dispensa o hexágono externo. Usar o mesmo símbolo no atalho de 18 px, na tarefa de 22 px e no cabeçalho de 24 px. Reservar os ícones dos tipos de arquivo às abas e à lista interna. A cor acompanha o tema e o destaque da janela ativa.
+No celular, o caderno fica entre **Chat** e **Ferramentas** na barra inferior. **Janelas abertas** lista o editor uma só vez. Use [**Listar abas**](celular-editor.png) dentro dele para procurar um arquivo. A rotação da tela preserva a aba ativa e o estado do explorador.
 
 ## Como a janela funciona
 
-| Ação | Resultado proposto |
+| Ação | Resultado |
 | --- | --- |
 | Clicar no caderno | Abrir, restaurar ou focar a mesma janela, sempre na última aba ativa. Sem projeto, orientar a seleção. Sem abas, oferecer **Abrir arquivos do projeto**. |
 | Abrir pelo explorador, busca, teclado, toque ou link do Markdown | Ativar o editor e abrir a aba correspondente. Se já existe, trazê-la à frente sem recarregar. Um vínculo com âncora também reposiciona o leitor. |
@@ -30,13 +23,13 @@ O [ícone proposto](media-editor.svg) combina três argolas de caderno com uma a
 | Fechar a janela | Remover a tarefa. Na mesma sessão do projeto, lembrar os caminhos, a ordem e a aba selecionada. Liberar os leitores. Ao reabrir, consultar o arquivo ativo e carregar os demais sob demanda. |
 | Reabrir um arquivo enquanto o editor está fechado | Restaurar o conjunto e selecionar o arquivo solicitado. Uma aba fechada individualmente só volta se for aberta de novo. |
 
-**Proposta de retenção.** A lista lembrada dura enquanto o mesmo projeto e a mesma raiz estiverem ativos naquela página. Fechar o projeto, mudar de raiz, sair ou recarregar encerra a sessão. O primeiro ciclo dispensa gravar nomes, conteúdo ou rascunhos no armazenamento persistente do navegador. Minimizar é a opção para preservar exatamente o que está na tela.
+**Duração da sessão.** A lista lembrada dura enquanto o mesmo projeto e a mesma raiz estiverem ativos naquela página. Fechar o projeto, mudar de raiz, sair ou recarregar encerra a sessão. A relação de arquivos fica somente em memória. Minimizar é a opção para preservar exatamente o que está na tela.
 
 ### Muitas abas e navegação
 
-- Manter uma linha com ícone de arquivo, nome e botão de fechar. Aplicar reticências aos nomes longos. Permitir rolagem horizontal, manter a aba selecionada visível e deixar um botão fixo com o total de abas e busca por nome ou pasta.
-- Preservar a ordem de abertura. Tratar o histórico de ativação separadamente. **Voltar** dispensa primeiro o diálogo ou painel em uso. Dentro do editor, recupera a aba anterior ainda aberta, depois a janela anterior e, ao fim, minimiza. Uma ativação repetida não cria histórico.
-- Usar setas, Home e End quando a faixa de abas estiver em foco. Ao fechar uma aba, devolver o foco à próxima ativa ou ao comando de abertura. Incluir o caminho no nome acessível e indicar a seleção também por uma marca visível. No celular, manter o gesto lateral do menu e oferecer a lista como alternativa à rolagem.
+- Role a faixa de abas horizontalmente ou use a roda do mouse. O botão **Listar abas** mostra o total de arquivos e permite filtrar por nome ou pasta. Enter ativa o primeiro resultado e Esc dispensa a lista.
+- Com o título da aba em foco, use ← e → para navegar, Home e End para ir às extremidades e Delete para fechar. O X e o botão do meio do mouse também fecham a aba.
+- As abas permanecem em ordem de abertura. **Voltar** dispensa primeiro o diálogo ou painel em uso. Dentro do editor, recupera a aba anterior ainda aberta, depois a janela anterior e, ao fim, minimiza. Uma ativação repetida não cria histórico.
 
 ### Ferramentas por arquivo
 
@@ -49,27 +42,22 @@ O cabeçalho e a faixa de abas pertencem à janela. A barra de ferramentas, a es
 | PDF, imagens, áudio, vídeo e fontes | Leitor específico com controles locais de página, zoom, reprodução ou amostra. |
 | Pacotes, planilhas, SQLite e binários | Índice, valores armazenados, catálogo ou bytes. O seletor de aba da planilha fica abaixo da faixa de arquivos. |
 
-A escolha explícita de texto ou hexadecimal muda o leitor do mesmo caminho. Os [limites e as restrições atuais](../documentos.md#contrato-de-leitura) permanecem válidos. Se o arquivo for movido ou renomeado pela IDE, atualizar os caminhos afetados após confirmação da operação, inclusive os de uma pasta movida. Se o destino já tiver aba ou o arquivo desaparecer, sinalizar a situação e preservar a leitura disponível até uma decisão do usuário.
+A escolha explícita de texto ou hexadecimal muda o leitor do mesmo caminho. Os [limites e as restrições atuais](../documentos.md#contrato-de-leitura) permanecem válidos. O nome do arquivo define o [ícone da aba](../iconografia.md#tipos-de-arquivo).
 
-## Ordem de implementação
+> [!IMPORTANT]
+> Se você mover ou renomear um arquivo ou pasta no explorador da IDE, as abas acompanham a mudança confirmada. Em caso de exclusão, substituição incerta, conflito entre abas ou mudança de leitor, o aviso preserva a leitura disponível e bloqueia novas consultas ao caminho. Feche a aba afetada e abra o arquivo desejado pelo explorador. Alterações externas à IDE só são percebidas em uma nova consulta.
 
-### 1. Janela única e abas de leitura
+## Integração e verificação
 
-- Em [SettingsWindows](../../resources/js/settings/SettingsWindows.vue), substituir as tarefas por documento por uma janela de identificador estável `media-editor`. Manter o [seletor de janelas](../../resources/js/workspace/WorkspaceWindowSwitcher.vue) responsável apenas pelas janelas. A identidade do editor independe da aba ativa.
-- Em [WorkspaceTools](../../resources/js/workspace/WorkspaceTools.vue), criar um botão de abertura de janela independente das abas do painel. Ele precisa funcionar mesmo com Arquivos fixado. Registrar a identidade do módulo segundo a [convenção de iconografia](../iconografia.md#usar-e-ampliar-o-catálogo).
-- Adaptar [useDocumentWindows](../../resources/js/documents/useDocumentWindows.ts) para controlar a coleção de abas por projeto, revisão da raiz e caminho relativo. Manter um identificador estável por aba e uma entrada comum para todas as origens de abertura. Reutilizar [DocumentWindow](../../resources/js/documents/DocumentWindow.vue) como conteúdo interno da aba.
+As etapas 1 e 2 do [protótipo original](media-editor.html) estão implementadas. A [janela central](../../resources/js/settings/SettingsWindows.vue) registra uma única tarefa `media-editor`. O [atalho](../../resources/js/workspace/WorkspaceTools.vue) é independente das abas do painel. Cabe ao [Media Editor](../../resources/js/documents/MediaEditor.vue) organizar os [leitores](../../resources/js/documents/DocumentWindow.vue) dentro de cada aba.
 
-**Aceite.** Abrir dez arquivos mistos, entre eles dois homônimos e dois do mesmo formato. Conferir uma tarefa, dez abas e as ferramentas certas. Repetir a abertura pelo ícone, por um link e pelo explorador, sem duplicação. Conferir a convivência com Chat, Arquivos e uma janela do sistema.
+A [sessão](../../resources/js/documents/useDocumentWindows.ts) separa ordem de abertura, seleção e histórico. Ela pertence à raiz atual do projeto e sobrevive ao fechamento da janela. A [atualização dos caminhos](../../resources/js/documents/documentChanges.ts) considera o resultado de cada operação do explorador. Para um movimento com escolha automática de nome, o servidor devolve o nome definitivo em `destinationName`.
 
-### 2. Retomada, navegação e fechamento
+As abas visitadas mantêm os leitores montados enquanto a janela existe. O consumo de memória cresce com a quantidade e o tamanho dos arquivos abertos. Fechar a aba ou a janela libera os leitores correspondentes. A janela reaberta monta apenas os leitores selecionados a partir daquele momento.
 
-- Manter os leitores montados ao alternar abas. Sinalizar como ativo somente o conteúdo visível. Ao remover um leitor, cancelar pedidos e liberar áudio, vídeo, fontes, URLs temporárias e recursos do PDF. Medir memória e tempo de retomada com documentos grandes antes de introduzir descarte automático.
-- Separar a lista lembrada dos componentes abertos. Vincular ambas ao ciclo do projeto em [Workspace](../../resources/js/Workspace.vue). Limpar também o histórico ao invalidar a raiz. Implementar os fluxos de fechamento, atualização de caminhos e falhas descritos acima.
-- Migrar os [testes de documentos](../../tests/Browser/documents.mjs) que esperam uma tarefa por arquivo. Preservar os testes dos leitores, vínculos, seleção de formato e [cobertura das extensões](cobertura.md).
+Após `npm run build` em `aplicacao/`, rode `npm run test:workspace`. Os testes usam arquivos de exemplo e cobrem [dez abas e retomada](../../tests/Browser/mediaEditor.mjs), [mudanças no explorador](../../tests/Browser/editorChanges.mjs) e [leitores, vínculos e arquivos homônimos](../../tests/Browser/documents.mjs). Defina `MH_CAPTURE_EDITOR=1` para renovar as capturas desta página. A [cobertura das extensões](cobertura.md) continua vinculada ao registro dos leitores.
 
-**Aceite.** Alternar um PDF ampliado, um arquivo com blocos recolhidos e uma planilha em outra folha. Testar Voltar, minimizar, fechar, restaurar e trocar de projeto. Simular uma resposta atrasada após o fechamento, um arquivo removido e a rotação do celular. Verificar teclado e toque, em tema claro e escuro.
-
-### 3. Edição segura, em uma entrega posterior
+## Etapa 3 · Edição segura, em uma entrega posterior
 
 Começar por texto UTF-8 pequeno e Markdown. Editar o original, mantendo a formatação automática como recurso de leitura. Cada tipo de arquivo passa a declarar se permite edição, como validar e como salvar. Mostrar uma marca em cada aba alterada e um único indicador agregado na tarefa.
 

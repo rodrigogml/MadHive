@@ -8,6 +8,28 @@ const click = (root, name) => button(root, name).click()
 const article = page => page.locator('.markdown-viewer:visible')
 const source = page => page.getByRole('region', { name: 'Texto original' })
 const tasks = page => page.locator('.window-tasks button')
+const editor = page => page.locator('#window-media-editor')
+const tab = (page, name) => editor(page).getByRole('tab', { name, exact: true })
+const documentPanel = (page, name) => editor(page).getByRole('tabpanel', { name, exact: true })
+const tabList = page => page.getByRole('dialog', { name: 'Abas abertas', exact: true })
+
+async function assertEditorIcon(root) {
+  const icon = root.locator('svg.mh-media-editor')
+  await icon.waitFor()
+  assert.equal(await icon.getAttribute('fill'), 'currentColor')
+  assert.ok(await icon.evaluate(svg => getComputedStyle(svg).fill === getComputedStyle(svg).color))
+}
+
+async function restoreEditor(page) {
+  await click(page, 'Minimizar Media Editor')
+  await editor(page).waitFor({ state: 'hidden' })
+  if (page.viewportSize().width < 640) {
+    await click(page, 'Janelas abertas')
+    await click(page.locator('#window-sheet'), 'Media Editor')
+  } else await click(page, 'Ativar Media Editor')
+  await editor(page).waitFor()
+}
+
 const guide = `# Guia do projeto
 
 Esta pasta reúne os documentos do projeto. Consulte o [manual em PDF](manual.pdf) ou leia as [notas da equipe](notas.txt).
@@ -131,8 +153,7 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     await area.locator('pre').evaluate(pre => window.getSelection().setBaseAndExtent(pre.firstChild, 4, pre.firstChild, 12))
     assert.equal(await copy(), '  \r\n\tduas')
     await click(page, 'Quebrar linhas')
-    await click(page, 'Minimizar notas.txt')
-    await click(page, 'Ativar notas.txt')
+    await restoreEditor(page)
     await area.locator('[data-mark=TAB]').waitFor()
     assert.equal(await marks.getAttribute('aria-pressed'), 'true')
     assert.deepEqual(await signs(), expected)
@@ -176,8 +197,7 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     await page.getByRole('searchbox', { name: 'Buscar no texto' }).fill('Introdução')
     await page.getByText('1 de 1', { exact: true }).waitFor()
     await area.evaluate(el => el.scrollTo(0, 1200))
-    await click(page, 'Minimizar notas.txt')
-    await click(page, 'Ativar notas.txt')
+    await restoreEditor(page)
     assert.equal(await area.evaluate(el => el.scrollTop), 1200)
     await click(page, 'Ir para linha')
     await page.getByRole('spinbutton', { name: 'Número da linha' }).fill('301')
@@ -231,31 +251,43 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     })
   }
 
-  test('Documentos preservam o ícone do arquivo na lista, no título e na barra de tarefas nos dois temas', async t => {
+  test('Documentos preservam o ícone de cada arquivo nas abas e o do Media Editor na tarefa única nos dois temas', async t => {
     const page = await workspace(t, 1440, 900)
     const { errors } = await documents(page)
     const panel = await openFileTool(page)
     await click(page, 'Fixar painel de ferramentas')
-    for (const [name, id] of [
+    const files = [
       ['Guia.md', 'markdown-document'],
       ['manual.pdf', 'pdf-document'],
       ['notas.txt', 'text-document'],
       ['requirements.txt', 'dependency-manifest'],
-    ]) {
+    ]
+    for (const [name] of files) {
       await click(panel, 'Abrir arquivo ' + name)
-      const header = page.locator('.window-header').filter({ has: page.getByRole('heading', { name, exact: true }) })
-      if (name === 'requirements.txt') await source(page).getByText('pytest').waitFor()
-      for (const theme of ['light', 'dark']) {
-        await page.evaluate(theme => window.madHiveAppearance.save({ theme }), theme)
+      await documentPanel(page, name).waitFor()
+      assert.equal(await tab(page, name).getAttribute('aria-selected'), 'true')
+    }
+    await source(page).getByText('pytest').waitFor()
+    await editor(page).getByRole('heading', { name: 'Media Editor', exact: true }).waitFor()
+    assert.equal(await tasks(page).count(), 1)
+    assert.equal(await editor(page).getByRole('tab').count(), files.length)
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(theme => window.madHiveAppearance.save({ theme }), theme)
+      await assertEditorIcon(editor(page).locator('.window-header'))
+      await assertEditorIcon(button(page, 'Ativar Media Editor'))
+      for (const [name, id] of files) {
         await assertFileIcon(button(panel, name), id)
-        await assertFileIcon(header.locator('.window-symbol'), id)
-        await assertFileIcon(button(page, 'Ativar ' + name), id)
+        await assertFileIcon(tab(page, name), id)
       }
+      await click(editor(page), 'Listar abas')
+      for (const [name, id] of files) await assertFileIcon(button(tabList(page), name), id)
+      await page.keyboard.press('Escape')
+      await tabList(page).waitFor({ state: 'hidden' })
     }
     assert.deepEqual(errors, [])
   })
 
-  test('Documentos preservam seleção, leitura, vínculos e janelas homônimas no painel fixado', async t => {
+  test('Documentos preservam seleção, leitura, vínculos e abas homônimas no painel fixado', async t => {
     const page = await workspace(t, 1440, 900)
     const { reads, errors } = await documents(page)
     const panel = await openFileTool(page)
@@ -282,16 +314,24 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     await article(page).getByRole('link', { name: 'Guia de navegação' }).click()
     await page.locator('[data-document-heading="navegação"]:focus').waitFor()
     assert.ok(await article(page).evaluate(el => el.scrollTop > 0))
-    assert.equal(await tasks(page).count(), 2)
-    await click(page, 'Minimizar Guia.md')
-    await click(page, 'Ativar Guia.md')
+    assert.equal(await tasks(page).count(), 1)
+    assert.equal(await editor(page).getByRole('tab').count(), 2)
+    assert.equal(await tab(page, 'Guia.md').getAttribute('aria-selected'), 'false')
+    assert.equal(await tab(page, 'docs/Guia.md').getAttribute('aria-selected'), 'true')
+    await restoreEditor(page)
+    await documentPanel(page, 'docs/Guia.md').waitFor()
+    await tab(page, 'Guia.md').click()
     await click(page, 'Raw')
     assert.equal(await source(page).locator('pre').textContent(), guide)
     await row.press('Enter')
     assert.equal(await source(page).isVisible(), true)
+    assert.equal(await editor(page).getByRole('tab').count(), 2)
     await click(page, 'Visualização')
     assert.deepEqual(reads, ['Guia.md', 'menu.png', 'docs/Guia.md'])
-    await click(page, 'Ativar docs/Guia.md')
+    await click(editor(page), 'Listar abas')
+    await tabList(page).getByRole('searchbox').fill('DOCS/')
+    assert.equal(await button(tabList(page), 'Guia.md').count(), 0)
+    await click(tabList(page), 'docs/Guia.md')
     assert.ok(await article(page).evaluate(el => el.scrollTop > 0))
     await click(page, 'Fechar projeto')
     assert.equal(await tasks(page).count(), 0)
@@ -318,8 +358,7 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     await click(page, 'Quebrar linhas')
     await text.evaluate(el => el.scrollTo(0, 500))
     files.delete('notas.txt')
-    await click(page, 'Minimizar notas.txt')
-    await click(page, 'Ativar notas.txt')
+    await restoreEditor(page)
     assert.equal(await text.evaluate(el => el.scrollTop), 500)
     assert.deepEqual(reads, ['notas.txt'])
     await click(page, 'Atualizar')
@@ -336,27 +375,32 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     await click(page, 'Baixar')
     assert.equal(await readFile(await (await downloaded).path(), 'utf8'), 'última versão')
     await click(page, 'Fechar notas.txt')
+    await editor(page).getByRole('heading', { name: 'Nenhum arquivo aberto' }).waitFor()
+    assert.equal(await editor(page).getByRole('tab').count(), 0)
+    assert.equal(await editor(page).locator('.document-window').count(), 0)
+    assert.equal(await tasks(page).count(), 1)
+    await click(page, 'Fechar Media Editor')
     assert.equal(await tasks(page).count(), 0)
     assert.deepEqual(errors, [])
   })
 
-  test('Documentos recusados permitem baixar, tentar novamente e fechar sem deixar respostas em outra janela', async t => {
+  test('Documentos recusados permitem baixar, tentar novamente e fechar sem deixar respostas em outra aba', async t => {
     const page = await workspace(t, 1440, 900)
     const { files, errors } = await documents(page)
     const panel = await openFileTool(page)
     const endpoint = '**/api/projects/mh/files/preview'
     await page.route(endpoint, route => route.fulfill({ status: 413, json: { message: 'Acima do limite de leitura.' } }), { times: 1 })
     await click(panel, 'Abrir arquivo notas.txt')
-    const window = page.locator('.document-window:visible')
-    await window.getByText('Acima do limite de leitura.').waitFor()
-    assert.ok(await button(window, 'Baixar').isEnabled())
-    await click(window, 'Tentar novamente')
+    const opened = documentPanel(page, 'notas.txt')
+    await opened.getByText('Acima do limite de leitura.').waitFor()
+    assert.ok(await button(opened, 'Baixar').isEnabled())
+    await click(opened, 'Tentar novamente')
     await source(page).waitFor()
     const started = page.waitForRequest(endpoint)
     const aborted = page.waitForEvent('requestfailed', request => request.url().endsWith('/files/preview'))
     let delayed
     await page.route(endpoint, route => { delayed = route }, { times: 1 })
-    await click(window, 'Atualizar')
+    await click(opened, 'Atualizar')
     await started
     await click(page, 'Fechar notas.txt')
     await aborted
@@ -369,7 +413,7 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     assert.deepEqual(errors, [])
   })
 
-  test('Documentos no celular abrem por toque duplo e retomam a pesquisa e a janela anterior', async t => {
+  test('Documentos no celular abrem por toque duplo e retomam a pesquisa e a aba anterior', async t => {
     const page = await workspace(t, 390, 844, true)
     const { reads, errors } = await documents(page)
     const panel = await openFileTool(page)
@@ -392,8 +436,16 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
     await systemBack(page)
     await article(page).getByRole('heading', { name: 'Guia de navegação' }).waitFor()
     await click(page, 'Janelas abertas')
-    await assertFileIcon(button(page.locator('#window-sheet'), 'Guia.md'), 'markdown-document')
-    await click(page.locator('#window-sheet'), 'Guia.md')
+    const windows = page.locator('#window-sheet')
+    await assertEditorIcon(button(windows, 'Media Editor'))
+    assert.equal(await windows.locator('.choice').count(), 1)
+    await click(windows, 'Media Editor')
+    await documentPanel(page, 'docs/Guia.md').waitFor()
+    await click(editor(page), 'Listar abas')
+    for (const path of ['Guia.md', 'docs/Guia.md']) {
+      await assertFileIcon(button(tabList(page), path), 'markdown-document')
+    }
+    await button(tabList(page), 'Guia.md').tap()
     await article(page).locator('table').waitFor()
     await page.setViewportSize({ width: 844, height: 390 })
     await page.getByRole('tab', { name: 'Arquivos do projeto' }).click()
@@ -451,11 +503,13 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
       await click(page, 'Aumentar zoom')
       const zoom = page.locator('.pdf-tools span').last()
       const previous = await zoom.textContent()
-      await click(page, 'Minimizar manual.pdf')
-      if (width < 640) {
-        await click(page, 'Janelas abertas')
-        await click(page.locator('#window-sheet'), 'manual.pdf')
-      } else await click(page, 'Ativar manual.pdf')
+      await tab(page, 'Guia.md').click()
+      await article(page).waitFor()
+      await tab(page, 'manual.pdf').click()
+      assert.equal(await current.inputValue(), '8')
+      assert.equal(await zoom.textContent(), previous)
+      await restoreEditor(page)
+      await documentPanel(page, 'manual.pdf').waitFor()
       assert.equal(await current.inputValue(), '8')
       assert.equal(await zoom.textContent(), previous)
       await click(page, 'Ajustar à largura')
@@ -466,13 +520,14 @@ export function documentTests({ workspace, openFileTool, systemBack, assertFileI
       if (device === 'desktop') {
         await page.route('**/api/projects/mh/files/preview', route =>
           route.fulfill({ body: '%PDF-1.7\n', contentType: 'application/pdf' }), { times: 1 })
-        await click(page.locator('.document-window:visible'), 'Atualizar')
+        await click(documentPanel(page, 'manual.pdf'), 'Atualizar')
         await page.getByText(/A versão anterior continua aberta/).waitFor()
         assert.equal(await current.inputValue(), '8')
         await pdf.getByText('MadHive PDF - Pagina 8', { exact: true }).waitFor()
       }
       await click(page, 'Fechar manual.pdf')
       await article(page).waitFor()
+      assert.equal(await tab(page, 'Guia.md').getAttribute('aria-selected'), 'true')
       assert.equal(reads.filter(path => path === 'manual.pdf').length, 1)
       assert.deepEqual(errors, [])
     })

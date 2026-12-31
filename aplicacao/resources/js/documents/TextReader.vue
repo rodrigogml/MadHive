@@ -59,6 +59,7 @@ async function traverse(task: (read: ReadSection) => Promise<void>) {
   error.value = notice.value = ''
   const controller = request = new AbortController()
   const read: ReadSection = async options => {
+    if (props.document.issue) throw new Error('O arquivo não está disponível para ler outro trecho.')
     const pos = options.offset ?? options.before ?? 0
     progress.value = 'Lendo ' + fileSize(pos) + ' de ' + fileSize(page.value!.size)
     const part = await readDocument(props.document, controller.signal, { ...options, encoding: props.encoding || undefined })
@@ -200,6 +201,7 @@ watch(navigation, () => {
   input.value?.focus()
   input.value?.select()
 }, { flush: 'post' })
+watch(() => props.document.issue, issue => { if (issue) cancel() })
 watch(() => [props.active, props.pending], () => {
   if (!props.active || props.pending) cancel()
 }, { flush: 'post' })
@@ -251,21 +253,21 @@ onBeforeUnmount(() => {
           <span v-if="numbers && !section?.firstLine"> · Linhas do trecho</span>
         </span>
         <div class="steps" role="group" aria-label="Trechos do arquivo">
-          <button class="icon" type="button" title="Início do arquivo" aria-label="Início do arquivo" :disabled="!page.start || !!progress" @click="move('start')">
+          <button class="icon" type="button" title="Início do arquivo" aria-label="Início do arquivo" :disabled="!page.start || !!progress || !!document.issue" @click="move('start')">
             <ChevronFirst :size="17" />
           </button>
-          <button class="icon" type="button" title="Trecho anterior" aria-label="Trecho anterior" :disabled="!page.start || !!progress" @click="move('previous')">
+          <button class="icon" type="button" title="Trecho anterior" aria-label="Trecho anterior" :disabled="!page.start || !!progress || !!document.issue" @click="move('previous')">
             <ChevronLeft :size="17" />
           </button>
-          <button class="icon" type="button" title="Próximo trecho" aria-label="Próximo trecho" :disabled="page.end >= page.size || !!progress" @click="move('next')">
+          <button class="icon" type="button" title="Próximo trecho" aria-label="Próximo trecho" :disabled="page.end >= page.size || !!progress || !!document.issue" @click="move('next')">
             <ChevronRight :size="17" />
           </button>
-          <button class="icon" type="button" title="Fim do arquivo" aria-label="Fim do arquivo" :disabled="!!progress" @click="move('end')">
+          <button class="icon" type="button" title="Fim do arquivo" aria-label="Fim do arquivo" :disabled="!!progress || !!document.issue" @click="move('end')">
             <ChevronLast :size="17" />
           </button>
         </div>
       </template>
-      <TextEncoding :encoding="encoding" :detected="initial.encoding || 'utf-8'" :pending="pending || !!progress" @select="$emit('encoding', $event)" />
+      <TextEncoding :encoding="encoding" :detected="initial.encoding || 'utf-8'" :pending="pending || !!progress || !!document.issue" @select="$emit('encoding', $event)" />
     </div>
   </div>
 </template>

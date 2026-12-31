@@ -25,6 +25,7 @@ O significado determina a seção. A biblioteca que forneceu o desenho e o lugar
 - **[Cartões de definição](conhecimento/inicio.png)** usa o cartão com uma célula de colmeia ([opção 06](conhecimento/opcoes-cartoes.svg)). O menu, o título e os seletores de janelas usam `definition-cards`. Cada cartão na árvore, na lista e nos resultados de busca usa `definition-entry` com o mesmo desenho. As dimensões mantêm o ícone `FolderTree` e os grupos usam pastas.
 - **[Entrar na pasta](conhecimento/entrar-pasta.png)** usa `enter-folder`, uma pasta com seta interna. O ícone à esquerda do nome indica que a linha abre a subpasta. A confirmação do destino continua no botão **Escolher esta pasta**.
 - **[Enviar mensagem](conhecimento/enviar-mensagem.png)** usa o avião de papel `send` no botão de envio da conversa. O atalho **Enter** mantém a mesma ação.
+- **[Media Editor](documentos/media-editor.svg)** usa o caderno com a abelha `media-editor` no atalho lateral, na barra inferior, no cabeçalho e em **Janelas abertas**. O símbolo acompanha a janela ao alternar arquivos. Cada aba mantém o ícone de seu próprio tipo.
 - No [leitor de texto](navegacao.md#abrir-um-documento), **¶ Mostrar caracteres ocultos** (`whitespace`) revela espaços, tabulações e fins de linha. **Ir para linha** (`go-to-line`) leva a uma linha específica. **Números de linha** (`line-numbers`) controla a numeração na margem.
 
 ### Plataforma e aparência
@@ -38,7 +39,7 @@ O significado determina a seção. A biblioteca que forneceu o desenho e o lugar
 
 Em **Uso geral → Tipos de arquivo**, consulte os 64 símbolos adotados na [opção B](conhecimento/opcoes-arquivos.png). Cada ficha mostra os nomes e as extensões associados, um exemplo e a origem do desenho.
 
-O mesmo símbolo acompanha o arquivo na pasta, na busca, nas listas de confirmação, nos anexos do Chat, no título da janela e em **Janelas abertas**. O desenho identifica o tipo. A cor é herdada do elemento que exibe o ícone, conforme o tema e o estado de seleção.
+O mesmo símbolo acompanha o arquivo na pasta, na busca, nas listas de confirmação, nos anexos do Chat, nas abas e na lista de arquivos abertos do Media Editor. O desenho identifica o tipo. A cor é herdada do elemento que exibe o ícone, conforme o tema e o estado de seleção.
 
 ![Os 64 tipos de arquivo no catálogo e a ficha de um componente Vue](conhecimento/tipos-de-arquivo.png)
 

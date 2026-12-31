@@ -60,7 +60,7 @@ const revision = ref(0)
 let request: AbortController | undefined
 
 async function refresh(choice = encoding.value) {
-  if (pending.value) return
+  if (props.document.issue || pending.value) return
   const controller = new AbortController()
   request = controller
   pending.value = true
@@ -96,6 +96,7 @@ async function refresh(choice = encoding.value) {
 }
 
 function download() {
+  if (props.document.issue) return
   const { path, name } = props.document
   void manager.value?.open('download', path, [{ path, name, type: 'file', size: null, modifiedAt: null }])
 }
@@ -178,6 +179,7 @@ watch([() => props.document.heading, markdown, () => props.active], async ([head
   }
 }, { flush: 'post' })
 
+watch(() => props.document.issue, issue => { if (issue) request?.abort() })
 if (!binary) void refresh()
 onBeforeUnmount(() => request?.abort())
 </script>
@@ -186,12 +188,12 @@ onBeforeUnmount(() => request?.abort())
   <div class="document-window">
     <BinaryReader v-if="binary" :document="document" :active="active" @download="download" />
     <template v-else>
-      <DocumentToolbar :format="content?.kind ?? document.format" :pending="pending" v-model:wrap="wrap"
+      <DocumentToolbar :format="content?.kind ?? document.format" :pending="pending" :unavailable="!!document.issue" v-model:wrap="wrap"
         :mode="mode" :formatted="!!reading?.formatted" :preview="canPreview" :analyzed="!!reading?.error || !!reading?.highlights.length"
         :structure="!!tree.length" v-model:expanded="showTree" @mode="changeMode"
         v-model:numbers="numbers" v-model:marks="marks" v-model:navigation="navigation" @refresh="refresh()" @download="download" />
       <ContentLoading v-if="pending" :overlay="!!content" :label="content ? 'Atualizando documento…' : 'Abrindo documento…'" />
-      <div v-if="failure" :class="content ? 'warning' : 'loading'" role="alert">
+      <div v-if="failure && !document.issue" :class="content ? 'warning' : 'loading'" role="alert">
         <p>{{ failure }} {{ content ? 'A versão anterior permanece aberta.' : '' }}</p>
         <TextEncoding v-if="chooseEncoding && (!content || (mode === 'preview'))"
           :encoding="encoding" :pending="pending" @select="refresh" />
@@ -217,7 +219,7 @@ onBeforeUnmount(() => request?.abort())
             :selected="selected" :position="display" :can-fold="mode !== 'preview' && !!view.folds.length"
             @close="showTree = false" @select="selectItem" @fold-all="foldAll" />
           <MarkdownViewer v-if="content.kind === 'markdown'" v-show="mode === 'preview'" ref="markdown" :html="content.html"
-            :active="active && mode === 'preview'" :project-id="document.projectId" :path="document.path" :name="document.name"
+            :active="active && !document.issue && mode === 'preview'" :project-id="document.projectId" :path="document.path" :name="document.name"
             :revision="revision" @headings="headings" @open-document="$emit('openDocument', $event)" />
           <SvgPreview v-else-if="canSvg" v-show="mode === 'preview'" :key="'svg-' + revision"
             :text="content.text" :name="document.name" :active="active && mode === 'preview'" />

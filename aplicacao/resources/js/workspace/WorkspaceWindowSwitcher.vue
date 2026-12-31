@@ -118,7 +118,7 @@ watch(() => props.phone, () => {
   .task button:hover .task-symbol { transform: translateY(calc(-1 * var(--space-1))) scale(1.16) }
 }
 .bottom-bar {
-  display: grid; flex: none; grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid; flex: none; grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid var(--line); background: var(--bg);
   padding: var(--space-1) env(safe-area-inset-right) max(var(--space-1), env(safe-area-inset-bottom)) env(safe-area-inset-left);
 }

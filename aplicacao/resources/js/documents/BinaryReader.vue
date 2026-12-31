@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, shallowRef } from 'vue'
+import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { iconFor } from '../iconography/symbols'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import { documentFormats } from './documentFormats'
@@ -25,6 +25,7 @@ let request: AbortController | undefined
 let version: string | undefined
 
 async function load(page?: { sheet?: number; offset?: number }) {
+  if (props.document.issue) return
   request?.abort()
   const controller = new AbortController()
   request = controller
@@ -62,12 +63,17 @@ async function load(page?: { sheet?: number; offset?: number }) {
 }
 
 function switchMode(value: boolean) {
-  if (hex.value === value) return
+  if (props.document.issue || hex.value === value) return
   hex.value = value
   content.value = undefined
   void load()
 }
 
+watch(() => props.document.issue, issue => {
+  if (!issue) return
+  request?.abort()
+  pending.value = false
+})
 void load()
 onBeforeUnmount(() => request?.abort())
 </script>
@@ -76,27 +82,27 @@ onBeforeUnmount(() => request?.abort())
   <div class="document-tools" role="group" aria-label="Leitura do documento">
     <strong v-if="document.format === 'binary'">Hexadecimal</strong>
     <div v-else class="modes" role="group" aria-label="Modo de leitura">
-      <button type="button" :aria-pressed="!hex" @click="switchMode(false)">{{ documentFormats[document.format].label }}</button>
-      <button type="button" :aria-pressed="hex" @click="switchMode(true)">Hexadecimal</button>
+      <button type="button" :disabled="!!document.issue" :aria-pressed="!hex" @click="switchMode(false)">{{ documentFormats[document.format].label }}</button>
+      <button type="button" :disabled="!!document.issue" :aria-pressed="hex" @click="switchMode(true)">Hexadecimal</button>
     </div>
     <div class="commands">
-      <button type="button" title="Atualizar" aria-label="Atualizar" :disabled="pending" @click="load()">
+      <button type="button" title="Atualizar" aria-label="Atualizar" :disabled="pending || !!document.issue" @click="load()">
         <Refresh :size="17" aria-hidden="true" /><span>Atualizar</span>
       </button>
-      <button type="button" title="Baixar" aria-label="Baixar" @click="$emit('download')">
+      <button type="button" title="Baixar" aria-label="Baixar" :disabled="!!document.issue" @click="$emit('download')">
         <Download :size="17" aria-hidden="true" /><span>Baixar</span>
       </button>
     </div>
   </div>
   <ContentLoading v-if="pending" :overlay="!!content" :label="content ? 'Atualizando documento…' : 'Abrindo documento…'" />
-  <div v-if="failure" class="binary-error" role="alert">
+  <div v-if="failure && !document.issue" class="binary-error" role="alert">
     <span>{{ failure }} {{ content ? 'A página anterior permanece aberta.' : '' }}</span>
     <button type="button" class="suggest" @click="load()">Tentar novamente</button>
   </div>
-  <HexViewer v-if="content?.kind === 'binary'" :content="content" @request="load" />
-  <CatalogViewer v-else-if="content?.kind === 'sqlite'" :content="content" @request="load" />
+  <HexViewer v-if="content?.kind === 'binary'" :content="content" :unavailable="!!document.issue" @request="load" />
+  <CatalogViewer v-else-if="content?.kind === 'sqlite'" :content="content" :unavailable="!!document.issue" @request="load" />
   <PackageViewer v-else-if="content?.kind === 'archive' || content?.kind === 'spreadsheet'"
-    :content="content" :active="active" @request="load" />
+    :content="content" :active="active" :unavailable="!!document.issue" @request="load" />
   <MediaViewer v-else-if="content" :content="content" :active="active" :name="document.name" />
 </template>
 

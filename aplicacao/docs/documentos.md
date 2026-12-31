@@ -1,7 +1,7 @@
 # Leitura de documentos do projeto
 
 > [!NOTE]
-> O [plano do Media Editor](documentos/media-editor.md) propõe reunir os arquivos em abas de uma única janela. O guia abaixo descreve a versão atual da IDE.
+> O [Media Editor](documentos/media-editor.md) reúne os leitores em abas de uma única janela de **somente leitura**. O caderno com a abelha abre a janela ou recupera a aba ativa.
 
 Em [Arquivos do projeto](navegacao.md#arquivos-do-projeto), dê dois cliques ou toques no arquivo, pressione Enter com a linha em foco ou use o botão **Abrir** à direita. Um clique simples continua selecionando o item. O menu de contexto abre somente o arquivo indicado, inclusive com vários itens selecionados.
 
@@ -11,12 +11,12 @@ Em [Arquivos do projeto](navegacao.md#arquivos-do-projeto), dê dois cliques ou 
 
 O painel fixado permanece ao lado do documento. O painel sobreposto se recolhe. No celular, abra de novo **Ferramentas → Arquivos do projeto** para retomar a pasta, a busca e a seleção.
 
-Cada caminho abre uma única janela. Por exemplo, `README.md` e `docs/README.md` podem ficar abertos ao mesmo tempo. Use a barra de tarefas ou **Janelas abertas** para alternar entre eles. Minimizar preserva a posição, o modo de leitura e o zoom. **Voltar** segue o histórico de janelas da área de trabalho.
+Cada caminho abre uma única aba. Por exemplo, `README.md` e `docs/README.md` podem ficar abertos ao mesmo tempo. Use a faixa de abas ou **Listar abas** para buscar por arquivo ou pasta. Alternar ou minimizar preserva a leitura. **Voltar** recupera a aba anterior ainda aberta antes de mudar de janela.
 
 > [!IMPORTANT]
-> A leitura fica na memória da aba. **Atualizar** consulta novamente o mesmo caminho. Se a atualização falhar, a janela avisa e conserva o conteúdo anterior. Se o arquivo mudar de nome ou de pasta, abra o novo caminho no explorador. **Baixar** solicita o arquivo que está no servidor naquele momento.
+> **Atualizar** consulta novamente o arquivo ativo. Se a atualização falhar, a aba avisa e conserva o conteúdo anterior. **Baixar** solicita o arquivo que está no servidor naquele momento. Ao mover ou renomear pelo explorador da IDE, as abas acompanham o novo caminho. Em caso de exclusão, conflito ou formato incompatível, a aba sinaliza o problema e bloqueia novas leituras. Feche essa aba e use o explorador para abrir o arquivo desejado.
 
-O X encerra só aquela leitura. Fechar, remover ou trocar o projeto, ou alterar sua pasta cadastrada, encerra também as leituras minimizadas desse projeto. Recarregar a aplicação descarta as janelas. O leitor não modifica arquivos nem anexa documentos ao Chat.
+O X de uma aba encerra aquela leitura. O X da janela libera os leitores e guarda na memória os caminhos, a ordem e a seleção. Reabrir carrega a aba ativa e as demais sob demanda. Fechar, remover ou trocar de projeto, alterar a pasta cadastrada ou recarregar a aplicação descarta essa lista. O leitor não modifica arquivos nem anexa documentos ao Chat.
 
 ## Formatos
 
@@ -28,7 +28,7 @@ Para um nome desconhecido, inclusive sem extensão, clique com o botão direito 
 
 **Markdown** (`.md`, `.markdown` e `.mdown`) começa em **Visualização** quando cabe no limite de interpretação. Use **Raw** para conferir a origem sem fazer outro pedido. A interpretação inclui tabelas, listas de tarefas, trechos de código, citações e os cinco alertas do GitHub. As caixas de tarefa são apenas indicadores. O HTML escrito no arquivo aparece como texto.
 
-O leitor resolve referências a partir da pasta do documento. Um vínculo como `[Formatos](#formatos)` leva à seção desta janela. `[Arquivos](navegacao.md#arquivos-do-projeto)` abre o guia na seção indicada, reutilizando a janela se ela já existir. Imagens como `![Menu](conhecimento/menu.png)` são solicitadas quando se aproximam da área de leitura. A imagem indisponível deixa visível a descrição alternativa. Imagens externas e links para a internet ficam como texto.
+O leitor resolve referências a partir da pasta do documento. Um vínculo como `[Formatos](#formatos)` leva à seção desta aba. `[Arquivos](navegacao.md#arquivos-do-projeto)` abre o guia na seção indicada, reutilizando a aba se ela já existir. Imagens como `![Menu](conhecimento/menu.png)` são solicitadas quando se aproximam da área de leitura. A imagem indisponível deixa visível a descrição alternativa. Imagens externas e links para a internet ficam como texto.
 
 **PDF** começa ajustado à largura da janela. Role pelas páginas, use **Anterior** e **Próxima** ou informe o número da página e pressione Enter. Acima de 10 mil páginas, o PDF.js exibe uma página de cada vez. Os controles de zoom permitem ampliar e reduzir. A seleção de texto depende do conteúdo e das permissões do PDF. A janela não executa scripts, edita anotações ou preenche formulários. PDFs que exigem senha podem ser baixados para consulta em outro leitor.
 
@@ -41,7 +41,7 @@ No [tema claro](documentos/desktop-pdf.png), o fundo atrás das páginas é mais
 | PNG, JPG, JPEG, GIF, WebP, BMP e ICO | Dimensões, zoom, tamanho original e ajuste à área disponível. O navegador escolhe a representação do ícone. |
 | SVG | Além de **Raw** e **Formatado**, use **Visualização** para ver o desenho isolado como imagem. A [reconstrução estática](../resources/js/documents/staticSvg.ts) admite formas, texto, atributos de desenho e gradientes locais. Scripts, animação, folhas de estilo, referências externas e `use` ficam de fora. O resultado pode diferir do original. |
 | TTF, OTF, WOFF e WOFF2 | Digite uma amostra e ajuste o tamanho da fonte. A amostra é local e descartada ao fechar. |
-| WAV, OGG, Opus, MP3, WebM e MP4 | Use os controles do navegador. O arquivo precisa de um codec compatível. A reprodução exige ação do usuário e pausa ao sair da janela. |
+| WAV, OGG, Opus, MP3, WebM e MP4 | Use os controles do navegador. O arquivo precisa de um codec compatível. A reprodução exige ação do usuário e pausa ao ocultar a aba. |
 | ZIP, JAR, WAR, APK, DOCX, PPTX, ODT e outros contêineres ZIP | Consulte o índice, pastas, entradas protegidas e tamanhos. O leitor não extrai os itens. Em documentos empacotados, a prévia mostra as partes do pacote, sem compor o documento. |
 | XLSX e XLSM | Selecione a aba para ver os valores salvos, endereços de colunas e números das linhas. Datas podem aparecer como números. Fórmulas sem valor armazenado ficam sem resultado. O leitor ignora estilos e macros. |
 | SQLite, SQLite3, DB e DB3 | Expanda uma tabela, índice, visão ou gatilho para consultar a definição SQL. O leitor consulta o catálogo de uma cópia temporária, sem acessar registros das tabelas. |
@@ -50,7 +50,7 @@ No [tema claro](documentos/desktop-pdf.png), o fundo atrás das páginas é mais
 Nos pacotes, planilhas e catálogos, **Filtrar nesta página** busca apenas nos registros carregados. Para consultar outra página ou aba, use os controles acima dos dados. **Atualizar** reinicia a paginação.
 
 > [!TIP]
-> Use **Hexadecimal** na barra dos leitores binários, inclusive quando o formato divergir ou exceder o limite. Para arquivos desconhecidos, textos e PDFs, escolha **Abrir em hexadecimal** no menu do arquivo. Para voltar ao leitor original, use **Abrir** ou **Abrir como texto**. A janela do mesmo caminho é reutilizada. As restrições a nomes sensíveis valem em todos os modos.
+> Use **Hexadecimal** na barra dos leitores binários, inclusive quando o formato divergir ou exceder o limite. Para arquivos desconhecidos, textos e PDFs, escolha **Abrir em hexadecimal** no menu do arquivo. Para voltar ao leitor original, use **Abrir** ou **Abrir como texto**. A aba do mesmo caminho é reutilizada. As restrições a nomes sensíveis valem em todos os modos.
 
 O [relatório de cobertura](documentos/cobertura.md) separa os resultados das amostras testadas da projeção por arquivo e indica os formatos que precisam de abertura manual.
 
@@ -141,9 +141,9 @@ Arquivos paginados ficam em **Raw**. Se a análise falhar ou exceder um limite, 
 
 ### Adicionar formatos
 
-Para adicionar uma extensão de texto, atualize o [registro compartilhado](../resources/document-formats.json) e os exemplos de teste. Se a extensão usar uma linguagem já analisada, inclua-a no seletor. Novos tipos de resposta exigem atualizar o [cliente](../resources/js/documents/documentFormats.ts), o contrato do servidor e a [janela de leitura](../resources/js/documents/DocumentWindow.vue). O identificador de janela é independente do caminho e do formato.
+Para adicionar uma extensão de texto, atualize o [registro compartilhado](../resources/document-formats.json) e os exemplos de teste. Se a extensão usar uma linguagem já analisada, inclua-a no seletor. Novos tipos de resposta exigem atualizar o [cliente](../resources/js/documents/documentFormats.ts), o contrato do servidor e o [conteúdo da aba](../resources/js/documents/DocumentWindow.vue). O identificador de cada aba permanece estável ao trocar o formato ou renomear o arquivo.
 
-O nome do arquivo determina o [ícone da lista e da janela](iconografia.md#tipos-de-arquivo), inclusive na barra de tarefas. Por exemplo, `requirements.txt` e `notas.txt` usam o mesmo leitor e conservam os símbolos de dependências e de texto simples, respectivamente.
+O nome do arquivo determina o [ícone do explorador, da aba e da lista de abas](iconografia.md#tipos-de-arquivo). O cabeçalho e a barra de tarefas usam o caderno do Media Editor. Por exemplo, `requirements.txt` e `notas.txt` usam o mesmo leitor e conservam os símbolos de dependências e de texto simples, respectivamente.
 
 ## Capturas de validação
 

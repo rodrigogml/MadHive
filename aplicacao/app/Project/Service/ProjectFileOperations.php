@@ -22,7 +22,7 @@ final class ProjectFileOperations
      * desde o início do planejamento até o consumo do último resultado.
      *
      * @param  list<array{path:string,name:string}>  $entries
-     * @return array{conflicts:list<string>,results:iterable<array{path:string,name:string,status:string}>}
+     * @return array{conflicts:list<string>,results:iterable<array{path:string,name:string,status:string,destinationName?:string}>}
      *
      * @throws ValidationException Se o destino ou os nomes forem inválidos (HTTP 422).
      * @throws UnexpectedValueException Se uma pasta for inacessível (HTTP 403).
@@ -91,29 +91,29 @@ final class ProjectFileOperations
                 $renew = time() + 30;
             }
             try {
-                $status = $owned ? $this->apply($operation, $item['from'], $item['to'], $item['directory'], $conflict,
-                    isset($replaceable[$this->comparable($item['name'])]), $reserved) : 'failed';
+                $result = $owned ? $this->apply($operation, $item['from'], $item['to'], $item['directory'], $conflict,
+                    isset($replaceable[$this->comparable($item['name'])]), $reserved) : ['status' => 'failed'];
             } catch (RuntimeException|ValidationException) {
-                $status = 'failed';
+                $result = ['status' => 'failed'];
             }
-            yield ['name' => $item['name'], 'status' => $status, 'path' => $item['path']];
+            yield ['name' => $item['name']] + $result + ['path' => $item['path']];
         }
     }
 
-    private function apply(string $operation, string $from, string $to, bool $directory, ?string $conflict, bool $replaceable, array $reserved): string
+    private function apply(string $operation, string $from, string $to, bool $directory, ?string $conflict, bool $replaceable, array $reserved): array
     {
         $this->assertPlain($from);
         if ($operation === 'delete') {
             $this->verifyTree($from, $directory);
             $this->remove($from);
 
-            return 'done';
+            return ['status' => 'done'];
         }
 
         $replace = false;
         if ($this->exists($to)) {
             if ($conflict === 'skip') {
-                return 'skipped';
+                return ['status' => 'skipped'];
             }
             if ($conflict === 'rename') {
                 $to = $this->availableName($to, $directory, $reserved);
@@ -122,7 +122,7 @@ final class ProjectFileOperations
                 $this->verifyTree($to, is_dir($to));
                 $replace = true;
             } else {
-                return 'failed';
+                return ['status' => 'failed'];
             }
         }
 
@@ -130,7 +130,8 @@ final class ProjectFileOperations
         if ($operation === 'move' && ! $replace) {
             $this->publish($from, $to);
 
-            return 'done';
+            // O nome definitivo só é conhecido após resolver também os conflitos entre origens do lote.
+            return $conflict === 'rename' ? ['status' => 'done', 'destinationName' => basename($to)] : ['status' => 'done'];
         }
 
         $stage = $this->child(dirname($to), '.madhive-'.bin2hex(random_bytes(12)));
@@ -158,7 +159,7 @@ final class ProjectFileOperations
                 $this->remove($backup);
             }
 
-            return 'done';
+            return ['status' => 'done'];
         } finally {
             if ($this->exists($copy)) {
                 $this->remove($copy);

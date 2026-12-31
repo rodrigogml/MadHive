@@ -70,6 +70,15 @@ test('enviar mensagem e entrar na pasta têm símbolos próprios em vez de setas
   assert.equal(symbols.get('enter-folder'), 'FolderEnterIcon')
 })
 
+test('o caderno com a abelha identifica a janela do Media Editor e mantém o ícone da aba pelo tipo de arquivo', () => {
+  const matches = groupIcons(icons, 'madhive', 'Media Editor', 'caderno abelha')
+  const [editor] = matches.get('Identidade do módulo')
+  assert.equal(editor.id, 'media-editor')
+  assert.equal(editor.symbol, 'MediaEditorIcon')
+  assert.equal(groupIcons(icons, 'general', '', editor.symbol).size, 0)
+  assert.equal(fileIconId('media-editor.svg'), 'svg-image')
+})
+
 test('a busca combina categoria, nome, identificador, componente e exemplos, ignorando acentos', () => {
   const find = (term, category = '') => Array.from(groupIcons(icons, 'general', category, term).values()).flat().map(item => item.id)
   assert.deepEqual(find('  ACOES   TRASH2 '), ['delete'])

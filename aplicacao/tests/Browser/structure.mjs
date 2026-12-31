@@ -26,6 +26,7 @@ export function structureTests({ workspace, openFileTool }) {
       kind: 'text', text: value, encoding: 'utf-8',
     } }))
     await click(await openFileTool(page), 'Abrir arquivo ' + name)
+    await page.getByRole('tabpanel', { name, exact: true }).waitFor()
     return page
   }
 
@@ -96,8 +97,9 @@ export function structureTests({ workspace, openFileTool }) {
     const position = () => area(page).evaluate(el => el.scrollTop)
     const bottom = await position()
     assert.ok(bottom > 1000)
-    await click(page, 'Minimizar tarefas.js')
-    await click(page, 'Ativar tarefas.js')
+    await click(page, 'Minimizar Media Editor')
+    await click(page, 'Ativar Media Editor')
+    await page.getByRole('tabpanel', { name: 'tarefas.js', exact: true }).waitFor()
     assert.equal(await position(), bottom)
     await click(page, 'Raw')
     await page.waitForFunction(() => Number(document.querySelector('.line-highlight')?.dataset.line) > 85)

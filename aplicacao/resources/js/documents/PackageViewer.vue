@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { fileSize } from '../workspace/projectFileSelection'
 import type { PackageContent } from './packagePreview'
 
-const props = defineProps<{ content: PackageContent; active: boolean }>()
+const props = defineProps<{ unavailable: boolean; content: PackageContent; active: boolean }>()
 const emit = defineEmits<{ request: [page: { sheet?: number; offset?: number }] }>()
 const scroll = ref<HTMLElement>()
 const filter = ref('')
@@ -40,15 +40,15 @@ watch(() => props.content, () => {
   <section class="package-viewer" :aria-label="content.kind === 'archive' ? 'Conteúdo do pacote' : 'Valores da planilha'">
     <div class="controls">
       <label v-if="content.kind === 'spreadsheet'">Aba
-        <select :value="content.sheet" aria-label="Aba da planilha" @change="changeSheet">
+        <select :disabled="unavailable" :value="content.sheet" aria-label="Aba da planilha" @change="changeSheet">
           <option v-for="(name, index) in content.sheets" :key="index" :value="index">{{ name }}</option>
         </select>
       </label>
       <input v-model="filter" type="search" aria-label="Filtrar nesta página" placeholder="Filtrar nesta página">
       <div class="pages">
-        <button v-if="content.total > content.limit" type="button" :disabled="!content.offset" @click="page(-1)">Anterior</button>
+        <button v-if="content.total > content.limit" type="button" :disabled="unavailable || !content.offset" @click="page(-1)">Anterior</button>
         <span aria-live="polite">{{ content.total ? (content.offset + 1) + '–' + end : '0' }} de {{ content.total }}</span>
-        <button v-if="content.total > content.limit" type="button" :disabled="end >= content.total" @click="page(1)">Próxima</button>
+        <button v-if="content.total > content.limit" type="button" :disabled="unavailable || end >= content.total" @click="page(1)">Próxima</button>
       </div>
     </div>
     <div ref="scroll" class="sheet" :tabindex="active ? 0 : -1">

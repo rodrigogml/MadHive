@@ -2,10 +2,11 @@
 import { computed, nextTick, ref, watch, type Component } from 'vue'
 import { Minus, X } from '@lucide/vue'
 import { windows as systemWindows, type WindowCategory, type WindowId as SystemId } from '../workspace/systemWindows'
-import { fileIconFor } from '../iconography/symbols'
+import { iconFor } from '../iconography/symbols'
 import { documentFormat, type DocumentTarget } from '../documents/documentFormats'
-import { useDocumentWindows, type DocumentId, type OpenDocument } from '../documents/useDocumentWindows'
-import DocumentWindow from '../documents/DocumentWindow.vue'
+import { useDocumentWindows } from '../documents/useDocumentWindows'
+import { applyDocumentChanges } from '../documents/documentChanges'
+import MediaEditor from '../documents/MediaEditor.vue'
 import IconographyBrowser from '../iconography/IconographyBrowser.vue'
 import ProjectsSettings from './ProjectsSettings.vue'
 import CodexSettings from '../codex/CodexSettings.vue'
@@ -25,24 +26,19 @@ const props = defineProps<{
   pilot: boolean
   failed: boolean
 }>()
-const emit = defineEmits<{ retry: []; catalog: [projects: Project[], moved?: string] }>()
+const emit = defineEmits<{ retry: []; selectProject: []; catalog: [projects: Project[], moved?: string] }>()
 
-type WindowId = SystemId | DocumentId
-type WindowInfo = {
-  title: string; context: string; icon: Component; category: WindowCategory | 'document'; document?: OpenDocument
-}
-const { documents, register } = useDocumentWindows()
-const windows = computed(() => {
-  const entries: Record<string, WindowInfo> = { ...systemWindows }
-  for (const [id, document] of documents) {
-    const { name, path } = document
-    entries[id] = {
-      title: name, context: [projectName.value, path].filter(Boolean).join(' · '),
-      category: 'document', icon: fileIconFor(name), document,
-    }
-  }
-  return entries
-})
+type WindowId = SystemId | 'media-editor'
+type WindowInfo = { title: string; context: string; icon: Component; category: WindowCategory | 'document' }
+const editor = useDocumentWindows()
+const EditorIcon = iconFor('media-editor')
+const windows = computed<Record<string, WindowInfo>>(() => ({
+  ...systemWindows,
+  'media-editor': {
+    title: 'Media Editor', icon: EditorIcon, category: 'document',
+    context: [projectName.value, editor.selected.value?.title].filter(Boolean).join(' · '),
+  },
+}))
 const opened = ref<WindowId[]>([])
 const openedTools = ref<ToolId[]>([])
 const toolWindows = computed(() => workspaceTools.filter(item => openedTools.value.includes(item.id)))
@@ -55,8 +51,8 @@ const projectKey = computed(() => (props.currentProject ?? '') + ':' + props.pro
 const dirty = ref<Partial<Record<WindowId, boolean>>>({})
 const busy = ref<Partial<Record<WindowId, boolean>>>({})
 const tasks = computed(() => opened.value.map(id => {
-  const { title, icon, document } = windows.value[id]
-  return { id, icon, title: document?.path ? document.path + '/' + title : title, changed: !!dirty.value[id] }
+  const { title, icon } = windows.value[id]
+  return { id, icon, title, changed: !!dirty.value[id] }
 }))
 const hasDrafts = computed(() => opened.value.some(id => dirty.value[id]))
 const stage = ref<HTMLElement>()
@@ -68,7 +64,13 @@ let previous: WindowId[] = []
 
 function openDocument(target: DocumentTarget) {
   const format = documentFormat(target.name, target.asText, target.asHex)
-  if (props.currentProject && format) open(register(props.currentProject, target, format))
+  if (!props.currentProject || !format) return
+  editor.register(props.currentProject, target, format)
+  open('media-editor')
+}
+function browseFiles() {
+  if (props.layout === 'phone') openTool('files')
+  else tools.value?.activateTool('files')
 }
 function open(id: WindowId) {
   if (id === 'briefing' && !props.currentProject) return
@@ -114,6 +116,10 @@ function minimize() {
 }
 function goBack() {
   if (!active.value) return false
+  if (active.value === 'media-editor' && editor.goBack()) {
+    nextTick(() => stage.value?.querySelector<HTMLElement>('#tab-' + editor.current.value)?.focus({ preventScroll: true }))
+    return true
+  }
   if (active.value === 'knowledge' && knowledge.value[0]?.goBack()) return true
   if (active.value === 'iconography' && iconography.value[0]?.goBack()) return true
   const last = previous.pop()
@@ -128,7 +134,7 @@ function close(id: WindowId) {
   delete dirty.value[id]
   delete busy.value[id]
   opened.value = opened.value.filter(item => item !== id)
-  documents.delete(id)
+  if (id === 'media-editor') editor.suspend()
   previous = previous.filter(item => item !== id)
   if (active.value !== id) return
   const other = opened.value.at(-1)
@@ -137,8 +143,9 @@ function close(id: WindowId) {
   else active.value = undefined
 }
 // Uma mudança de raiz invalida inclusive as leituras minimizadas e seus vínculos no histórico.
-watch(projectKey, () => {
-  for (const id of opened.value) if (documents.has(id)) close(id)
+watch([() => props.currentProject, () => props.projectRevision], (_, [previousProject]) => {
+  editor.clear()
+  if (previousProject && opened.value.includes('media-editor')) close('media-editor')
 })
 watch(() => props.currentProject, () => {
   if (opened.value.includes('briefing')) close('briefing')
@@ -160,7 +167,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
         <span class="window-symbol icon-frame" aria-hidden="true">
           <component :is="windows[id].icon" :size="24" />
         </span>
-        <div class="title-block" :class="{ 'document-title': windows[id].document }">
+        <div class="title-block" :class="{ 'document-title': id === 'media-editor' }">
           <span :title="windows[id].context">{{ windows[id].context }}</span>
           <h1 :id="'title-' + id" tabindex="-1" :title="windows[id].title">{{ windows[id].title }}</h1>
         </div>
@@ -170,8 +177,8 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
         <button class="icon" title="Fechar" :aria-label="'Fechar ' + windows[id].title"
           :disabled="busy[id]" @click="close(id)"><X :size="19" /></button>
       </header>
-      <DocumentWindow v-if="windows[id].document" :key="windows[id].document!.format" :document="windows[id].document!" :active="visibleWindow === id"
-        @open-document="openDocument" />
+      <MediaEditor v-if="id === 'media-editor'" :session="editor" :active="visibleWindow === id"
+        :project-id="currentProject" @open-document="openDocument" @browse="browseFiles" @select-project="emit('selectProject')" />
       <KnowledgeBrowser v-else-if="id === 'knowledge'" ref="knowledge" :active="visibleWindow === id" @open-chat="openReviewChat" />
       <IconographyBrowser v-else-if="id === 'iconography'" ref="iconography" :active="visibleWindow === id" />
       <slot v-else-if="id === 'briefing'" name="briefing" />
@@ -207,6 +214,8 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
   </div>
   <WorkspaceTools ref="tools" :phone="layout === 'phone'" :mobile-tool="mobileTool" :project-id="currentProject"
     :project-name="projectName" :project-revision="projectRevision" @open="openTool"
+    :editor-active="visibleWindow === 'media-editor'" @open-editor="open('media-editor')"
+    @document-changes="applyDocumentChanges(editor.documents, $event)"
     @open-chat="openReviewChat" @open-document="openDocument" />
 </template>
 

@@ -151,10 +151,11 @@ export function documentSectionTests({ workspace, openFileTool }) {
     await source(page).getByText('Preço: 9 €').waitFor()
     assert.equal(await encoding(page).inputValue(), 'windows-1252')
     await click(page, 'Fechar preços.csv')
+    assert.equal(await page.getByRole('tab', { name: 'preços.csv', exact: true }).count(), 0)
     await click(panel, 'Abrir arquivo binário.txt')
     await page.getByRole('alert').getByText('Conteúdo binário.').waitFor()
     assert.equal(await encoding(page).count(), 0)
     assert.equal(await source(page).count(), 0)
-    assert.ok(await button(page.locator('.document-window'), 'Baixar').isEnabled())
+    assert.ok(await button(page.getByRole('tabpanel', { name: 'binário.txt', exact: true }), 'Baixar').isEnabled())
   })
 }

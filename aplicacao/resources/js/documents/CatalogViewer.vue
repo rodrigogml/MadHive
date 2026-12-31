@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Catalog } from './binaryPreview'
 
-const props = defineProps<{ content: Catalog }>()
+const props = defineProps<{ unavailable: boolean; content: Catalog }>()
 defineEmits<{ request: [page: { offset: number }] }>()
 const types = { index: 'Índice', trigger: 'Gatilho', table: 'Tabela', view: 'Visão' }
 const filter = ref('')
@@ -24,9 +24,9 @@ watch(() => props.content, () => {
     <div class="controls">
       <input v-model="filter" type="search" aria-label="Filtrar nesta página" placeholder="Filtrar nesta página">
       <span role="status">{{ content.total ? content.offset + 1 : 0 }}–{{ end }} de {{ content.total }}</span>
-      <button type="button" :disabled="!content.offset"
+      <button type="button" :disabled="unavailable || !content.offset"
         @click="$emit('request', { offset: Math.max(0, content.offset - content.limit) })">Anterior</button>
-      <button type="button" :disabled="end >= content.total" @click="$emit('request', { offset: end })">Próxima</button>
+      <button type="button" :disabled="unavailable || end >= content.total" @click="$emit('request', { offset: end })">Próxima</button>
     </div>
     <div ref="scroll" class="objects">
       <p v-if="!entries.length" role="status">{{ content.total ? 'Nenhum resultado nesta página.' : 'O catálogo está vazio.' }}</p>

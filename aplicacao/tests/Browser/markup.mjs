@@ -35,7 +35,7 @@ export function markupTests({ workspace, openFileTool }) {
       return route.fulfill({ json: { kind: 'text', text: content, encoding: 'utf-8' } })
     })
     await click(await openFileTool(page), 'Abrir arquivo ' + name)
-    await source(page).waitFor()
+    await source(page.getByRole('tabpanel', { name, exact: true })).waitFor()
     return page
   }
 

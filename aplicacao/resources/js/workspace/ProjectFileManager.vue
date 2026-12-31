@@ -8,6 +8,7 @@ import ProjectFileName from './ProjectFileName.vue'
 const props = defineProps<{ projectId: string; projectName?: string }>()
 const emit = defineEmits<{
   changed: [path: string, name: string, previous?: FileEntry]
+  uncertain: [previous: FileEntry]
   uploaded: [results: FileResult[]]
 }>()
 const labels = { folder: 'Criar pasta', rename: 'Renomear', upload: 'Enviar arquivos', download: 'Baixar', details: 'Detalhes' }
@@ -98,12 +99,14 @@ async function submit() {
       })
     } else {
       await saveProjectName(props.projectId, path.value, name.value, item.value?.name)
+      if (current.signal.aborted) return
       emit('changed', path.value, name.value, item.value)
     }
     busy.value = false
     close()
   } catch (reason) {
     if (current.signal.aborted) return
+    if (mode.value === 'rename' && reason instanceof TypeError) emit('uncertain', item.value)
     busy.value = false
     error.value = reason instanceof Error && !(reason instanceof TypeError)
       ? reason.message : 'Conexão interrompida. Confira a pasta antes de tentar de novo.'
