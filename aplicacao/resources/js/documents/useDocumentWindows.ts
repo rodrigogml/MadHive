@@ -7,6 +7,7 @@ export type OpenDocument = {
   path: string
   name: string
   format: DocumentFormat
+  asText?: boolean
   heading?: { fragment: string }
 }
 
@@ -15,7 +16,7 @@ export function useDocumentWindows() {
   const documents = shallowReactive(new Map<string, OpenDocument>())
   let sequence = 0
 
-  function register(projectId: string, { path, name, fragment }: DocumentTarget, format: DocumentFormat): DocumentId {
+  function register(projectId: string, { path, name, fragment, asText }: DocumentTarget, format: DocumentFormat): DocumentId {
     const heading = fragment === undefined ? undefined : { fragment }
     for (const [id, current] of documents) {
       if (current.projectId === projectId && current.path === path && current.name === name) {
@@ -24,7 +25,7 @@ export function useDocumentWindows() {
       }
     }
     const id: DocumentId = `document-${++sequence}`
-    documents.set(id, { projectId, path, name, format, heading })
+    documents.set(id, { projectId, path, name, format, heading, asText })
     return id
   }
 

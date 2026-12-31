@@ -17,7 +17,7 @@ final class ProjectFilePreviewTest extends PilotTestCase
     private function project(): FilesystemAdapter
     {
         $this->actingAs(User::create(['name' => 'Teste', 'email' => 'teste@example.test', 'password' => Str::random()]));
-        $disk = Storage::fake('project-previews');
+        $disk = Storage::fake('project-previews-'.getmypid());
         $disk->makeDirectory('produto/docs');
         $project = new Project;
         $project->id = 'leitura';
@@ -106,7 +106,7 @@ final class ProjectFilePreviewTest extends PilotTestCase
         $disk = $this->project();
         foreach ([
             'binario.txt' => "a\0b", 'invalido.md' => "\xff", 'falso.pdf' => 'texto',
-            'arte.png' => '<svg />', 'arte.svg' => '<svg />', 'foto.jpg' => 'GIF89a'.pack('vv', 2, 2),
+            'arte.png' => '<svg />', 'arte.svgz' => '<svg />', 'foto.jpg' => 'GIF89a'.pack('vv', 2, 2),
         ] as $name => $bytes) {
             $disk->put('produto/'.$name, $bytes);
             $this->postJson(self::URL, ['name' => $name])->assertUnsupportedMediaType();
@@ -123,6 +123,82 @@ final class ProjectFilePreviewTest extends PilotTestCase
         foreach (['a.txt' => 'éa', 'a.md' => 'éé', 'a.pdf' => '%PDF-', 'a.gif' => 'GIF89a'] as $name => $bytes) {
             $disk->put('produto/'.$name, $bytes);
             $this->postJson(self::URL, ['name' => $name])->assertStatus(413);
+        }
+    }
+
+    public function test_arquivos_reconhecidos_por_nome_sufixo_e_padrao_preservam_a_fonte_literal(): void
+    {
+        $disk = $this->project();
+        $source = "<svg onload=\"alert(1)\"></svg>\r\n\t  ";
+        foreach (['.gitignore', 'Dockerfile.dev', 'app.LOG.2', 'pagina.blade.PHP', 'arte.SVG', 'dados.json', 'tokens.css'] as $name) {
+            $disk->put('produto/'.$name, $source);
+            $this->postJson(self::URL, ['name' => $name, 'paged' => true])->assertOk()
+                ->assertExactJson(['kind' => 'text', 'text' => $source, 'encoding' => 'utf-8']);
+        }
+        $disk->put('produto/guia.MDOWN', '# Seção');
+        $this->postJson(self::URL, ['name' => 'guia.MDOWN'])->assertOk()
+            ->assertJsonPath('kind', 'markdown')->assertJsonPath('text', '# Seção');
+    }
+
+    public function test_leitura_explicita_permite_desconhecido_sem_liberar_nomes_sensiveis_ou_binarios(): void
+    {
+        $disk = $this->project();
+        $disk->put('produto/sem-sufixo', 'registro');
+        $this->postJson(self::URL, ['name' => 'sem-sufixo'])->assertUnsupportedMediaType();
+        $this->postJson(self::URL, ['name' => 'sem-sufixo', 'asText' => true])->assertOk()
+            ->assertExactJson(['kind' => 'text', 'text' => 'registro']);
+        foreach (['.ENV.example', 'CredENtials.JSON', 'backup.PeM.txt', '.git-credentials.txt', 'Dockerfile.exe',
+            'tokens.json', 'tokens.css.txt', 'chave.key', 'logo.png', 'docs.pdf', 'pacote.zip'] as $name) {
+            $disk->put('produto/'.$name, 'Reservado');
+            $this->postJson(self::URL, ['name' => $name, 'asText' => true, 'paged' => true, 'encoding' => 'windows-1252'])
+                ->assertUnsupportedMediaType()->assertJsonMissingPath('code')->assertDontSee('Reservado');
+        }
+        $this->postJson(self::URL, ['name' => '.ENV.example'])->assertUnsupportedMediaType();
+        $this->postJson(self::URL, ['name' => 'backup.PeM.txt'])->assertUnsupportedMediaType();
+    }
+
+    public function test_codificacao_ambigua_solicita_escolha_e_mantem_os_bytes_no_disco(): void
+    {
+        $disk = $this->project();
+        $disk->put('produto/custos.csv', "Pre\xE7o: \x80");
+        $request = ['name' => 'custos.csv', 'paged' => true];
+        $this->postJson(self::URL, $request)->assertUnsupportedMediaType()->assertJsonPath('code', 'encoding');
+        $this->postJson(self::URL, $request + ['encoding' => 'windows-1252'])->assertOk()
+            ->assertExactJson(['kind' => 'text', 'encoding' => 'windows-1252', 'text' => 'Preço: €']);
+        self::assertSame("Pre\xE7o: \x80", $disk->get('produto/custos.csv'));
+    }
+
+    public function test_markdown_grande_entrega_somente_texto_e_detecta_rotacao_antes_do_proximo_trecho(): void
+    {
+        $disk = $this->project();
+        config(['madhive.preview.markdown' => 5]);
+        $disk->put('produto/guia.md', "# A\r\nB🐝");
+        $request = ['name' => 'guia.md', 'paged' => true];
+        $this->postJson(self::URL, ['name' => 'guia.md'])->assertStatus(413);
+        $first = $this->postJson(self::URL, $request)->assertOk()->assertJsonMissingPath('html')
+            ->assertJsonPath('kind', 'text')->assertJsonPath('text', "# A\r\n")
+            ->assertJsonPath('page.start', 0)->assertJsonPath('page.end', 5)->assertJsonPath('page.size', 10);
+        $version = $first->json('page.version');
+        $next = $request + ['offset' => 5, 'version' => $version];
+        $this->postJson(self::URL, $next)->assertOk()->assertJsonPath('text', 'B🐝');
+        $this->postJson(self::URL, $request + ['before' => 10, 'version' => $version])->assertOk()
+            ->assertJsonPath('text', 'B🐝')->assertJsonPath('page.start', 5);
+        $disk->put('produto/guia.md', "# B\r\nC🐝");
+        $this->postJson(self::URL, $next)->assertConflict()->assertJsonMissingPath('text');
+        $disk->put('produto/guia.md', 'curto');
+        $this->postJson(self::URL, $next)->assertConflict();
+        $this->postJson(self::URL, $request)->assertOk()->assertJsonPath('kind', 'markdown')->assertJsonMissingPath('page');
+    }
+
+    public function test_valida_opcoes_e_recusa_posicoes_no_meio_do_caractere_ou_da_quebra(): void
+    {
+        $disk = $this->project();
+        config(['madhive.preview.text' => 4]);
+        $disk->put('produto/leitura.log', "é\r\nfim");
+        foreach ([['asText' => 1], ['paged' => 'true'], ['encoding' => 'auto'], ['encoding' => null],
+            ['version' => []], ['offset' => 0, 'before' => 5], ['offset' => -1], ['offset' => 1.25],
+            ['offset' => 1], ['before' => 3], ['offset' => 7], ['before' => 0], ['before' => 8]] as $options) {
+            $this->postJson(self::URL, $options + ['name' => 'leitura.log', 'paged' => true])->assertUnprocessable();
         }
     }
 }

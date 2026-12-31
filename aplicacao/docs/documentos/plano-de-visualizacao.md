@@ -2,7 +2,7 @@
 
 **Inventário de 31/12/2026 • base do levantamento `b8bac1b`**
 
-O [cronograma em três fases](#cronograma-proposto) começa pela leitura de texto com ¶, acrescenta a formatação e a navegação por estrutura e termina com os demais formatos. A edição e as preferências de formatação ficam para depois da cobertura de leitura.
+A [primeira das três fases](#fases-de-leitura) entregou a leitura de texto com ¶. As próximas tratam da formatação, da navegação por estrutura e dos demais formatos. A edição e as preferências de formatação ficam para depois da cobertura de leitura.
 
 - [Inventário por extensão, em ordem de frequência](inventario-extensoes.csv) — 418 sufixos e duas categorias sem sufixo utilizável.
 - [Nomes convencionais e extensões compostas](inventario-padroes.csv) — 55 recortes, já incluídos no primeiro arquivo.
@@ -52,7 +52,7 @@ A frequência total define os primeiros lotes de leitura. Para realce e navegaç
 | `.toml` | 6.647 | 6.518 | 6.518 | 99 |
 | `.java` | 4.860 | 4.860 | 4.673 | 4.843 |
 
-Hoje a IDE oferece abertura direta para TXT, MD, Markdown e PDF. Pelo nome, são 26.531 itens. **26.365** passaram na triagem local dos limites padrão, codificação ou cabeçalho. O número inclui vazios aceitos como texto e 308 PDFs com cabeçalho. Essa estimativa não comprova abertura pela API, decodificação de todos os PDFs ou acesso de uma conta a todos os projetos.
+Antes da fase 1, a IDE oferecia abertura direta para TXT, MD, Markdown e PDF. Pelo nome, eram 26.531 itens. **26.365** passaram na triagem local dos limites padrão, codificação ou cabeçalho. O número inclui vazios aceitos como texto e 308 PDFs com cabeçalho. Essa estimativa não comprova abertura pela API, decodificação de todos os PDFs ou acesso de uma conta a todos os projetos.
 
 ### Meta mensurável de texto
 
@@ -60,44 +60,39 @@ O denominador é fixo em 535.544 textos prováveis, excluídos os vazios. A proj
 
 | Marco | Adicionais | Acumulado | Parcela dos textos |
 | --- | ---: | ---: | ---: |
-| TXT e Markdown atuais, não vazios e compatíveis com a triagem de texto | 24.007 | 24.007 | 4,48% |
-| Semana 2, Python, JavaScript e PHP | 347.384 | 371.391 | 69,35% |
-| Semana 3, outros sete formatos da tabela | 99.576 | 470.967 | 87,94% |
-| Semanas 4–5, demais extensões marcadas como texto | 32.216 | 503.183 | 93,96% |
-| Semanas 4–5, teto adicional se todos os candidatos à inspeção forem aceitos | 28.206 | 531.389 | 99,22% |
+| TXT e Markdown na base inicial, não vazios e compatíveis com a triagem de texto | 24.007 | 24.007 | 4,48% |
+| Python, JavaScript e PHP | 347.384 | 371.391 | 69,35% |
+| Outros sete formatos da tabela | 99.576 | 470.967 | 87,94% |
+| Demais extensões marcadas como texto | 32.216 | 503.183 | 93,96% |
+| Teto adicional se todos os candidatos à inspeção forem aceitos | 28.206 | 531.389 | 99,22% |
 
 Há **534.702** candidatos UTF-8 até 2 MiB ao todo. A diferença de 3.313 para o último marco inclui formatos que exigem outra decisão, como chaves, mídia com conteúdo divergente e arquivos acima do limite específico de Markdown. Entre os textos, 479 excedem 2 MiB, 103 sugerem UTF-16 ou UTF-32 e 266 sugerem codificação legada. Seis arquivos grandes também pertencem aos grupos de codificação especial.
 
-## Cronograma proposto
+## Fases de leitura
 
-A meta das **três fases de leitura** é oferecer ao menos um modo de consultar o conteúdo de cada formato elegível do inventário. A janela de documento, os atalhos de abertura e a retomada da leitura serão compartilhados. O usuário poderá abrir um texto assim que a leitura bruta estiver disponível, mesmo que a formatação da linguagem ainda esteja em desenvolvimento.
+A meta é oferecer ao menos um modo de consultar o conteúdo de cada formato elegível do inventário. Cada fase avança conforme os critérios de aceite. Os códigos de semana na coluna **Etapa proposta** dos CSVs registram a ordem do levantamento inicial.
 
-| Fase | Prazo estimado | Entrega verificável |
+| Fase | Estado | Entrega verificável |
 | --- | --- | --- |
-| **1. Leitura de texto** | Semanas 1–6 | Abrir código, configurações, textos e logs em Raw. Buscar, ir à linha, copiar e inspecionar caracteres ocultos com **¶**. |
-| **2. Formatação e navegação** | Semanas 7–12 | Alternar entre fonte original, fonte formatada e prévia quando aplicável. Percorrer a estrutura e recolher blocos sem perder a referência ao original. |
-| **3. Demais formatos e cobertura** | Semanas 13–18 | Abrir imagens, mídia, documentos e dados binários. Verificar o resultado das 418 extensões e das duas categorias sem sufixo utilizável. |
-
-Estimativa para uma pessoa desenvolvedora em dedicação integral, incluindo testes e documentação. As semanas da coluna **Etapa proposta** do inventário indicam a primeira abordagem de cada tipo. A fase 2 melhora leitores já disponíveis. Rever o prazo ao final de cada fase, principalmente conforme os custos dos formatadores e do isolamento de conteúdo ativo.
+| **1. Leitura de texto** | Concluída | Abrir código, configurações, textos e logs originais. Buscar, ir à linha, copiar e inspecionar caracteres ocultos com **¶**. |
+| **2. Formatação e navegação** | Planejada | Alternar entre fonte original, fonte formatada e prévia quando aplicável. Percorrer a estrutura e recolher blocos sem perder a referência ao original. |
+| **3. Demais formatos e cobertura** | Planejada | Abrir imagens, mídia, documentos e dados binários. Verificar o resultado das 418 extensões e das duas categorias sem sufixo utilizável. |
 
 ### Fase 1 — Leitura de texto
 
-Começar pelo registro comum de formatos e pelos [dez formatos prioritários](#dois-critérios-para-ordenar-o-trabalho). Estender o mesmo leitor a scripts, SQL, Vue, Blade, Markdown alternativo, CSV, HTML, XML, esquemas, SVG e nomes especiais. Para conteúdo desconhecido, oferecer **Abrir como texto** sob demanda e validar os bytes antes da exibição.
+O [leitor de texto e Raw](../documentos.md#texto-e-raw) está disponível na pasta e na busca. O [registro de formatos](../../resources/document-formats.json) cobre os 136 sufixos das etapas S2, S3 e S4–5 marcados como texto, incluindo os dez prioritários. A opção **Abrir como texto** permite consultar nomes desconhecidos após a validação do servidor. Os [controles de trechos e codificação](../documentos.md#arquivos-grandes-e-codificação) permitem consultar arquivos grandes e ir direto ao fim de logs.
 
-Manter a abertura pela lista, busca, Enter, duplo clique ou toque e menu de contexto. Incluir leitura por trechos, acesso ao fim de logs, detecção de BOM e escolha explícita de codificação em casos duvidosos. Tratar fronteiras entre caracteres multibyte e informar arquivos vazios, inacessíveis ou incompatíveis.
-
-**¶ Mostrar caracteres ocultos** ficará ao lado de **Números de linha** e **Quebrar linhas**, inicialmente desativado. Terá nome acessível, estado pressionado e acionamento por teclado ou toque. A escolha será preservada ao minimizar e restaurar a janela.
-
-| Sinal | O que o leitor mostra |
+| Verificação de cobertura | Resultado |
 | --- | --- |
-| `·` | Cada espaço, inclusive no fim da linha. |
-| `→` | Uma tabulação, mantendo a largura do recuo. |
-| `¶` | Um fim de linha gravado no arquivo. Identificar LF, CRLF ou CR, inclusive quando misturados. CRLF recebe uma única marca. |
-| `NBSP` e `ZWSP` | Espaço não separável e espaço de largura zero, com indicação discreta do tipo. |
+| Cruzamento com os sufixos do inventário | 143 sufixos de texto ou Markdown com abertura direta. Abrangem 506.216 textos prováveis, inclusive os que precisam de paginação ou de outra codificação. |
+| Recorte comparável da projeção inicial | 505.435 candidatos UTF-8 de até 2 MiB por extensão e outros 5.196 por nome convencional sem extensão. |
+| Leitura local no MadHive durante a implementação | Entre os caminhos versionados na base `b373021`, os serviços de classificação e leitura devolveram conteúdo idêntico ao original para todos os 551 textos e 95 Markdown selecionados. |
+| Paginação em arquivos reais | Com limite de 256 KiB, um arquivo de dependências e um SVG foram reconstruídos nos dois sentidos, em 20 respostas, sem diferenças de bytes. |
 
-As marcas são uma camada visual. Não entram na seleção, na busca, na cópia ou no download. **Quebrar linhas** apenas ajusta o texto à largura da janela. A continuação conserva o número da linha e não recebe marca de fim de linha. Se o arquivo terminar sem quebra, a última linha fica sem `¶`.
+> [!NOTE]
+> Os dois primeiros resultados estimam alcance pelo nome antes de verificar restrições, bytes e permissões. O ensaio local usou os serviços PHP diretamente e arquivos do MadHive. A taxa de abertura efetiva de todo o inventário ainda depende da verificação nas raízes autorizadas.
 
-**Aceite.** Alternar ¶ e a quebra visual em um arquivo com tabulações, espaços finais e fins de linha misturados. Conferir a seleção parcial, o texto copiado e a última linha com e sem terminador. Preservar os leitores de Markdown e PDF e comparar a leitura de arquivos autorizados com a [cobertura projetada](#meta-mensurável-de-texto).
+O [aceite no navegador](../../tests/Browser/documents.mjs) cobre marcas, espaços finais, tabulações, quebras mistas, seleção parcial, cópia, busca, numeração, retomada e os leitores de PDF e Markdown. Os [cenários por trechos](../../tests/Browser/documentSections.mjs) exercitam busca entre páginas, salto por linha, cancelamento, mudança de versão e escolha de codificação.
 
 ### Fase 2 — Formatação e navegação
 
@@ -150,13 +145,13 @@ O painel **Estrutura** usa uma árvore recolhível. Selecionar um nó expande se
 
 As preferências de formatação automática poderão incluir largura de linha, recuo e disposição de condições e chaves. Validar primeiro o padrão do MadHive com exemplos reais. A personalização não é necessária para concluir as três fases.
 
-A primeira edição de texto continua prevista para um ciclo posterior, estimado em quatro semanas. Começar por UTF-8 pequeno e Markdown com rascunho, detecção de conflitos e salvamento seguro. A formatação de leitura só poderá virar alteração do arquivo por uma ação explícita de edição.
+A primeira edição de texto continua prevista para um ciclo posterior. Começar por UTF-8 pequeno e Markdown com rascunho, detecção de conflitos e salvamento seguro. A formatação de leitura só poderá virar alteração do arquivo por uma ação explícita de edição.
 
 ## Decisões para a implementação
 
 1. **Resolver ao abrir.** Compartilhar uma descrição declarativa entre [cliente](../../resources/js/documents/documentFormats.ts) e [servidor](../../app/Project/Service/ProjectFilePreview.php). Resolver nome exato, padrão composto e extensão simples, nessa ordem. O [ícone](../iconografia.md) identifica o item. O servidor decide o que pode entregar. Não ler o conteúdo de milhares de itens para montar uma pasta.
 2. **Conservar o limite do projeto.** Reutilizar o POST autenticado de prévia, sessão, origem, CSRF, acesso ao arquivo regular, resposta privada e limites por leitor. A inspeção de um desconhecido exige ação explícita. Recusar saídas da raiz, junções e mudanças de arquivo durante a leitura. Proteger nomes como `.env*`, chaves privadas e cofres antes da regra genérica. Não registrar conteúdo, buscar recursos externos ou enviar dados a especialistas.
-3. **Preservar o Raw.** O [leitor atual](../../resources/js/documents/TextViewer.vue) normaliza CRLF e CR para LF e mede um único nó de texto para numerar linhas. Guardar a fonte imutável e identificar os terminadores antes dessa normalização. Desenhar as marcas em camada separada, fora do texto selecionável e da leitura por tecnologia assistiva. Em textos grandes, limitar memória, cancelar pedidos antigos e detectar rotação do log.
+3. **Preservar o Raw.** O [leitor](../../resources/js/documents/TextViewer.vue) guarda o texto original e mapeia as posições do texto exibido com fins de linha normalizados. Os números e as marcas visíveis ficam em uma camada separada, fora da seleção e da leitura por tecnologia assistiva. Em textos grandes, limitar memória, cancelar pedidos antigos e detectar rotação do log.
 4. **Mapear posições por versão.** Na [janela de leitura](../../resources/js/documents/DocumentWindow.vue), representar o modo ativo explicitamente. Cada nó da estrutura terá identificador, tipo, rótulo, intervalo de origem e filhos. Associar os trechos formatados e interpretados à origem para sincronizar rolagem, busca e navegação mesmo quando várias linhas virarem uma. Numerar as linhas da fonte exibida e permitir localizar o trecho correspondente no Raw. Invalidar os mapas após uma atualização bem-sucedida.
 5. **Isolar conteúdo ativo.** Para as 2.994 entradas HTML/HTM, gerar uma representação estática por lista de elementos e atributos permitidos. Retirar scripts, manipuladores, formulários, frames, redirecionamentos e carregamentos CSS ou externos. Renderizar sem privilégios, com política de conteúdo restritiva. Resolver referências locais exclusivamente pela API do projeto. XML sem DTD, entidades externas ou XSLT executável. SVG inicialmente como texto e, na prévia, rasterizado ou isolado. Vue, Blade, PHP e notebooks nunca são executados.
 6. **Conter formatos complexos.** Limitar tempo, memória, pixels decodificados, quantidade de entradas, expansão e profundidade. Impedir travessia de caminhos, links e descompressão automática recursiva. Não carregar módulos, desserializar objetos executáveis nem abrir bases operacionais em modo de escrita. Separar confirmação de formato, prévia de conteúdo, inspeção técnica e simples download.
@@ -165,7 +160,7 @@ A primeira edição de texto continua prevista para um ciclo posterior, estimado
 ## Como validar e encerrar a meta
 
 - Para cada família, testar arquivos de exemplo sem dados reais de clientes. Cobrir vazio, acentos, BOM, CRLF, UTF-8 inválido, NUL, conteúdo divergente, nome composto, ausência de extensão, limite exato e um byte acima. Confirmar os resultados 404, 413, 415 e 422 quando aplicáveis.
-- Exercitar [contrato PHP](../../tests/Feature/ProjectFilePreviewTest.php), [seleção de formato](../../tests/Unit/documentFormats.test.mjs), [janelas](../../tests/Browser/documents.mjs) e [explorador](../../tests/Browser/workspace.test.mjs). Atualizar os testes que hoje recusam explicitamente código ou imagem apenas quando o leitor correspondente estiver pronto. Preservar compartilhamento e anexos como operações independentes.
+- Exercitar [contrato PHP](../../tests/Feature/ProjectFilePreviewTest.php), [seleção de formato](../../tests/Unit/documentFormats.test.mjs), [janelas](../../tests/Browser/documents.mjs) e [explorador](../../tests/Browser/workspace.test.mjs). Preservar compartilhamento e anexos como operações independentes.
 - No navegador, verificar teclado, toque, busca, voltar, posição ao minimizar, troca de modo, arquivos homônimos, temas e três tamanhos de tela. Confirmar que prévias não fazem requisições externas nem alteram o projeto. Testar logs longos, código minificado, HTML malformado, XML com entidades, pacotes expansivos e documentos protegidos.
 - Em cada marco, medir por **arquivo e extensão** o melhor resultado obtido em cada item. Separar leitura específica do formato, texto bruto, inspeção hexadecimal, prévia parcial, apenas metadados, indisponível por política e erro. Contar cada arquivo uma vez e medir também o recorte fora dos filtros. Download e metadados isolados não contam como abertura de conteúdo.
 - A meta mínima é **um leitor funcional para cada tipo elegível**. Encerrar quando todas as 420 linhas tiverem destino documentado, cada formato elegível tiver exemplos de abertura aprovados e cada falha restante tiver motivo e decisão. Repetir o censo nas raízes autorizadas antes de declarar cobertura. Publicar a taxa de abertura sobre arquivos elegíveis, a parcela com leitor específico e as exclusões e falhas sobre o total.

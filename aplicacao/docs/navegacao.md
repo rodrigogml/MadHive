@@ -88,13 +88,17 @@ O caminho ocupa uma única linha. Quando faltar espaço, clique ou toque no [cam
 
 Ao entrar em uma pasta ou voltar a um nível anterior, a lista desaparece imediatamente. A área de conteúdo mostra apenas **Carregando arquivos…** até a resposta. **Carregar mais** mantém os itens já exibidos enquanto busca o próximo lote.
 
-O ícone à esquerda do nome identifica o [tipo de arquivo](iconografia.md#tipos-de-arquivo). O ponto de interrogação indica um nome ou extensão sem correspondência no catálogo. O olho à direita indica que o arquivo pode ser aberto no leitor.
+O ícone à esquerda do nome identifica o [tipo de arquivo](iconografia.md#tipos-de-arquivo). O ponto de interrogação indica um nome ou extensão sem correspondência no catálogo. O olho à direita oferece abertura direta no leitor.
 
 O [explorador](../resources/js/workspace/ProjectFiles.vue) usa a raiz do projeto cadastrado no servidor. A navegação omite links simbólicos e junções. O navegador recebe caminhos relativos à raiz.
 
 #### Abrir um documento
 
-Para [ler PDF, TXT ou Markdown](documentos.md), use o olho à direita do arquivo, o comando **Abrir** do menu de contexto, Enter ou dois cliques ou toques na linha. A abertura funciona também nos resultados da busca. Em seleção múltipla, a linha continua marcando e desmarcando itens. Os demais formatos conservam as ações existentes, como **Baixar**.
+Para [ler textos, código, configurações, logs, Markdown ou PDF](documentos.md), use o olho à direita do arquivo, **Abrir** no menu de contexto, Enter ou dois cliques ou toques na linha. A abertura funciona também nos resultados da busca. Em seleção múltipla, a linha continua marcando e desmarcando itens.
+
+Se o leitor não reconhecer o formato, inclusive em arquivos sem extensão, clique com o botão direito ou mantenha o toque e escolha **Abrir como texto**. Esse comando fica indisponível para nomes sensíveis, como `.env`, e formatos binários conhecidos. O servidor verifica o conteúdo ao abrir.
+
+Em textos e no modo **Raw** do Markdown, use **¶ Mostrar caracteres ocultos** para ver espaços, tabulações e fins de linha. Use **Buscar no texto** (`Ctrl+F` ou `⌘F`) ou **Ir para linha** (`Ctrl+G` ou `⌘G`). Para ir a uma linha, informe o número a partir de 1 e pressione Enter. A quebra visual preserva a numeração original.
 
 Cada arquivo ocupa uma janela própria. **Janelas abertas** distingue nomes iguais pela pasta de origem. Abrir de novo o mesmo caminho recupera a leitura. Para consultar as alterações do servidor, use **Atualizar** na janela.
 
@@ -172,7 +176,7 @@ Em **Produto → Canais**, use **Ver cartão** para abrir a pergunta do especial
 | `POST /api/projects/{project}/files/upload` | Formulário `multipart/form-data` com `path` e um `file`. Exige a mesma origem e o token CSRF da sessão. HTTP 201 indica criação e 409 indica conflito. |
 | `POST /api/projects/{project}/files/download` | Recebe a seleção em JSON e devolve os bytes do arquivo ou um ZIP. Para uma pasta de origem, envie `path` e uma lista de nomes em `items`. Para várias origens, envie uma lista de pares `{path, name}` em `entries`. |
 | `POST /api/projects/{project}/files/share-content` | Recebe a pasta relativa em `path` e o nome do arquivo em `name`. Retorna o conteúdo do arquivo na sessão autenticada para a PWA encaminhá-lo ao seletor do sistema operacional. |
-| `POST /api/projects/{project}/files/preview` | Recebe a pasta relativa em `path` e o nome em `name`. Entrega [texto, Markdown, PDF ou uma imagem local](documentos.md#contrato-de-leitura) para o leitor. |
+| `POST /api/projects/{project}/files/preview` | Recebe a pasta relativa em `path` e o nome em `name`. Para texto e Markdown, o leitor envia `paged: true`. **Abrir como texto** acrescenta `asText: true`. Veja o [contrato de leitura](documentos.md#contrato-de-leitura) para os detalhes de paginação, PDF e imagens locais. |
 | `POST /api/projects/{project}/files` | Executa `copy`, `move` ou `delete` com a mesma seleção usada no download. Copiar e mover aceitam `destination`, vazio na raiz. HTTP 409 com `conflicts` pede nova submissão com `conflict` igual a `rename`, `skip` ou `replace`. Com `progress: true`, o sucesso usa `application/x-ndjson`, uma linha por item com `path`, `name` e `status` igual a `done`, `skipped` ou `failed`. A validação e os conflitos continuam em JSON antes da primeira alteração. |
 | `GET /api/projects/{project}/briefing` | Documento após validação do [schema de descoberta](../../docs/discovery/descoberta.schema.json). Retorna 404 para documento ausente, 403 para caminho inacessível e 422 para documento inválido. |
 | `GET /api/projects/{project}/briefing/knowledge` | Catálogo corporativo com as extensões aplicáveis ao projeto. Uma falha nesta consulta mantém a leitura do Briefing disponível. |

@@ -1,0 +1,73 @@
+{
+  "text": [
+    "txt", "text", "log", "err", "trace", "lst", "list", "rst", "adoc", "asciidoc", "org", "license", "bsd",
+    "csv", "tsv", "psv", "arff", "json", "jsonc", "json5", "jsonl", "ndjson", "geojson", "ipynb", "map",
+    "yaml", "yml", "toml", "ini", "properties", "prefs", "conf", "config", "cfg", "cnf", "neon", "lock",
+    "xml", "xsd", "xsl", "xslt", "xhtml", "xul", "rng", "dtd", "wsdl", "svg", "rss", "atom", "plist",
+    "html", "htm", "css", "sass", "scss", "less", "styl", "vue", "svelte", "astro", "webmanifest",
+    "js", "jsx", "cjs", "mjs", "ts", "tsx", "cts", "mts", "tsbuildinfo", "coffee", "flow", "jsdoc",
+    "php", "phtml", "inc", "asp", "aspx", "jsp", "jspx", "tld", "jinja", "jinja2", "tmpl", "tpl", "ejs",
+    "hbs", "twig", "mustache", "stub", "sample", "template", "erb", "cshtml", "razor",
+    "py", "pyw", "pyi", "pyx", "pys", "pyf", "pxd", "pxi", "rb", "rake", "gemspec", "pl", "pm", "r",
+    "lua", "jl", "dart", "go", "mod", "sum", "rs", "swift", "java", "kt", "kts", "groovy", "scala",
+    "clj", "cljs", "ex", "exs", "erl", "hs", "scm", "lisp", "el", "ml", "mli", "zig", "nim", "pas",
+    "c", "cc", "cpp", "cxx", "h", "hh", "hpp", "hxx", "cu", "cuh", "m", "mm", "asm", "f", "f90", "f95",
+    "cs", "csx", "fs", "fsx", "vb", "vbs", "bas", "cls", "sql", "ddl", "dml", "graphql", "gql",
+    "sh", "bash", "zsh", "fish", "ksh", "ps1", "psm1", "psd1", "bat", "cmd", "tcl", "awk", "sed",
+    "gradle", "cmake", "mk", "ninja", "bazel", "bzl", "nix", "tf", "hcl", "gyp", "gypi", "pom", "iml", "csproj",
+    "fsproj", "vbproj", "vcxproj", "sln", "props", "targets", "xaml", "wxs", "xcconfig", "pbxproj",
+    "storyboard", "desktop", "service", "apache", "inf", "reg", "pc", "spec", "manifest", "strings",
+    "g4", "lark", "idl", "proto", "textproto", "thrift", "diff", "patch", "sha1", "sha256", "sha512", "md5",
+    "tex", "sty", "bib", "drawio", "mmd", "mermaid", "puml", "plantuml", "dot", "gv", "dockerfile"
+  ],
+  "markdown": ["md", "markdown", "mdown"],
+  "pdf": ["pdf"],
+  "names": [
+    "dockerfile", "containerfile", "makefile", "gnumakefile", "rakefile", "gemfile", "vagrantfile", "jenkinsfile",
+    "procfile", "artisan", "gradlew", "mvnw", "configure", "readme", "license", "licence", "copying", "authors",
+    "contributors", "notice", "changelog", "changes", "news", "install", "todo", "contributing", "codeowners",
+    ".gitignore", ".gitattributes", ".gitmodules", ".gitkeep", ".dockerignore", ".npmignore", ".eslintignore",
+    ".eslintrc", ".prettierrc", ".prettierignore", ".babelrc", ".browserslistrc", ".nvmrc", ".node-version",
+    ".python-version", ".ruby-version", ".editorconfig", ".htaccess", ".project", ".classpath", ".mailmap",
+    ".stylelintrc", ".jshintrc", ".flake8", ".pylintrc", ".phpunit.result.cache", "tokens.css"
+  ],
+  "blockedNames": [
+    "credentials", "credential", "creds", "auth.json", "secrets", "secret", "password", "passwords",
+    "passwd", "shadow", "token", "tokens", "vault", "wallet", "private-key", "private_key", "privatekey",
+    "apikey", "api_key", "api-key", "authorized_keys", "known_hosts", "kubeconfig", "keyring",
+    "google-services.json", "googleservice-info.plist", "wp-config.php",
+    ".credentials", ".secrets", ".secret", ".vault", ".htpasswd", ".htdigest", ".netrc", "_netrc",
+    ".npmrc", ".yarnrc", ".pypirc", ".authinfo", ".boto", ".pgpass", ".my.cnf", ".dockerconfigjson",
+    ".git-credentials", ".gitconfig", ".bash_history", ".zsh_history", ".mysql_history", ".psql_history"
+  ],
+  "blockedPrefixes": [
+    ".env", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "id_xmss", "ssh_host_", "client_secret",
+    "client-secret", "credentials-", "credentials_", "service-account", "service_account", "serviceaccount",
+    "google-credentials", "firebase-adminsdk", "vault-", "secrets-", "secrets_", "private_key_", "private-key-"
+  ],
+  "blockedExtensions": [
+    "env", "key", "keys", "pem", "pub", "priv", "ppk", "pkcs8", "pkcs12", "p7b", "p7c", "p8", "p12",
+    "pfx", "crt", "cert", "cer", "csr", "der", "jks", "keystore", "keystream", "keychain", "keychain-db",
+    "jwk", "jwks", "kdb", "kdbx", "kdbx4", "vault", "secret", "secrets", "credential", "credentials",
+    "password", "passwords", "token", "tokens", "apikey", "enc", "gpg", "pgp", "asc", "age", "sops", "keytab",
+    "ovpn", "tfstate", "tfvars"
+  ],
+  "binary": [
+    "png", "jpg", "jpeg", "jpe", "jfif", "webp", "gif", "avif", "heic", "heif", "bmp", "tif", "tiff",
+    "svgz", "ico", "icns", "cur", "ani", "psd", "psb", "xcf", "dds", "raw", "dng", "jxl", "tga", "icc",
+    "woff", "woff2", "ttf", "ttc", "otf", "eot", "pfb", "mp3", "wav", "ogg", "flac", "aac", "m4a",
+    "opus", "wma", "aiff", "mid", "midi", "mp4", "webm", "avi", "mov", "mkv", "mpg", "mpeg", "m4v",
+    "flv", "f4v", "wmv", "vob", "3gp", "swf", "tgs", "mp2", "m2ts", "m4s",
+    "doc", "docx", "docm", "dotx", "odt", "rtf", "xls", "xlsx", "xlsm", "xlsb", "ods", "ppt", "pptx",
+    "pptm", "odp", "odg", "epub", "mobi", "azw", "azw3", "chm", "vsd", "vsdx", "vdw", "msg", "pst",
+    "zip", "7z", "rar", "tar", "tgz", "gz", "gzip", "z", "bz2", "xz", "lz", "lz4", "lzma", "zst", "br",
+    "cab", "jar", "war", "ear", "whl", "egg", "aar", "apk", "aab", "ap_", "ipa", "deb", "rpm", "nupkg",
+    "phar", "msi", "iso", "img", "dmg", "vhd", "vhdx", "vmdk", "qcow2", "lnk", "db", "db3", "dbf",
+    "sqlite", "sqlite3", "db-journal", "db-wal", "db-shm", "sqlite-journal", "sqlite-shm", "sqlite-wal",
+    "mdb", "accdb", "mwb", "parquet", "feather", "arrow", "h5", "hdf5", "npy", "npz", "mat", "fits",
+    "pyc", "pyo", "pyd", "class", "dex", "exe", "com", "sys", "dll", "a", "so", "dylib", "lib", "o",
+    "obj", "wasm", "bin", "elf", "node", "kotlin_module", "mo", "pack", "idx", "rev", "pak", "rsrc", "rom",
+    "binarypb", "xsb", "bcmap", "flat", "tflite", "pb", "safetensors", "onnx", "dill", "pkl", "pickle", "pt",
+    "dtb", "bundle", "spacy", "snapshot", "blob"
+  ]
+}

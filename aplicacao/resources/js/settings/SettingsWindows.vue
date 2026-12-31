@@ -67,7 +67,7 @@ const iconography = ref<InstanceType<typeof IconographyBrowser>[]>([])
 let previous: WindowId[] = []
 
 function openDocument(target: DocumentTarget) {
-  const format = documentFormat(target.name)
+  const format = documentFormat(target.name, target.asText)
   if (props.currentProject && format) open(register(props.currentProject, target, format))
 }
 function open(id: WindowId) {

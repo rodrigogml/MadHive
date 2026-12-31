@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
 import { documentTests } from './documents.mjs'
+import { documentSectionTests } from './documentSections.mjs'
 
 let browser
 let html
@@ -1779,6 +1780,7 @@ test('Arquivos do projeto mantém o caminho em uma linha e abre a hierarquia pel
 })
 
 documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
+documentSectionTests({ workspace, openFileTool })
 
 async function openFileTool(page) {
   await click(page, 'Selecionar projeto')
@@ -1800,7 +1802,7 @@ async function assertFileIcon(root, id) {
   assert.equal(stroke, inherited, id)
 }
 
-test('Arquivos do projeto identifica o tipo nos dois temas sem oferecer leitura de código', async t => {
+test('Arquivos do projeto preserva o ícone nos dois temas e abre código como texto', async t => {
   const page = await workspace(t, 1440, 900)
   const files = [
     ['Workspace.vue', 'vue-component'],
@@ -1812,15 +1814,69 @@ test('Arquivos do projeto identifica o tipo nos dois temas sem oferecer leitura 
   await page.route('**/api/projects/mh/files?**', route => route.fulfill({ json: {
     entries, nextOffset: null, totals: { directories: 0, files: entries.length },
   } }))
+  const reads = []
+  const source = '<template><strong>Somente fonte</strong></template>'
+  await page.route('**/api/projects/mh/files/preview', route => {
+    reads.push(route.request().postDataJSON())
+    return route.fulfill({ json: { kind: 'text', text: source } })
+  })
   const panel = await openFileTool(page)
-  await panel.getByRole('button', { name: 'Workspace.vue', exact: true }).click()
-  assert.equal(await panel.getByRole('button', { name: /^Abrir arquivo / }).count(), 0)
+  const file = panel.getByRole('button', { name: 'Workspace.vue', exact: true })
+  await file.click()
+  for (const name of ['Workspace.vue', 'login.blade.php', 'routes.ts']) {
+    await panel.getByRole('button', { name: 'Abrir arquivo ' + name, exact: true }).waitFor()
+  }
+  assert.equal(await panel.getByRole('button', { name: 'Abrir arquivo amostra.xyz' }).count(), 0)
   for (const theme of ['light', 'dark']) {
     await page.evaluate(theme => window.madHiveAppearance.save({ theme }), theme)
     for (const [name, id] of files) {
       await assertFileIcon(panel.getByRole('button', { name, exact: true }), id)
     }
   }
+  assert.deepEqual(reads, [])
+  await file.press('Enter')
+  await page.getByText(source, { exact: true }).waitFor()
+  await assertFileIcon(page.locator('.window-header:visible'), 'vue-component')
+  assert.equal(reads.length, 1)
+  assert.equal(reads[0].name, 'Workspace.vue')
+  assert.equal(reads[0].paged, true)
+  assert.equal('asText' in reads[0], false)
+})
+
+test('Abrir como texto exige o menu do desconhecido e não aparece em arquivos sensíveis ou binários', async t => {
+  const page = await workspace(t, 1440, 900)
+  const blocked = ['.env.local.json', 'id_rsa', 'privada.pem.txt', 'foto.png', 'dados.zip']
+  const entries = [...blocked, 'amostra.xyz'].map(name => ({ name, type: 'file' }))
+  await page.route('**/api/projects/mh/files?**', route => route.fulfill({ json: {
+    entries, nextOffset: null, totals: { directories: 0, files: entries.length },
+  } }))
+  const reads = []
+  await page.route('**/api/projects/mh/files/preview', route => {
+    reads.push(route.request().postDataJSON())
+    return route.fulfill({ json: { kind: 'text', text: 'Conteúdo da amostra' } })
+  })
+  const panel = await openFileTool(page)
+  const row = name => panel.getByRole('button', { name, exact: true })
+  const menu = name => panel.getByRole('group', { name: 'Ações de ' + name, exact: true })
+  await row('amostra.xyz').dblclick()
+  await row('amostra.xyz').press('Enter')
+  assert.equal(await panel.getByRole('button', { name: /^Abrir arquivo / }).count(), 0)
+  for (const name of blocked) {
+    await row(name).press('Shift+F10')
+    await menu(name).waitFor()
+    assert.equal(await menu(name).getByRole('button', { name: /^Abrir/ }).count(), 0)
+    await page.keyboard.press('Escape')
+    await menu(name).waitFor({ state: 'hidden' })
+  }
+  assert.deepEqual(reads, [])
+  await row('amostra.xyz').click({ button: 'right' })
+  await click(menu('amostra.xyz'), 'Abrir como texto')
+  await page.getByText('Conteúdo da amostra', { exact: true }).waitFor()
+  assert.equal(reads.length, 1)
+  assert.equal(reads[0].name, 'amostra.xyz')
+  assert.equal(reads[0].path, '')
+  assert.equal(reads[0].paged, true)
+  assert.equal(reads[0].asText, true)
 })
 
 test('a ferramenta cria pastas e renomeia arquivos na pasta corrente sem fechar o painel solto', async t => {
@@ -2308,14 +2364,14 @@ test('a seleção múltipla envia o lote de arquivos e pede confirmação antes 
 
 test('no celular a barra de arquivos é contínua e o toque longo seleciona ou abre o menu do item', async t => {
   const page = await workspace(t, 390, 844, true)
-  await mockProjectFiles(page, { nested: true })
+  await mockProjectFiles(page, { nested: true, firstFile: 'anotações' })
   await click(page, 'Selecionar projeto')
   await page.locator('#project-selector .projects button').click()
   await click(page, 'Ferramentas')
   await click(page, 'Arquivos do projeto')
   const panel = page.getByRole('region', { name: 'Arquivos do projeto' })
   const folder = panel.getByRole('button', { name: 'docs', exact: true })
-  const file = panel.getByRole('button', { name: 'README.md', exact: true })
+  const file = panel.getByRole('button', { name: 'anotações', exact: true })
   const controls = panel.getByRole('group', { name: 'Controles de seleção múltipla' })
   const status = panel.locator('.file-status')
   await folder.waitFor()
@@ -2381,11 +2437,12 @@ test('no celular a barra de arquivos é contínua e o toque longo seleciona ou a
   await click(folderMenu, 'Excluir')
   const deletion = page.getByRole('dialog', { name: 'Excluir · 1 item' })
   await deletion.getByText('docs', { exact: true }).waitFor()
-  assert.equal(await deletion.getByText('README.md', { exact: true }).count(), 0)
+  assert.equal(await deletion.getByText('anotações', { exact: true }).count(), 0)
   await click(deletion, 'Cancelar')
 
-  const fileMenu = panel.getByRole('group', { name: 'Ações de README.md' })
+  const fileMenu = panel.getByRole('group', { name: 'Ações de anotações' })
   await hold(file, fileMenu)
+  await fileMenu.getByRole('button', { name: 'Abrir como texto', exact: true }).waitFor()
   assert.equal(await fileMenu.getByRole('button', { name: 'Abrir pasta', exact: true }).count(), 0)
   assert.equal(await fileMenu.getByRole('button', { name: 'Compartilhar', exact: true }).count(), 0)
   await page.keyboard.press('Escape')

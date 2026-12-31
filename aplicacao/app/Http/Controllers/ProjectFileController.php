@@ -20,20 +20,35 @@ final class ProjectFileController
 {
     private const PATH = ['nullable', 'string', 'max:4096'];
 
-    /** Lê um item da pasta ou da busca. Um projeto ou arquivo indisponível retorna HTTP 404. */
+    /**
+     * Lê um item da pasta ou da busca. O modo paginado aceita uma posição em bytes ou o fim
+     * exclusivo do trecho anterior. Retorna HTTP 404 se indisponível e 422 para opções inválidas.
+     */
     public function preview(Request $request, string $project, ProjectFilePreview $preview): JsonResponse|BinaryFileResponse
     {
         $record = $this->find($project);
         $input = $request->validate([
             'path' => self::PATH,
             'name' => ['required', 'string', 'max:4096'],
+            'paged' => ['sometimes', 'boolean:strict'],
+            'asText' => ['sometimes', 'boolean:strict'],
+            'encoding' => ['sometimes', 'string', 'in:utf-8,windows-1252,iso-8859-1,utf-16le,utf-16be'],
+            'offset' => ['sometimes', 'prohibited_unless:paged,true', 'integer:strict', 'min:0', 'prohibits:before'],
+            'before' => ['sometimes', 'prohibited_unless:paged,true', 'integer:strict', 'min:1'],
+            'version' => ['sometimes', 'prohibited_unless:paged,true', 'string', 'max:128'],
         ], [
             'path.*' => 'Informe uma pasta relativa à raiz do projeto.',
             'name.*' => 'Informe o nome do arquivo a visualizar.',
+            'paged.*' => 'Informe se aceita a leitura por trechos.',
+            'asText.*' => 'Informe se deseja abrir como texto.',
+            'encoding.*' => 'Escolha uma codificação de texto suportada.',
+            'offset.*' => 'Informe somente a posição inicial ou o fim do trecho.',
+            'before.*' => 'Informe uma posição final positiva em bytes.',
+            'version.*' => 'Informe a versão recebida na leitura anterior.',
         ]);
 
         try {
-            return $preview->read($record, $input['path'] ?? '', $input['name']);
+            return $preview->read($record, $input['path'] ?? '', $input['name'], $input);
         } catch (UnexpectedValueException) {
             return response()->json(['message' => 'Arquivo indisponível. Atualize a lista e tente novamente.'], 404);
         }

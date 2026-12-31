@@ -136,7 +136,9 @@ test('a busca aceita nomes especiais e separa as extensões de outros padrões c
 
 test('o ícone independe dos formatos disponíveis para leitura', () => {
   assert.equal(fileIconId('guia.mdown'), 'markdown-document')
-  assert.equal(documentFormat('guia.mdown'), undefined)
+  assert.equal(documentFormat('guia.mdown'), 'markdown')
+  assert.equal(fileIconId('foto.png'), 'raster-image')
+  assert.equal(documentFormat('foto.png'), undefined)
   assert.equal(fileIconId('requirements.txt'), 'dependency-manifest')
   assert.equal(documentFormat('requirements.txt'), 'text')
 })

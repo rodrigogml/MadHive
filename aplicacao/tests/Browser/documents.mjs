@@ -82,6 +82,131 @@ async function capture(page, name) {
 }
 
 export function documentTests({ workspace, openFileTool, systemBack, assertFileIcon }) {
+  test('Texto original preserva seleção, busca e cópia com ¶, quebras mistas e tabulações', async t => {
+    const page = await workspace(t, 1440, 900)
+    const { files, errors } = await documents(page)
+    const original = 'Ação  \r\n\tduas\u00a0palavras\u200b\n3\ração'
+    files.set('notas.txt', { kind: 'text', text: original })
+    const panel = await openFileTool(page)
+    await click(panel, 'Abrir arquivo notas.txt')
+    const area = source(page)
+    await area.waitFor()
+    const marks = button(page, 'Mostrar caracteres ocultos')
+    assert.equal(await marks.getAttribute('aria-pressed'), 'false')
+    await marks.press('Space')
+    await area.locator('[data-mark=TAB]').waitFor()
+    const signs = () => area.locator('[data-mark]').evaluateAll(items => items.map(item => item.dataset.mark))
+    const expected = ['SPACE', 'SPACE', 'CRLF', 'TAB', 'NBSP', 'ZWSP', 'LF', 'CR']
+    assert.deepEqual(await signs(), expected)
+    const copy = () => area.locator('pre').evaluate(pre => {
+      const data = new DataTransfer()
+      pre.dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, cancelable: true, bubbles: true }))
+      return data.getData('text/plain')
+    })
+    await area.press('Control+a')
+    assert.equal(await copy(), original)
+    await area.locator('pre').evaluate(pre => window.getSelection().setBaseAndExtent(pre.firstChild, 4, pre.firstChild, 12))
+    assert.equal(await copy(), '  \r\n\tduas')
+    await click(page, 'Quebrar linhas')
+    await click(page, 'Minimizar notas.txt')
+    await click(page, 'Ativar notas.txt')
+    await area.locator('[data-mark=TAB]').waitFor()
+    assert.equal(await marks.getAttribute('aria-pressed'), 'true')
+    assert.deepEqual(await signs(), expected)
+    await page.keyboard.press('Control+f')
+    const search = page.getByRole('searchbox', { name: 'Buscar no texto' })
+    await search.fill('·')
+    await page.getByText('Nenhum resultado', { exact: true }).waitFor()
+    await search.fill('ação')
+    const found = () => page.evaluate(() => [...CSS.highlights.get('document-match')][0].toString())
+    await page.getByText('1 de 2', { exact: true }).waitFor()
+    assert.equal(await found(), 'Ação')
+    await search.press('Enter')
+    await page.getByText('2 de 2', { exact: true }).waitFor()
+    assert.equal(await found(), 'ação')
+    await search.press('Shift+Enter')
+    assert.equal(await found(), 'Ação')
+    await search.press('Control+g')
+    const line = page.getByRole('spinbutton', { name: 'Número da linha' })
+    await line.fill('5')
+    await line.press('Enter')
+    await page.getByText('Linha não encontrada.').waitFor()
+    await line.fill('4')
+    await line.press('Enter')
+    await area.locator('.line-highlight[data-line="4"]').waitFor()
+    assert.equal(await area.locator('.numbers span').last().textContent(), '4')
+    await line.press('Escape')
+    assert.equal(await line.isVisible(), false)
+    assert.equal(await area.isVisible(), true)
+    assert.deepEqual(errors, [])
+  })
+
+  test('Texto original mantém a posição após rolar além da busca e mostra o terminador final', async t => {
+    const page = await workspace(t, 1280, 800)
+    const { files, errors } = await documents(page)
+    files.set('notas.txt', { kind: 'text', text: 'Introdução\n' + 'Exemplo\n'.repeat(300) })
+    await click(await openFileTool(page), 'Abrir arquivo notas.txt')
+    const area = source(page)
+    await area.waitFor()
+    await click(page, 'Mostrar caracteres ocultos')
+    await click(page, 'Buscar no texto')
+    await page.getByRole('searchbox', { name: 'Buscar no texto' }).fill('Introdução')
+    await page.getByText('1 de 1', { exact: true }).waitFor()
+    await area.evaluate(el => el.scrollTo(0, 1200))
+    await click(page, 'Minimizar notas.txt')
+    await click(page, 'Ativar notas.txt')
+    assert.equal(await area.evaluate(el => el.scrollTop), 1200)
+    await click(page, 'Ir para linha')
+    await page.getByRole('spinbutton', { name: 'Número da linha' }).fill('301')
+    await click(page, 'Ir')
+    await area.locator('.line-highlight[data-line="301"]').waitFor()
+    await page.waitForFunction(() => document.querySelector('.numbers span:last-child')?.textContent === '301')
+    assert.equal(await area.locator('[data-mark="LF"]').count(), await area.locator('.numbers span').count())
+    assert.deepEqual(errors, [])
+  })
+
+  for (const [device, width, height] of [['celular', 390, 844], ['tablet', 768, 1024], ['desktop', 1440, 900]]) {
+    test('Texto original em código com busca, marcas e numeração no ' + device, async t => {
+      const page = await workspace(t, width, height, device !== 'desktop')
+      const { files, errors } = await documents(page)
+      const name = 'relatorio.py'
+      const text = [
+        'from pathlib import Path', '', '',
+        'def contar_linhas(pasta):',
+        '    arquivos = pasta.glob("*.txt")',
+        '    for arquivo in arquivos:',
+        '        with arquivo.open(encoding="utf-8") as entrada:',
+        '            linhas = sum(1 for linha in entrada if linha.strip())',
+        '        print(f"{arquivo.name} — {linhas} linhas")', '', '',
+        'if __name__ == "__main__":',
+        '    contar_linhas(Path("documentos"))', '',
+      ].join('\r\n')
+      files.set(name, { kind: 'text', text, encoding: 'utf-8' })
+      await page.route('**/api/projects/mh/files?**', route => route.fulfill({ json: {
+        entries: [{ name, type: 'file' }], nextOffset: null, totals: { directories: 0, files: 1 },
+      } }))
+      await page.evaluate(theme => window.madHiveAppearance.save({ theme }), device === 'desktop' ? 'dark' : 'light')
+      const panel = await openFileTool(page)
+      await click(panel, 'Abrir arquivo ' + name)
+      const area = source(page)
+      await area.waitFor()
+      await click(page, 'Números de linha')
+      await click(page, 'Mostrar caracteres ocultos')
+      await click(page, 'Buscar no texto')
+      await page.getByRole('searchbox', { name: 'Buscar no texto' }).fill('contar_linhas')
+      await page.getByText('1 de 2', { exact: true }).waitFor()
+      await area.locator('[data-mark="CRLF"]').first().waitFor()
+      assert.equal(await area.locator('pre').textContent(), text.replaceAll('\r\n', '\n'))
+      if (width > 640) assert.equal(await area.locator('[data-mark="CRLF"]').count(), 13)
+      assert.equal(await page.locator('.document-tools, .navigate, .statusbar, .text-viewer')
+        .evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth)), true)
+      await capture(page, device + '-texto')
+      await click(page, 'Próxima ocorrência')
+      await page.getByText('2 de 2', { exact: true }).waitFor()
+      assert.deepEqual(errors, [])
+    })
+  }
+
   test('Documentos preservam o ícone do arquivo na lista, no título e na barra de tarefas nos dois temas', async t => {
     const page = await workspace(t, 1440, 900)
     const { errors } = await documents(page)

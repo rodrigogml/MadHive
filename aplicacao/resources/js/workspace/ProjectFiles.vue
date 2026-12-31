@@ -166,12 +166,12 @@ function entryIcon(entry: Entry) {
   return entry.type === 'directory' ? FolderIcon : fileIconFor(entry.name)
 }
 
-function openEntry(entry: Entry) {
+function openEntry(entry: Entry, asText?: boolean) {
   if (pending.value || !props.active) return
   lastTap = undefined
   contextMenu.value?.hidePopover()
   if (entry.type === 'directory') navigate(entryKey(entry))
-  else if (documentFormat(entry.name)) emit('openDocument', { path: entry.path, name: entry.name })
+  else if (documentFormat(entry.name, asText)) emit('openDocument', { path: entry.path, name: entry.name, asText })
 }
 
 function doubleClick(entry: Entry, event: MouseEvent) {
@@ -559,6 +559,9 @@ defineExpose({ goBack })
         </button>
         <button v-else-if="contextItem && documentFormat(contextItem.name)" type="button" @click="openEntry(contextItem)">
           <OpenFile :size="16" aria-hidden="true" /> Abrir
+        </button>
+        <button v-else-if="contextItem && documentFormat(contextItem.name, true)" type="button" @click="openEntry(contextItem, true)">
+          <OpenFile :size="16" aria-hidden="true" /> Abrir como texto
         </button>
         <button type="button" @click="manage('rename', contextItem)"><Rename :size="16" aria-hidden="true" /> Renomear</button>
         <button type="button" @click="manage('download', contextItem)"><Download :size="16" aria-hidden="true" /> Baixar</button>

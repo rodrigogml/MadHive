@@ -182,6 +182,26 @@
     "examples": ["Leitura do Markdown em Raw"]
   },
   {
+    "id": "whitespace",
+    "title": "Mostrar caracteres ocultos",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "Pilcrow",
+    "use": "Revelar espaços, tabulações e fins de linha no texto em leitura.",
+    "avoid": "Marcar uma quebra visual causada pela largura da janela.",
+    "examples": ["Conferir a indentação de um script"]
+  },
+  {
+    "id": "go-to-line",
+    "title": "Ir para linha",
+    "scope": "general",
+    "category": "Arquivos e pastas",
+    "symbol": "Hash",
+    "use": "Localizar uma linha do arquivo pelo número de origem.",
+    "avoid": "Ativar ou desativar a numeração das linhas.",
+    "examples": ["Localizar uma ocorrência indicada por um log"]
+  },
+  {
     "id": "choose-image",
     "title": "Escolher imagem",
     "scope": "general",

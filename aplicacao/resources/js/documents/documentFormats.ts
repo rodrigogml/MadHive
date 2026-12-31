@@ -1,19 +1,40 @@
+import registry from '../../document-formats.json' with { type: 'json' }
+
 export const documentFormats = {
-  text: { extensions: ['txt'], label: 'Texto' },
-  markdown: { extensions: ['md', 'markdown'], label: 'Markdown' },
-  pdf: { extensions: ['pdf'], label: 'PDF' },
+  text: { extensions: registry.text, label: 'Texto' },
+  markdown: { extensions: registry.markdown, label: 'Markdown' },
+  pdf: { extensions: registry.pdf, label: 'PDF' },
 }
 
 export type DocumentFormat = keyof typeof documentFormats
-export type DocumentTarget = { path: string; name: string; fragment?: string }
+export type DocumentTarget = { path: string; name: string; fragment?: string; asText?: boolean }
 
 const extensions = new Map((Object.keys(documentFormats) as DocumentFormat[]).flatMap(kind =>
   documentFormats[kind].extensions.map(extension => [extension, kind] as const)))
+const textNames = new Set(registry.names)
+const binary = new Set(registry.binary)
+const blockedNames = new Set(registry.blockedNames)
+const blockedCopies = registry.blockedNames.map(name => name + '.')
+const blockedExtensions = new Set(registry.blockedExtensions)
 
-/** A extensão oferece a abertura. O servidor verifica o conteúdo antes de entregá-lo. */
-export function documentFormat(name: string) {
-  const dot = name.lastIndexOf('.')
-  return dot < 0 ? undefined : extensions.get(name.slice(dot + 1).toLowerCase())
+/**
+ * Só o comando explícito permite solicitar texto desconhecido. Nomes sensíveis, inclusive
+ * cópias como chave.pem.txt, ficam fora das duas opções. O servidor revalida o acesso e os bytes.
+ */
+export function documentFormat(name: string | null | undefined, asText = false): DocumentFormat | undefined {
+  if (!name || name === '.' || name === '..') return
+  const file = name.toLowerCase()
+  if (blockedNames.has(file) || registry.blockedPrefixes.some(prefix => file.startsWith(prefix))) return
+  const suffixes = file.split('.').slice(1)
+  if (suffixes.some(part => blockedExtensions.has(part))) return
+  const extension = suffixes.at(-1) ?? ''
+  if (binary.has(extension)) return
+  if (textNames.has(file)) return 'text'
+  if (blockedCopies.some(prefix => file.startsWith(prefix))) return
+  const format = extensions.get(extension)
+  if (asText && format === 'pdf') return
+  if (format) return format
+  if (asText || /^dockerfile\.[^.]+$/.test(file) || /\.log\.\d+$/.test(file)) return 'text'
 }
 
 /** Valida o texto por blocos, sem manter uma segunda versão do documento inteiro na memória. */

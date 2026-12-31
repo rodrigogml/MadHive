@@ -25,6 +25,7 @@ O significado determina a seção. A biblioteca que forneceu o desenho e o lugar
 - **[Cartões de definição](conhecimento/inicio.png)** usa o cartão com uma célula de colmeia ([opção 06](conhecimento/opcoes-cartoes.svg)). O menu, o título e os seletores de janelas usam `definition-cards`. Cada cartão na árvore, na lista e nos resultados de busca usa `definition-entry` com o mesmo desenho. As dimensões mantêm o ícone `FolderTree` e os grupos usam pastas.
 - **[Entrar na pasta](conhecimento/entrar-pasta.png)** usa `enter-folder`, uma pasta com seta interna. O ícone à esquerda do nome indica que a linha abre a subpasta. A confirmação do destino continua no botão **Escolher esta pasta**.
 - **[Enviar mensagem](conhecimento/enviar-mensagem.png)** usa o avião de papel `send` no botão de envio da conversa. O atalho **Enter** mantém a mesma ação.
+- No [leitor de texto](navegacao.md#abrir-um-documento), **¶ Mostrar caracteres ocultos** (`whitespace`) revela espaços, tabulações e fins de linha. **Ir para linha** (`go-to-line`) leva a uma linha específica. **Números de linha** (`line-numbers`) controla a numeração na margem.
 
 ### Plataforma e aparência
 
@@ -46,7 +47,7 @@ Pesquise uma extensão com ponto para consultar o padrão exato. Por exemplo, `.
 Para apresentar um arquivo, use `fileIconFor(nome)` com o nome sem a pasta. O [classificador](../resources/js/iconography/fileTypes.ts) consulta primeiro nomes completos, depois máscaras com um asterisco e por fim sufixos, do mais específico ao mais curto. Assim, `package.json` indica dependências, `ChatTest.php` indica teste automatizado e `login.blade.php` identifica um modelo Blade. Arquivos sem correspondência usam `unknown-file`. Pastas conservam o ícone `folder`.
 
 > [!IMPORTANT]
-> A classificação usa apenas o nome. A [leitura de documentos](documentos.md#contrato-de-leitura) continua limitada a TXT, Markdown e PDF. Por exemplo, `requirements.txt` tem o ícone de dependências e abre no leitor de texto.
+> O catálogo identifica o arquivo pelo nome. O [registro de formatos](../resources/document-formats.json) define as opções de [leitura](documentos.md#contrato-de-leitura) de forma independente. Por exemplo, `package.json` conserva o ícone de dependências e abre como texto. Um SVG abre como código-fonte.
 
 ## Encontrar um ícone
 
