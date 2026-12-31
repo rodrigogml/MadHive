@@ -31,7 +31,8 @@ O leitor interpreta um subconjunto de Markdown no momento de exibir a ficha. A a
 | `sufficiency.sufficient` e `sufficiency.insufficient` | Em linha, parágrafos e listas simples, numeradas ou com marcadores |
 | `sufficiency.examples[].reason` | Em linha e parágrafos |
 | Texto livre de um exemplo de resposta, sem formato técnico, expressão regular ou enumeração | Em linha |
-| Cada instrução e cada alternativa de condição da navegação | Em linha e [referências internas](navegador-corporativo.md#instruções-de-preenchimento) |
+| Cada alternativa de condição da navegação | Em linha e [referências internas](navegador-corporativo.md#instruções-de-preenchimento) |
+| Cada instrução da navegação | Em linha, referências internas e tabelas Markdown |
 | Títulos, identificadores, enumerações, valores técnicos e JSON de origem | Texto literal |
 
 Use `**negrito**`, `*itálico*`, `***ambos***` e `` `código` ``. Uma barra invertida escapa pontuação. No JSON, escreva `\\*` para exibir um asterisco literal. Use `\n` como quebra de linha e `\n\n` para separar parágrafos. Uma lista simples tem um item por linha e um único nível.
@@ -46,7 +47,9 @@ Use `**negrito**`, `*itálico*`, `***ambos***` e `` `código` ``. Uma barra inve
 Para uma referência externa, use `[Portal do SPED](https://sped.rfb.gov.br/)`. Só links explícitos com rótulo e endereço absoluto HTTP ou HTTPS sem credenciais ficam clicáveis. Para exibir literalmente uma referência como `{{card:interaction.channels}}`, coloque-a entre crases. Mantenha as referências navegáveis fora dos rótulos de links.
 
 > [!NOTE]
-> A ficha não interpreta títulos Markdown, citações, tachado, imagens ou HTML. Blocos de código, tabelas Markdown e diagramas Mermaid ficam para avaliação quando surgir um caso de uso. As tabelas de respostas vêm da estrutura de `answer`.
+> A ficha aceita tabelas Markdown somente em `instructions`. Escreva a tabela dentro da própria instrução, separando-a do texto por `\n\n`. Use uma linha de cabeçalho, uma de separadores e uma por exemplo, como em [Contexto Técnico](../../definitions/navigation/technical-context.json). As tabelas de respostas vêm da estrutura de `answer`.
+>
+> A ficha não interpreta títulos Markdown, citações, tachado, imagens ou HTML. Blocos de código e diagramas Mermaid ficam para avaliação quando surgir um caso de uso.
 
 ## Exemplos de avaliação
 

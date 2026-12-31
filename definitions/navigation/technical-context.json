@@ -6,6 +6,31 @@
   "children": [
     {
       "card": {
+        "id": "technology.resources",
+        "dependsOn": [
+          "interaction.channels",
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar os recursos tecnológicos que o cliente já utiliza ou prefere para o sistema e a finalidade de cada um.\n\n| Aspecto | Exemplos de recursos tecnológicos |\n| --- | --- |\n| Linguagens e frameworks | PHP com Laravel, Java com Spring, Python com Django, Kotlin |\n| Interfaces | Vaadin, JSP, TypeScript, React, Vue, JavaFX, Flash |\n| Execução e servidores de aplicação | Node.js, JVM, WildFly, Tomcat |\n| Bancos de dados | MySQL, PostgreSQL, SQL Server, SQLite |\n| Armazenamento e cache | Disco local, armazenamento S3, Redis |\n| Infraestrutura e hospedagem | Servidor próprio, VPS, máquinas virtuais, nuvem |\n| Implantação | Docker, contêineres |\n| Serviços e equipamentos | SMTP, impressoras térmicas, balanças, leitores de códigos de barras |",
+          "Utilize os exemplos acima para contextualizar o que são recursos tecnológicos. Selecione aqueles que forem pertinentes ao produto, considerando as definições de {{card:interaction.channels}} e {{card:scope.functional-scope}} e a familiaridade do cliente com o assunto.",
+          "Investigue se o cliente possui recursos que deseja aproveitar, tecnologias com as quais já trabalha ou tem familiaridade, ou preferências específicas para o desenvolvimento e funcionamento do sistema.",
+          "Permita que o cliente indique livremente outros recursos, inclusive aqueles ausentes dos exemplos apresentados.",
+          "Esclareça que todas ou parte dessas escolhas podem permanecer em aberto para serem determinadas durante o Planejamento, conforme as necessidades do produto.",
+          "Aproveite as informações já fornecidas e evite percorrer individualmente os exemplos apresentados.",
+          "**Exemplo de abordagem com o cliente**\n“A tabela acima apresenta alguns exemplos do que chamamos de recursos tecnológicos.\n\nVocê já possui algum recurso que gostaria de aproveitar neste sistema? Existe alguma linguagem, ferramenta ou tecnologia com a qual tenha familiaridade ou preferência e gostaria que utilizássemos?\n\nPode indicar apenas aquilo que considerar relevante, inclusive outros recursos que não estejam na tabela.\n\nSe preferir, podemos deixar todas ou parte dessas escolhas para o Planejamento, quando conheceremos melhor as necessidades do sistema.”",
+          "Confirme se o cliente deseja usar no produto os recursos que mencionou. Evite presumir uma preferência só porque ele já possui um equipamento ou conhece determinada tecnologia.",
+          "Esclareça apenas as dúvidas que alterem a definição. Por exemplo, se ouvir “Node.js na interface”, verifique se a intenção é preparar os arquivos, gerar páginas no servidor ou fornecer dados para as telas.",
+          "Registre cada recurso indicado e sua finalidade. Preserve alternativas, versões e diferenças entre módulos, interfaces ou ambientes quando relevantes. Reserve a confirmação de exigências técnicas para a Constituição e as escolhas em aberto para o Planejamento.",
+          "Preencha `hasIndicatedResources` com `true` e inclua uma linha por recurso em `resources` quando houver indicações. Use `false` e omita a lista somente quando o cliente confirmar que deixa todas as escolhas para o Planejamento. Mantenha pendente o que ainda depender de confirmação."
+        ]
+      }
+    },
+    {
+      "card": {
         "id": "technology.integrations",
         "dependsOn": [
           "interaction.channels",

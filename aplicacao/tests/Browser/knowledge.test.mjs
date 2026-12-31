@@ -568,6 +568,49 @@ test('Restrições técnicas usa Constituição enquanto a fase padrão da dimen
   assert.ok(!Object.hasOwn(await expandSource(source, 'Arquivo do cartão'), 'stage'))
 })
 
+test('Recursos tecnológicos mostra a tabela como apoio a uma única instrução do Briefing', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Restrições').locator('.twisty').click()
+  await item(frame, 'Restrições técnicas').click()
+  await click(frame.getByRole('region', { name: 'Dependências diretas' }), 'Recursos tecnológicos do sistema')
+  await sheet(frame, 'Recursos tecnológicos do sistema').waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+  const guidance = frame.locator('#knowledge-instructions')
+  const opening = guidance.locator('li').first()
+  assert.match(await opening.innerText(), /^Investigue os seguintes aspectos/)
+  const table = opening.getByRole('table')
+  assert.deepEqual(await table.locator('th').allTextContents(), ['Aspecto', 'Exemplos de recursos tecnológicos'])
+  assert.match(await table.getByRole('row').filter({ hasText: 'Interfaces' }).innerText(), /Vaadin.*JSP.*TypeScript/)
+  assert.match(await table.innerText(), /Docker/)
+  assert.match(await guidance.innerText(), /deixar todas ou parte dessas escolhas para o Planejamento/)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const stack = examples.getByRole('table').filter({ hasText: 'PHP com Laravel' })
+  assert.deepEqual(await stack.locator('th').allTextContents(), ['Recurso', 'Finalidade'])
+  const source = await selectCardTab(frame, 'Origem')
+  const reference = await expandSource(source, 'Referência na árvore')
+  assert.ok(reference.card.instructions[0].includes('| Aspecto |'))
+})
+
+test('tabelas nas instruções mantêm referências navegáveis e tratam marcação indevida como texto', async t => {
+  const tree = structuredClone(navigation)
+  const node = tree.dimensions.find(root => root.id === 'vision-purpose').children[0]
+  const table = '| **Consulte** | Uso |\n| --- | --- |\n| {{card:users.primary-actors}} | <img src=x> [Teste](javascript:alert(1)) |'
+  node.card.instructions = [table, 'A | B']
+  node.card.conditions = { applicableWhen: [table] }
+  const { frame } = await workspace(t, { current: true, tree })
+  await item(frame, 'Função ou propósito do projeto').click()
+  const guidance = frame.locator('#knowledge-instructions')
+  const rendered = guidance.getByRole('table')
+  assert.equal(await rendered.locator('th strong').innerText(), 'Consulte')
+  assert.match(await rendered.innerText(), /<img src=x>/)
+  assert.equal(await rendered.locator('img, a').count(), 0)
+  assert.equal(await guidance.locator('li').last().innerText(), 'A | B')
+  assert.equal(await frame.locator('#knowledge-conditions table').count(), 0)
+  await click(rendered, 'Atores principais')
+  await sheet(frame, 'Atores principais').waitFor()
+})
+
 test('Restrições técnicas permite consultar as integrações do Briefing em Contexto Técnico', async t => {
   const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
   await item(frame, 'Contexto Técnico').waitFor()

@@ -62,7 +62,7 @@ const format = computed(() => {
         <small v-if="guidance.length > 1 || item !== entry">{{ item === entry ? 'Neste item' : 'Em ' + item.title }}</small>
         <ol>
           <li v-for="(text, index) in instructions" :key="index">
-            <FormattedText :text="text" :catalog="catalog" @follow="$emit('follow', $event)" />
+            <FormattedText :text="text" mode="instruction" :catalog="catalog" @follow="$emit('follow', $event)" />
           </li>
         </ol>
       </div>

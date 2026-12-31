@@ -27,7 +27,7 @@ A quinta dimensão, [Restrições](../../definitions/navigation/constraints.json
 
 Na mesma dimensão, [Restrições técnicas](../../definitions/cards/constraints.technical.json) pertence à Constituição. O cabeçalho apresenta a **Fase** efetiva na posição do cartão e a **Fase padrão** nas dimensões e grupos que a definem ou herdam. A árvore corporativa exibe todas as fases juntas. O [filtro da API](fases-da-navegacao.md#contrato-implementado) seleciona uma fase por vez.
 
-A sexta dimensão, [Contexto Técnico](../../definitions/navigation/technical-context.json), reúne as definições técnicas do Briefing. Em [Integrações do sistema](../../definitions/cards/technology.integrations.json), cada linha associa um participante externo à interação esperada. A ficha também pode ser aberta pelas dependências diretas de **Restrições técnicas**.
+A sexta dimensão, [Contexto Técnico](../../definitions/navigation/technical-context.json), reúne duas definições do Briefing. [Recursos tecnológicos do sistema](../../definitions/cards/technology.resources.json) associa cada recurso à sua finalidade. [Integrações do sistema](../../definitions/cards/technology.integrations.json) associa cada participante externo à interação esperada. Ambas as fichas podem ser abertas pelas dependências diretas de **Restrições técnicas**.
 
 ### Abas da ficha de cartão
 
@@ -116,6 +116,8 @@ Na ficha, selecione um nome em **Dependências diretas** para consultar o cartã
 Use `instructions` para orientar como preencher a resposta naquele contexto. A propriedade é opcional na dimensão, em cada grupo e na referência de cartão. Quando presente, deve conter uma lista não vazia de textos preenchidos. As orientações se somam na ordem do caminho, da dimensão até o cartão, preservando a ordem das frases em cada lista. Elas independem da presença de `conditions`.
 
 A ficha identifica a origem das orientações e permite abrir as referências `{{card:id}}` e `{{group:id}}`. Ao mudar de caminho, o navegador exibe somente as instruções desse caminho. A resposta do projeto continua única por cartão. Se houver várias posições, as orientações devem ser compatíveis.
+
+Escreva cada instrução diretamente para quem preenche o cartão, com verbos como **investigue**, **selecione** e **registre**. Identifique separadamente as falas de exemplo dirigidas ao cliente. Em **Recursos tecnológicos do sistema**, uma única instrução reúne uma tabela de exemplos. As linhas contextualizam a conversa e permitem selecionar apenas os aspectos úteis ao produto.
 
 Em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json), as instruções de [Atores por canal](../../definitions/cards/interaction.channel-actors.json) indicam de onde vêm os papéis e os canais. O cartão descreve o conhecimento esperado, os critérios de suficiência e o formato da matriz. Procedimentos de manutenção de outras respostas ficam fora das instruções de preenchimento.
 

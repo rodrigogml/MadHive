@@ -36,6 +36,20 @@ const Line = ({ parts }: { parts: Inline[] }) => render(parts, props.catalog)
   <div v-else class="formatted">
     <template v-for="(block, index) in blocks" :key="index">
       <p v-if="block.kind === 'p'"><Line :parts="block.content" /></p>
+      <div v-else-if="block.kind === 'table'" class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th v-for="(cell, column) in block.header" :key="column" scope="col"><Line :parts="cell" /></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, i) in block.rows" :key="i">
+              <td v-for="(cell, column) in row" :key="column"><Line :parts="cell" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <component :is="block.kind" v-else :start="block.start">
         <li v-for="(item, i) in block.items" :key="i"><Line :parts="item" /></li>
       </component>
@@ -56,4 +70,12 @@ ol, ul { padding-inline-start: 1.5em }
 li::marker { color: var(--accent) }
 li + li { margin-top: var(--space-1) }
 .formatted > * + * { margin-top: var(--space-2) }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md) }
+table { width: 100%; border-spacing: 0; font-size: var(--font-size-sm); line-height: 1.5 }
+th, td { min-width: 7em; padding: var(--space-2) var(--space-3); text-align: start; vertical-align: top; overflow-wrap: break-word }
+th { color: var(--text); background: var(--surface); font-weight: 600 }
+td { border-top: 1px solid var(--line) }
+@container knowledge (max-width: 28rem) {
+  th, td { padding-inline: var(--space-2) }
+}
 </style>

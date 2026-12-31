@@ -1,0 +1,287 @@
+{
+  "id": "technology.resources",
+  "title": "Recursos tecnológicos do sistema",
+  "version": 1,
+  "intent": "Identificar os recursos tecnológicos que o cliente já utiliza ou prefere para o sistema e esclarecer a finalidade de cada um. A definição abrange linguagens e frameworks, tecnologias de interface, ambientes de execução e servidores de aplicação, bancos de dados, armazenamento, hospedagem, infraestrutura, serviços e equipamentos.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **quais recursos o cliente indica para o produto e para que serve cada um**, ou confirmar que todas as escolhas tecnológicas estão livres.\n\nCada indicação deve identificar seu uso com precisão suficiente para distinguir as partes do sistema quando isso fizer diferença. Por exemplo, *Java com WildFly nos serviços de pedidos*, *Vaadin no painel administrativo* e *TypeScript no portal do cliente* delimitam três usos distintos. Versões, ambientes e alternativas devem ser preservados quando fizerem parte da indicação.\n\nUma única definição pode bastar. “Quero hospedar a aplicação na VPS da empresa e deixo o restante com vocês” é uma resposta completa. O cliente pode indicar um tipo de recurso sem definir fornecedor, linguagem ou versão.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando houver uma indicação sem finalidade clara, uma dúvida que altere o uso pretendido ou uma contradição entre o que foi declarado e os recursos listados.\n\n- Uma lista como *Java, Tomcat, Docker* deixa em aberto quais partes do sistema devem utilizar cada recurso.\n- A presença de uma tecnologia em outro produto da empresa, por si só, deixa em aberto se ela é desejada aqui.\n- Uma declaração como *preciso consultar a equipe sobre o servidor* deixa uma decisão pendente. A ausência de indicações exige confirmação.\n- Se o cliente admite alternativas, a resposta deve preservar essa possibilidade. Registrar as duas como escolhas simultâneas altera a definição.",
+    "examples": [
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "PHP com Laravel",
+              "purpose": "Desenvolver a API de pedidos das lojas."
+            },
+            {
+              "resource": "TypeScript",
+              "purpose": "Construir as telas do Portal do cliente."
+            },
+            {
+              "resource": "MySQL 9",
+              "purpose": "Armazenar pedidos, pagamentos e saldos de estoque."
+            },
+            {
+              "resource": "Docker",
+              "purpose": "Executar a API e o serviço de processamento de pedidos em contêineres separados."
+            },
+            {
+              "resource": "VPS Linux da empresa",
+              "purpose": "Hospedar os contêineres da aplicação em produção."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta distingue a aplicação, a interface, os dados, a forma de execução e a hospedagem. O papel de cada recurso está claro."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Java com WildFly",
+              "purpose": "Executar os serviços de faturamento da matriz."
+            },
+            {
+              "resource": "Vaadin",
+              "purpose": "Construir o painel administrativo usado pelo financeiro."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente definiu o ambiente dos serviços e a tecnologia de uma interface específica. A escolha do banco de dados permanece livre."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Java com Apache Tomcat",
+              "purpose": "Executar a aplicação web de atendimento."
+            },
+            {
+              "resource": "JSP",
+              "purpose": "Gerar no servidor as páginas de consulta de protocolos."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Tomcat é o ambiente de execução da aplicação web. JSP identifica a tecnologia desejada para gerar as páginas."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "TypeScript",
+              "purpose": "Implementar a interface do painel de vendas que roda no navegador."
+            },
+            {
+              "resource": "Node.js",
+              "purpose": "Executar a ferramenta que compila o painel durante a geração dos arquivos de distribuição."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta distingue a linguagem da interface do uso de Node.js na preparação dos arquivos. A tecnologia dos serviços em produção continua em aberto."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Node.js",
+              "purpose": "Executar no servidor a aplicação que gera as páginas do catálogo antes de enviá-las ao navegador."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A indicação de Node.js para a interface está delimitada pela renderização das páginas no servidor. O framework permanece em aberto."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Flash",
+              "purpose": "Reproduzir as animações didáticas em formato SWF no quiosque do museu."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "“Quero Flash” foi esclarecido como o desejo de reproduzir conteúdo em SWF. O mecanismo de reprodução permanece em aberto."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Armazenamento local",
+              "purpose": "Guardar o histórico de cálculos da calculadora desktop no computador do usuário."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O local e a finalidade estão definidos. A escolha entre um banco embarcado e arquivos pode ficar aberta."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Impressora térmica de 80 mm",
+              "purpose": "Emitir comprovantes no caixa do balcão."
+            },
+            {
+              "resource": "Armazenamento de objetos compatível com S3",
+              "purpose": "Guardar cópias dos comprovantes digitalizados."
+            },
+            {
+              "resource": "Servidor SMTP da empresa",
+              "purpose": "Enviar o comprovante por e-mail ao comprador."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Cada equipamento ou serviço está associado a um uso concreto, sem exigir fornecedor ou detalhes de comunicação."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "VPS da empresa",
+              "purpose": "Hospedar a aplicação web. As demais escolhas tecnológicas ficam livres."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A hospedagem é a única indicação. Isso basta para concluir o cartão."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": false
+        },
+        "evaluation": "sufficient",
+        "reason": "“Podem escolher a linguagem, o banco, a hospedagem e todo o restante.” O cliente delegou expressamente todas as escolhas."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Java e PHP",
+              "purpose": "A empresa trabalha com as duas linguagens."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta esclarecer se alguma delas é desejada neste sistema, se são alternativas ou se atendem partes diferentes."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Node.js",
+              "purpose": "Usar na interface."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Ainda pode significar preparar os arquivos da interface, renderizar páginas no servidor ou executar o serviço que fornece os dados. A finalidade muda conforme a interpretação."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Docker",
+              "purpose": "Usar apenas em um dos ambientes."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente diferenciou desenvolvimento e produção. Falta identificar qual deles deve utilizar os contêineres."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "PostgreSQL",
+              "purpose": "A empresa utiliza em outros sistemas."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta esclarecer se o cliente indica PostgreSQL para os dados deste produto."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": true,
+          "resources": [
+            {
+              "resource": "Impressora térmica",
+              "purpose": "Emitir comprovantes em um dos pontos de atendimento."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Balcão e autoatendimento são pontos distintos. Apenas um deve emitir comprovantes e a resposta não identifica qual."
+      },
+      {
+        "answer": {
+          "hasIndicatedResources": false
+        },
+        "evaluation": "insufficient",
+        "reason": "“Ainda preciso confirmar com a TI se vamos usar o servidor da matriz.” A dúvida sobre a hospedagem impede concluir que a escolha está livre."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Recursos tecnológicos do sistema",
+    "additionalProperties": false,
+    "required": [
+      "hasIndicatedResources"
+    ],
+    "properties": {
+      "hasIndicatedResources": {
+        "type": "boolean",
+        "title": "Há recursos tecnológicos indicados para o produto?",
+        "description": "Use `true` quando houver ao menos uma indicação para o produto. `false` representa liberdade de escolha confirmada."
+      },
+      "resources": {
+        "type": "array",
+        "title": "Recursos indicados",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource",
+            "purpose"
+          ],
+          "properties": {
+            "resource": {
+              "title": "Recurso",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Recurso indicado, como PHP com Laravel, Vaadin, Tomcat, MySQL 9, Docker, VPS Linux ou impressora térmica."
+            },
+            "purpose": {
+              "title": "Finalidade",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Uso no produto e, quando relevante, interface, módulo ou ambiente abrangido. Para Docker, por exemplo, executar a API de pedidos em contêineres na produção."
+            }
+          }
+        }
+      }
+    }
+  }
+}

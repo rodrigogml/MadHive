@@ -62,6 +62,7 @@ final class NavigationTest extends TestCase
                 'constraints.operating-cost' => ['vision.project-purpose', 'interaction.channels', 'scope.functional-scope'],
             ],
             'technical-context' => [
+                'technology.resources' => ['interaction.channels', 'scope.functional-scope'],
                 'technology.integrations' => ['interaction.channels', 'scope.functional-scope'],
             ],
         ];

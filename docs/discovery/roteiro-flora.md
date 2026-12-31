@@ -112,9 +112,13 @@ O cartão 10 pode registrar a proibição de gastos com licenças. A análise de
 
 Na pergunta 6.1, o Sapient reúne tecnologias, infraestrutura e integrações com orientações para examinar o projeto. A dimensão [Contexto Técnico](../../definitions/navigation/technical-context.json) separa as indicações tecnológicas das interações do produto com outros sistemas. A imposição de regras de compatibilidade cabe à Constituição.
 
-### Cartão 12 — Recursos tecnológicos do sistema (em avaliação)
+### Cartão 12 — Recursos tecnológicos do sistema
 
-A proposta cobre os recursos indicados para cada parte do produto, da linguagem e da tecnologia de interface ao ambiente de execução, dados, hospedagem e equipamentos. Por exemplo, “TypeScript no portal e Java com WildFly nos serviços de pedidos” delimita dois usos. As demais escolhas podem ficar abertas. Quando o cartão for aprovado, sua posição também será uma dependência direta do cartão 11.
+[Recursos tecnológicos do sistema](../../definitions/cards/technology.resources.json) é obrigatório no Briefing e depende dos canais e do escopo funcional. Use a tabela das instruções para contextualizar a conversa. Selecione exemplos pertinentes e aceite indicações fora da tabela. A familiaridade com uma tecnologia, por si só, deixa em aberto se o cliente deseja usá-la no produto.
+
+“TypeScript no portal e Java com WildFly nos serviços de pedidos” delimita dois usos. As demais escolhas podem ficar para o Planejamento. A delegação de todas as escolhas permite registrar `hasIndicatedResources` como `false`. Já “preciso confirmar com a TI” mantém a definição pendente.
+
+Os cartões 12 e 13 podem ser resolvidos em qualquer ordem. Ambos são dependências diretas do cartão 11, que esclarece as imposições técnicas na Constituição.
 
 ### Cartão 13 — Integrações do sistema
 

@@ -5,9 +5,10 @@ export type Inline =
   | { kind: 'strong' | 'em'; children: Inline[] }
   | { kind: 'link'; href: string; children: Inline[] }
 
-export type TextMode = 'inline' | 'paragraphs' | 'blocks'
+export type TextMode = 'inline' | 'paragraphs' | 'blocks' | 'instruction'
 type Block =
   | { kind: 'p'; content: Inline[] }
+  | { kind: 'table'; header: Inline[][]; rows: Inline[][][] }
   | { kind: 'ol' | 'ul'; start?: number; items: Inline[][] }
 
 function externalUrl(raw: string, href: string): string | undefined {
@@ -53,16 +54,24 @@ export function plainText(text: string) {
   return flatten(inlineText(text))
 }
 
-export function textBlocks(text: string, mode: Exclude<TextMode, 'inline'>): Block[] {
+export function textBlocks(text: string, mode: Exclude<TextMode, 'inline'>): Block[] | undefined {
   if (mode === 'paragraphs') {
     return text.split(/\r?\n(?:[ \t]*\r?\n)+/).map(line => ({ kind: 'p', content: inlineText(line) }))
   }
+  // Instruções sem tabela preservam a formatação em linha, inclusive as quebras de linha originais.
+  const instruction = mode === 'instruction'
+  if (instruction && !text.includes('|')) return
+  const tokens = Lexer.lex(text, { gfm: instruction })
+  if (instruction && !tokens.some(token => token.type === 'table')) return
   const blocks: Block[] = []
-  for (const token of Lexer.lex(text, { gfm: false })) {
+  for (const token of tokens) {
     if (token.type === 'space') continue
     if (token.type === 'paragraph') {
       blocks.push({ kind: 'p', content: inline(token.tokens ?? []) })
-    } else if (token.type === 'list' && token.items.every((item: Tokens.ListItem) =>
+    } else if (instruction && token.type === 'table') {
+      const cells = (row: Tokens.TableCell[]) => row.map(cell => inlineText(cell.text))
+      blocks.push({ kind: 'table', header: cells(token.header), rows: token.rows.map(cells) })
+    } else if (mode === 'blocks' && token.type === 'list' && token.items.every((item: Tokens.ListItem) =>
       item.tokens.length === 1 && ['text', 'paragraph'].includes(item.tokens[0].type))) {
       blocks.push({
         kind: token.ordered ? 'ol' : 'ul',
