@@ -192,9 +192,18 @@ Separe situações com expectativas diferentes dentro da mesma categoria. O tele
 
 ### Cartão 16 — Controle de acesso e autenticação
 
-[Controle de acesso e autenticação](../../definitions/cards/access.control.json) é obrigatório no Briefing quando pessoas ou sistemas acessam o produto ou uma integração envolve acesso a recursos externos. As dependências diretas são [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) e [Integrações do sistema](../../definitions/cards/technology.integrations.json). A ausência confirmada de integrações também satisfaz a segunda dependência.
+[Controle de acesso e autenticação](../../definitions/cards/access.control.json) é obrigatório quando aplicável no Briefing. Avalie cada acesso a partir de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json) e [Integrações do sistema](../../definitions/cards/technology.integrations.json). A ausência confirmada de integrações também satisfaz a segunda dependência. Uma indicação de integração, por si só, não determina se o cartão se aplica.
 
-Registre o ator, o contexto, as atividades permitidas, os limites e a exigência de autenticação de cada acesso. Uma sessão corporativa pode identificar a pessoa sem outra tela de login. Um terminal compartilhado pode limitar o uso ao local sem identificar cada operador. Mantenha dúvidas em aberto e confira a coerência com [Sensibilidade e privacidade dos dados](../../definitions/cards/data.privacy.json) quando essa resposta estiver disponível.
+| Situação | Como tratar o acesso |
+| --- | --- |
+| Funcionalidade essencial ou desejável na próxima entrega, ou com entrega posterior confirmada | Esclareça o alcance e a autenticação. Uma dúvida sobre a exigência de identidade mantém a resposta incompleta. |
+| Previsão futura com regra completa | Registre a regra e indique em **Acesso e limites** que ela só valerá se a funcionalidade for incorporada. |
+| Previsão futura sem regra ou com informação parcial | Preserve o que se sabe nos cartões 8 ou 13. Dispense a linha e o aprofundamento dessa hipótese. |
+| Fora do escopo | Desconsidere o acesso. |
+
+Se o único acesso cogitado for uma API ainda hipotética e sem regra definida, o cartão 16 fica inaplicável. Se já houver um portal, registre os acessos do portal. Se a API passar a ser uma entrega posterior confirmada, a mesma resposta sobre o portal passa a ser insuficiente. A dispensa de autenticação (`false`) exige confirmação.
+
+Registre o ator, o contexto, as atividades permitidas, os limites e a exigência de autenticação de cada acesso pertinente. Uma sessão corporativa pode identificar a pessoa sem outra tela de login. Um terminal compartilhado pode limitar o uso ao local sem identificar cada operador. Confira a coerência com [Sensibilidade e privacidade dos dados](../../definitions/cards/data.privacy.json) quando essa resposta estiver disponível.
 
 ### Cartão 17 — Auditoria e rastreabilidade das operações
 

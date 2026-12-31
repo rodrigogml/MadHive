@@ -4,8 +4,8 @@
   "version": 1,
   "intent": "Identificar quem pode usar cada parte do produto, quais atividades e informações estão ao alcance de cada pessoa ou sistema e em quais situações o acesso exige comprovação de identidade.",
   "sufficiency": {
-    "sufficient": "A resposta deve identificar, para cada situação de acesso relevante, **quem acessa, em qual contexto, o que pode fazer ou consultar e se precisa comprovar sua identidade**. Deve deixar claros os limites que distinguem públicos, perfis, organizações ou situações de uso.\n\nQuando o acesso dispensar autenticação, a resposta deve esclarecer a quem ele está disponível e se existe alguma limitação de contexto. Quando a identidade já tiver sido verificada por outro sistema, deve ficar claro de quem é a identidade reconhecida. Uma única regra basta quando todos os usos têm o mesmo alcance e a mesma exigência.\n\nNas integrações, a resposta deve identificar quem acessa qual recurso e, quando relevante, se atua em nome próprio ou de outra pessoa. Deve preservar os limites de privacidade e sigilo estabelecidos para as informações envolvidas.\n\nUma previsão futura admite menor detalhamento. As regras já conhecidas para essa possibilidade devem permanecer distintas das exigências da próxima entrega.",
-    "insufficient": "A resposta deve ser considerada insuficiente quando deixar indefinido algum acesso relevante, seu alcance ou a necessidade de comprovar a identidade do ator.\n\n- Dizer que “terá login” deixa em aberto quem pode entrar e o que cada pessoa pode acessar.\n- Dizer que “não há tela de login” deixa em aberto se o acesso dispensa autenticação ou aproveita uma identidade já verificada.\n- Expressões como *acesso interno*, *usuário comum* ou *administrador* são insuficientes quando escondem diferenças de alcance relevantes.\n- Uma regra geral é insuficiente quando omite uma área pública, uma exceção, um limite entre empresas ou uma integração relevante.\n- Uma decisão pendente sobre autenticação não equivale à dispensa de autenticação. Regras incompatíveis com os limites de divulgação já definidos exigem esclarecimento.",
+    "sufficient": "A resposta deve identificar, para cada situação de acesso relevante, **quem acessa, em qual contexto, o que pode fazer ou consultar e se precisa comprovar sua identidade**. Deve deixar claros os limites que distinguem públicos, perfis, organizações ou situações de uso.\n\nQuando o acesso dispensar autenticação, a resposta deve esclarecer a quem ele está disponível e se existe alguma limitação de contexto. Quando a identidade já tiver sido verificada por outro sistema, deve ficar claro de quem é a identidade reconhecida. Uma única regra basta quando todos os usos têm o mesmo alcance e a mesma exigência.\n\nNas integrações, a resposta deve identificar quem acessa qual recurso e, quando relevante, se atua em nome próprio ou de outra pessoa. Deve preservar os limites de privacidade e sigilo estabelecidos para as informações envolvidas.\n\nA resposta deve contemplar os acessos das funcionalidades **essenciais**, **desejáveis** e com **entrega posterior confirmada**. Deve distinguir o que vale para a próxima entrega do que só será necessário depois.\n\nUma **previsão futura** admite menor detalhamento. Quando já estiverem definidos o ator, o contexto, os limites do acesso e a exigência ou dispensa de autenticação, a resposta deve preservar a regra e seu caráter condicional. A falta de uma decisão sobre autenticação para uma possibilidade ainda em avaliação não compromete a suficiência da resposta.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando deixar indefinido algum acesso da próxima entrega ou de uma entrega posterior confirmada, seu alcance ou a necessidade de comprovar a identidade do ator.\n\n- Dizer que “terá login” deixa em aberto quem pode entrar e o que cada pessoa pode acessar.\n- Dizer que “não há tela de login” deixa em aberto se o acesso dispensa autenticação ou aproveita uma identidade já verificada.\n- Expressões como *acesso interno*, *usuário comum* ou *administrador* são insuficientes quando escondem diferenças de alcance relevantes.\n- Uma regra geral é insuficiente quando omite uma área pública, uma exceção, um limite entre empresas ou uma integração relevante.\n- A omissão de uma regra já definida para uma entrega posterior confirmada deixa a cobertura incompleta.\n- Atribuir ou dispensar autenticação por suposição em uma previsão futura torna a resposta insuficiente.\n- Uma decisão pendente sobre autenticação não equivale à dispensa de autenticação. Regras incompatíveis com os limites de divulgação já definidos exigem esclarecimento.",
     "examples": [
       {
         "answer": [
@@ -120,6 +120,54 @@
         ],
         "evaluation": "sufficient",
         "reason": "A consulta do contador foi indicada como possibilidade de evolução. O acesso atual do proprietário permanece distinto."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Responsável da empresa",
+            "context": "Web · Portal de resultados",
+            "access": "Consultar apenas os resultados da própria empresa.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O cliente confirmou o acesso pelo portal. A API de consulta é apenas uma previsão futura, sem regras de acesso definidas. A decisão sobre a API pode esperar."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Responsável da empresa",
+            "context": "Web · Portal de resultados",
+            "access": "Consultar apenas os resultados da própria empresa.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O cliente incluiu a API em uma entrega posterior confirmada e definiu que cada sistema parceiro deverá se identificar para consultar os resultados da própria empresa. A resposta omitiu esse acesso."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Sistema parceiro",
+            "context": "API · Consulta de resultados",
+            "access": "Previsão futura. Se a API for oferecida, cada sistema parceiro poderá consultar apenas os resultados da própria empresa.",
+            "authenticationRequired": true
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "“Ainda estamos avaliando a API. Se ela existir, cada sistema parceiro terá de se identificar e só verá os resultados da própria empresa.” A regra já está definida, embora a integração dependa de uma decisão futura."
+      },
+      {
+        "answer": [
+          {
+            "actor": "Sistema parceiro",
+            "context": "API · Consulta de resultados",
+            "access": "Previsão futura de consulta aos resultados pelo parceiro.",
+            "authenticationRequired": false
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "“Talvez os parceiros consultem os resultados por uma API.” O cliente mencionou uma possibilidade. A resposta presumiu que o sistema parceiro poderia consultar os resultados sem se identificar."
       },
       {
         "answer": [

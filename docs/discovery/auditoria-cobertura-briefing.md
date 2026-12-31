@@ -12,6 +12,8 @@
 >
 > **Item 1.4 concluído.** O [cartão 12](../../definitions/cards/technology.resources.json) admite a ausência confirmada de recursos indicados mesmo quando há uma proibição. O [roteiro](roteiro-flora.md#cartão-12--recursos-tecnológicos-do-sistema) explica como preservar a restrição na síntese para o [cartão 11](../../definitions/cards/constraints.technical.json) na Constituição.
 >
+> **Item 1.5 concluído.** A [navegação do cartão 16](../../definitions/navigation/quality-standards.json) distingue acessos das entregas previstas de hipóteses sem regra definida. O [roteiro](roteiro-flora.md#cartão-16--controle-de-acesso-e-autenticação) mostra quando preservar uma regra condicional e quando manter uma decisão pendente.
+>
 > A análise abaixo preserva o retrato anterior às correções.
 
 ## Recorte e método

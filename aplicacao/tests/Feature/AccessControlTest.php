@@ -21,9 +21,15 @@ final class AccessControlTest extends TestCase
         $link = array_column(array_column($dimension['children'], 'card'), null, 'id')[self::ID];
         self::assertTrue($link['conditions']['requiredWhen']);
         $alternatives = $link['conditions']['applicableWhen'];
-        self::assertCount(2, $alternatives);
+        self::assertCount(3, $alternatives);
         self::assertStringContainsString('{{card:scope.functional-scope}}', $alternatives[0]);
         self::assertStringContainsString('{{card:technology.integrations}}', $alternatives[1]);
+        foreach ([$alternatives[0], $alternatives[1]] as $condition) {
+            self::assertStringContainsString('próxima entrega', $condition);
+            self::assertStringContainsString('entrega posterior confirmada', $condition);
+        }
+        self::assertStringContainsString('previsão futura', $alternatives[2]);
+        self::assertStringContainsString('regras de acesso e autenticação já definidas', $alternatives[2]);
 
         $card = array_column($briefing['cards'], null, 'id')[self::ID];
         $schema = CardAnswerSchema::forValue($card['answer'], null);
@@ -41,6 +47,29 @@ final class AccessControlTest extends TestCase
         }
         self::assertContains(false, $confirmed);
         self::assertContains(true, $confirmed);
+    }
+
+    public function test_the_same_portal_rules_suffice_for_a_possible_api_but_omit_a_confirmed_delivery(): void
+    {
+        $cards = array_column((new NavigationCatalog)->read(NavigationStage::Briefing)['cards'], null, 'id');
+        $examples = $cards[self::ID]['sufficiency']['examples'];
+        $portalOnly = array_filter($examples, static fn (array $example) => array_column($example['answer'], 'context') === ['Web · Portal de resultados']);
+        $possible = array_find($portalOnly, static fn (array $example) => $example['evaluation'] === 'sufficient');
+        $confirmed = array_find($portalOnly, static fn (array $example) => $example['evaluation'] === 'insufficient');
+        self::assertNotNull($possible);
+        self::assertNotNull($confirmed);
+        self::assertEquals($possible['answer'], $confirmed['answer']);
+        self::assertStringContainsString('previsão futura', $possible['reason']);
+        self::assertStringContainsString('entrega posterior confirmada', $confirmed['reason']);
+
+        $apiOnly = array_filter($examples, static fn (array $example) => array_column($example['answer'], 'context') === ['API · Consulta de resultados']);
+        $known = array_find($apiOnly, static fn (array $example) => $example['evaluation'] === 'sufficient');
+        $assumed = array_find($apiOnly, static fn (array $example) => $example['evaluation'] === 'insufficient');
+        self::assertNotNull($known);
+        self::assertNotNull($assumed);
+        self::assertTrue($known['answer'][0]->authenticationRequired);
+        self::assertStringContainsString('Previsão futura', $known['answer'][0]->access);
+        self::assertFalse($assumed['answer'][0]->authenticationRequired);
     }
 
     public function test_access_rules_allow_distinct_limits_in_one_interface_and_require_explicit_boolean_authentication(): void
