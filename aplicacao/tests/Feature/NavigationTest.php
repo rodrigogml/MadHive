@@ -79,6 +79,7 @@ final class NavigationTest extends TestCase
             ],
             'future-outlook' => [
                 'operation.growth' => ['scope.functional-scope'],
+                'product.offering-evolution' => ['scope.functional-scope'],
             ],
         ];
         foreach ($expected as $dimension => $cards) {

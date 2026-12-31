@@ -31,6 +31,33 @@
           "Use `expectsScaleChange` igual a `true` com os cenários em `scenarios` quando houver perspectiva concreta de mudança. Use `false` sem lista somente quando estiver confirmado que não se prevê mudança relevante nos aspectos aplicáveis. Se a pessoa ainda não souber se haverá mudança, preserve a dúvida como pendência. Se souber o que poderá mudar, mas desconhecer a quantidade ou a data, registre a previsão qualitativa."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "product.offering-evolution",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "O produto for ou puder vir a ser oferecido a clientes, parceiros, outras organizações ou ao público, inclusive gratuitamente.",
+            "Houver perspectiva ou dúvida concreta sobre uma mudança na forma de distribuir, disponibilizar ou cobrar pelo produto, nas condições de acesso ou na marca sob a qual ele será oferecido."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar como ele poderá ser oferecido no futuro, a quem e em quais condições.\n\n| Aspecto | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Públicos e organizações | Uma ferramenta interna poderá ser oferecida a clínicas independentes. |\n| Distribuição e operação | O cliente poderá escolher entre instalar o programa e usar uma versão hospedada pelo fornecedor. |\n| Acesso gratuito ou pago | A calculadora poderá manter uma versão gratuita e oferecer recursos adicionais por assinatura. |\n| Unidade de cobrança | Uma empresa poderá contratar o produto por filial, por usuário, por período ou por volume de uso. |\n| Quem utiliza e quem paga | Os alunos poderão usar o aplicativo gratuitamente enquanto a escola contrata o acesso para as turmas. |\n| Parceiros e marca | Associações poderão distribuir o mesmo serviço com a identidade visual de cada entidade. |\n| Outras formas de monetização | Um aplicativo gratuito poderá exibir anúncios ou receber patrocínio mantendo o acesso gratuito. |",
+          "Parta de {{card:scope.functional-scope}}. Aproveite o propósito de {{card:vision.project-purpose}}, os públicos de {{card:users.primary-actors}} e as interfaces de {{card:interaction.channel-interfaces}} quando conhecidos. Considere tanto o uso atual quanto a oferta prevista para o lançamento de um produto novo.",
+          "Escolha uma situação próxima da realidade do cliente. Investigue uma dúvida por vez. Use a tabela para contextualizar a conversa e aproveite as definições já recebidas. Evite apresentar um catálogo de modelos comerciais quando uma pergunta simples for suficiente.",
+          "**Exemplo de abordagem com o cliente**\n“Você comentou que outras clínicas demonstraram interesse. Como imagina que elas poderiam usar o sistema depois do piloto?”",
+          "Se a resposta for “por assinatura”, esclareça o que ainda fizer diferença. Por exemplo, “Quem contrataria a assinatura?” Se ainda houver dúvida sobre a participação do produto na cobrança, pergunte separadamente “Como vocês imaginam fazer essa cobrança?”",
+          "Registre uma linha por público e mudança distinta. Identifique a oferta de referência quando ajudar a compreender a mudança. Esclareça quem usaria o produto, quem o contrataria e quem pagaria quando esses papéis forem diferentes. Preserve a unidade de cobrança, as condições de acesso e as diferenças entre modalidades quando conhecidas.",
+          "Esclareça se a nova opção poderá coexistir com a anterior, substituí-la ou representar uma alternativa ainda em avaliação, quando essa diferença afetar a oferta. Preserve horizontes, condições, riscos conhecidos e incertezas. Aceite uma direção concreta mesmo sem preços, datas ou planos fechados.",
+          "Separe a cobrança pelo uso do produto dos pagamentos que ele processa em nome de seus usuários e dos custos para mantê-lo em operação, tratados em {{card:constraints.operating-cost}}. Limite a investigação aos aspectos que caracterizam a oferta. Dispense metas de faturamento, margens e estratégias de venda.",
+          "Registre em {{card:scope.functional-scope}} somente as capacidades confirmadas pelo cliente, preservando sua classificação. Considere as integrações de {{card:technology.integrations}}, o acesso de {{card:access.control}} e a escala de {{card:operation.growth}} quando pertinentes. Uma assinatura por empresa pode ser cobrada fora do produto. Evite presumir cobrança automática, integração financeira, bloqueio de usuários ou uma arquitetura específica.",
+          "Use `expectsOfferingChange` igual a `true` e preencha `scenarios` quando houver uma mudança cogitada com direção identificável. Use `false` sem lista somente quando o cliente confirmar que pretende manter a oferta. Se ele ainda não souber se haverá mudança, preserve a dúvida como pendência. Diferencie essa incerteza da falta de detalhes sobre uma mudança já identificada."
+        ]
+      }
     }
   ]
 }

@@ -882,6 +882,30 @@ test('Visão de Futuro apresenta cenários de crescimento e distingue estabilida
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
 })
 
+test('Evolução da oferta mostra modalidades por público e não pressupõe cobrança pelo sistema', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Visão de Futuro').locator('.twisty').click()
+  const title = 'Evolução do modelo de oferta do produto'
+  await item(frame, title).click()
+  await sheet(frame, title).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Escopo funcional do produto'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const examples = panel.locator('.examples > li')
+  const clinic = examples.filter({ hasText: 'Se o piloto for aprovado' })
+  assert.equal(await clinic.locator('dd').first().innerText(), 'Sim')
+  const table = clinic.getByRole('table')
+  assert.deepEqual(await table.locator('th').allTextContents(), ['Público', 'Oferta de referência', 'Oferta prevista', 'Horizonte ou condição', 'Risco conhecido'])
+  assert.match(await table.locator('td').nth(2).innerText(), /cobrança ficará fora do sistema/)
+  const calculator = examples.filter({ hasText: 'Usuários ocasionais' }).getByRole('table')
+  assert.deepEqual(await calculator.locator('tbody tr td:first-child').allTextContents(), ['Usuários ocasionais', 'Profissionais'])
+  const stable = examples.filter({ hasText: 'O cliente confirmou que continuará' })
+  assert.equal(await stable.locator('dd').first().innerText(), 'Não')
+  assert.equal(await stable.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

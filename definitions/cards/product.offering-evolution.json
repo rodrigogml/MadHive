@@ -1,0 +1,289 @@
+{
+  "id": "product.offering-evolution",
+  "title": "Evolução do modelo de oferta do produto",
+  "version": 1,
+  "intent": "Identificar como o produto poderá ser disponibilizado, distribuído ou monetizado no futuro, quais públicos serão afetados e como poderão mudar as condições de utilização, contratação ou cobrança.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se há perspectiva de mudança na forma de oferecer o produto**. A confirmação de que a oferta atual ou inicial deverá ser mantida é suficiente quando abranger os públicos relevantes e não houver mudança conhecida ou dúvida concreta pendente.\n\nPara cada cenário, a resposta deve identificar **o público e a mudança prevista**. Deve esclarecer a oferta de referência quando necessária para compreender a mudança. Se houver diferenças relevantes entre quem contrata, quem paga e quem utiliza o produto, esses papéis devem estar claros.\n\nQuando a mudança envolver monetização, a resposta deve indicar como se pretende obter receita com o produto, na medida em que essa direção já seja conhecida. Pode haver uma previsão suficiente sem preço, periodicidade ou planos fechados. A mudança também pode envolver apenas o público, o acesso, a distribuição, a operação do serviço ou a marca.\n\nA resposta deve preservar condições relevantes, alternativas em avaliação, riscos conhecidos e o grau de incerteza. Deve esclarecer se as modalidades coexistem ou se uma substitui outra quando isso afetar a oferta. Uma possibilidade futura deve permanecer distinta de uma exigência da próxima entrega.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando omitir uma mudança conhecida ou deixar indefinidos o público ou o sentido da evolução.\n\n- “Vamos monetizar” ou “teremos novos planos” deixam em aberto o que poderá mudar para quem recebe ou contrata o produto.\n- Aumentar a quantidade de usuários, reduzir despesas de hospedagem ou aceitar outra forma de pagamento por mercadorias não esclarece, por si só, uma mudança na oferta do software.\n- A resposta perde precisão quando confunde o pagador com o usuário, omite uma modalidade que continuará disponível ou apresenta como decidida uma alternativa em avaliação.\n- Uma previsão de assinatura não estabelece automaticamente pagamento integrado, suspensão do acesso ou decisões de arquitetura.\n- A falta de uma resposta ou a dúvida sobre a mudança não confirmam a manutenção da oferta.",
+    "examples": [
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Clínicas parceiras",
+              "baseline": "Uso interno da clínica fundadora.",
+              "proposedOffering": "Assinatura mensal por clínica. A cobrança ficará fora do sistema.",
+              "horizon": "Se o piloto for aprovado."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A mudança de público e a unidade de cobrança estão claras. A assinatura é uma possibilidade futura e o produto não precisa processar pagamentos por causa dela."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Usuários ocasionais",
+              "baseline": "Calculadora gratuita.",
+              "proposedOffering": "Manter acesso gratuito aos cálculos básicos."
+            },
+            {
+              "audience": "Profissionais",
+              "baseline": "Mesma versão gratuita.",
+              "proposedOffering": "Oferecer também um plano pago com simulações avançadas."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "As duas modalidades poderão coexistir. A diferença de acesso está delimitada e o preço pode ser definido depois."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Escolas e alunos",
+              "baseline": "Alunos contratam individualmente.",
+              "proposedOffering": "A escola poderá contratar o acesso por turma. Os alunos da turma poderão usar o produto sem pagar individualmente.",
+              "horizon": "No próximo ano letivo."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A escola contrata e os alunos utilizam o produto. A unidade de contratação é a turma."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Associações regionais",
+              "baseline": "Portal gratuito com a marca da federação.",
+              "proposedOffering": "Permitir que cada associação ofereça o portal gratuitamente aos associados com a própria marca."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A identidade sob a qual o produto é oferecido muda, mesmo que o acesso continue gratuito."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Clientes empresariais",
+              "baseline": "Programa instalado e operado pelo cliente.",
+              "proposedOffering": "Oferecer uma versão hospedada pelo fornecedor como alternativa à instalação local.",
+              "horizon": "Após a experiência com duas empresas.",
+              "risk": "Alguns clientes podem exigir que os dados permaneçam em suas instalações."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cenário preserva a opção local e o risco conhecido para a adoção do serviço hospedado. A tecnologia da hospedagem permanece em aberto."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Parceiros que consultam a API",
+              "baseline": "Assinatura fixa por parceiro.",
+              "proposedOffering": "Substituir a mensalidade por cobrança a cada mil consultas efetuadas."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A unidade de cobrança está identificada. O valor por mil consultas e a forma de apuração ainda podem ser detalhados."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Leitores do aplicativo",
+              "baseline": "Acesso gratuito sem anúncios.",
+              "proposedOffering": "Manter o acesso gratuito e financiar o serviço com anúncios de patrocinadores."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A monetização poderá mudar sem cobrança dos leitores."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Organizações sem fins lucrativos",
+              "proposedOffering": "Ampliar o acesso interno para permitir que outras organizações usem a ferramenta gratuitamente."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A própria previsão esclarece a situação inicial e a mudança. Nenhum prazo foi definido."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": false
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente confirmou que continuará oferecendo o mesmo serviço por assinatura por empresa. A expansão prevista de cinco para oitenta empresas altera a escala, mantendo o modelo de oferta."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Clientes",
+              "proposedOffering": "Monetizar no futuro."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta identificar como a oferta poderá mudar. Não se sabe se a ideia envolve assinatura, publicidade, cobrança por uso ou outra possibilidade."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Compradores da loja",
+              "proposedOffering": "Aceitar Pix na compra de mercadorias."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A forma de pagar pelas mercadorias é uma funcionalidade da loja. A possibilidade de cobrar dos lojistas pelo uso do software continua em aberto."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Clínicas parceiras",
+              "baseline": "Uso interno.",
+              "proposedOffering": "Entregar agora pagamento recorrente integrado e suspensão automática por atraso."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A cliente cogitou oferecer assinaturas no futuro e informou que cobraria fora do sistema. A resposta inventou funcionalidades e antecipou o compromisso."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Alunos",
+              "baseline": "Contratação individual.",
+              "proposedOffering": "Cobrar uma mensalidade de cada aluno."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A escola passaria a pagar por turma. A resposta atribuiu a cobrança ao público que apenas usaria o aplicativo."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Empresa que opera o produto",
+              "proposedOffering": "Reduzir a despesa mensal de hospedagem."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A economia de infraestrutura diz respeito ao custo de operação. A mudança na forma de oferecer o produto aos clientes permanece indefinida."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": true,
+          "scenarios": [
+            {
+              "audience": "Empresas clientes",
+              "baseline": "Instalação local.",
+              "proposedOffering": "Substituir todas as instalações pela versão hospedada."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente quer manter também a opção local. A resposta transformou a coexistência de modalidades em substituição."
+      },
+      {
+        "answer": {
+          "expectsOfferingChange": false
+        },
+        "evaluation": "insufficient",
+        "reason": "A pessoa ainda não sabe se abrirá o produto para parceiros. A dúvida foi registrada como manutenção confirmada da oferta."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Evolução da oferta do produto",
+    "additionalProperties": false,
+    "required": [
+      "expectsOfferingChange"
+    ],
+    "properties": {
+      "expectsOfferingChange": {
+        "type": "boolean",
+        "title": "Há previsão de mudança na forma de oferecer o produto?",
+        "description": "Considere mudanças no público, no acesso, na distribuição, na marca ou na monetização."
+      },
+      "scenarios": {
+        "type": "array",
+        "title": "Cenários de evolução da oferta",
+        "description": "Registre uma linha por público e mudança distinta. Omita a lista quando a manutenção da oferta estiver confirmada.",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "audience",
+            "proposedOffering"
+          ],
+          "properties": {
+            "audience": {
+              "title": "Público",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Quem poderá utilizar, contratar ou pagar pelo produto."
+            },
+            "baseline": {
+              "title": "Oferta de referência",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Como o produto é oferecido hoje ou como deverá ser disponibilizado inicialmente."
+            },
+            "proposedOffering": {
+              "title": "Oferta prevista",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "O que poderá mudar para esse público, incluindo as condições de utilização, distribuição ou cobrança relevantes."
+            },
+            "horizon": {
+              "title": "Horizonte ou condição",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Período, acontecimento ou condição associados à mudança, quando informados."
+            },
+            "risk": {
+              "title": "Risco conhecido",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Fator conhecido que pode afetar a previsão e seu efeito esperado."
+            }
+          }
+        }
+      }
+    }
+  }
+}

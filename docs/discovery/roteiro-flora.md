@@ -220,3 +220,11 @@ Use `hasDocumentationNeeds: true` com uma linha em `needs` por necessidade da pr
 Registre cada mudança em `scenarios` com o indicador e a previsão. Preserve a referência inicial, o horizonte ou a condição e os riscos conhecidos quando pertinentes. Uma expansão qualitativa pode ser suficiente. Reserve `expectsScaleChange: false` para estabilidade confirmada. A dúvida sobre a própria mudança fica pendente.
 
 Se a empresa prevê 40 atendimentos simultâneos no lançamento, exige capacidade para 100 desde a próxima entrega e cogita chegar a 500 após a expansão, registre a evolução de 40 para 500 aqui. A exigência de 100 pertence a [Desempenho e capacidade de operação](../../definitions/cards/operation.performance.json).
+
+### Cartão 25 — Evolução do modelo de oferta do produto
+
+[Evolução do modelo de oferta do produto](../../definitions/cards/product.offering-evolution.json) é obrigatório no Briefing quando houver oferta atual ou potencial a outros públicos ou uma perspectiva ou dúvida concreta sobre mudança de acesso, distribuição, marca ou cobrança. A única dependência direta é o [escopo funcional](../../definitions/cards/scope.functional-scope.json). A escala pode permanecer estável enquanto a forma de oferta muda.
+
+Identifique os públicos e a mudança cogitada em `scenarios` quando `expectsOfferingChange` for verdadeiro. Distinga quem utiliza, contrata e paga quando esses papéis diferirem. Preserve a coexistência ou a substituição de modalidades, as condições e os riscos conhecidos. Reserve `false` sem lista para a manutenção confirmada. Uma decisão em aberto continua pendente.
+
+Uma clínica pode oferecer assinaturas a outras clínicas com cobrança externa. Só registre pagamento integrado ou suspensão de acesso no escopo funcional se o cliente tiver indicado essas necessidades. As despesas do fornecedor pertencem a [Custos de operação e distribuição](../../definitions/cards/constraints.operating-cost.json).

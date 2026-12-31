@@ -51,6 +51,8 @@ Em [Documentação do produto](../../definitions/cards/product.documentation.jso
 
 A oitava dimensão, [Visão de Futuro](../../definitions/navigation/future-outlook.json), começa com [Crescimento previsto de uso e operação](../../definitions/cards/operation.growth.json). Nos exemplos, compare a expansão para 80 lojas condicionada a uma parceria com as duas estimativas de cadastros para seis e doze meses. O traço indica um campo opcional sem valor. A estabilidade confirmada aparece como **Não**, sem tabela de cenários.
 
+Em [Evolução do modelo de oferta do produto](../../definitions/cards/product.offering-evolution.json), compare as duas linhas da calculadora. A versão gratuita pode continuar disponível enquanto os profissionais ganham uma opção paga. O exemplo das clínicas mostra uma assinatura cuja cobrança permanece fora do sistema.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |
