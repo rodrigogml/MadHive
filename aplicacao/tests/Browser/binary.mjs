@@ -26,11 +26,15 @@ async function listing(page, openFileTool, names, respond) {
 export function binaryTests({ workspace, openFileTool }) {
   test('Detecção de conteúdo abre sufixos binários e arquivos sem extensão por duplo clique', async t => {
     const page = await workspace(t, 1440, 900)
-    const files = ['copia.SAV', 'registro.uniqueid46', 'relatorio', '.avulso']
-    const blocked = ['chave.pem.bak', 'token']
+    const files = [
+      'copia.SAV', 'registro.uniqueid46', 'relatorio', '.avulso',
+      'estado.journal', 'vazio.hit', 'amostra.uncertain', 'resultado.OUT', 'exemplo.worktree',
+    ]
+    const blocked = ['chave.pem.bak', 'token', '.env.worktree']
     const { panel, requests } = await listing(page, openFileTool, [...files, ...blocked], ({ name }) => {
       if (name === 'relatorio') return { path: 'docs/conhecimento/menu.png', contentType: 'image/png' }
-      if (name === 'registro.uniqueid46') return null
+      if (name === 'registro.uniqueid46' || name === 'estado.journal') return null
+      if (name === 'vazio.hit') return { json: { kind: 'text', text: '' } }
       return { json: { kind: 'text', text: 'Conteúdo de ' + name } }
     })
     await button(page, 'Fixar painel de ferramentas').click()
@@ -40,7 +44,9 @@ export function binaryTests({ workspace, openFileTool }) {
       await button(panel, name).dblclick()
       const opened = page.getByRole('tabpanel', { name, exact: true })
       if (name === 'relatorio') await button(opened, 'Ajustar').waitFor()
-      else if (name === 'registro.uniqueid46') await opened.getByRole('table', { name: 'Bytes por posição' }).waitFor()
+      else if (name === 'registro.uniqueid46' || name === 'estado.journal') {
+        await opened.getByRole('table', { name: 'Bytes por posição' }).waitFor()
+      } else if (name === 'vazio.hit') await opened.getByText('Este arquivo está vazio.').waitFor()
       else await opened.getByText('Conteúdo de ' + name, { exact: true }).waitFor()
     }
     assert.deepEqual(requests, files.map(name => ({ path: '', name, paged: true })))

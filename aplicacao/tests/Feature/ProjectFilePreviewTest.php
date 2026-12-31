@@ -309,8 +309,14 @@ final class ProjectFilePreviewTest extends PilotTestCase
         $disk = $this->project();
         foreach (['db-journal', 'journal', 'hit', 'uncertain', 'out'] as $suffix) {
             $name = 'teste.'.$suffix;
+            $request = ['name' => $name, 'paged' => true];
+            $disk->put('produto/'.$name, '');
+            $this->postJson(self::URL, $request)->assertOk()
+                ->assertJsonPath('kind', $suffix === 'db-journal' ? 'binary' : 'text');
             $disk->put('produto/'.$name, "\0\xffA");
-            $this->postJson(self::URL, ['name' => $name, 'asHex' => true, 'paged' => true])->assertOk()
+            $this->postJson(self::URL, $request)->assertOk()
+                ->assertJsonPath('kind', 'binary')->assertJsonPath('bytes', '00ff41');
+            $this->postJson(self::URL, $request + ['asHex' => true])->assertOk()
                 ->assertJsonPath('kind', 'binary')->assertJsonPath('bytes', '00ff41');
         }
     }
@@ -319,7 +325,8 @@ final class ProjectFilePreviewTest extends PilotTestCase
     {
         $disk = $this->project();
         $disk->put('produto/exemplo.worktree', 'teste');
-        $this->postJson(self::URL, ['name' => 'exemplo.worktree'])->assertUnsupportedMediaType();
+        $this->postJson(self::URL, ['name' => 'exemplo.worktree', 'paged' => true])->assertOk()
+            ->assertJsonPath('kind', 'text')->assertJsonPath('text', 'teste');
         $this->postJson(self::URL, ['name' => 'exemplo.worktree', 'asText' => true])->assertOk()
             ->assertJsonPath('text', 'teste');
         $this->postJson(self::URL, ['name' => 'exemplo.worktree', 'asHex' => true])->assertOk()

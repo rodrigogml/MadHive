@@ -26,7 +26,7 @@ O [registro compartilhado](../resources/document-formats.json) combina extensõe
 
 Os [57 sufixos de texto identificados na auditoria](documentos/lacunas-de-leitura.md) também abrem com duplo clique, inclusive em maiúsculas. Por exemplo, `modelo.in`, `painel.COMPONENT`, `servico.example` e `comando.1` abrem em modo de leitura. O servidor continua validando o conteúdo e bloqueando nomes sensíveis como `.env.example`.
 
-**Detecção pelo conteúdo** atende aos arquivos sem extensão e a [77 sufixos do inventário](documentos/lacunas-de-leitura.md). São os sete de conteúdo misto (`.dat`, `.model`, `.body`, `.cache`, `.pth`, `.nib` e `.tmp`) e os 70 com indícios de conteúdo binário, como `.sav`, `.bak` e `.uniqueid46`. Nomes convencionais como `README` e `.gitignore` mantêm o leitor de texto. Um ponto inicial em `.avulso` não impede a detecção.
+**Detecção pelo conteúdo** atende aos arquivos sem extensão e a [82 sufixos do inventário](documentos/lacunas-de-leitura.md), incluindo `.dat`, `.bak`, `.journal`, `.hit`, `.uncertain`, `.out` e `.worktree`. Nomes convencionais como `README` e `.gitignore` mantêm o leitor de texto. Um ponto inicial em `.avulso` não impede a detecção.
 
 Dê dois cliques em `relatorio` ou `copia.bak` para abrir o leitor identificado pelos bytes. O MadEditor reconhece texto, PDF, imagens, mídia e fontes compatíveis, o catálogo de SQLite e o índice de pacotes ZIP. Arquivos vazios abrem no leitor de texto. **Atualizar** repete a detecção na mesma aba.
 
@@ -60,7 +60,7 @@ Nos pacotes, planilhas e catálogos, **Filtrar nesta página** busca apenas nos 
 > [!TIP]
 > Use **Hexadecimal** na barra dos leitores binários, inclusive quando o formato divergir ou exceder o limite. Para arquivos desconhecidos, textos e PDFs, escolha **Abrir em hexadecimal** no menu do arquivo. Para voltar ao leitor original, use **Abrir** ou **Abrir como texto**. A aba do mesmo caminho é reutilizada. As restrições a nomes sensíveis valem em todos os modos.
 
-Consulte as [lacunas de leitura do MadEditor](documentos/lacunas-de-leitura.md) para identificar formatos com abertura manual, bloqueios e limites por extensão. O [relatório da fase 3](documentos/cobertura.md) preserva a comparação com o inventário original.
+Consulte as [lacunas de leitura do MadEditor](documentos/lacunas-de-leitura.md) para identificar bloqueios, limites e formatos que ainda dependem da inspeção hexadecimal. O [relatório da fase 3](documentos/cobertura.md) preserva a comparação com o inventário original.
 
 ## Modos e estrutura
 

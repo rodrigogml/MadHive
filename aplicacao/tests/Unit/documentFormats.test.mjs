@@ -70,6 +70,7 @@ test('a cobertura concilia o inventário inteiro e garante uma rota de leitura p
     if (suffix === '(ponto final)' || suffix.startsWith('[')) continue
     const name = suffix === '(sem extensão)' ? 'Exemplo' : 'Exemplo' + suffix
     const blocked = registry.blockedExtensions.includes(suffix.slice(1))
+    assert.equal(!!documentFormat(name), !blocked, suffix)
     assert.equal(documentFormat(name, false, true), blocked ? undefined : 'binary', suffix)
     if (Number(item.Específico)) {
       assert.ok(['markdown', 'pdf', 'archive', 'spreadsheet', 'image', 'media', 'font', 'sqlite'].includes(documentFormat(name)), suffix)
@@ -77,13 +78,16 @@ test('a cobertura concilia o inventário inteiro e garante uma rota de leitura p
   }
 })
 
-test('o detector cobre os sete sufixos mistos e os 70 binários da auditoria com as opções manuais e os bloqueios', () => {
+test('o detector cobre os 82 sufixos da auditoria e preserva opções manuais e bloqueios', () => {
   const audited = rows('lacunas-de-leitura.csv')
   const mixed = audited.filter(row => row.Diagnóstico === 'Manual · texto e hexadecimal estimados')
   const bytes = audited.filter(row => row.Diagnóstico === 'Manual · só hexadecimal estimado')
   assert.equal(mixed.length, 7)
   assert.equal(bytes.length, 70)
-  const automatic = [...mixed, ...bytes]
+  const remaining = audited.filter(row => row['Abertura por sufixo'] === 'Manual'
+    && ['Só vazios no censo anterior', 'Sem teste por precaução'].includes(row.Diagnóstico))
+  assert.equal(remaining.length, 5)
+  const automatic = [...mixed, ...bytes, ...remaining]
   assert.deepEqual([...registry.auto].sort(), automatic.map(row => row.Extensão.slice(1)).sort())
   for (const { Extensão: suffix } of automatic) {
     const name = 'amostra' + suffix.toUpperCase()
@@ -93,6 +97,8 @@ test('o detector cobre os sete sufixos mistos e os 70 binários da auditoria com
     assert.equal(documentFormat('chave.pem' + suffix), undefined, suffix)
   }
   assert.equal(documentFormat('.phpunit.result.cache'), 'text')
+  assert.equal(documentFormat('config.worktree'), 'auto')
+  assert.equal(documentFormat('dados.db-journal'), 'binary')
 })
 
 test('nomes sem extensão entram na detecção após os nomes convencionais e as restrições', () => {
@@ -108,7 +114,7 @@ test('nomes sem extensão entram na detecção após os nomes convencionais e as
 
 test('a abertura manual continua disponível para extensões desconhecidas sem restrição', () => {
   for (const name of [
-    'exemplo.xyz', 'dockerfile.dev.xyz', '.avulso.xyz', 'logs.log.teste', 'amostra.6', 'x.uniqueid47', 'config.worktree',
+    'exemplo.xyz', 'dockerfile.dev.xyz', '.avulso.xyz', 'logs.log.teste', 'amostra.6', 'x.uniqueid47', 'config.worktree.xyz',
   ]) {
     assert.equal(documentFormat(name), undefined, name)
     assert.equal(documentFormat(name, true), 'text', name)

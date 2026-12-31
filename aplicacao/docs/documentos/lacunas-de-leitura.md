@@ -1,9 +1,9 @@
 # O que ainda falta abrir no MadEditor
 
 > [!NOTE]
-> **Após a auditoria**, 398 dos 414 sufixos públicos passaram a aceitar duplo clique. São 243 com leitor definido pelo nome, 77 com [detecção pelo conteúdo](../documentos.md#formatos) e 78 com abertura direta em hexadecimal. Os arquivos sem extensão também usam o detector quando não têm leitor próprio. Permanecem 11 sufixos bloqueados e cinco com abertura manual (`.journal`, `.hit`, `.uncertain`, `.out` e `.worktree`).
+> **Todos os 403 sufixos públicos permitidos aceitam duplo clique.** São 243 com leitor definido pelo nome, 82 com [detecção pelo conteúdo](../documentos.md#formatos) e 78 com abertura direta em hexadecimal. Os arquivos sem extensão também usam o detector quando não têm leitor próprio. Os outros 11 sufixos públicos permanecem bloqueados.
 
-A [lista de lacunas por extensão](lacunas-de-leitura.csv) e as tabelas abaixo preservam os resultados da auditoria de 31/12/2026 sobre o [inventário original](inventario-extensoes.csv) de `C:\x`. Na coluna **Diagnóstico**, os 57 sufixos marcados como **Manual · texto provável** agora abrem como texto. O detector cobre os sete marcados como **Manual · texto e hexadecimal estimados** e os 70 marcados como **Manual · só hexadecimal estimado**. Consulte o [registro compartilhado](../../resources/document-formats.json) para conferir a abertura atual.
+A [lista de lacunas por extensão](lacunas-de-leitura.csv) e as tabelas abaixo preservam os resultados da auditoria de 31/12/2026 sobre o [inventário original](inventario-extensoes.csv) de `C:\x`. Dos 139 sufixos que exigiam o menu, 57 agora abrem como texto. O detector cobre os sete mistos, os 70 com indícios de conteúdo binário e os cinco que ficaram sem amostra de conteúdo (`.journal`, `.hit`, `.uncertain`, `.out` e `.worktree`). Consulte o [registro compartilhado](../../resources/document-formats.json) para conferir a abertura atual.
 
 ## Abertura dos 418 sufixos na auditoria
 
