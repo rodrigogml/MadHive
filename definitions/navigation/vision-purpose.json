@@ -9,6 +9,24 @@
         "id": "vision.project-purpose",
         "conditions": { "requiredWhen": true }
       }
+    },
+    {
+      "card": {
+        "id": "vision.value-proposition",
+        "dependsOn": ["vision.project-purpose"],
+        "conditions": { "requiredWhen": true },
+        "instructions": [
+          "Considere a finalidade, o problema e o público identificados em {{card:vision.project-purpose}}.",
+          "Aproveite os benefícios já declarados na apresentação do projeto e nas respostas anteriores. Dispense uma nova pergunta quando a proposta de valor já estiver suficientemente esclarecida.",
+          "Quando necessário, investigue o que o usuário espera conseguir fazer, melhorar, evitar, descobrir ou experimentar com a utilização do produto.",
+          "Considere a natureza do projeto. Um produto de uso pessoal, educacional, experimental ou recreativo pode ter como benefício central a satisfação de uma necessidade individual.",
+          "Quando existirem diferentes públicos, investigue os benefícios específicos de cada um apenas quando essa distinção contribuir para compreender o produto.",
+          "Preserve os benefícios adicionais espontaneamente mencionados pelo cliente.",
+          "Quando houver diferentes interpretações possíveis, esclareça qual resultado o cliente espera alcançar. Evite atribuir benefícios exclusivamente com base nas funcionalidades ou tecnologias mencionadas.",
+          "Preserve a linguagem utilizada pelo cliente e mantenha pendentes as definições que ainda dependerem de confirmação.",
+          "**Exemplos de abordagem com o cliente**\n\n- “O que você espera que melhore no seu dia a dia com esse sistema?”\n- “O que você gostaria de conseguir fazer que hoje não consegue?”\n- “Quando esse sistema estiver funcionando, o que terá mudado para sua empresa?”\n- “O que faria valer a pena utilizar esse aplicativo?”"
+        ]
+      }
     }
   ]
 }

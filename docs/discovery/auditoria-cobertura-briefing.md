@@ -1,7 +1,7 @@
 # Auditoria de cobertura do Briefing
 
 > [!IMPORTANT]
-> As oito dimensões da entrevista têm correspondência na nova árvore. Isso ainda não garante uma síntese equivalente ao Briefing do Sapient. O modelo de saída pede uma **proposta de valor** que os critérios atuais não exigem. Há também respostas legítimas que a combinação de cartões pode bloquear e informações que se perdem se a síntese ler apenas os valores finais.
+> As oito dimensões da entrevista têm correspondência na árvore. O cartão 26 cobre a **proposta de valor** exigida na primeira seção do template do Sapient. A equivalência da síntese ainda depende de preservar o que o cliente declarou, as inferências e as pendências junto às respostas.
 
 > [!NOTE]
 > **Item 1.1 concluído.** A [navegação de Atores principais](../../definitions/navigation/users.json) agora exige o cartão 2 quando há interação direta com pessoas ou sistemas externos. O [roteiro](roteiro-flora.md#cartão-2--atores-principais) detalha os casos. Com essa mudança, nove cartões do Briefing são sempre obrigatórios e quinze têm condições.
@@ -13,6 +13,10 @@
 > **Item 1.4 concluído.** O [cartão 12](../../definitions/cards/technology.resources.json) admite a ausência confirmada de recursos indicados mesmo quando há uma proibição. O [roteiro](roteiro-flora.md#cartão-12--recursos-tecnológicos-do-sistema) explica como preservar a restrição na síntese para o [cartão 11](../../definitions/cards/constraints.technical.json) na Constituição.
 >
 > **Item 1.5 concluído.** A [navegação do cartão 16](../../definitions/navigation/quality-standards.json) distingue acessos das entregas previstas de hipóteses sem regra definida. O [roteiro](roteiro-flora.md#cartão-16--controle-de-acesso-e-autenticação) mostra quando preservar uma regra condicional e quando manter uma decisão pendente.
+>
+> **Item 2 concluído.** O [cartão 26](../../definitions/cards/vision.value-proposition.json) completa a cobertura da seção 1 do template. Depende apenas do cartão 1. O [roteiro](roteiro-flora.md#cartão-26--proposta-de-valor-do-produto) mostra como uma única fala pode esclarecer ambos. As diferenças por interface e as entregas posteriores confirmadas foram tratadas nos itens 1.2 e 1.3.
+>
+> O catálogo passou a ter 26 cartões v1, com 25 no Briefing e um na Constituição. No Briefing, dez são sempre obrigatórios e quinze têm condições de aplicabilidade. O próximo ponto da [ordem de revisão](#ordem-sugerida-de-revisão) é o contrato de respostas e de síntese.
 >
 > A análise abaixo preserva o retrato anterior às correções.
 

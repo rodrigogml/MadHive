@@ -29,6 +29,35 @@ final class NavigationTest extends TestCase
             ->assertJsonMissingPath('modules');
     }
 
+    public function test_the_briefing_requires_a_free_text_value_proposition_after_the_project_purpose(): void
+    {
+        $data = $this->actingAs(new User)->getJson('/api/knowledge/navigation?stage=briefing')
+            ->assertOk()->assertJsonPath('warnings', [])->json();
+        $dimension = array_column($data['dimensions'], null, 'id')['vision-purpose'];
+        $id = 'vision.value-proposition';
+        $positions = array_column($dimension['children'], 'card');
+        self::assertSame(['vision.project-purpose', $id], array_slice(array_column($positions, 'id'), 0, 2));
+        self::assertSame(['requiredWhen' => true], $positions[1]['conditions']);
+        self::assertStringContainsString('{{card:vision.project-purpose}}', implode(' ', $positions[1]['instructions']));
+
+        $card = array_column($data['cards'], null, 'id')[$id];
+        self::assertSame('Proposta de valor do produto', $card['title']);
+        self::assertSame(1, $card['version']);
+        $schema = CardAnswerSchema::forValue($card['answer'], null);
+        $validator = new Validator;
+        foreach ([null, '', " \t\n", true, 1, [], (object) []] as $invalid) {
+            self::assertFalse($validator->validate($invalid, $schema)->isValid());
+        }
+
+        $examples = $card['sufficiency']['examples'];
+        foreach ($examples as $example) {
+            self::assertTrue($validator->validate($example['answer'], $schema)->isValid(), $example['reason']);
+        }
+        $evaluations = array_column($examples, 'evaluation', 'answer');
+        self::assertSame('insufficient', $evaluations['Um sistema de conciliação para pequenos lojistas.']);
+        self::assertSame('sufficient', $evaluations['O lojista pode identificar e corrigir diferenças nos recebimentos antes de fechar o caixa.']);
+    }
+
     public function test_primary_actors_require_direct_interaction_but_no_prior_channel_decision(): void
     {
         $data = $this->actingAs(new User)->getJson('/api/knowledge/navigation?stage=briefing')->assertOk()->json();
@@ -55,7 +84,10 @@ final class NavigationTest extends TestCase
     {
         $dimensions = array_column((new NavigationCatalog)->read()['dimensions'], null, 'id');
         $expected = [
-            'vision-purpose' => ['vision.project-purpose' => null],
+            'vision-purpose' => [
+                'vision.project-purpose' => null,
+                'vision.value-proposition' => ['vision.project-purpose'],
+            ],
             'users' => ['users.primary-actors' => null],
             'interfaces-channels' => [
                 'interaction.channels' => null,
@@ -191,7 +223,10 @@ final class NavigationTest extends TestCase
             ['answer' => $answer, 'evaluation' => 'insufficient', 'reason' => 'Falta identificar o projeto.'],
         ];
         $disk->put('cards/vision.project-purpose.json', json_encode($card));
-        $disk->put('navigation/vision-purpose.json', file_get_contents(base_path('../definitions/navigation/vision-purpose.json')));
+        $disk->put('navigation/vision-purpose.json', json_encode([
+            'id' => 'vision-purpose', 'title' => 'Visão e Propósito', 'version' => 1, 'stage' => 'briefing',
+            'children' => [['card' => ['id' => $card->id]]],
+        ]));
         $catalog = new NavigationCatalog($disk->path(''));
         $loaded = $catalog->read()['cards'][0];
         self::assertSame(json_encode($answer), json_encode($loaded['sufficiency']['examples'][0]['answer']));

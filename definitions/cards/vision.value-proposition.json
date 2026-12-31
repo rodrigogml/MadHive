@@ -1,0 +1,61 @@
+{
+  "id": "vision.value-proposition",
+  "title": "Proposta de valor do produto",
+  "version": 1,
+  "intent": "Identificar o que torna o produto útil ou desejável para quem o utiliza, adota ou se beneficia dele.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar **quem se beneficia** e **qual resultado ou experiência torna o produto útil ou desejável** para esse público.\n\nO benefício pode envolver redução de esforço, economia de tempo ou recursos, diminuição de erros, autonomia, acesso a informações, conveniência, aprendizado, entretenimento, experimentação ou qualquer outro resultado relevante para a finalidade do produto.\n\nUm benefício central é suficiente. Quando públicos distintos esperarem benefícios diferentes e relevantes para a concepção do produto, a resposta deve associar cada benefício ao respectivo público.\n\nUma única frase pode esclarecer integralmente a proposta de valor.\n\nA resposta dispensa métricas quantitativas, estimativas de retorno financeiro, vantagens competitivas, comparações com produtos concorrentes ou justificativas comerciais.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando deixar em aberto quem se beneficia ou o que o produto permite alcançar.\n\nTambém é insuficiente quando ocorrer uma das seguintes situações.\n\n- Apresentação exclusiva da categoria ou finalidade geral do produto, sem esclarecer o benefício esperado.\n- Enumeração de funcionalidades cuja contribuição para o usuário permaneça desconhecida.\n- Utilização exclusiva de qualificações genéricas, como moderno, eficiente, inovador ou intuitivo, sem esclarecer seu efeito esperado.\n- Indicação de uma tecnologia ou solução técnica cuja contribuição para o beneficiário permaneça desconhecida.\n- Ambiguidade sobre benefícios distintos que possam alterar significativamente a concepção do produto.",
+    "examples": [
+      {
+        "answer": "Um sistema de conciliação para pequenos lojistas.",
+        "evaluation": "insufficient",
+        "reason": "Identifica o produto e o público. Falta o benefício esperado."
+      },
+      {
+        "answer": "O lojista pode identificar e corrigir diferenças nos recebimentos antes de fechar o caixa.",
+        "evaluation": "sufficient",
+        "reason": "O resultado esperado está claramente definido."
+      },
+      {
+        "answer": "Um sistema moderno, rápido e fácil de usar.",
+        "evaluation": "insufficient",
+        "reason": "As qualidades são genéricas e falta esclarecer seu efeito."
+      },
+      {
+        "answer": "Quero saber se a proposta com a menor parcela também é a que me custa menos no total.",
+        "evaluation": "sufficient",
+        "reason": "Esclarece a decisão pessoal que a calculadora financeira deve facilitar."
+      },
+      {
+        "answer": "O sistema terá relatórios, gráficos e exportação para Excel.",
+        "evaluation": "insufficient",
+        "reason": "Apresenta funcionalidades sem esclarecer o benefício."
+      },
+      {
+        "answer": "A equipe financeira deixa de redigitar os recebimentos e o gerente identifica diferenças antes de fechar o caixa.",
+        "evaluation": "sufficient",
+        "reason": "Identifica benefícios distintos para dois públicos."
+      },
+      {
+        "answer": "Quero me divertir resolvendo um quebra-cabeça durante as pausas do trabalho.",
+        "evaluation": "sufficient",
+        "reason": "A experiência recreativa desejada está clara."
+      },
+      {
+        "answer": "Quero desenvolver um compilador para compreender na prática como funciona uma linguagem de programação.",
+        "evaluation": "sufficient",
+        "reason": "O aprendizado pessoal constitui o benefício esperado."
+      },
+      {
+        "answer": "O processamento automático permitirá que a equipe comece o expediente com os pedidos já conciliados.",
+        "evaluation": "sufficient",
+        "reason": "O benefício existe mesmo sem interação humana direta com o processamento."
+      }
+    ]
+  },
+  "answer": {
+    "type": "string",
+    "pattern": "\\S"
+  }
+}

@@ -13,7 +13,7 @@ Na ficha de um cartão, **Revisar** permite [preparar uma conversa com a Hexa](.
 
 ## Navegação atual
 
-A janela abre a [dimensão Visão e Propósito](../../definitions/navigation/vision-purpose.json). Dimensões e grupos abrem na aba **Cartões**, que lista os cartões e subgrupos do nível selecionado. Selecione **Função ou propósito do projeto** para consultar a ficha de um cartão.
+A janela abre a [dimensão Visão e Propósito](../../definitions/navigation/vision-purpose.json). Dimensões e grupos abrem na aba **Cartões**, que lista os cartões e subgrupos do nível selecionado. Em [Proposta de valor do produto](../../definitions/cards/vision.value-proposition.json), consulte os exemplos de benefícios e use **Dependências diretas** para voltar a **Função ou propósito do projeto**.
 
 Na aba **Origem**, expanda **Arquivo da dimensão** para consultar o JSON completo da dimensão. Ao navegar para um grupo, **Trecho do grupo** mostra só o objeto desse grupo e seus descendentes. O caminho e a versão no cabeçalho pertencem ao arquivo da dimensão.
 

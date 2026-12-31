@@ -427,6 +427,28 @@ test('exemplos preservam respostas estruturadas e a aba explica a ausência de e
   assert.equal(await empty.locator('li, pre').count(), 0)
 })
 
+test('Proposta de valor do produto apresenta os benefícios e remete ao propósito no Briefing', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const name = 'Proposta de valor do produto'
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Função ou propósito do projeto'])
+  assert.match(await frame.locator('#knowledge-instructions').innerText(), /Dispense uma nova pergunta/)
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  assert.equal(await examples.getByText('Suficiente', { exact: true }).count(), 6)
+  assert.equal(await examples.getByText('Insuficiente', { exact: true }).count(), 3)
+  assert.equal(await examples.locator('blockquote').count(), 9)
+  assert.ok(await examples.evaluate(el => el.scrollWidth <= el.clientWidth))
+  const source = await selectCardTab(frame, 'Origem')
+  const ref = await expandSource(source, 'Referência na árvore')
+  assert.equal(ref.card.id, 'vision.value-proposition')
+  await selectCardTab(frame, 'Cartão')
+  await click(dependencies, 'Função ou propósito do projeto')
+  await sheet(frame, 'Função ou propósito do projeto').waitFor()
+})
+
 test('a árvore abre em Visão e Propósito e mostra papéis e atividades em Usuários e Responsáveis', async t => {
   const { frame } = await workspace(t, { current: true })
   await sheet(frame, 'Visão e Propósito').waitFor()
@@ -998,7 +1020,7 @@ test('dependências pertencem à posição do cartão, preservam IDs sem destino
 test('formatação preserva busca, referências e JSON, com links externos isolados da ficha', async t => {
   const tree = structuredClone(navigation)
   const card = tree.cards.find(card => card.id === 'vision.project-purpose')
-  const node = tree.dimensions.find(d => d.id === 'vision-purpose').children[0]
+  const node = tree.dimensions.find(d => d.id === 'vision-purpose').children.find(child => child.card?.id === card.id)
   card.intent = 'Descobrir **função** e *origem* de ***cada projeto***. [Manual](https://docs.example.test/fiscal)'
   card.sufficiency.sufficient = 'Identifique o produto.\n\n- Um **portal**\n- Uma API\n\n1. Público\n2. Problema'
   card.sufficiency.insufficient = '> Nada\n\n# Título\n\n<script>throw new Error()</script>\n\n~~risco~~ ![imagem](https://docs.example.test/imagem)'
@@ -1008,7 +1030,7 @@ test('formatação preserva busca, referências e JSON, com links externos isola
     '[Inválido](javascript:alert(1)) [Local](/teste) [Outro](data:text/plain,x) <img src=x onerror=alert(1)>',
   ]
   const { page, frame } = await workspace(t, { current: true, tree })
-  const preview = frame.locator('article .child')
+  const preview = frame.locator('article .child').filter({ hasText: card.title })
   assert.match(await preview.innerText(), /Descobrir função e origem de cada projeto. Manual/)
   assert.equal(await preview.locator('a').count(), 0)
   await search(frame).fill('funcao e origem')

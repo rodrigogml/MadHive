@@ -17,7 +17,7 @@ O [roadmap do MadHive](roadmap.md) reúne a visão da software house e as etapas
 | Coordenação, limites do Favo e migração dos especialistas por demanda | [Favo, Diretor de Operações](favo.md) |
 | Curadoria corporativa, responsabilidades, contrato e primeiro ensaio | [Hexa, Curadora de Conhecimento](hexa.md) |
 | Validar dependências, entender ciclos e planejar propostas da Hexa no Chat e consultas por MCP | [Validação da Base de Conhecimento](curadoria/validacao-da-base.md) |
-| Comparar os 25 cartões com a entrevista, a síntese e o documento do Sapient | [Auditoria de cobertura do Briefing](discovery/auditoria-cobertura-briefing.md) |
+| Comparar os cartões com a entrevista, a síntese e o documento do Sapient e acompanhar as correções | [Auditoria de cobertura do Briefing](discovery/auditoria-cobertura-briefing.md) |
 | Retomar o pré-preenchimento depois da revisão dos cartões da skill | [Esboço dos rascunhos de respostas](discovery/rascunhos-de-respostas.md) |
 | Distinguir Briefing, Constituição, Especificação e Planejamento e filtrar a árvore de cartões | [Fases do SDD e navegação dos cartões](repertorios/fases-da-navegacao.md) |
 | Registro local das observações da Flora, triagem pela Hexa e proposta para várias instâncias | [Curadoria assíncrona dos cartões de entrevista](curadoria/cobertura-da-entrevista.md) |

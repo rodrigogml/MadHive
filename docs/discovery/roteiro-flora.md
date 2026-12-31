@@ -37,7 +37,15 @@ A pergunta de apresentação fica fora da árvore de cartões. A Flora formula a
 
 ### Cartão 1 — Função ou propósito do projeto
 
-O [primeiro cartão](../../definitions/cards/vision.project-purpose.json) é obrigatório. A resposta deve esclarecer a função ou motivação do projeto, o problema ou necessidade e o público-alvo. Uma única frase pode cobrir os três aspectos. Os critérios e exemplos de avaliação ficam no cartão. A proposta de valor será tratada em cartão próprio.
+O [primeiro cartão](../../definitions/cards/vision.project-purpose.json) é obrigatório. A resposta deve esclarecer a função ou motivação do projeto, o problema ou necessidade e o público-alvo. Uma única frase pode cobrir os três aspectos. Os critérios e exemplos de avaliação ficam no cartão.
+
+### Cartão 26 — Proposta de valor do produto
+
+[Proposta de valor do produto](../../definitions/cards/vision.value-proposition.json) é obrigatório no Briefing e depende apenas do cartão 1. A primeira seção do template do Sapient pede o motivo para adotar o produto. Identifique quem se beneficia e o resultado ou a experiência que essa pessoa ou organização espera obter. Um benefício central basta.
+
+“Quero uma calculadora para comparar financiamentos e saber se a menor parcela também me custa menos no total” já esclarece os dois cartões. A comparação é a finalidade da calculadora. O benefício é tomar a decisão sem confundir parcela menor com custo total menor. Aproveite a fala inicial e dispense outra pergunta.
+
+Se o lojista mencionar apenas a conciliação de recebimentos para resolver divergências, esclareça o que ele espera que mude no fechamento do caixa. Evitar redigitação e corrigir diferenças antes de fechar o caixa são benefícios distintos. Preserve os que o cliente indicar.
 
 ## 3. Dimensão Usuários e Responsáveis
 
