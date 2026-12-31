@@ -784,6 +784,29 @@ test('Desempenho mostra a carga de cada cenário e diferencia dispensa de estima
   assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
 })
 
+test('Acessibilidade distingue necessidades no mesmo portal e inclui documentos gerados sem tela própria', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Acessibilidade do produto').click()
+  await sheet(frame, 'Acessibilidade do produto').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Escopo funcional do produto'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const examples = panel.locator('.examples > li')
+  const portal = examples.filter({ hasText: 'alternativa ao uso do mouse' })
+  assert.equal(await portal.locator('dd').first().innerText(), 'Sim')
+  const table = portal.getByRole('table')
+  assert.deepEqual(await table.locator('th').allTextContents(), ['Contexto', 'Barreira ou exigência', 'Resultado esperado'])
+  assert.deepEqual(await table.locator('tbody tr td:first-child').allTextContents(),
+    ['Web · Portal de inscrições', 'Web · Portal de inscrições'])
+  const statement = examples.filter({ hasText: 'Extrato mensal em PDF' })
+  assert.match(await statement.getByRole('table').innerText(), /leitor de tela/)
+  const personal = examples.filter({ hasText: 'calculadora pessoal' })
+  assert.equal(await personal.locator('dd').first().innerText(), 'Não')
+  assert.equal(await personal.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

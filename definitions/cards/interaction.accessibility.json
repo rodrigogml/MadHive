@@ -1,0 +1,243 @@
+{
+  "id": "interaction.accessibility",
+  "title": "Acessibilidade do produto",
+  "version": 1,
+  "intent": "Identificar as barreiras e exigências de acessibilidade conhecidas, em quais tarefas ou conteúdos elas se manifestam e o que as pessoas precisam conseguir perceber, compreender ou realizar.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se existem necessidades específicas de acessibilidade conhecidas para o produto**. A confirmação de que o cliente desconhece necessidades específicas é suficiente quando não houver barreira ou exigência já identificada nem dúvida concreta pendente. Essa confirmação preserva os padrões gerais de acessibilidade da empresa.\n\nPara cada necessidade, a resposta deve identificar **o contexto de uso, a barreira ou exigência e o resultado esperado**. Deve esclarecer qual tarefa ou conteúdo está em questão e o que a pessoa precisa conseguir perceber, compreender ou realizar. O contexto deve distinguir públicos, ambientes, canais e interfaces quando essas diferenças afetarem o resultado.\n\nA resposta deve contemplar também conteúdos destinados a pessoas fora da aplicação. Quando houver um padrão expressamente exigido, deve preservar a referência conhecida e delimitar sua abrangência. Uma descrição funcional pode ser suficiente sem a escolha de uma solução técnica. Uma previsão futura deve conservar esse caráter.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando omitir uma necessidade conhecida, deixar ambíguo o contexto ou impedir a compreensão do resultado esperado.\n\n- Expressões como “ser acessível” ou “atender a todos” deixam em aberto a tarefa e a barreira.\n- Uma solução sugerida, uma sigla ou o nome de uma tecnologia assistiva, isoladamente, pode deixar o alcance da exigência indefinido.\n- Acesso à tela inicial é insuficiente quando a pessoa precisa concluir toda a atividade, inclusive corrigir erros ou confirmar o resultado.\n- A ausência de interface gráfica ou de usuários identificados com deficiência não permite descartar necessidades de acessibilidade.\n- Uma dúvida pendente, o silêncio do cliente ou uma exigência de conformidade ainda não contemplada impedem concluir que não há necessidades específicas conhecidas.",
+    "examples": [
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Web · Portal de inscrições",
+              "barrier": "A inscrição exige uma alternativa ao uso do mouse.",
+              "outcome": "Preencher a inscrição, corrigir erros, enviar e consultar a confirmação sem usar o mouse."
+            },
+            {
+              "context": "Web · Portal de inscrições",
+              "barrier": "O conteúdo precisa permanecer acessível com o texto ampliado.",
+              "outcome": "Ler as instruções e alcançar os campos e o botão de envio com o texto ampliado."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A mesma interface tem duas necessidades distintas. A resposta identifica o que precisa continuar disponível em cada forma de uso."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Terminal · Importação de estoque",
+              "barrier": "As cores de sucesso e falha podem ser indistinguíveis.",
+              "outcome": "Identificar as linhas rejeitadas e entender o motivo de cada erro sem depender das cores."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O terminal também apresenta informações a pessoas. A resposta esclarece a distinção necessária e a atividade que depende dela."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Extrato mensal em PDF",
+              "barrier": "Leitura do extrato com leitor de tela.",
+              "outcome": "Associar cada lançamento à sua data e ao seu valor e localizar o saldo final."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O serviço gera o arquivo sem tela própria. A necessidade acompanha o documento que chega ao destinatário."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Coletor · Separação de pedidos",
+              "barrier": "O ruído do galpão pode encobrir o aviso sonoro.",
+              "outcome": "Perceber a divergência sem depender do som e identificar o item incorreto antes de fechar o pedido."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A situação de uso explica a barreira. O resultado indica o que o operador precisa saber a tempo de agir."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Aplicativo · Treinamento em vídeo",
+              "barrier": "A pessoa acompanha o curso sem ouvir o áudio.",
+              "outcome": "Compreender as instruções faladas e identificar os avisos sonoros que indicam a troca de etapa."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta contempla a fala e os sons que comunicam partes importantes do treinamento."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Web · Solicitação de benefício",
+              "barrier": "O tempo de leitura pode exceder o limite da etapa.",
+              "outcome": "Conseguir mais tempo para revisar os dados e concluir a solicitação sem perder o preenchimento."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta descreve o obstáculo e o resultado necessário sem antecipar um componente específico."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Web · Portal de serviços da prefeitura",
+              "barrier": "O edital informado pelo cliente exige WCAG 2.1 nível AA.",
+              "outcome": "Atender ao nível exigido em todo o portal público, inclusive na autenticação e no envio de solicitações."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente identificou o padrão, o nível e o alcance da exigência. A verificação detalhada pertence às etapas posteriores."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Previsão futura · Atendimento por voz",
+              "barrier": "Alguns usuários podem não conseguir responder por fala.",
+              "outcome": "Permitir que essas pessoas concluam o mesmo atendimento por outra forma de interação."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A exigência acompanha uma possível evolução. Ela não antecipa o canal de voz para a próxima entrega."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": false
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente confirmou que desconhece necessidades específicas para sua calculadora pessoal. Nenhuma barreira ou exigência ficou pendente. Os padrões gerais de acessibilidade continuam valendo."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Sistema inteiro",
+              "barrier": "Acessibilidade.",
+              "outcome": "Ser acessível a todos."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A resposta não esclarece uma tarefa, uma barreira ou um resultado concreto."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Web · Portal de inscrições",
+              "barrier": "Uso exclusivo do teclado.",
+              "outcome": "Conseguir abrir a tela inicial pelo teclado."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A pessoa precisa concluir a inscrição. A resposta cobre somente a abertura da tela e deixa o envio e a correção de erros em aberto."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": true,
+          "needs": [
+            {
+              "context": "Terminal · Importação de estoque",
+              "barrier": "A diferença entre vermelho e verde não é perceptível.",
+              "outcome": "Sinalizar os itens rejeitados em vermelho e os aceitos em verde."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O resultado continua dependendo da distinção que a pessoa não consegue perceber."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": false
+        },
+        "evaluation": "insufficient",
+        "reason": "O serviço não tem tela, mas o cliente informou que os extratos enviados precisam ser lidos com leitor de tela. A resposta omite essa necessidade."
+      },
+      {
+        "answer": {
+          "hasKnownAccessibilityNeeds": false
+        },
+        "evaluation": "insufficient",
+        "reason": "A equipe ainda precisa confirmar se o edital abrange os documentos emitidos. Essa pendência foi registrada como ausência de exigência."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Acessibilidade do produto",
+    "additionalProperties": false,
+    "required": [
+      "hasKnownAccessibilityNeeds"
+    ],
+    "properties": {
+      "hasKnownAccessibilityNeeds": {
+        "type": "boolean",
+        "title": "Há necessidades específicas de acessibilidade conhecidas?",
+        "description": "Considere as tarefas, os conteúdos e as exigências já identificadas."
+      },
+      "needs": {
+        "type": "array",
+        "title": "Necessidades de acessibilidade",
+        "minItems": 1,
+        "uniqueItems": true,
+        "description": "Preencha uma linha por necessidade distinta. Omita a lista quando o cliente confirmar que desconhece necessidades específicas.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "context",
+            "barrier",
+            "outcome"
+          ],
+          "properties": {
+            "context": {
+              "title": "Contexto",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Tarefa ou conteúdo, com o público, o canal, a interface ou o ambiente quando pertinentes."
+            },
+            "barrier": {
+              "title": "Barreira ou exigência",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Condição de uso, dificuldade ou exigência específica que afeta o acesso à tarefa ou ao conteúdo."
+            },
+            "outcome": {
+              "title": "Resultado esperado",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "O que deve ser possível perceber, compreender ou realizar, incluindo o alcance de uma exigência formal quando houver."
+            }
+          }
+        }
+      }
+    }
+  }
+}

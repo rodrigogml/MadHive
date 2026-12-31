@@ -43,6 +43,8 @@ Em [Observabilidade e acompanhamento da operação](../../definitions/cards/oper
 
 Em [Desempenho e capacidade de operação](../../definitions/cards/operation.performance.json), compare na aba **Exemplos de avaliação** a consulta no caixa e a importação de preços. As colunas **Carga de referência** e **Resultado esperado** distinguem a simultaneidade no atendimento do volume de um lote que precisa estar disponível antes da abertura.
 
+Em [Acessibilidade do produto](../../definitions/cards/interaction.accessibility.json), o exemplo do portal de inscrições mostra duas necessidades no mesmo **Contexto**. Compare as colunas **Barreira ou exigência** e **Resultado esperado** para distinguir a conclusão da inscrição por teclado do uso com texto ampliado. A ficha também apresenta um extrato destinado a pessoas, produzido por um serviço sem tela própria.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

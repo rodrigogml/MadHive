@@ -73,6 +73,7 @@ final class NavigationTest extends TestCase
                 'compliance.requirements' => ['scope.functional-scope'],
                 'operation.observability' => ['scope.functional-scope'],
                 'operation.performance' => ['scope.functional-scope'],
+                'interaction.accessibility' => ['scope.functional-scope'],
             ],
         ];
         foreach ($expected as $dimension => $cards) {

@@ -184,3 +184,11 @@ Separe a necessidade de perceber que uma atualização parou da necessidade de c
 Registre a operação, a carga de referência e o resultado esperado. No caixa, exibir o preço antes da leitura do próximo item pode ser uma referência suficiente. Preserve unidades e estimativas fornecidas. Diferencie cadastros de acessos simultâneos, médias de picos e capacidade exigida para a próxima entrega de uma previsão de crescimento.
 
 Use `hasPerformanceNeeds: true` com os cenários em `scenarios` quando houver necessidade específica, inclusive de capacidade sem tempo máximo. Reserve `false` sem lista para a dispensa confirmada. A ausência de uma estimativa importante mantém a resposta incompleta.
+
+### Cartão 21 — Acessibilidade do produto
+
+[Acessibilidade do produto](../../definitions/cards/interaction.accessibility.json) depende diretamente de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json). É obrigatório no Briefing quando pessoas interagirem com o produto, receberem conteúdo gerado por ele ou houver exigência explícita de acessibilidade. Um serviço sem tela própria pode gerar extratos que serão consultados com leitor de tela.
+
+Identifique a tarefa ou o conteúdo, a barreira ou exigência e o resultado esperado. Reaproveite os públicos, os nomes das interfaces e as exigências já conhecidas. Registre necessidades distintas em `needs` com `hasKnownAccessibilityNeeds: true`. Uma dúvida concreta mantém o cartão incompleto.
+
+Use `false` sem lista apenas quando o cliente confirmar que desconhece necessidades específicas e não houver barreira, exigência ou dúvida pendente. Os padrões gerais de acessibilidade da empresa continuam valendo. Investigue idiomas, direção de escrita e cobertura de dispositivos separadamente.

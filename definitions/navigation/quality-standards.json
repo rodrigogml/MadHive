@@ -183,6 +183,33 @@
           "Reserve as formas de detectar desvios para {{card:operation.observability}}, as metas detalhadas de aceite para a Especificação e as escolhas de arquitetura, infraestrutura e medição para o Planejamento. Preserve qualquer compromisso concreto já informado pelo cliente."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "interaction.accessibility",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Pessoas utilizarem o produto por algum canal de {{card:interaction.channels}}, inclusive terminal, voz ou interface gráfica.",
+            "O produto gerar conteúdo destinado a pessoas, como documentos, mensagens, alertas ou vídeos, mesmo sem uma interface própria.",
+            "Houver uma exigência explícita de acessibilidade para o produto ou para parte dele."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar barreiras que possam impedir alguém de perceber uma informação, compreender uma orientação ou concluir uma atividade.\n\n| Aspecto | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Leitura e ampliação | Conferir um pedido com texto ampliado sem perder o total ou o acesso à confirmação. |\n| Cor e contraste | Reconhecer no terminal quais itens falharam mesmo sem distinguir vermelho de verde. |\n| Leitor de tela | Localizar em um extrato o valor, a data e a descrição de cada lançamento. |\n| Teclado, toque e movimento | Finalizar uma compra sem mouse ou reorganizar uma lista sem precisar arrastar os itens. |\n| Som, fala e vídeo | Perceber uma falha sem ouvir a sirene, acompanhar um treinamento sem áudio ou concluir o atendimento sem falar. |\n| Compreensão e correção | Entender qual informação falta em um formulário e corrigir o erro sem refazer as outras etapas. |\n| Tempo e animações | Ter tempo para concluir uma inscrição ou consultar informações sem depender de uma animação. |\n| Exigências formais | Um edital indica um padrão de acessibilidade para o portal de inscrições e os documentos emitidos. |",
+          "Parta das atividades de {{card:scope.functional-scope}}. Considere os públicos de {{card:users.primary-actors}} e reutilize os nomes de canal e interface de {{card:interaction.channel-interfaces}} quando aplicáveis. Selecione situações pertinentes e aproveite o que já foi esclarecido. Use a tabela como apoio à conversa.",
+          "**Exemplo de abordagem com o cliente**\n“Você comentou que os pedidos são separados num galpão barulhento. Como a equipe precisa perceber um erro se não conseguir ouvir o aviso?”",
+          "Se ainda faltar informação, aprofunde uma questão por vez. Por exemplo, “O que o operador precisa conseguir identificar para corrigir o pedido?” Concentre a conversa nas tarefas, no ambiente e nas formas de interação. Dispense nomes pessoais, diagnósticos e dados de saúde.",
+          "Considere os conteúdos de {{card:data.categories}} e os avisos de {{card:operation.observability}} destinados a pessoas, quando disponíveis. Inclua as saídas que chegam ao usuário fora da aplicação. Evite presumir que a ausência de tela ou de público externo elimina a necessidade de acessibilidade.",
+          "Consulte {{card:compliance.requirements}} quando disponível. Preserve o padrão, a versão, o nível e a abrangência expressamente exigidos, até onde forem conhecidos. Registre aqui o efeito esperado no uso ou na aceitação do produto. Deixe a origem da obrigação no cartão de conformidade. Esclareça divergências antes de concluir.",
+          "Registre uma linha por necessidade distinta. Identifique o contexto de uso, a barreira ou exigência e o resultado que deve ser possível alcançar. Agrupe contextos equivalentes. Separe diferenças relevantes entre públicos, tarefas, interfaces ou conteúdos. Identifique como **previsão futura** o que depender de uma evolução do produto.",
+          "Use `hasKnownAccessibilityNeeds` igual a `true` e preencha `needs` quando houver necessidades específicas conhecidas. Use `false` e omita a lista somente quando o cliente confirmar que desconhece necessidades específicas e não houver barreira ou exigência já identificada nem dúvida concreta pendente. Preserve o que já foi esclarecido e mantenha eventuais pendências.",
+          "Trate idiomas, direção de escrita e cobertura de dispositivos nos assuntos próprios. Inclua aqui uma particularidade de idioma ou dispositivo apenas se ela afetar diretamente o acesso à atividade. Reserve os padrões gerais da empresa, os critérios detalhados de aceite e as soluções técnicas para as fases correspondentes."
+        ]
+      }
     }
   ]
 }
