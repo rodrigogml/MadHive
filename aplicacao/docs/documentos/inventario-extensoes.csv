@@ -1,0 +1,421 @@
+Extensão,Família provável,Tipo ou uso provável,Perfil observado,Etapa proposta,Arquivos,Texto provável,Texto UTF-8 até 2 MiB,UTF-8 total,UTF-16/32 provável,Legado provável,Textos acima de 2 MiB,Binários prováveis,Vazios,Inconclusivos,Sem leitura,Fora dos filtros,Texto fora dos filtros,Dependências,Gerados e ambiente,Histórico,Extensões com leitor (arquivos),Passam na triagem atual,Imagens com assinatura e tamanho compatíveis,Bytes lógicos,Leitura parcial,Assinaturas reconhecidas (amostra)
+(sem extensão),Sem extensão,"Nomes sem sufixo, dotfiles e objetos internos",Misto,S4–5 · Inspeção,395350,22168,22113,22117,49,2,4,365062,8095,20,5,1076,519,8245,39521,346508,0,0,0,4380715190,5812,SQLite 2462 · ZIP 176 · PNG 112 · GZip 98 · PDF 23 · ELF 14 · Java 1
+.py,Código e scripts,Python,Texto provável,S2 · Texto,155289,153455,153452,153454,0,1,2,0,1834,0,0,2411,2370,54372,98506,0,0,0,0,2186123351,2,
+.js,Código e scripts,JavaScript,Misto,S2 · Texto,126353,125598,125265,125588,0,10,323,1,20,734,0,18263,18217,28392,79698,0,0,0,0,3713100682,327,
+.php,Código e scripts,PHP,Texto provável,S2 · Texto,68667,68667,68667,68667,0,0,0,0,0,0,0,3104,3104,30311,35252,0,0,0,0,563301991,0,
+.pyc,Binários e compilados,Bytecode Python,Binário provável,S17–18 · Triagem,56780,0,0,0,0,0,0,56780,0,0,0,0,0,50635,6145,0,0,0,0,924726622,2409,
+.json,Dados e configuração,JSON,Texto provável,S3 · Texto,23576,23571,23548,23571,0,0,23,0,0,5,0,4666,4666,8537,10371,2,0,0,0,337332066,23,
+.png,Imagem e design,Imagem raster,Misto,S13–14 · Mídia,22301,19,19,19,0,0,0,22282,0,0,0,8376,2,717,13208,0,0,0,22281,2807412836,5490,PNG 22281 · JPEG 1
+.ts,Código e scripts,TypeScript ou fluxo de mídia,Texto provável,S3 · Texto,20497,20481,20476,20481,0,0,5,0,14,2,0,1317,1317,19021,159,0,0,0,0,119091949,5,
+.h,Código e scripts,C e cabeçalhos,Texto provável,S3 · Texto,19874,19874,19872,19874,0,0,2,0,0,0,0,1,1,19397,476,0,0,0,0,94015160,2,
+.md,Marcação e estilos,Markdown,Misto,Atual,18545,18541,18537,18538,3,0,1,1,2,1,0,2960,2960,3514,12071,0,18545,18538,0,185258316,1,
+.css,Marcação e estilos,Folha de estilos,Texto provável,S3 · Texto,15092,15087,15085,15085,0,2,0,0,5,0,0,3347,3347,417,11328,0,0,0,0,156686295,0,
+.map,Dados e configuração,Mapa de origem ou dados de mapeamento,Texto provável,S3 · Texto,9416,9416,9404,9416,0,0,12,0,0,0,0,0,0,9398,18,0,0,0,0,142389180,12,
+.xsb,Binários e compilados,Esquema XML compilado (provável),Binário provável,S17–18 · Triagem,9272,0,0,0,0,0,0,9272,0,0,0,2495,0,0,6777,0,0,0,0,3350030,0,
+.class,Binários e compilados,Bytecode Java,Binário provável,S17–18 · Triagem,9173,0,0,0,0,0,0,9173,0,0,0,49,0,0,9124,0,0,0,0,49913544,55,Java 9173
+.txt,Texto e registros,Texto simples,Misto,Atual,7618,5471,5461,5461,4,6,0,98,2045,4,0,2384,368,1403,3831,0,7618,7509,0,51051321,1,
+.toml,Dados e configuração,TOML,Texto provável,S3 · Texto,6647,6518,6518,6518,0,0,0,0,129,0,0,99,99,24,6524,0,0,0,0,1469526,0,
+.woff2,Fontes,Fonte tipográfica,Binário provável,S13–14 · Mídia,6381,0,0,0,0,0,0,6381,0,0,0,5495,0,175,711,0,0,0,0,296496412,406,Font 6381
+.java,Código e scripts,Java,Texto provável,S3 · Texto,4860,4860,4673,4673,0,187,0,0,0,0,0,4843,4843,0,17,0,0,0,0,49062617,0,
+.gz,Pacotes e compactados,Gzip,Binário provável,S15–18 · Estruturado,4812,0,0,0,0,0,0,4812,0,0,0,15,0,4761,36,0,0,0,0,81581979,289,GZip 4802
+.sample,Texto e registros,Exemplo ou modelo,Texto provável,S4–5 · Texto,4354,4354,4354,4354,0,0,0,0,0,0,0,0,0,0,322,4032,0,0,0,8032197,0,
+.mjs,Código e scripts,JavaScript,Texto provável,S4–5 · Texto,3814,3808,3804,3808,0,0,4,0,0,6,0,185,185,3001,628,0,0,0,0,45632559,4,
+.svg,Marcação e estilos,Vetor SVG em XML,Texto provável,S4–5 · Texto,3403,3403,3403,3403,0,0,0,0,0,0,0,369,369,1093,1941,0,0,0,0,7399990,0,
+.cjs,Código e scripts,JavaScript,Texto provável,S4–5 · Texto,3162,3156,3156,3156,0,0,0,0,5,1,0,6,6,3039,117,0,0,0,0,23026037,0,
+.jar,Pacotes e compactados,Pacote Java,Misto,S15–18 · Estruturado,3112,58,58,58,0,0,0,3054,0,0,0,275,0,0,2837,0,0,0,0,2720700832,1835,ZIP 3054
+.sqlite3,Bancos e índices,Banco local ou dados da aplicação,Misto,S15–18 · Estruturado,2947,2,2,2,0,0,0,2945,0,0,0,0,0,0,2947,0,0,0,0,864276488,2429,SQLite 2945
+.pyi,Código e scripts,Interfaces de tipos Python,Texto provável,S4–5 · Texto,2892,2860,2860,2860,0,0,0,0,32,0,0,14,14,2111,767,0,0,0,0,18189593,0,
+.log,Texto e registros,Log,Misto,S4–5 · Inspeção,2821,1137,1062,1130,5,2,68,1583,100,1,0,934,874,1,1886,0,0,0,0,4090239501,205,
+.html,Marcação e estilos,HTML,Texto provável,S4–5 · Texto,2781,2781,2775,2779,0,2,4,0,0,0,0,1571,1571,328,882,0,0,0,0,73895781,4,
+.lock,Dados e configuração,Trava ou versões de dependências,Misto,S4–5 · Inspeção,2500,1186,1186,1186,0,0,0,17,1297,0,0,756,14,35,1708,1,0,0,0,1454919,0,
+.dat,Outros,Dados da aplicação,Misto,S4–5 · Inspeção,2095,24,24,24,0,0,0,1963,108,0,0,698,12,1112,285,0,0,0,0,107534081,221,
+.pyd,Binários e compilados,Extensão nativa do Python,Binário provável,S17–18 · Triagem,1862,0,0,0,0,0,0,1862,0,0,0,106,0,1519,237,0,0,0,0,942617296,919,Windows 1862
+.cts,Código e scripts,TypeScript,Texto provável,S4–5 · Texto,1540,1540,1540,1540,0,0,0,0,0,0,0,0,0,1540,0,0,0,0,0,3599738,0,
+.pem,Credenciais e certificados,Chave ou certificado PEM,Texto provável,Restrito,1311,1301,1301,1301,0,0,0,0,10,0,0,0,0,30,1281,0,0,0,0,10622405,0,
+.model,Outros,Modelo ou dados da aplicação,Misto,S4–5 · Inspeção,1195,1179,1179,1179,0,0,0,16,0,0,0,31,31,2,1162,0,0,0,0,12375027,16,
+.exe,Binários e compilados,Executável Windows,Misto,S17–18 · Triagem,1027,289,289,289,0,0,0,692,46,0,0,78,7,456,493,0,0,0,0,2049208142,602,Windows 680
+.xml,Marcação e estilos,XML,Texto provável,S4–5 · Texto,959,957,955,955,0,2,0,0,0,2,0,222,220,22,715,0,0,0,0,23552790,0,
+.wav,Áudio e vídeo,Áudio,Binário provável,S13–14 · Mídia,919,0,0,0,0,0,0,919,0,0,0,894,0,22,3,0,0,0,0,1402488734,712,WAVE 909
+.vue,Código e scripts,Vue,Texto provável,S4–5 · Texto,879,879,879,879,0,0,0,0,0,0,0,428,428,451,0,0,0,0,0,5912181,0,
+.enc,Outros,Dados codificados ou protegidos,Texto provável,Restrito,808,808,808,808,0,0,0,0,0,0,0,808,808,0,0,0,0,0,0,48989704,0,
+.tag,Outros,Marcador,Texto provável,S4–5 · Inspeção,800,800,800,800,0,0,0,0,0,0,0,4,4,0,796,0,0,0,0,152607,0,
+.typed,Outros,Marcador de tipos,Texto provável,S4–5 · Inspeção,785,127,127,127,0,0,0,0,658,0,0,1,0,628,156,0,0,0,0,8347,0,
+.binarypb,Modelos e dados científicos,Dados Protocol Buffers (provável),Binário provável,S17–18 · Triagem,743,0,0,0,0,0,0,702,41,0,0,38,0,0,705,0,0,0,0,5208920,0,
+.ps1,Código e scripts,PowerShell,Texto provável,S4–5 · Texto,715,715,715,715,0,0,0,0,0,0,0,41,41,168,506,0,0,0,0,1611021,0,
+.dex,Binários e compilados,Bytecode Android,Binário provável,S17–18 · Triagem,624,0,0,0,0,0,0,624,0,0,0,0,0,0,624,0,0,0,0,35460952,15,
+.jsonl,Dados e configuração,JSON por linha,Texto provável,S4–5 · Texto,583,580,576,580,0,0,4,0,3,0,0,433,433,0,150,0,0,0,0,62098808,4,
+.bcmap,Outros,Mapa de caracteres PDF compactado,Binário provável,S17–18 · Triagem,504,0,0,0,0,0,0,504,0,0,0,0,0,336,168,0,0,0,0,3497001,0,
+.dll,Binários e compilados,Biblioteca Windows,Misto,S17–18 · Triagem,470,24,24,24,0,0,0,446,0,0,0,28,0,274,168,0,0,0,0,13861214761,384,Windows 435
+.flat,Outros,Recurso compilado (provável),Binário provável,S17–18 · Triagem,464,0,0,0,0,0,0,464,0,0,0,0,0,0,464,0,0,0,0,4219576,9,
+.xsd,Marcação e estilos,XML,Texto provável,S4–5 · Texto,458,458,458,458,0,0,0,0,0,0,0,99,99,132,227,0,0,0,0,9345428,0,
+.flf,Fontes,Fonte FIGlet,Misto,S13–14 · Mídia,441,420,417,417,0,3,0,3,0,18,0,147,140,0,294,0,0,0,0,4103703,0,
+.pxd,Código e scripts,Cython,Texto provável,S4–5 · Texto,397,361,361,361,0,0,0,0,36,0,0,12,12,350,35,0,0,0,0,2182124,0,
+.scss,Marcação e estilos,Sass e Less,Texto provável,S4–5 · Texto,381,381,375,375,0,6,0,0,0,0,0,185,185,9,187,0,0,0,0,1407738,0,
+.body,Outros,"Uso misto, formato a confirmar",Misto,S4–5 · Inspeção,360,133,133,133,0,0,0,227,0,0,0,0,0,0,360,0,0,0,0,133433877,112,ZIP 120 · GZip 107
+.bin,Binários e compilados,Dados binários,Misto,S17–18 · Triagem,359,149,146,146,3,0,0,208,2,0,0,39,17,27,293,0,0,0,0,8075535603,33,
+.pdf,Documentos e planilhas,PDF,Misto,Atual,358,50,50,50,0,0,0,308,0,0,0,300,0,0,58,0,358,308,0,136568094,256,PDF 308
+.webmanifest,Dados e configuração,Manifesto web,Texto provável,S4–5 · Texto,348,348,348,348,0,0,0,0,0,0,0,8,8,4,336,0,0,0,0,332315,0,
+.db,Bancos e índices,Banco local ou dados da aplicação,Binário provável,S15–18 · Estruturado,332,0,0,0,0,0,0,286,46,0,0,9,0,0,323,0,0,0,0,5913600,1,SQLite 285 · OLE 1
+.stub,Código e scripts,Modelo de código ou interface,Texto provável,S4–5 · Texto,297,297,297,297,0,0,0,0,0,0,0,0,0,297,0,0,0,0,0,159287,0,
+.mts,Código e scripts,TypeScript,Texto provável,S4–5 · Texto,265,265,265,265,0,0,0,0,0,0,0,0,0,264,1,0,0,0,0,1996867,0,
+.jbx,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,264,264,264,264,0,0,0,0,0,0,0,66,66,0,198,0,0,0,0,101988,0,
+.yaml,Dados e configuração,YAML,Texto provável,S4–5 · Texto,262,262,262,262,0,0,0,0,0,0,0,78,78,22,162,0,0,0,0,2152790,0,
+.xlsx,Documentos e planilhas,Planilha Open XML,Binário provável,S15–18 · Estruturado,256,0,0,0,0,0,0,256,0,0,0,7,0,0,249,0,0,0,0,4859676,25,ZIP 256
+.f90,Código e scripts,Fortran,Texto provável,S4–5 · Texto,248,248,248,248,0,0,0,0,0,0,0,0,0,124,124,0,0,0,0,123344,0,
+.sqlite,Bancos e índices,Banco local ou dados da aplicação,Misto,S15–18 · Estruturado,247,6,6,6,0,0,0,241,0,0,0,96,0,0,151,0,0,0,0,65568954,52,SQLite 241
+.gif,Imagem e design,Imagem raster,Binário provável,S13–14 · Mídia,240,0,0,0,0,0,0,240,0,0,0,64,0,124,52,0,0,0,240,2452026,6,GIF 240
+.pxi,Código e scripts,Cython,Texto provável,S4–5 · Texto,240,240,240,240,0,0,0,0,0,0,0,0,0,213,27,0,0,0,0,5375220,0,
+.properties,Dados e configuração,Configuração,Texto provável,S4–5 · Texto,237,229,214,214,0,15,0,0,6,2,0,102,101,9,126,0,0,0,0,3283844,0,
+.cover,Outros,Cobertura ou dados auxiliares,Texto provável,S4–5 · Inspeção,232,229,229,229,0,0,0,0,3,0,0,0,0,0,232,0,0,0,0,5697847,0,
+.blob,Outros,Objeto de dados,Misto,S4–5 · Inspeção,225,161,161,161,0,0,0,54,10,0,0,0,0,0,225,0,0,0,0,16912669,2,WAVE 18 · WEBP 16 · PDF 9 · PNG 6
+.idx,Histórico e discos,Índice ou dados estruturados,Binário provável,S17–18 · Triagem,224,0,0,0,0,0,0,224,0,0,0,0,0,0,70,154,0,0,0,6969116,18,
+.pack,Histórico e discos,Pacote de objetos,Binário provável,S17–18 · Triagem,224,0,0,0,0,0,0,224,0,0,0,0,0,0,70,154,0,0,0,2320415390,173,Git pack 224
+.pak,Outros,Pacote de recursos,Binário provável,S17–18 · Triagem,223,0,0,0,0,0,0,223,0,0,0,0,0,0,223,0,0,0,0,71296119,58,
+.mat,Modelos e dados científicos,Matriz ou material,Binário provável,S17–18 · Triagem,222,0,0,0,0,0,0,222,0,0,0,111,0,111,0,0,0,0,0,141512,0,
+.hpp,Código e scripts,C++,Texto provável,S4–5 · Texto,215,215,215,215,0,0,0,0,0,0,0,0,0,150,65,0,0,0,0,3161726,0,
+.htm,Marcação e estilos,HTML,Texto provável,S4–5 · Texto,213,213,210,210,0,3,0,0,0,0,0,2,2,182,29,0,0,0,0,462208,0,
+(ponto final),Sem extensão,Nome terminado em ponto,Texto provável,S4–5 · Inspeção,212,212,212,212,0,0,0,0,0,0,0,188,188,0,24,0,0,0,0,932588,0,
+.a,Binários e compilados,Biblioteca estática,Binário provável,S17–18 · Triagem,212,0,0,0,0,0,0,212,0,0,0,106,0,106,0,0,0,0,0,377728,0,
+.whl,Pacotes e compactados,Pacote Python,Binário provável,S15–18 · Estruturado,211,0,0,0,0,0,0,210,1,0,0,48,0,1,162,0,0,0,0,8582445606,143,ZIP 210
+.cpp,Código e scripts,C++,Texto provável,S4–5 · Texto,210,210,198,210,0,0,12,0,0,0,0,0,0,133,77,0,0,0,0,83038532,12,
+.pyx,Código e scripts,Cython,Texto provável,S4–5 · Texto,207,207,207,207,0,0,0,0,0,0,0,3,3,188,16,0,0,0,0,3860553,0,
+.dart,Código e scripts,Dart,Texto provável,S4–5 · Texto,199,199,199,199,0,0,0,0,0,0,0,199,199,0,0,0,0,0,0,915703,0,
+.yml,Dados e configuração,YAML,Texto provável,S4–5 · Texto,199,199,199,199,0,0,0,0,0,0,0,6,6,193,0,0,0,0,0,123485,0,
+.db-journal,Bancos e índices,Arquivos auxiliares de banco,Vazio,S15–18 · Estruturado,190,0,0,0,0,0,0,0,190,0,0,5,0,0,185,0,0,0,0,0,0,
+.ini,Dados e configuração,Configuração,Texto provável,S4–5 · Texto,189,189,189,189,0,0,0,0,0,0,0,64,64,18,107,0,0,0,0,25859,0,
+.len,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,180,0,0,0,0,0,0,180,0,0,0,0,0,0,180,0,0,0,0,1440,0,
+.prefs,Dados e configuração,Preferências ou configuração,Texto provável,S4–5 · Texto,175,175,175,175,0,0,0,0,0,0,0,175,175,0,0,0,0,0,0,50528,0,
+.rev,Histórico e discos,Revisão ou índice reverso,Binário provável,S17–18 · Triagem,173,0,0,0,0,0,0,173,0,0,0,0,0,0,70,103,0,0,0,963792,2,
+.csv,Dados e configuração,Tabela delimitada,Texto provável,S4–5 · Texto,172,172,172,172,0,0,0,0,0,0,0,47,47,64,61,0,0,0,0,6983728,0,
+.jsp,Marcação e estilos,Java Server Pages,Texto provável,S4–5 · Texto,172,172,158,158,0,14,0,0,0,0,0,105,105,0,67,0,0,0,0,693344,0,
+.lib,Binários e compilados,Biblioteca,Misto,S17–18 · Triagem,172,1,1,1,0,0,0,171,0,0,0,2,0,117,53,0,0,0,0,112636363,79,
+.ttf,Fontes,Fonte tipográfica,Binário provável,S13–14 · Mídia,166,0,0,0,0,0,0,166,0,0,0,56,0,23,87,0,0,0,0,16869492,83,
+.jpg,Imagem e design,Imagem raster,Binário provável,S13–14 · Mídia,165,0,0,0,0,0,0,165,0,0,0,128,0,0,37,0,0,0,165,20254097,80,JPEG 165
+.tflite,Modelos e dados científicos,Modelo TensorFlow Lite,Binário provável,S17–18 · Triagem,165,0,0,0,0,0,0,165,0,0,0,0,0,0,165,0,0,0,0,618423524,118,
+.sql,Dados e configuração,SQL,Texto provável,S4–5 · Texto,163,162,146,155,0,7,15,0,1,0,0,122,122,2,39,0,0,0,0,399349503,15,
+.bat,Código e scripts,Lote do Windows,Texto provável,S4–5 · Texto,156,156,156,156,0,0,0,0,0,0,0,27,27,65,64,0,0,0,0,104363,0,
+.pb,Modelos e dados científicos,Dados Protocol Buffers (provável),Binário provável,S17–18 · Triagem,151,0,0,0,0,0,0,151,0,0,0,0,0,0,151,0,0,0,0,224804,0,
+.sh,Código e scripts,Shell,Texto provável,S4–5 · Texto,148,148,148,148,0,0,0,0,0,0,0,32,32,59,57,0,0,0,0,180050,0,
+.pma,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,145,0,0,0,0,0,0,145,0,0,0,4,0,0,141,0,0,0,0,155189248,145,
+.sqlite-shm,Bancos e índices,Arquivos auxiliares de banco,Binário provável,S15–18 · Estruturado,144,0,0,0,0,0,0,144,0,0,0,0,0,0,144,0,0,0,0,4718592,0,
+.sqlite-wal,Bancos e índices,Arquivos auxiliares de banco,Binário provável,S15–18 · Estruturado,144,0,0,0,0,0,0,144,0,0,0,0,0,0,144,0,0,0,0,66468448,64,
+.baf,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,141,0,0,0,0,0,0,141,0,0,0,0,0,0,141,0,0,0,0,2820,0,
+.baj,Outros,Formato a confirmar,A verificar,S17–18 · Triagem,141,0,0,0,0,0,0,0,0,141,0,0,0,0,141,0,0,0,0,564,0,
+.db-wal,Bancos e índices,Arquivos auxiliares de banco,Binário provável,S15–18 · Estruturado,141,0,0,0,0,0,0,95,46,0,0,3,0,0,138,0,0,0,0,45784480,29,
+.journal,Outros,Diário de alterações,Vazio,S4 · Vazio,139,0,0,0,0,0,0,0,139,0,0,3,0,0,136,0,0,0,0,0,0,
+.cmd,Código e scripts,Lote do Windows,Texto provável,S4–5 · Texto,133,133,133,133,0,0,0,0,0,0,0,4,4,124,5,0,0,0,0,40787,0,
+.cuh,Código e scripts,Cabeçalho CUDA,Texto provável,S4–5 · Texto,120,120,120,120,0,0,0,0,0,0,0,0,0,120,0,0,0,0,0,1486622,0,
+.eot,Fontes,Fonte tipográfica,Binário provável,S13–14 · Mídia,115,0,0,0,0,0,0,115,0,0,0,56,0,1,58,0,0,0,0,3884320,4,
+.woff,Fontes,Fonte tipográfica,Binário provável,S13–14 · Mídia,115,0,0,0,0,0,0,115,0,0,0,56,0,1,58,0,0,0,0,4384344,16,Font 115
+.f,Código e scripts,Fortran,Texto provável,S4–5 · Texto,100,100,100,100,0,0,0,0,0,0,0,0,0,50,50,0,0,0,0,49360,0,
+.sav,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,96,0,0,0,0,0,0,96,0,0,0,48,0,48,0,0,0,0,0,432198,0,
+.1,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,92,92,92,92,0,0,0,0,0,0,0,1,1,77,11,3,0,0,0,842316,0,
+.dist,Outros,Exemplo ou modelo,Texto provável,S4–5 · Inspeção,91,91,91,91,0,0,0,0,0,0,0,0,0,91,0,0,0,0,0,158775,0,
+.lst,Texto e registros,Texto e registros · LST,Texto provável,S4–5 · Texto,91,90,90,90,0,0,0,0,1,0,0,0,0,0,91,0,0,0,0,921126,0,
+.cfg,Dados e configuração,Preferências ou configuração,Texto provável,S4–5 · Texto,89,87,87,87,0,0,0,0,2,0,0,4,4,67,18,0,0,0,0,265777,0,
+.xsl,Marcação e estilos,XML,Texto provável,S4–5 · Texto,84,84,84,84,0,0,0,0,0,0,0,0,0,75,9,0,0,0,0,2181887,0,
+.c,Código e scripts,C e cabeçalhos,Texto provável,S4–5 · Texto,83,83,83,83,0,0,0,0,0,0,0,1,1,60,22,0,0,0,0,25871183,0,
+.rst,Marcação e estilos,reStructuredText,Texto provável,S4–5 · Texto,81,81,81,81,0,0,0,0,0,0,0,0,0,61,20,0,0,0,0,234743,0,
+.webp,Imagem e design,Imagem raster,Misto,S13–14 · Mídia,80,12,12,12,0,0,0,68,0,0,0,46,0,0,34,0,0,0,53,161709654,44,WEBP 68
+.kdbx,Credenciais e certificados,Cofre protegido,Misto,Restrito,77,53,53,53,0,0,0,24,0,0,0,0,0,8,69,0,0,0,0,36539,0,
+.tab,Dados e configuração,Dados tabulares ou índice,Misto,S4–5 · Inspeção,77,17,17,17,0,0,0,60,0,0,0,0,0,8,69,0,0,0,0,468506,0,
+.asp,Marcação e estilos,Página dinâmica ASP,Texto provável,S4–5 · Texto,75,75,75,75,0,0,0,0,0,0,0,0,0,65,10,0,0,0,0,32910,0,
+.pys,Código e scripts,Código e scripts · PYS,Texto provável,S4–5 · Texto,75,60,60,60,0,0,0,0,15,0,0,0,0,65,10,0,0,0,0,49455,0,
+.zip,Pacotes e compactados,Compactado,Binário provável,S15–18 · Estruturado,73,0,0,0,0,0,0,73,0,0,0,20,0,2,51,0,0,0,0,512680405,57,ZIP 73
+.patch,Texto e registros,Diferenças de código,Texto provável,S4–5 · Texto,63,62,62,62,0,0,0,0,1,0,0,8,8,0,53,2,0,0,0,6337303,0,
+.at,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,60,0,0,0,0,0,0,60,0,0,0,0,0,0,60,0,0,0,0,406431,0,
+.keystream,Outros,"Binário provável, formato a confirmar",Binário provável,Restrito,60,0,0,0,0,0,0,60,0,0,0,0,0,0,60,0,0,0,0,1073152,2,
+.cache,Outros,Cache de aplicação,Misto,S4–5 · Inspeção,59,3,3,3,0,0,0,55,1,0,0,3,3,0,56,0,0,0,0,12777394,26,
+.old,Outros,Cópia ou versão anterior,Texto provável,S4–5 · Inspeção,59,22,22,22,0,0,0,0,37,0,0,25,10,0,34,0,0,0,0,7818,0,
+.tab_i,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,59,0,0,0,0,0,0,59,0,0,0,0,0,0,59,0,0,0,0,1998848,1,
+.cmake,Código e scripts,Compilação CMake,Texto provável,S4–5 · Texto,56,56,56,56,0,0,0,0,0,0,0,0,0,56,0,0,0,0,0,524910,0,
+.tpl,Marcação e estilos,Modelo de página ou texto,Texto provável,S4–5 · Texto,56,56,56,56,0,0,0,0,0,0,0,0,0,56,0,0,0,0,0,67376,0,
+.wsdl,Marcação e estilos,Descrição de serviço XML,Texto provável,S4–5 · Texto,56,56,56,56,0,0,0,0,0,0,0,30,30,0,26,0,0,0,0,221615,0,
+.bmp,Imagem e design,Imagem raster,Binário provável,S13–14 · Mídia,52,0,0,0,0,0,0,52,0,0,0,4,0,39,9,0,0,0,0,5701794,5,
+.hyb,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,52,0,0,0,0,0,0,52,0,0,0,0,0,0,52,0,0,0,0,1762492,9,
+.npy,Modelos e dados científicos,Dados NumPy,Binário provável,S17–18 · Triagem,52,0,0,0,0,0,0,52,0,0,0,6,0,36,10,0,0,0,0,917469,4,
+.pfb,Fontes,Fontes · PFB,Binário provável,S13–14 · Mídia,48,0,0,0,0,0,0,48,0,0,0,0,0,20,28,0,0,0,0,1441708,3,
+.safetensors,Modelos e dados científicos,Pesos de modelo,Misto,S17–18 · Triagem,47,45,45,45,0,0,0,2,0,0,0,47,45,0,0,0,0,0,0,5641121444,2,
+.so,Binários e compilados,Biblioteca compartilhada,Binário provável,S17–18 · Triagem,46,0,0,0,0,0,0,46,0,0,0,0,0,0,46,0,0,0,0,1546747284,45,ELF 46
+.vbs,Código e scripts,Script Visual Basic,Texto provável,S4–5 · Texto,45,45,45,45,0,0,0,0,0,0,0,0,0,39,6,0,0,0,0,14115,0,
+.npz,Modelos e dados científicos,Dados NumPy,Binário provável,S17–18 · Triagem,44,0,0,0,0,0,0,44,0,0,0,18,0,22,4,0,0,0,0,7179310,16,ZIP 44
+.secret,Credenciais e certificados,Possível conteúdo confidencial,Texto provável,Restrito,44,44,44,44,0,0,0,0,0,0,0,0,0,0,44,0,0,0,0,572,0,
+.bsd,Texto e registros,Licença ou texto auxiliar,Texto provável,S4–5 · Texto,39,39,39,39,0,0,0,0,0,0,0,0,0,30,9,0,0,0,0,55102,0,
+.license,Texto e registros,Licença ou texto auxiliar,Texto provável,S4–5 · Texto,39,39,39,39,0,0,0,0,0,0,0,0,0,23,16,0,0,0,0,1618143,0,
+.apache,Texto e registros,Licença ou texto auxiliar,Texto provável,S4–5 · Texto,37,37,37,37,0,0,0,0,0,0,0,0,0,28,9,0,0,0,0,394405,0,
+.pth,Outros,Caminhos Python ou modelo,Misto,S4–5 · Inspeção,37,35,35,35,0,0,0,2,0,0,0,2,0,30,5,0,0,0,0,654430000,2,ZIP 2
+.strings,Dados e configuração,Dados e configuração · STRINGS,Texto provável,S4–5 · Texto,36,36,0,0,36,0,0,0,0,0,0,36,36,0,0,0,0,0,0,553360,0,
+.swf,Áudio e vídeo,Conteúdo Flash,Binário provável,S13–14 · Mídia,36,0,0,0,0,0,0,36,0,0,0,36,0,0,0,0,0,0,0,4087858,29,
+.jinja,Marcação e estilos,Modelo de página ou texto,Texto provável,S4–5 · Texto,35,35,35,35,0,0,0,0,0,0,0,2,2,33,0,0,0,0,0,262125,0,
+.ico,Imagem e design,Ícone,Binário provável,S13–14 · Mídia,33,0,0,0,0,0,0,32,1,0,0,12,0,13,8,0,0,0,0,942391,5,
+.tar,Pacotes e compactados,Compactado,Binário provável,S15–18 · Estruturado,33,0,0,0,0,0,0,33,0,0,0,0,0,0,33,0,0,0,0,520415232,33,
+.al,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,32,32,32,32,0,0,0,0,0,0,0,0,0,32,0,0,0,0,0,15180,0,
+.arff,Dados e configuração,Dados ARFF,Texto provável,S4–5 · Texto,32,32,32,32,0,0,0,0,0,0,0,16,16,16,0,0,0,0,0,421458,0,
+.metadata,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,32,32,32,32,0,0,0,0,0,0,0,0,0,0,32,0,0,0,0,435760,0,
+.proto,Código e scripts,Esquema ou texto Protocol Buffers,Texto provável,S4–5 · Texto,32,32,32,32,0,0,0,0,0,0,0,0,0,32,0,0,0,0,0,77110,0,
+.pyf,Código e scripts,Interface Fortran e Python,Texto provável,S4–5 · Texto,32,32,32,32,0,0,0,0,0,0,0,0,0,16,16,0,0,0,0,11404,0,
+.tsbuildinfo,Dados e configuração,Metadados de compilação TypeScript,Texto provável,S4–5 · Texto,32,32,32,32,0,0,0,0,0,0,0,1,1,31,0,0,0,0,0,2051619,0,
+.cur,Imagem e design,Imagem e design · CUR,Binário provável,S13–14 · Mídia,31,0,0,0,0,0,0,31,0,0,0,0,0,0,31,0,0,0,0,2280794,31,
+.mf,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,31,31,31,31,0,0,0,0,0,0,0,12,12,0,19,0,0,0,0,2569,0,
+.in,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,29,29,29,29,0,0,0,0,0,0,0,27,27,2,0,0,0,0,0,564663,0,
+.d,Outros,Dependências de compilação ou fonte D,Texto provável,S4–5 · Inspeção,27,27,27,27,0,0,0,0,0,0,0,26,26,0,1,0,0,0,0,1392439,0,
+.marker,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,27,27,27,27,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,459,0,
+.xlsm,Documentos e planilhas,Planilha com macros,Binário provável,S15–18 · Estruturado,26,0,0,0,0,0,0,26,0,0,0,3,0,0,23,0,0,0,0,2591818,1,ZIP 26
+.tsx,Código e scripts,JSX e TSX,Texto provável,S4–5 · Texto,25,25,25,25,0,0,0,0,0,0,0,0,0,6,19,0,0,0,0,94189,0,
+.stamp,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,24,24,24,24,0,0,0,0,0,0,0,21,21,0,3,0,0,0,0,865246,0,
+.dill,Modelos e dados científicos,Serialização de objetos Python,Binário provável,S17–18 · Triagem,23,0,0,0,0,0,0,23,0,0,0,14,0,0,9,0,0,0,0,952364224,23,
+.wasm,Binários e compilados,WebAssembly,Binário provável,S17–18 · Triagem,23,0,0,0,0,0,0,23,0,0,0,0,0,16,7,0,0,0,0,7496819,21,webasm 23
+.component,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,22,22,22,22,0,0,0,0,0,0,0,22,22,0,0,0,0,0,0,64615,0,
+.nib,Outros,"Uso misto, formato a confirmar",Misto,S4–5 · Inspeção,21,3,3,3,0,0,0,18,0,0,0,21,3,0,0,0,0,0,0,371842,0,
+.cha,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,19,0,0,0,0,0,0,19,0,0,0,19,0,0,0,0,0,0,0,3595930,19,
+.index,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,19,0,0,0,0,0,0,19,0,0,0,0,0,0,19,0,0,0,0,2198811,19,
+.onnx,Modelos e dados científicos,Modelo ONNX,Binário provável,S17–18 · Triagem,19,0,0,0,0,0,0,19,0,0,0,3,0,8,8,0,0,0,0,921194200,7,
+.build,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,18,18,18,18,0,0,0,0,0,0,0,3,3,9,6,0,0,0,0,31847,0,
+.flow,Código e scripts,Código e scripts · FLOW,Texto provável,S4–5 · Texto,18,18,18,18,0,0,0,0,0,0,0,0,0,18,0,0,0,0,0,2840538,0,
+.frag,Código e scripts,Código e scripts · FRAG,Binário provável,S17–18 · Triagem,18,0,0,0,0,0,0,18,0,0,0,0,0,0,18,0,0,0,0,239496,0,
+.node,Binários e compilados,Módulo nativo Node,Binário provável,S17–18 · Triagem,18,0,0,0,0,0,0,18,0,0,0,0,0,18,0,0,0,0,0,138022400,16,Windows 18
+.rsrc,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,17,0,0,0,0,0,0,17,0,0,0,17,0,0,0,0,0,0,0,75635,0,
+.0,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,16,16,16,16,0,0,0,0,0,0,0,0,0,0,3,13,0,0,0,11958,0,
+.7,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,16,16,16,16,0,0,0,0,0,0,0,0,0,11,5,0,0,0,0,1500661,0,
+.hit,Outros,"Vazio, formato a confirmar",Vazio,S4 · Vazio,16,0,0,0,0,0,0,0,16,0,0,0,0,0,16,0,0,0,0,0,0,
+.psd,Imagem e design,Projeto de imagem,Binário provável,S13–14 · Mídia,16,0,0,0,0,0,0,16,0,0,0,16,0,0,0,0,0,0,0,13795853,16,
+.pyw,Código e scripts,Script Python,Texto provável,S4–5 · Texto,16,16,16,16,0,0,0,0,0,0,0,1,1,13,2,0,0,0,0,8468,0,
+.tld,Marcação e estilos,Descritor de tags XML,Texto provável,S4–5 · Texto,16,16,16,16,0,0,0,0,0,0,0,8,8,0,8,0,0,0,0,361492,0,
+.chm,Documentos e planilhas,Ajuda compilada,Binário provável,S15–18 · Estruturado,15,0,0,0,0,0,0,15,0,0,0,0,0,13,2,0,0,0,0,39641985,15,
+.completion,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,15,15,15,15,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,15835,0,
+.grammar,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,15,15,15,15,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,126741,0,
+.idl,Código e scripts,Código e scripts · IDL,Texto provável,S4–5 · Texto,15,15,15,15,0,0,0,0,0,0,0,0,0,13,2,0,0,0,0,28740,0,
+.rc,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,15,15,15,15,0,0,0,0,0,0,0,0,0,13,2,0,0,0,0,97110,0,
+.rom,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,15,0,0,0,0,0,0,15,0,0,0,0,0,0,15,0,0,0,0,1710080,9,
+.sct,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,15,15,15,15,0,0,0,0,0,0,0,0,0,13,2,0,0,0,0,16470,0,
+.bz2,Pacotes e compactados,Compactado,Binário provável,S15–18 · Estruturado,14,0,0,0,0,0,0,14,0,0,0,1,0,13,0,0,0,0,0,475664727,3,Bzip 13
+.kotlin_module,Binários e compilados,Binários e compilados · KOTLIN_MODULE,Binário provável,S17–18 · Triagem,14,0,0,0,0,0,0,14,0,0,0,0,0,0,14,0,0,0,0,1302,0,
+.mp3,Áudio e vídeo,Áudio,Misto,S13–14 · Mídia,14,2,2,2,0,0,0,12,0,0,0,11,0,0,3,0,0,0,0,239448750,12,MP3 12
+.pkl,Modelos e dados científicos,Serialização de objetos Python,Binário provável,S17–18 · Triagem,14,0,0,0,0,0,0,14,0,0,0,0,0,12,2,0,0,0,0,11535,0,
+.tmpl,Marcação e estilos,Modelo de página ou texto,Texto provável,S4–5 · Texto,14,14,14,14,0,0,0,0,0,0,0,0,0,12,2,0,0,0,0,2492,0,
+.conf,Dados e configuração,Preferências ou configuração,Texto provável,S4–5 · Texto,13,13,13,13,0,0,0,0,0,0,0,1,1,12,0,0,0,0,0,4092,0,
+.f4v,Áudio e vídeo,Vídeo,Binário provável,S13–14 · Mídia,13,0,0,0,0,0,0,13,0,0,0,13,0,0,0,0,0,0,0,38377879,13,
+.nlp,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,13,13,13,13,0,0,0,0,0,0,0,13,13,0,0,0,0,0,0,3683627,0,
+.cc,Código e scripts,C++,Texto provável,S4–5 · Texto,12,12,12,12,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,195061,0,
+.z,Pacotes e compactados,Pacotes e compactados · Z,Binário provável,S15–18 · Estruturado,12,0,0,0,0,0,0,12,0,0,0,0,0,3,9,0,0,0,0,1056759,9,GZip 9
+.jks,Credenciais e certificados,Armazenamento de chaves,Binário provável,Restrito,11,0,0,0,0,0,0,11,0,0,0,5,0,0,6,0,0,0,0,50916,0,
+.pt,Modelos e dados científicos,Modelos e dados científicos · PT,Binário provável,S17–18 · Triagem,11,0,0,0,0,0,0,11,0,0,0,11,0,0,0,0,0,0,0,5757680,11,ZIP 11
+.asm,Código e scripts,Assembly (provável),Texto provável,S4–5 · Texto,10,10,10,10,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,16245,0,
+.ctrl,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,10,0,0,0,0,0,0,10,0,0,0,10,0,0,0,0,0,0,0,480,0,
+.markdown,Marcação e estilos,Markdown,Texto provável,Atual,10,10,10,10,0,0,0,0,0,0,0,0,0,10,0,0,10,10,0,68646,0,
+.obj,Binários e compilados,Objeto compilado ou modelo 3D,Binário provável,S17–18 · Triagem,10,0,0,0,0,0,0,10,0,0,0,0,0,0,10,0,0,0,0,9120,0,
+.5,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,9,9,9,9,0,0,0,0,0,0,0,0,0,8,0,1,0,0,0,114753,0,
+.crt,Credenciais e certificados,Certificado,Texto provável,Restrito,9,9,9,9,0,0,0,0,0,0,0,6,6,0,3,0,0,0,0,22742,0,
+.example,Outros,Exemplo ou modelo,Texto provável,S4–5 · Inspeção,9,9,9,9,0,0,0,0,0,0,0,8,8,1,0,0,0,0,0,23804,0,
+.icns,Imagem e design,Ícone,Binário provável,S13–14 · Mídia,9,0,0,0,0,0,0,9,0,0,0,9,0,0,0,0,0,0,0,966684,9,
+.mo,Binários e compilados,Binários e compilados · MO,Binário provável,S17–18 · Triagem,9,0,0,0,0,0,0,9,0,0,0,0,0,0,9,0,0,0,0,12201,0,
+.neon,Dados e configuração,Dados e configuração · NEON,Texto provável,S4–5 · Texto,9,9,9,9,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,60424,0,
+.rng,Marcação e estilos,Marcação e estilos · RNG,Texto provável,S4–5 · Texto,9,9,9,9,0,0,0,0,0,0,0,0,0,8,1,0,0,0,0,171414,0,
+.fd,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,8,0,0,0,0,0,0,8,0,0,0,0,0,0,8,0,0,0,0,242188288,8,
+.icc,Outros,"Uso misto, formato a confirmar",Misto,S4–5 · Inspeção,8,3,3,3,0,0,0,5,0,0,0,0,0,4,4,0,0,0,0,26021,0,
+.inc,Código e scripts,Código e scripts · INC,Texto provável,S4–5 · Texto,8,8,8,8,0,0,0,0,0,0,0,4,4,2,2,0,0,0,0,4788,0,
+.vsd,Documentos e planilhas,Documentos e planilhas · VSD,Binário provável,S15–18 · Estruturado,8,0,0,0,0,0,0,8,0,0,0,8,0,0,0,0,0,0,0,1494016,8,OLE 8
+.bas,Código e scripts,Código e scripts · BAS,Texto provável,S4–5 · Texto,7,7,3,3,0,4,0,0,0,0,0,4,4,0,3,0,0,0,0,14708,0,
+.mar,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,7,0,0,0,0,0,0,7,0,0,0,7,0,0,0,0,0,0,0,159074,0,ZIP 7
+.pom,Dados e configuração,Dados e configuração · POM,Texto provável,S4–5 · Texto,7,7,7,7,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,32214,0,
+.cls,Código e scripts,LaTeX,Texto provável,S4–5 · Texto,6,6,6,6,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,1332,0,
+.dtb,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,6,0,0,0,0,0,0,6,0,0,0,0,0,0,6,0,0,0,0,35933,0,
+.g2p,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,6,6,6,6,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,1059,0,
+.iml,Dados e configuração,Dados e configuração · IML,Texto provável,S4–5 · Texto,6,6,6,6,0,0,0,0,0,0,0,0,0,1,5,0,0,0,0,22409,0,
+.nc,Modelos e dados científicos,Modelos e dados científicos · NC,Binário provável,S17–18 · Triagem,6,0,0,0,0,0,0,6,0,0,0,3,0,3,0,0,0,0,0,6864,0,
+.war,Pacotes e compactados,Pacote Java,Binário provável,S15–18 · Estruturado,6,0,0,0,0,0,0,6,0,0,0,1,0,0,5,0,0,0,0,629506130,5,ZIP 6
+.webm,Áudio e vídeo,Vídeo,Misto,S13–14 · Mídia,6,4,4,4,0,0,0,2,0,0,0,0,0,0,6,0,0,0,0,2138,0,
+.xcconfig,Dados e configuração,Dados e configuração · XCCONFIG,Texto provável,S4–5 · Texto,6,6,6,6,0,0,0,0,0,0,0,6,6,0,0,0,0,0,0,950,0,
+.ap_,Pacotes e compactados,Pacotes e compactados · AP_,Binário provável,S15–18 · Estruturado,5,0,0,0,0,0,0,5,0,0,0,0,0,0,5,0,0,0,0,4960079,4,ZIP 5
+.bnf,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,5,5,5,5,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,3360,0,
+.cer,Credenciais e certificados,Certificado,Texto provável,Restrito,5,5,5,5,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,9226,0,
+.eml,Documentos e planilhas,Mensagem de correio,Texto provável,S15–18 · Estruturado,5,5,5,5,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,1242,0,
+.gzip,Pacotes e compactados,Gzip,Binário provável,S15–18 · Estruturado,5,0,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,4093,0,GZip 5
+.hh,Código e scripts,C++,Texto provável,S4–5 · Texto,5,5,5,5,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,17911,0,
+.lzma,Pacotes e compactados,Pacotes e compactados · LZMA,Binário provável,S15–18 · Estruturado,5,0,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,3467,0,
+.markdown-it,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,5,5,5,5,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,5365,0,
+.psf,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,5,5,5,5,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,12355,0,
+.s,Código e scripts,Assembly (provável),Binário provável,S17–18 · Triagem,5,0,0,0,0,0,0,1,0,4,0,0,0,0,5,0,0,0,0,18,0,
+.values,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,5,0,0,0,0,0,0,5,0,0,0,0,0,0,5,0,0,0,0,50778,0,
+.xz,Pacotes e compactados,Compactado,Binário provável,S15–18 · Estruturado,5,0,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,3720,0,XZ 5
+[sufixo local 1],Outros,Sufixo numérico,Binário provável,S17–18 · Triagem,4,0,0,0,0,0,0,4,0,0,0,0,0,0,4,0,0,0,0,131602,0,
+.a99,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,4,0,0,0,0,0,0,4,0,0,0,0,0,4,0,0,0,0,0,3504,0,
+.ani,Imagem e design,Imagem e design · ANI,Binário provável,S13–14 · Mídia,4,0,0,0,0,0,0,4,0,0,0,1,0,1,2,0,0,0,0,1739536,2,
+.apk,Pacotes e compactados,Pacote Android,Binário provável,S15–18 · Estruturado,4,0,0,0,0,0,0,4,0,0,0,0,0,0,4,0,0,0,0,518657317,4,ZIP 4
+.b99,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,4,0,0,0,0,0,0,4,0,0,0,0,0,4,0,0,0,0,0,6088,0,
+.coverage,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,4,0,0,0,0,0,0,4,0,0,0,0,0,0,4,0,0,0,0,229376,1,SQLite 4
+.cu,Código e scripts,CUDA,Texto provável,S4–5 · Texto,4,4,4,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,25908,0,
+.f95,Código e scripts,Fortran,Texto provável,S4–5 · Texto,4,4,4,4,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,576,0,
+.fish,Código e scripts,Shell,Texto provável,S4–5 · Texto,4,4,4,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,5325,0,
+.fits,Modelos e dados científicos,Modelos e dados científicos · FITS,Binário provável,S17–18 · Triagem,4,0,0,0,0,0,0,4,0,0,0,0,0,2,2,0,0,0,0,34560,0,
+.g4,Código e scripts,Código e scripts · G4,Texto provável,S4–5 · Texto,4,4,4,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,20032,0,
+.img,Histórico e discos,Imagem de disco (provável),Binário provável,S17–18 · Triagem,4,0,0,0,0,0,0,4,0,0,0,0,0,0,4,0,0,0,0,246076144,4,ELF 3
+.imports,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,4,4,4,4,0,0,0,0,0,0,0,2,2,0,2,0,0,0,0,2956,0,
+.lark,Código e scripts,Código e scripts · LARK,Texto provável,S4–5 · Texto,4,4,4,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,28316,0,
+.lck,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,4,0,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,0,0,152,0,
+.mwb,Bancos e índices,Modelo do MySQL Workbench,Binário provável,S15–18 · Estruturado,4,0,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,0,0,621910,2,ZIP 4
+.opus,Áudio e vídeo,Áudio,Texto provável,S13–14 · Mídia,4,4,4,4,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,20,0,
+.pc,Código e scripts,Código e scripts · PC,Texto provável,S4–5 · Texto,4,4,4,4,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,792,0,
+.psb,Imagem e design,Projeto de imagem,Binário provável,S13–14 · Mídia,4,0,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,0,0,3033275,4,
+.rar,Pacotes e compactados,Compactado,Binário provável,S15–18 · Estruturado,4,0,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,0,0,48574561,4,RAR 4
+.reg,Dados e configuração,Dados e configuração · REG,Texto provável,S4–5 · Texto,4,4,1,1,3,0,0,0,0,0,0,4,4,0,0,0,0,0,0,13050,0,
+.template,Marcação e estilos,Modelo de página ou texto,Texto provável,S4–5 · Texto,4,4,4,4,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,7420,0,
+.tgs,Pacotes e compactados,Animação compactada,Texto provável,S15–18 · Estruturado,4,4,4,4,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,28,0,
+.tgz,Pacotes e compactados,Compactado,Binário provável,S15–18 · Estruturado,4,0,0,0,0,0,0,4,0,0,0,0,0,0,4,0,0,0,0,158820213,4,GZip 4
+.tmp,Outros,Dados temporários ou parciais,Misto,S4–5 · Inspeção,4,1,1,1,0,0,0,2,1,0,0,0,0,0,4,0,0,0,0,56271,0,
+.2,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,55,0,
+.8,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,21800,0,
+.base64,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,3717,0,
+.bash,Código e scripts,Shell,Texto provável,S4–5 · Texto,3,3,3,3,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,12314,0,
+.container,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,147,0,
+.external,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,61230,0,
+.gradle,Código e scripts,Compilação Gradle,Texto provável,S4–5 · Texto,3,3,3,3,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,1894,0,
+.kt,Código e scripts,Kotlin,Texto provável,S4–5 · Texto,3,3,3,3,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,14247,0,
+.kts,Código e scripts,Kotlin,Texto provável,S4–5 · Texto,3,3,3,3,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,2143,0,
+.local,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,974,0,
+.name,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,18,0,
+.otf,Fontes,Fonte tipográfica,Binário provável,S13–14 · Mídia,3,0,0,0,0,0,0,3,0,0,0,0,0,0,3,0,0,0,0,4935552,3,Font 3
+.part,Outros,Dados temporários ou parciais,Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,6,0,
+.service,Dados e configuração,Dados e configuração · SERVICE,Texto provável,S4–5 · Texto,3,3,3,3,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,1445,0,
+.sha256,Texto e registros,Texto e registros · SHA256,Texto provável,S4–5 · Texto,3,3,3,3,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,286,0,
+.sys,Binários e compilados,Binários e compilados · SYS,Binário provável,S17–18 · Triagem,3,0,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,0,0,9078,0,Windows 3
+.theme,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,62864,0,
+.zi,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,3,3,3,3,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,315045,0,
+.zsh,Código e scripts,Shell,Texto provável,S4–5 · Texto,3,3,3,3,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,9646,0,
+.afm,Fontes,Fontes · AFM,Texto provável,S13–14 · Mídia,2,2,2,2,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,18669,0,
+.bak,Outros,Cópia ou versão anterior,Binário provável,S17–18 · Triagem,2,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,1342978,2,ZIP 2
+.bazel,Código e scripts,Código e scripts · BAZEL,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,216,0,
+.bundle,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,2,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,7079519,2,ZIP 2
+.bzl,Código e scripts,Código e scripts · BZL,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,1022,0,
+.coffee,Código e scripts,Código e scripts · COFFEE,Texto provável,S4–5 · Texto,2,1,1,1,0,0,0,0,1,0,0,0,0,2,0,0,0,0,0,1,0,
+.ear,Pacotes e compactados,Pacote Java,Binário provável,S15–18 · Estruturado,2,0,0,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,543439500,2,ZIP 2
+.egg,Pacotes e compactados,Pacotes e compactados · EGG,Binário provável,S15–18 · Estruturado,2,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,1686,0,ZIP 2
+.exp,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,2,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,1460,0,
+.gemspec,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,2,2,2,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,1528,0,
+.iso,Histórico e discos,Imagem de disco (provável),Binário provável,S17–18 · Triagem,2,0,0,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,176691200,2,
+.ld,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,2,2,2,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,876,0,
+.list,Texto e registros,Texto e registros · LIST,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,157,0,
+[sufixo local 2],Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,2,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,10699248,2,
+.mp4,Áudio e vídeo,Vídeo,Binário provável,S13–14 · Mídia,2,0,0,0,0,0,0,2,0,0,0,1,0,0,1,0,0,0,0,5696416,2,
+.opts,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,2,2,2,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,66,0,
+.plist,Marcação e estilos,Marcação e estilos · PLIST,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,5330,0,
+.policy,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,2,2,2,2,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,7459,0,
+.probe,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,2,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,16,0,
+.qcow2,Histórico e discos,Imagem de disco (provável),Binário provável,S17–18 · Triagem,2,0,0,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,1240924160,2,
+.r,Código e scripts,Código e scripts · R,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,6286,0,
+.rb,Código e scripts,Ruby,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,774,0,
+.server,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,2,2,2,2,0,0,0,0,0,0,0,1,1,0,1,0,0,0,0,1272,0,
+.spec,Dados e configuração,Dados e configuração · SPEC,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1615,0,
+.storyboard,Marcação e estilos,Marcação e estilos · STORYBOARD,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,3079,0,
+.swift,Código e scripts,Swift,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1608,0,
+.thrift,Código e scripts,Código e scripts · THRIFT,Texto provável,S4–5 · Texto,2,2,2,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,15556,0,
+.tiff,Imagem e design,Imagem raster,Binário provável,S13–14 · Mídia,2,0,0,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,115776,0,TIFF 2
+.uncertain,Outros,"Vazio, formato a confirmar",Vazio,S4 · Vazio,2,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,
+.10,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,41,0,
+.14,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,41,0,
+.3,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,41,0,
+.4,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,41,0,
+.9,Outros,Sufixo numérico,Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,41,0,
+.aar,Pacotes e compactados,Pacote Android,Binário provável,S15–18 · Estruturado,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,10005,0,ZIP 1
+.cnf,Dados e configuração,Preferências ou configuração,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,134,0,
+.config,Dados e configuração,Preferências ou configuração,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,99,0,
+.cs,Código e scripts,C#,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,8181,0,
+.desktop,Dados e configuração,Dados e configuração · DESKTOP,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,134,0,
+.diff,Texto e registros,Diferenças de código,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,4005,0,
+.e500,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,421720,1,ELF 1
+.ejs,Marcação e estilos,Modelo de página ou texto,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2444,0,
+.env,Credenciais e certificados,Possível conteúdo confidencial,Texto provável,Restrito,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,508,0,
+.epf,Outros,Preferências exportadas,Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,85426,0,
+.err,Texto e registros,Texto e registros · ERR,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,19258,0,
+.go,Código e scripts,Go,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,620,0,
+.gyp,Dados e configuração,Dados e configuração · GYP,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,10831,0,
+.gypi,Dados e configuração,Dados e configuração · GYPI,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,6144,0,
+.hbs,Marcação e estilos,Modelo de página ou texto,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1722,0,
+.inf,Dados e configuração,Dados e configuração · INF,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,30,0,
+.inv,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,28730,0,
+.ipynb,Dados e configuração,Notebook Jupyter,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,835,0,
+.jsdoc,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,275,0,
+.keystore,Credenciais e certificados,Armazenamento de chaves,Binário provável,Restrito,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,2166,0,
+.lid,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,2592960,1,
+.lnk,Binários e compilados,Atalho do Windows,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,2127,0,
+.m,Código e scripts,Objective-C ou cálculo numérico,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,2548,0,
+.manifest,Dados e configuração,Manifesto,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,226,0,
+.mdown,Marcação e estilos,Markdown alternativo,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2337,0,
+.mtimes,Histórico e discos,Histórico e discos · MTIMES,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,88572,1,
+.ndrv,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,18752,0,
+.ninja,Código e scripts,Código e scripts · NINJA,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,60,0,
+.nix,Código e scripts,Código e scripts · NIX,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,459,0,
+.ogg,Áudio e vídeo,Áudio,Binário provável,S13–14 · Mídia,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,27611,0,Ogg 1
+.out,Outros,"Vazio, formato a confirmar",Vazio,S4 · Vazio,1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,
+.pbxproj,Dados e configuração,Dados e configuração · PBXPROJ,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,3368,0,
+.phar,Pacotes e compactados,Pacotes e compactados · PHAR,Binário provável,S15–18 · Estruturado,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,3639279,1,
+.pid,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,4,0,
+.pro,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,969,0,
+.psm1,Código e scripts,PowerShell,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,13002,0,
+.pub,Credenciais e certificados,Credenciais e certificados · PUB,Texto provável,Restrito,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,92,0,
+.pypdf2,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1726,0,
+.python,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,14688,0,
+.rem,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,4838,0,
+.ret,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,4838,0,
+.revision,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,
+[sufixo local 3],Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,464439,1,
+[sufixo local 4],Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,463159,1,
+.saved,Outros,Cópia ou versão anterior,Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,16,0,
+.scm,Código e scripts,Código e scripts · SCM,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1378,0,
+.sfd,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,519634,0,
+.sha1,Texto e registros,Texto e registros · SHA1,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,40,0,
+.snapshot,Outros,"Binário provável, formato a confirmar",Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,26856568,1,
+.spacy,Modelos e dados científicos,Modelos e dados científicos · SPACY,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,2703,0,
+.textproto,Dados e configuração,Esquema ou texto Protocol Buffers,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,46,0,
+.unicode,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2033,0,
+.uniqueid0,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1349,0,Java 1
+.uniqueid1,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1840,0,Java 1
+.uniqueid10,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,4930,0,Java 1
+.uniqueid11,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,2778,0,Java 1
+.uniqueid12,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,2241,0,Java 1
+.uniqueid13,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1622,0,Java 1
+.uniqueid14,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1582,0,Java 1
+.uniqueid15,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1007,0,Java 1
+.uniqueid16,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,2118,0,Java 1
+.uniqueid17,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1017,0,Java 1
+.uniqueid18,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1842,0,Java 1
+.uniqueid19,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,15834,0,Java 1
+.uniqueid2,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1549,0,Java 1
+.uniqueid20,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,5172,0,Java 1
+.uniqueid21,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,2579,0,Java 1
+.uniqueid22,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,3369,0,Java 1
+.uniqueid23,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,7849,0,Java 1
+.uniqueid24,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1198,0,Java 1
+.uniqueid25,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,2979,0,Java 1
+.uniqueid26,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,740,0,Java 1
+.uniqueid27,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1779,0,Java 1
+.uniqueid28,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1073,0,Java 1
+.uniqueid29,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1221,0,Java 1
+.uniqueid3,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1004,0,Java 1
+.uniqueid30,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,2903,0,Java 1
+.uniqueid31,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1357,0,Java 1
+.uniqueid32,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1139,0,Java 1
+.uniqueid33,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1393,0,Java 1
+.uniqueid34,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,3597,0,Java 1
+.uniqueid35,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1173,0,Java 1
+.uniqueid36,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1729,0,Java 1
+.uniqueid37,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1344,0,Java 1
+.uniqueid38,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,4358,0,Java 1
+.uniqueid39,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1101,0,Java 1
+.uniqueid4,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,3449,0,Java 1
+.uniqueid40,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1316,0,Java 1
+.uniqueid41,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1013,0,Java 1
+.uniqueid42,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1842,0,Java 1
+.uniqueid43,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1335,0,Java 1
+.uniqueid44,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1285,0,Java 1
+.uniqueid45,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,4987,0,Java 1
+.uniqueid46,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1087,0,Java 1
+.uniqueid5,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,8059,0,Java 1
+.uniqueid6,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,4942,0,Java 1
+.uniqueid7,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1237,0,Java 1
+.uniqueid8,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,15332,0,Java 1
+.uniqueid9,Outros,Sufixo numerado de aplicação,Binário provável,S17–18 · Triagem,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,5237,0,Java 1
+.vdw,Documentos e planilhas,Documentos e planilhas · VDW,Binário provável,S15–18 · Estruturado,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,518144,1,OLE 1
+.wordpieces,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,4968,0,
+.worktree,Outros,"Texto provável, formato a confirmar",Texto provável,S4–5 · Inspeção,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,47,0,
+.wxs,Marcação e estilos,Marcação e estilos · WXS,Texto provável,S4–5 · Texto,1,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,12113,0,

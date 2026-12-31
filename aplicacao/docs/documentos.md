@@ -17,6 +17,8 @@ O X encerra só aquela leitura. Fechar, remover ou trocar o projeto, ou alterar 
 
 ## Formatos
 
+Consulte o [inventário de extensões e o plano de novos visualizadores](documentos/plano-de-visualizacao.md) para acompanhar as próximas etapas de leitura e edição.
+
 **Markdown** começa em **Visualização**. Use **Raw** para conferir a origem sem fazer outro pedido. A interpretação inclui tabelas, listas de tarefas, trechos de código, citações e os cinco alertas do GitHub. As caixas de tarefa são apenas indicadores. O HTML escrito no arquivo aparece como texto.
 
 O leitor resolve referências a partir da pasta do documento. Um vínculo como `[Formatos](#formatos)` leva à seção desta janela. `[Arquivos](navegacao.md#arquivos-do-projeto)` abre o guia na seção indicada, reutilizando a janela se ela já existir. Imagens como `![Menu](conhecimento/menu.png)` são solicitadas quando se aproximam da área de leitura. A imagem indisponível deixa visível a descrição alternativa. Imagens externas e links para a internet ficam como texto.

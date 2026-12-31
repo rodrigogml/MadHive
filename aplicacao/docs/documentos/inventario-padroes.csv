@@ -1,0 +1,56 @@
+Nome convencional ou padrão,Recorte,Arquivos,Texto provável,Texto UTF-8 até 2 MiB,Binários prováveis,Vazios,Inconclusivos,Sem leitura
+Git (objetos),Sem extensão,342887,0,0,342887,0,0,0
+demais sem extensão,Sem extensão,43317,13399,13346,21914,7979,20,5
+*.d.ts,Nome ou padrão composto,17127,17111,17106,0,14,2,0
+*.js.map,Nome ou padrão composto,4500,4500,4496,0,0,0,0
+outros VCS,Sem extensão,3621,3364,3364,254,3,0,0
+license,Sem extensão,2478,2478,2478,0,0,0,0
+package.json,Nome ou padrão composto,2377,2377,2377,0,0,0,0
+.gitignore,Sem extensão,1586,1586,1584,0,0,0,0
+*.spec.ts,Nome ou padrão composto,713,713,713,0,0,0,0
+composer.json,Nome ou padrão composto,512,512,512,0,0,0,0
+.gitkeep,Sem extensão,453,413,413,0,40,0,0
+package-lock.json,Nome ou padrão composto,342,342,342,0,0,0,0
+outros dotfiles,Sem extensão,282,203,203,7,72,0,0
+*.min.js,Nome ou padrão composto,260,259,259,0,0,1,0
+*.blade.php,Nome ou padrão composto,250,250,250,0,0,0,0
+readme,Sem extensão,145,145,145,0,0,0,0
+tsconfig.json,Nome ou padrão composto,128,128,128,0,0,0,0
+.eslintrc,Sem extensão,120,120,120,0,0,0,0
+.gitattributes,Sem extensão,84,84,84,0,0,0,0
+pom.xml,Nome ou padrão composto,73,73,73,0,0,0,0
+copying,Sem extensão,69,69,69,0,0,0,0
+notice,Sem extensão,67,67,67,0,0,0,0
+.editorconfig,Sem extensão,56,56,56,0,0,0,0
+.project,Sem extensão,50,50,50,0,0,0,0
+*.test.ts,Nome ou padrão composto,44,44,44,0,0,0,0
+.classpath,Sem extensão,35,35,35,0,0,0,0
+dockerfile,Sem extensão,28,28,28,0,0,0,0
+*.test.js,Nome ou padrão composto,27,27,27,0,0,0,0
+authors,Sem extensão,20,20,20,0,0,0,0
+composer.lock,Nome ou padrão composto,20,20,20,0,0,0,0
+.npmignore,Sem extensão,15,15,15,0,0,0,0
+*.tar.gz,Nome ou padrão composto,11,0,0,11,0,0,0
+*.min.css,Nome ou padrão composto,10,10,10,0,0,0,0
+makefile,Sem extensão,10,10,10,0,0,0,0
+requirements.txt,Nome ou padrão composto,9,9,9,0,0,0,0
+.gitmodules,Sem extensão,5,5,5,0,0,0,0
+requirements*.txt,Nome ou padrão composto,5,5,5,0,0,0,0
+*.gradle.kts,Nome ou padrão composto,3,3,3,0,0,0,0
+.babelrc,Sem extensão,3,3,3,0,0,0,0
+.env,Sem extensão,3,3,3,0,0,0,0
+.env.example,Nome ou padrão composto,3,3,3,0,0,0,0
+.htaccess,Sem extensão,3,3,3,0,0,0,0
+.phpunit.result.cache,Nome ou padrão composto,3,3,3,0,0,0,0
+artisan,Sem extensão,3,3,3,0,0,0,0
+dockerfile.*,Nome ou padrão composto,3,3,3,0,0,0,0
+.env.*,Nome ou padrão composto,2,2,2,0,0,0,0
+.eslintignore,Sem extensão,2,2,2,0,0,0,0
+.npmrc,Sem extensão,2,1,1,0,1,0,0
+.nvmrc,Sem extensão,2,2,2,0,0,0,0
+gradlew,Sem extensão,2,2,2,0,0,0,0
+yarn.lock,Nome ou padrão composto,2,2,2,0,0,0,0
+*.spec.js,Nome ou padrão composto,1,1,1,0,0,0,0
+*.tar.bz2,Nome ou padrão composto,1,0,0,1,0,0,0
+.browserslistrc,Sem extensão,1,1,1,0,0,0,0
+contributors,Sem extensão,1,1,1,0,0,0,0
