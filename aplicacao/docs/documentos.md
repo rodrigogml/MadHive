@@ -1,5 +1,8 @@
 # Leitura de documentos do projeto
 
+> [!NOTE]
+> O [plano do Media Editor](documentos/media-editor.md) propõe reunir os arquivos em abas de uma única janela. O guia abaixo descreve a versão atual da IDE.
+
 Em [Arquivos do projeto](navegacao.md#arquivos-do-projeto), dê dois cliques ou toques no arquivo, pressione Enter com a linha em foco ou use o botão **Abrir** à direita. Um clique simples continua selecionando o item. O menu de contexto abre somente o arquivo indicado, inclusive com vários itens selecionados.
 
 ![Markdown com o painel de arquivos fixado no desktop](documentos/desktop-light.png)

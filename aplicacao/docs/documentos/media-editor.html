@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Editor · Estudo de navegação do MadHive</title>
+<style>
+@font-face{font-family:Inter;src:url(../../../prototipos/assets/inter.woff2);font-weight:100 900}
+@font-face{font-family:JetBrains;src:url(../../../prototipos/assets/jetbrains-mono.woff2)}
+*{box-sizing:border-box}
+:root{font:14px/1.5 Inter,system-ui,sans-serif;color-scheme:dark;--work:#101215;--paper:#1c2025;--panel:#181c21;--line:#30353e;--ink:#edf0f5;--soft:#b9c2ce;--accent:#ffc13c;--wash:#393123;--hover:#292f37;--code:#94ceff;--string:#76dec2}
+:root.light{color-scheme:light;--work:#eef0f4;--paper:#fff;--panel:#f7f8fa;--line:#d9dfe8;--ink:#19243a;--soft:#47556c;--accent:#8e5100;--wash:#fff1cb;--hover:#e8edf4;--code:#0359a6;--string:#10705b}
+body{margin:0;height:100dvh;background:var(--work);color:var(--ink);display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit;border:0;background:none;border-radius:7px}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:0 10px;white-space:nowrap}
+button:hover{background:var(--hover);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+[hidden]{display:none!important}
+svg,.bee{display:block;width:18px;height:18px;flex:none}
+.bee{filter:brightness(0) invert(.81)}
+.light .bee{filter:brightness(.3)}
+[aria-pressed=true] .bee,.brand .bee{filter:brightness(0) saturate(100%) invert(82%) sepia(88%) saturate(1557%) hue-rotate(330deg)}
+.light #rail [aria-pressed=true] .bee{filter:brightness(0) saturate(100%) invert(30%) sepia(52%) saturate(1365%) hue-rotate(4deg)}
+header,footer,.row,.bar,.modes,#strip,#tabs,.tab,.tools,main{display:flex;align-items:center}
+header{height:54px;padding:0 16px 0 7px;background:#101215;border-bottom:1px solid #30353e;color:#c7cdda;gap:12px}
+header>img{width:136px}
+header small{margin-left:auto;letter-spacing:.03em}
+header strong{border-radius:50%;display:grid;place-items:center;width:32px;height:32px;background:#ffc13c;color:#16191d;font-size:12px}
+main{flex:1;min-height:0;align-items:stretch}
+#stage,#editor,#body,#surface,#pane,#rail{display:flex;flex-direction:column;min-width:0;min-height:0}
+#stage{flex:1;padding:12px 12px 0}
+#editor,#idle{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 10px 30px #0001}
+.row{gap:7px;padding:12px 15px}
+.brand{background:#101215;border:1px solid #ffbf16;border-radius:12px;display:grid;place-items:center;width:43px;height:43px;flex:none}
+.brand img{width:27px;height:27px}
+h1{font-size:20px;line-height:1.3;margin:0}
+.heading{margin:0 auto 0 5px;min-width:0}
+.heading span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--soft);font-weight:550}
+.row button,.bar,footer,#rail,#strip,#pane{color:var(--soft)}
+#strip{background:var(--work);border-block:1px solid var(--line)}
+#tabs{overflow:auto;scrollbar-width:thin;align-items:stretch;flex:1}
+.tab{border-right:1px solid var(--line);padding:0 5px 0 2px;height:43px;flex:none;gap:1px}
+.tab button{border-radius:5px;min-height:28px;font-size:13px}
+.tab.selected{background:var(--paper);color:var(--ink);box-shadow:inset 0 3px #ffc13c}
+.tab.selected svg{color:var(--accent)}
+.tab .close{width:26px;padding:0}
+.tab .close svg{width:14px;color:var(--soft)}
+#more{margin:0 4px;font-size:13px;font-weight:600}
+.bar{padding:7px 12px;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);font-size:13px}
+.modes{gap:2px;border:1px solid var(--line);border-radius:9px;background:var(--work);padding:2px}
+.modes button{min-height:28px}
+.modes button[aria-pressed=true]{background:#ffc13c;color:#141619;font-weight:600}
+button[aria-pressed=true]{background:var(--wash);color:var(--accent)}
+.tools{margin-left:auto;gap:7px;font-size:12px}
+#body{flex:1;flex-direction:row}
+#surface{background:var(--paper);flex:1;overflow:auto;display:block}
+#outline{flex:0 0 23%;min-width:226px;border-right:1px solid var(--line);overflow:auto;padding:6px;font-size:13px}
+#outline button{justify-content:start;width:100%}
+#outline button+button{padding-left:28px}
+#outline b{display:block;margin:6px 10px 12px}
+pre{margin:14px 0;white-space:pre-wrap;font:14px/1.85 JetBrains,monospace}
+.line{display:flex;padding-right:18px}.line>span{overflow-wrap:anywhere}
+.line i{display:inline-block;flex:none;width:4em;border-right:1px solid var(--line);margin-right:1.5em;padding-right:10px;font-style:normal;color:var(--soft);text-align:right}
+.line.current{background:var(--wash)}
+.line b{color:var(--code);font-weight:500}
+.line em{color:var(--string);font-style:normal}
+article{max-width:700px;margin:28px auto;padding:0 32px;line-height:1.7}
+article img{display:block;width:150px;margin:60px auto;filter:invert(.6)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:12px 22px;border-bottom:1px solid var(--line)}
+footer{justify-content:center;gap:4px;min-height:48px}
+footer button,#rail button{width:38px;height:38px;padding:0}
+footer button[aria-pressed=true]{background:none;box-shadow:0 6px 0 -4px #ffbf16}
+footer .bee,footer svg{width:22px;height:22px}
+#rail{background:var(--paper);width:46px;align-items:center;padding-top:9px;border-left:1px solid var(--line);gap:4px}
+hr{border:0;border-top:1px solid var(--line);width:85%;margin:3px auto}
+#pane{width:clamp(260px,24vw,350px);overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:12px}
+#pane .row,dialog .row{padding:0 0 10px;justify-content:space-between;color:var(--ink)}
+#pane p{margin:0;background:var(--hover);padding:14px;border-radius:8px}
+.file{display:flex;width:100%;text-align:left;justify-content:start;gap:12px;min-height:46px;white-space:normal}
+.file span{font-weight:550}
+.file small{display:block;color:var(--soft);font-weight:400}
+#idle,#empty{display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:18px}
+#empty{height:100%}
+#idle button,#empty button{background:#ffc13c;color:#101215;font-weight:600;margin-top:8px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-height:75dvh;width:min(440px,94vw);padding:18px}
+dialog::backdrop{background:#05091080}
+input{width:100%;border:1px solid var(--line);padding:9px;background:var(--paper);margin-bottom:8px}
+@media(max-width:1023px){#stage{padding:0}#editor,#idle{border:0;border-radius:0}}
+@media(min-width:640px){#windows{display:none}}
+@media(max-width:639px){
+  header{height:46px;gap:3px;padding-right:6px}header>img{width:100px}header small{font-size:10px}header strong,.tools,#outline{display:none}
+  .row{padding:9px;gap:1px}.row button{padding:0 8px}.brand{width:36px;height:36px}h1{font-size:17px}
+  #pane{position:fixed;inset:46px 0 48px auto;z-index:1;width:min(350px,100%);box-shadow:-10px 0 24px #0002}
+  .bar{padding:5px 8px;gap:5px}.tab button{min-height:38px}.tab .close{width:32px}
+  #rail{position:fixed;bottom:0;right:0;flex-direction:row;width:75%;height:48px;padding:0;justify-content:space-around;background:var(--work);border:none}
+  #rail hr{display:none}#task,#other{display:none}footer{width:25%;justify-content:space-around}
+  #rail button,footer button{width:44px;height:44px}#rail svg,#rail .bee{width:22px;height:22px}
+  pre{font-size:12px}.line i{width:2.7em;margin-right:1em}article{padding:0 18px}
+}
+</style>
+<header>
+  <img src="../../../etc/IDVisual/TopBar/web/MadHive-TopBar-v2.webp" alt="MadHive">
+  <small>Protótipo · Somente leitura</small>
+  <button id="theme" aria-label="Alternar tema" data-icon="sun"></button>
+  <button id="reset" aria-label="Reiniciar exemplo" data-icon="rotate-ccw"></button>
+  <strong>LD</strong>
+</header>
+<main>
+  <div id="stage">
+    <section id="editor" aria-label="Media Editor">
+      <div class="row">
+        <span class="brand"><img class="bee" src="media-editor.svg" alt=""></span>
+        <div class="heading"><span id="path"></span><h1>Media Editor</h1></div>
+        <button id="min" aria-label="Minimizar Media Editor" data-icon="minus"></button>
+        <button id="close" aria-label="Fechar Media Editor" data-icon="x"></button>
+      </div>
+      <div id="strip">
+        <div id="tabs" role="tablist" aria-label="Arquivos abertos"></div>
+        <button id="more" aria-label="Listar abas" aria-haspopup="dialog"></button>
+      </div>
+      <div class="bar">
+        <div class="modes"></div>
+        <button id="tree"></button>
+        <span class="tools"></span>
+      </div>
+      <div id="body">
+        <aside id="outline"></aside>
+        <div id="surface" role="tabpanel" tabindex="0"></div>
+      </div>
+      <div id="empty" hidden>
+        <strong>Nenhum arquivo aberto</strong>
+        <button class="openFiles">Abrir arquivos do projeto</button>
+      </div>
+    </section>
+    <div id="idle" hidden></div>
+    <footer aria-label="Barra de tarefas">
+      <button id="other" aria-label="Cartões de definição" data-icon="book-open"></button>
+      <button id="task" aria-label="Ativar Media Editor"><img class="bee" alt="" src="media-editor.svg"></button>
+      <button id="windows" aria-label="Janelas abertas" data-icon="app-window"></button>
+    </footer>
+  </div>
+  <aside id="pane" hidden></aside>
+  <nav id="rail" aria-label="Ferramentas">
+    <button id="chat" aria-label="Chat" data-icon="message-square"></button>
+    <button id="launch" aria-label="Media Editor"><img class="bee" alt="" src="media-editor.svg"></button>
+    <hr>
+    <button id="files" aria-label="Arquivos do projeto" data-icon="folder-tree"></button>
+  </nav>
+</main>
+<dialog>
+  <div class="row"><strong id="title"></strong><button aria-label="Fechar lista" data-icon="x"></button></div>
+  <input type="search" placeholder="Filtrar por nome ou pasta" aria-label="Filtrar abas">
+  <div id="list"></div>
+</dialog>
+<script src="../../../prototipos/assets/icons.js"></script>
+<script>
+// Modelo local de interação. Cada caminho representa um arquivo fictício.
+const $ = selector => document.querySelector(selector)
+const icon = id => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + window.symbols[id] + '</svg>'
+const bee = '<img class="bee" src="media-editor.svg" alt="">'
+for (const el of document.querySelectorAll('[aria-label]')) {
+  if (el.tagName === 'BUTTON') el.title = el.getAttribute('aria-label')
+  if (el.dataset.icon) el.innerHTML = icon(el.dataset.icon)
+}
+const source = `class Catalogo {
+  constructor(produtos) {
+    this.produtos = produtos;
+  }
+
+  disponiveis(limite) {
+    return this.produtos.filter(item => item.estoque >= limite);
+  }
+
+  resumo(produto) {
+    if (produto.estoque > 0) {
+      return "Disponível";
+    }
+    return "Esgotado";
+  }
+
+  total() {
+    return this.produtos.reduce((soma, item) =>
+      soma + item.preco * item.estoque, 0);
+  }
+}`
+const files = [
+  ['docs/README.md','book-open-text', '# Catálogo da loja\n\nItens em estoque e regras de exibição.',
+    '<article><h2>Catálogo da loja</h2><p>Itens em estoque e regras de exibição.</p><h3>Disponibilidade</h3><p>Consulte o estoque antes de publicar cada produto.</p></article>'],
+  ['src/Catalogo.js','braces',source],
+  ['dados/produtos.csv','table','Produto,Estoque,Preço\nCaderno,25,32\nLápis,42,3\nEstojo,4,15',
+    '<table><tr><th>Produto</th><th>Estoque</th><th>Preço</th></tr><tr><td>Caderno</td><td>25</td><td>32</td></tr><tr><td>Lápis</td><td>42</td><td>3</td></tr><tr><td>Estojo</td><td>4</td><td>15</td></tr></table>'],
+  ['web/config.json','braces','{\n  "pagina": "Catálogo",\n  "idioma": "pt-BR"\n}'],
+  ['web/index.html','code-xml','<h2>Novidades</h2>\n<p>Cadernos e artigos de papelaria</p>',
+    '<article><h2>Novidades</h2><p>Cadernos e artigos de papelaria</p></article>'],
+  ['docs/manual.pdf','file-text','', '<article><h2>Manual da loja</h2><p>1. Cadastro de produtos</p><p>2. Consulta de estoque</p></article>'],
+  ['api/config.json','braces','{\n  "limite": 100,\n  "ordenacao": "nome"\n}'],
+  ['assets/caderno.svg','pen-tool','<svg viewBox="0 0 24 24">…</svg>', '<article>' + bee + '</article>'],
+  ['db/consulta.sql','database','SELECT nome, estoque\nFROM produtos\nORDER BY nome;'],
+  ['logs/loja.log','terminal','08:15:14  Catálogo carregado\n08:15:28  Estoque atualizado']
+].map(([path, symbol, text, preview], id) => {
+  const name = path.split('/').pop()
+  const modes = name.endsWith('.pdf') ? ['Página 1 de 1'] : preview ? ['Visualização','Raw']
+    : /\.(js|json)$/.test(name) ? ['Formatado','Raw'] : ['Raw']
+  return { id, name, path, symbol, text, preview, modes, mode: modes[0], y: 0, line: 10, tree: true }
+})
+const dialog = $('dialog')
+const narrow = () => matchMedia('(max-width:639px)').matches
+let tabs = files.slice(), active = files[1], recent = [files[0],active]
+let opened = true, panel = ''
+function action(parent, html, title, run, className = '') {
+  const button = document.createElement('button')
+  button.innerHTML = html
+  button.title = title
+  button.setAttribute('aria-label', title)
+  button.onclick = run
+  button.className = className
+  parent.append(button)
+  return button
+}
+function pressed(el, value) { el.setAttribute('aria-pressed', String(value)) }
+function view(state) {
+  const visible = state === 'editor'
+  if (visible) opened = true
+  if (state === 'close') opened = false
+  $('#editor').hidden = !visible
+  $('#idle').hidden = visible
+  $('#task').hidden = !opened
+  pressed($('#other'), state === 'other')
+  pressed($('#launch'), visible)
+  pressed($('#task'), visible)
+  if (narrow()) showPanel('')
+  if (visible) return renderTabs()
+  const idle = $('#idle')
+  idle.innerHTML = '<strong>' + (state === 'other' ? 'Cartões de definição' : opened ? 'Media Editor minimizado' : 'Media Editor fechado') + '</strong>'
+  if (state !== 'other') idle.innerHTML += '<span>' + tabs.length + ' abas na sessão deste projeto</span>'
+  action(idle, 'Retomar Media Editor', 'Retomar Media Editor', () => view('editor'))
+}
+function select(file) {
+  if (!tabs.includes(file)) tabs.push(file)
+  recent = [...recent.filter(f => f !== file), file]
+  active = file
+  view('editor')
+  if (panel) showPanel(panel)
+  $('.selected [role=tab]').focus({preventScroll:true})
+}
+function closeTab(file) {
+  const index = tabs.indexOf(file)
+  tabs.splice(index, 1)
+  recent = recent.filter(f => f !== file)
+  if (file === active) active = recent.at(-1) || tabs[index] || tabs.at(-1)
+  file.mode = file.modes[0]
+  file.tree = true
+  file.line = 10
+  file.y = 0
+  renderTabs()
+  if (panel) showPanel(panel)
+  const target = $('.selected [role=tab]') || $('.openFiles')
+  target.focus({preventScroll:true})
+}
+function renderTabs() {
+  const strip = $('#tabs')
+  strip.replaceChildren()
+  for (const file of tabs) {
+    const item = document.createElement('div')
+    item.className = 'tab' + (file === active ? ' selected' : '')
+    const duplicate = tabs.some(f => f !== file && f.name === file.name)
+    const name = duplicate ? file.path : file.name
+    const tab = action(item, icon(file.symbol) + name, file.path, () => select(file))
+    tab.setAttribute('role','tab')
+    tab.setAttribute('aria-controls','surface')
+    tab.id = 'tab-' + file.id
+    tab.setAttribute('aria-selected',String(file === active))
+    tab.tabIndex = file === active ? 0 : -1
+    tab.onkeydown = event => {
+      const i = tabs.indexOf(file)
+      const next = { ArrowRight:i+1, ArrowLeft:i-1, Home:0, End:tabs.length-1 }[event.key]
+      if (next === undefined) return
+      event.preventDefault()
+      select(tabs[(next + tabs.length) % tabs.length])
+    }
+    action(item, icon('x'), 'Fechar ' + file.path, () => closeTab(file), 'close')
+    strip.append(item)
+  }
+  $('#empty').hidden = !!active
+  for (const id of ['#strip','.bar','#body']) $(id).hidden = !active
+  $('#path').textContent = 'Loja Demo' + (active ? ' · ' + active.path : '')
+  $('#more').innerHTML = icon('list') + tabs.length
+  $('#more').title = 'Listar abas (' + tabs.length + ')'
+  if (active) {
+    $('#surface').setAttribute('aria-labelledby','tab-' + active.id)
+    revealTab()
+    renderReader()
+  }
+}
+function revealTab() {
+  $('.selected')?.scrollIntoView({block:'nearest', inline:'nearest'})
+}
+function renderReader() {
+  const file = active, reader = $('#surface')
+  $('.modes').replaceChildren()
+  for (const mode of file.modes) {
+    const item = action($('.modes'), mode, mode, () => { file.mode = mode; renderReader() })
+    pressed(item, file.mode === mode)
+    item.disabled = file.modes.length === 1
+  }
+  $('#tree').hidden = file.id !== 1 || narrow()
+  $('#tree').innerHTML = icon('list-tree') + 'Estrutura'
+  pressed($('#tree'), file.tree)
+  $('#outline').hidden = $('#tree').hidden || !file.tree
+  $('.tools').innerHTML = icon('eye') + 'Somente leitura'
+  if (!$('#outline').hidden) {
+    $('#outline').innerHTML = '<b>Estrutura</b>'
+    for (const [line, label] of [[1,'class Catalogo'],[2,'constructor(produtos)'],[6,'disponiveis(limite)'],[10,'resumo(produto)'],[17,'total()']]) {
+      const item = action($('#outline'), icon(line === 1 ? 'braces' : 'code-xml') + label, label, () => {
+        file.line = line
+        renderReader()
+        $('.current')?.scrollIntoView({block:'center'})
+      })
+      pressed(item, file.line === line)
+    }
+  }
+  reader.replaceChildren()
+  if (file.preview && file.mode !== 'Raw') reader.innerHTML = file.preview
+  else {
+    const pre = document.createElement('pre')
+    for (const [i, line] of file.text.split('\n').entries()) {
+      const row = document.createElement('span')
+      row.className = 'line' + (file.id === 1 && file.line === i + 1 ? ' current' : '')
+      const safe = line.replaceAll('&','&amp;').replaceAll('<','&lt;')
+      row.innerHTML = '<i>' + (i+1) + '</i><span>' + (file.mode === 'Raw' ? safe :
+        safe.replace(/("[^"]*")|\b(class|this|return|if|constructor|Catalogo|total|disponiveis|resumo)\b/g,
+          (word, string) => string ? '<em>' + word + '</em>' : '<b>' + word + '</b>')) + '</span>'
+      pre.append(row)
+    }
+    reader.append(pre)
+  }
+  reader.scrollTop = file.y
+}
+function listFile(root, file) {
+  const item = action(root, icon(file.symbol) + '<span>' + file.name + '<small>' + file.path + '</small></span>',
+    file.path, () => { dialog.close(); select(file) }, 'file')
+  pressed(item, file === active && !$('#editor').hidden)
+}
+function showPanel(next) {
+  panel = next
+  const pane = $('#pane')
+  pane.hidden = !next
+  pressed($('#chat'), next === 'chat')
+  pressed($('#files'), next === 'files')
+  if (next) {
+    const label = next === 'files' ? 'Arquivos do projeto' : 'Chat'
+    pane.innerHTML = '<div class="row"><strong>' + label + '</strong></div>'
+    action(pane.firstChild, icon('x'), 'Fechar painel', () => showPanel(''))
+    if (next === 'files') files.forEach(file => listFile(pane, file))
+    else pane.insertAdjacentHTML('beforeend','<p>O Chat pode ficar ao lado dos arquivos enquanto você alterna as abas do editor.</p>')
+  }
+  revealTab()
+}
+function showList(windows) {
+  $('#title').textContent = windows ? 'Janelas abertas' : 'Abas abertas · ' + tabs.length
+  $('input').hidden = windows
+  $('input').value = ''
+  $('#list').replaceChildren()
+  if (windows) {
+    action($('#list'),icon('book-open')+'Cartões de definição','Cartões de definição',() => { dialog.close(); view('other') },'file')
+    if (opened) action($('#list'),bee+'Media Editor','Media Editor',() => { dialog.close(); view('editor') },'file')
+  } else tabs.forEach(file => listFile($('#list'),file))
+  dialog.showModal()
+  if (!windows) $('input').focus()
+}
+$('#surface').onscroll = () => { if (active) active.y = $('#surface').scrollTop }
+$('#tree').onclick = () => { active.tree = !active.tree; renderReader() }
+$('#files').onclick = () => showPanel(panel === 'files' ? '' : 'files')
+$('#chat').onclick = () => showPanel(panel === 'chat' ? '' : 'chat')
+$('.openFiles').onclick = () => showPanel('files')
+$('#other').onclick = () => view('other')
+$('#task').onclick = $('#launch').onclick = () => {
+  view('editor')
+  if (active) $('.selected [role=tab]').focus({preventScroll:true})
+  else $('.openFiles').focus()
+}
+$('#min').onclick = () => view('min')
+$('#close').onclick = () => view('close')
+$('#reset').onclick = () => location.reload()
+$('#theme').onclick = () => {
+  $('#theme').innerHTML = icon(document.documentElement.classList.toggle('light') ? 'moon' : 'sun')
+}
+$('#more').onclick = () => showList(false)
+$('#windows').onclick = () => showList(true)
+$('dialog button').onclick = () => dialog.close()
+$('input').oninput = event => {
+  const term = event.target.value.toLowerCase()
+  for (const item of $('#list').children) item.hidden = !item.title.toLowerCase().includes(term)
+}
+window.onresize = () => { if (active) { revealTab(); renderReader() } }
+view('editor')
+</script>
+</html>
