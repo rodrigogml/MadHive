@@ -97,7 +97,7 @@ const Wrap = iconFor('wrap-lines')
         @click="expanded = !expanded">
         <Structure :size="18" aria-hidden="true" />
       </button>
-      <template v-if="format !== 'pdf' && mode !== 'preview'">
+      <template v-if="format !== 'pdf' && format !== 'auto' && mode !== 'preview'">
         <button type="button" aria-label="Números de linha" :aria-pressed="numbers" @click="numbers = !numbers">
           <Numbers :size="18" aria-hidden="true" />
         </button>

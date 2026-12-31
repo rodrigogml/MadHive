@@ -112,7 +112,7 @@ async function removeTab(id: DocumentId) {
         <Warning :size="18" aria-hidden="true" />
         <span>{{ notices[tab.document.issue] }} Feche a aba e abra o arquivo desejado pelo explorador.</span>
       </div>
-      <DocumentWindow v-if="visited.has(tab.id)" :key="tab.document.format === 'markdown' ? 'text' : tab.document.format"
+      <DocumentWindow v-if="visited.has(tab.id)" :key="tab.document.readerKey"
         :tab-id="tab.id" :initial="session.initial.get(tab.id)" :saving-all="savingAll" @discard-draft="removeTab(tab.id)"
         @editing="editing(tab.id, $event)" @cancel-edit="protect('sair da edição', (_, id) => id === tab.id)"
         :document="tab.document" :active="active && tab.id === current" @open-document="$emit('openDocument', $event)" />

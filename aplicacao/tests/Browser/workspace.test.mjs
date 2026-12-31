@@ -1893,7 +1893,7 @@ test('Arquivos do projeto abre textos do inventário por duplo clique e preserva
 
 test('Abrir como texto exige o menu do desconhecido e não aparece em arquivos sensíveis ou binários', async t => {
   const page = await workspace(t, 1440, 900)
-  const blocked = ['.env.local.json', 'id_rsa', 'privada.pem.txt']
+  const blocked = ['.env.local.json', 'id_rsa', 'privada.pem.txt', 'privada.pem.cache']
   const entries = [...blocked, 'amostra.xyz', 'dados.zip', 'foto.png'].map(name => ({ name, type: 'file' }))
   await page.route('**/api/projects/mh/files?**', route => route.fulfill({ json: {
     entries, nextOffset: null, totals: { directories: 0, files: entries.length },

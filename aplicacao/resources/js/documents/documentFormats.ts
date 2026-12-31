@@ -1,6 +1,7 @@
 import registry from '../../document-formats.json' with { type: 'json' }
 
 export const documentFormats = {
+  auto: { extensions: registry.auto, label: 'Automático' },
   text: { extensions: registry.text, label: 'Texto' },
   markdown: { extensions: registry.markdown, label: 'Markdown' },
   pdf: { extensions: registry.pdf, label: 'PDF' },
@@ -39,6 +40,7 @@ export function documentFormat(name: string | null | undefined, asText = false, 
   if (asHex) return 'binary'
   if (named) return 'text'
   const format = extensions.get(extension)
+  if (format === 'auto' && asText) return 'text'
   if (asText && format && format !== 'markdown' && format !== 'text') return
   if (format) return format
   if (asText || /^dockerfile\.[^.]+$/.test(file) || /\.log\.\d+$/.test(file)) return 'text'

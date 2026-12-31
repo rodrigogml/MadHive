@@ -89,6 +89,7 @@ const heading = ref<HTMLElement>()
 const selectAllButton = ref<HTMLButtonElement>()
 const contextMenu = ref<HTMLElement>()
 const contextItem = ref<Entry>()
+const contextFormat = computed(() => documentFormat(contextItem.value?.name))
 let pointerType = ''
 let lastTap: { name: string; time: number } | undefined
 let anchor: string | undefined
@@ -627,14 +628,15 @@ defineExpose({ goBack, fileCreated })
             <NewFile :size="16" aria-hidden="true" /> Novo arquivo
           </button>
         </template>
-        <button v-else-if="contextItem && documentFormat(contextItem.name)" type="button" @click="openEntry(contextItem)">
+        <button v-else-if="contextItem && contextFormat" type="button" @click="openEntry(contextItem)">
           <OpenFile :size="16" aria-hidden="true" /> Abrir
         </button>
-        <button v-else-if="contextItem && documentFormat(contextItem.name, true)" type="button" @click="openEntry(contextItem, true)">
+        <button v-if="contextItem?.type === 'file' && (contextFormat === 'auto' || (!contextFormat && documentFormat(contextItem.name, true)))"
+          type="button" @click="openEntry(contextItem, true)">
           <OpenFile :size="16" aria-hidden="true" /> Abrir como texto
         </button>
         <button v-if="contextItem?.type === 'file' && documentFormat(contextItem.name, false, true)
-          && documentFormat(contextItem.name) !== 'binary'" type="button" @click="openEntry(contextItem, false, true)">
+          && contextFormat !== 'binary'" type="button" @click="openEntry(contextItem, false, true)">
           <OpenFile :size="16" aria-hidden="true" /> Abrir em hexadecimal
         </button>
         <button type="button" @click="manage('rename', contextItem)"><Rename :size="16" aria-hidden="true" /> Renomear</button>

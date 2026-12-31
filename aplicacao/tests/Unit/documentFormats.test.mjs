@@ -77,9 +77,23 @@ test('a cobertura concilia o inventário inteiro e garante uma rota de leitura p
   }
 })
 
+test('o detector atende aos sete sufixos mistos da auditoria e preserva as opções manuais e os bloqueios', () => {
+  const mixed = rows('lacunas-de-leitura.csv').filter(row => row.Diagnóstico === 'Manual · texto e hexadecimal estimados')
+  assert.equal(mixed.length, 7)
+  assert.deepEqual([...registry.auto].sort(), mixed.map(row => row.Extensão.slice(1)).sort())
+  for (const { Extensão: suffix } of mixed) {
+    const name = 'amostra' + suffix.toUpperCase()
+    assert.equal(documentFormat(name), 'auto', name)
+    assert.equal(documentFormat(name, true), 'text', name)
+    assert.equal(documentFormat(name, false, true), 'binary', name)
+    assert.equal(documentFormat('chave.pem' + suffix), undefined, suffix)
+  }
+  assert.equal(documentFormat('.phpunit.result.cache'), 'text')
+})
+
 test('a abertura manual inclui apenas os desconhecidos sem restrição, com ou sem extensão', () => {
   for (const name of [
-    'anotações', 'exemplo.xyz', 'dockerfile.dev.xyz', '.avulso', 'logs.log.teste', 'amostra.6', 'dados.dat', 'rede.model',
+    'anotações', 'exemplo.xyz', 'dockerfile.dev.xyz', '.avulso', 'logs.log.teste', 'amostra.6',
   ]) {
     assert.equal(documentFormat(name), undefined, name)
     assert.equal(documentFormat(name, true), 'text', name)

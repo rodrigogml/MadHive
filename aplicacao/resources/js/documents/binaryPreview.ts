@@ -1,4 +1,4 @@
-export type HexContent = { kind: 'binary'; offset: number; size: number; limit: number; bytes: string }
+export type HexContent = { kind: 'binary'; offset: number; size: number; limit: number; bytes: string; limited?: boolean }
 type SchemaEntry = { type: 'index' | 'table' | 'trigger' | 'view'; name: string; owner: string; definition: string; truncated: boolean }
 export type Catalog = { kind: 'sqlite'; offset: number; total: number; limit: number; entries: SchemaEntry[] }
 

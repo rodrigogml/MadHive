@@ -26,6 +26,10 @@ O [registro compartilhado](../resources/document-formats.json) combina extensõe
 
 Os [57 sufixos de texto identificados na auditoria](documentos/lacunas-de-leitura.md) também abrem com duplo clique, inclusive em maiúsculas. Por exemplo, `modelo.in`, `painel.COMPONENT`, `servico.example` e `comando.1` abrem em modo de leitura. O servidor continua validando o conteúdo e bloqueando nomes sensíveis como `.env.example`.
 
+**Detecção pelo conteúdo** se aplica a `.dat`, `.model`, `.body`, `.cache`, `.pth`, `.nib` e `.tmp`. Dê dois cliques no arquivo para abrir o leitor escolhido. Por exemplo, um `.dat` pode mostrar texto, uma imagem ou um PDF. O MadEditor também reconhece mídia e fontes compatíveis, o catálogo de SQLite e o índice de pacotes ZIP. Arquivos vazios abrem no leitor de texto. **Atualizar** repete a detecção na mesma aba.
+
+Se a validação falhar ou o formato for desconhecido, a aba mostra os bytes em hexadecimal. Um aviso indica quando o formato identificado excedeu os limites de leitura. Para escolher outra codificação de texto, abra o menu do arquivo e use **Abrir como texto**. O menu também oferece **Abrir em hexadecimal** e **Abrir** para retomar a detecção.
+
 Para um nome desconhecido, inclusive sem extensão, clique com o botão direito ou mantenha o toque e escolha **Abrir como texto**. O servidor verifica o conteúdo. A opção fica indisponível para binários conhecidos e nomes reservados, como `.env`, chaves privadas e cofres. Essa triagem por nome não detecta segredos dentro de arquivos comuns.
 
 **Markdown** (`.md`, `.markdown` e `.mdown`) começa em **Visualização** quando cabe no limite de interpretação. Use **Raw** para conferir a origem sem fazer outro pedido. A interpretação inclui tabelas, listas de tarefas, trechos de código, citações e os cinco alertas do GitHub. As caixas de tarefa são apenas indicadores. O HTML escrito no arquivo aparece como texto.
@@ -115,6 +119,10 @@ A aplicação envia `POST /api/projects/{project}/files/preview` com a sessão, 
 | Hexadecimal | JSON com `kind: "binary"`, `offset`, `size`, `limit` e `bytes` em hexadecimal | 4 KiB por página | Limite interno |
 
 O [serviço de leitura](../app/Project/Service/ProjectFilePreview.php) verifica a pasta e o arquivo regular pelo mesmo acesso usado para compartilhamento. A API rejeita caminhos ou posições inválidas (422), arquivos indisponíveis (404), excesso de tamanho sem paginação (413) e tipos incompatíveis (415). O código `encoding` em uma resposta 415 permite repetir a leitura enviando `encoding` em minúsculas. Os limites de leitura são independentes de download e anexos do Chat.
+
+Para os sufixos do grupo `auto`, a primeira requisição usa `paged: true` sem forçar texto ou bytes. Após validar acesso, bloqueios e nomes convencionais, o servidor examina até 16 bytes iniciais e delega a validação ao leitor correspondente. A mesma resposta identifica o leitor por `Content-Type` ou pelo campo JSON `kind`. Pacotes ZIP sem uma extensão de planilha abrem no índice. Na abertura automática, uma recusa por conteúdo (415) ou por limite com paginação habilitada (413) pode retornar a primeira página hexadecimal com o código original em `X-Preview-Fallback`. Essa alternativa não se aplica a nomes bloqueados, pedidos explícitos, erros de acesso ou continuações de leitura.
+
+Uma página seguinte de bytes usa `asHex: true` e a versão recebida. A edição do texto integral detectado exige a mesma revisão das demais leituras editáveis. O cliente envia `asText: true` ao salvar ou criar um texto com sufixo misto.
 
 Para texto e Markdown a interface acrescenta `paged: true` e recebe a codificação efetiva em `encoding`. **Abrir como texto** envia também `asText: true`. O [leitor de trechos](../app/Project/Service/ProjectTextPreview.php) verifica os bytes e devolve texto em UTF-8. Acima do limite integral, devolve `kind: "text"` com `page` contendo `start`, `end` exclusivo, `size` em bytes do original e `version`. O trecho padrão tem até 256 KiB, com ajuste para preservar caracteres e pares CRLF.
 

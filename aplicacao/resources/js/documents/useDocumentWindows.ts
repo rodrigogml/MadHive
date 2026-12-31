@@ -9,6 +9,8 @@ export type OpenDocument = {
   path: string
   name: string
   format: DocumentFormat
+  /** Só a troca explícita de leitor recria a tela. Salvar como preserva a edição em andamento. */
+  readerKey?: number
   asText?: boolean
   untitled?: boolean
   heading?: { fragment: string }
@@ -117,8 +119,9 @@ export function useDocumentWindows() {
     for (const [id, document] of documents) {
       if (document.untitled || document.projectId !== projectId || document.path !== path || document.name !== name) continue
       if (!document.issue && !edits.has(id)) {
-        if (format !== document.format) documents.set(id, { projectId, path, name, format, heading, asText })
-        else if (heading) documents.set(id, { ...document, heading })
+        if (format !== document.format) {
+          documents.set(id, { projectId, path, name, format, heading, asText, readerKey: (document.readerKey ?? 0) + 1 })
+        } else if (heading) documents.set(id, { ...document, heading })
       }
       select(id)
       return id

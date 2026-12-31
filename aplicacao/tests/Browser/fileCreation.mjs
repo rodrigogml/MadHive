@@ -19,6 +19,7 @@ async function capture(page, name) {
 async function files(page) {
   const data = new Map([
     ['notas.txt', 'Antes'], ['docs/Guia.md', '# Guia'], ['docs/a.txt', 'Destino'], ['docs/b.txt', '\uFEFFArquivo'],
+    ['parametros.dat', 'Versão inicial'],
   ])
   const versions = new Map([...data.keys()].map(key => [key, 'a'.repeat(64)]))
   const requests = []
@@ -85,6 +86,28 @@ export function fileCreationTests({ workspace, openFileTool, click, systemBack }
     }
     return { ...state, page, root, dialog, panel, write, choose }
   }
+
+  test('Detecção de conteúdo conserva a edição ao salvar texto misto e criar uma cópia', async t => {
+    const { panel, root, write, choose, requests, data, page } = await setup(t)
+    await button(panel, 'parametros.dat').dblclick()
+    await click(root, 'Editar')
+    await write('Primeira mudança')
+    await click(root, 'Salvar')
+    await root.getByText('Alterações salvas.').waitFor()
+    assert.equal(requests.at(-1).asText, true)
+    assert.equal(data.get('parametros.dat'), 'Primeira mudança')
+    await write('Segunda mudança')
+    await click(root, 'Salvar como')
+    await choose('copia.txt')
+    await tab(root, 'copia.txt').waitFor()
+    assert.equal(await source(page).textContent(), 'Segunda mudança')
+    await click(root, 'Salvar como')
+    await choose('copia.tmp')
+    await tab(root, 'copia.tmp').waitFor()
+    assert.equal(requests.at(-1).asText, true)
+    assert.equal(data.get('copia.tmp'), 'Segunda mudança')
+    assert.deepEqual(requests.map(item => item.op), ['preview', 'save', 'create', 'create'])
+  })
 
   test('MadEditor pede um destino por rascunho em Salvar todos e interrompe a sequência ao cancelar', async t => {
     const { page, root, panel, dialog, choose, write, data, requests } = await setup(t)

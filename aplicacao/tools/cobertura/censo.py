@@ -50,6 +50,7 @@ class Rules:
     def __init__(self):
         registry = json.loads(CATALOG.read_text(encoding='utf-8'))
         self.names = set(registry['names'])
+        self.automatic = set(registry['auto'])
         self.blocked = set(registry['blockedNames'])
         self.prefixes = tuple(registry['blockedPrefixes'])
         self.extensions = set(registry['blockedExtensions'])
@@ -142,7 +143,7 @@ def scan(root, local):
         suffix = os.path.splitext(name)[1]
         label = labels.get(suffix, EXTRA)
         ext = name.rpartition('.')[2] if '.' in name else ''
-        named = name in rules.names or bool(re.search(r'^dockerfile\.[^.]+$|\.log\.\d+$', name))
+        named = name in rules.names or (ext not in rules.automatic and bool(re.search(r'^dockerfile\.[^.]+$|\.log\.\d+$', name)))
         totals['bytes'] += size
         if rules.blocked_by_registry(name):
             kind = 'restricted'

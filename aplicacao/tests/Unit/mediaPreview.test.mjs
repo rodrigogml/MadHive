@@ -9,6 +9,7 @@ test('a resposta binária mantém os bytes e confere o tipo esperado antes de cr
     const headers = { 'Content-Type': mime + '; charset=binary' }
     const content = await parseMedia(new Response(data, { headers }), kind)
     assert.equal(content.kind, kind)
+    assert.equal((await parseMedia(new Response(data, { headers }), 'auto')).kind, kind)
     assert.deepEqual(new Uint8Array(await content.blob.arrayBuffer()), data)
     await assert.rejects(parseMedia(new Response(null, { headers }), kind))
     await assert.rejects(parseMedia(new Response(data, { headers, status: 404 }), kind))
@@ -16,6 +17,7 @@ test('a resposta binária mantém os bytes e confere o tipo esperado antes de cr
   for (const type of [undefined, 'text/html', 'image/svg+xml', 'audio/wav']) {
     const headers = type ? { 'Content-Type': type } : {}
     await assert.rejects(parseMedia(new Response(data, { headers }), 'image'), /não corresponde/)
+    if (type !== 'audio/wav') await assert.rejects(parseMedia(new Response(data, { headers }), 'auto'), /não corresponde/)
   }
 })
 

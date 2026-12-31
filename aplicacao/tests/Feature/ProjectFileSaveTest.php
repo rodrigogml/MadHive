@@ -204,6 +204,20 @@ final class ProjectFileSaveTest extends PilotTestCase
         self::assertSame('anterior', $this->disk->get('fora.txt'));
     }
 
+    public function test_texto_detectado_em_sufixo_misto_pode_ser_salvo_com_a_versao_da_abertura(): void
+    {
+        $this->project();
+        $this->disk->put('produto/notas.body', "anterior\n");
+        $target = ['name' => 'notas.body'];
+        $version = $this->version($target + ['paged' => true]);
+        $text = "edição\r\n";
+        $saved = $this->postJson(self::SAVE, $target + ['asText' => true] + compact('text', 'version'))
+            ->assertOk()->assertHeader('X-Edit-Version')->assertJsonPath('kind', 'text')->assertJsonPath('text', $text);
+        self::assertSame($text, $this->disk->get('produto/notas.body'));
+        $this->postJson(self::PREVIEW, $target + ['paged' => true])->assertOk()
+            ->assertHeader('X-Edit-Version', $saved->headers->get('X-Edit-Version'))->assertExactJson($saved->json());
+    }
+
     public function test_salva_texto_utf8_exatamente_como_recebido_inclusive_vazio_e_literais_json(): void
     {
         $this->project();

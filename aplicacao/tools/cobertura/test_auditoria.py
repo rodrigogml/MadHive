@@ -64,6 +64,17 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(censo.signature(b'PK\x03\x04', 4), 'zip')
         self.assertEqual(censo.signature(b'SQLite format 3\0', 16), 'sqlite')
 
+    def test_mixed_extensions_use_the_automatic_reader_even_for_unknown_bytes(self):
+        formats = auditar.catalog()
+        for ext, signature, bucket, expected in [
+            ('dat', 'pdf', 50, 'Específico'), ('model', 'png', 5, 'Específico'),
+            ('body', 'text', 1, 'Texto'), ('cache', 'zip', 128, 'Específico'),
+            ('pth', 'binary', 1, 'Hexadecimal'), ('nib', 'mp4', 128, 'Hexadecimal'),
+            ('tmp', 'empty', 1, 'Vazio'), ('tmp', 'text', 5, 'Parcial'),
+        ]:
+            self.assertEqual(auditar.grade(('.' + ext, ext, False, signature, bucket), formats), (expected, 'auto'))
+        self.assertEqual(auditar.grade(('.cache', 'cache', True, 'text', 1), formats), ('Texto', 'text'))
+
     def test_grades(self):
         formats = auditar.catalog()
         for ext, kind, bucket, expected in [

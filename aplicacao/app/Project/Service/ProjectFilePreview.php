@@ -22,8 +22,11 @@ final class ProjectFilePreview
     ) {}
 
     /**
-     * Entrega texto em UTF-8 ou os bytes do arquivo. A abertura manual como texto se aplica
-     * apenas aos nomes desconhecidos. Retorna HTTP 413 acima do limite sem paginação,
+     * Entrega a resposta do leitor escolhido pelo nome ou, em formatos mistos, pelos bytes.
+     * A primeira leitura automática usa hexadecimal se o leitor recusar o conteúdo ou,
+     * com paginação habilitada, exceder os limites. X-Preview-Fallback informa a recusa inicial.
+     * Uma escolha explícita de texto ou hexadecimal tem precedência sobre a detecção.
+     * Retorna HTTP 413 acima do limite sem paginação,
      * HTTP 415 para um tipo bloqueado ou incompatível e HTTP 409 se a versão mudou.
      *
      * @throws ValidationException Quando a pasta relativa ou o nome do item for inválido (HTTP 422).
@@ -36,17 +39,78 @@ final class ProjectFilePreview
             return response()->json(['message' => 'Este formato não tem visualização disponível.'], 415);
         }
 
-        if ($kind === 'text' || $kind === 'markdown') {
-            return $this->texts->read($file, $path, $kind, $limit, $options, $project);
+        $automatic = $kind === 'auto';
+        if ($automatic) {
+            [$kind, $extension] = $this->detect($file);
+            $limit = $this->limit($kind);
+            // Um leitor sem páginas nunca pode continuar a versão de uma leitura paginada.
+            if (isset($options['version']) && in_array($kind, ['pdf', 'image', 'font', 'media'], true)) {
+                return response()->json(['message' => 'O arquivo mudou. Atualize para ler a nova versão.'], 409);
+            }
         }
 
-        if (in_array($kind, ['image', 'font', 'media'], true)) {
-            return $this->media->read($file, mb_strtolower(pathinfo($name, PATHINFO_EXTENSION)), $kind);
-        }
-        if ($kind !== 'pdf') {
-            return $this->binaries->read($file, $kind, $options);
+        $response = match ($kind) {
+            'text', 'markdown' => $this->texts->read($file, $path, $kind, $limit, $options, $project),
+            'image', 'font', 'media' => $this->media->read($file, $extension ?? mb_strtolower(pathinfo($name, PATHINFO_EXTENSION)), $kind),
+            'pdf' => $this->pdf($file, $limit),
+            default => $this->binaries->read($file, $kind, $options),
+        };
+        $status = $response->getStatusCode();
+        if ($automatic && ($status === 415 || ($status === 413 && ($options['paged'] ?? false)))
+            && ! array_intersect(['encoding', 'version', 'offset', 'before', 'sheet'], array_keys($options))) {
+            $bytes = $this->binaries->read($file, 'binary', $options);
+            $bytes->headers->set('X-Preview-Fallback', (string) $status);
+
+            return $bytes;
         }
 
+        return $response;
+    }
+
+    /**
+     * Examina somente o prefixo de um arquivo autorizado. A assinatura sugere o leitor,
+     * que ainda valida a estrutura e os limites do seu formato. O leitor de texto trata
+     * os arquivos vazios, marcas de codificação e a distinção final entre texto e bytes.
+     *
+     * @return array{string, ?string} Leitor e, para mídia, extensão correspondente à assinatura.
+     *
+     * @throws UnexpectedValueException Quando o arquivo deixa de estar disponível.
+     */
+    private function detect(string $file): array
+    {
+        $head = @file_get_contents($file, length: 16);
+        if ($head === false) {
+            throw new UnexpectedValueException('Arquivo indisponível.');
+        }
+        $magic = substr($head, 0, 4);
+        $riff = $magic === 'RIFF' ? substr($head, 8, 4) : null;
+
+        return match (true) {
+            str_starts_with($head, '%PDF-') => ['pdf', null],
+            $head === "SQLite format 3\0" => ['sqlite', null],
+            $magic === "PK\x03\x04", $magic === "PK\x05\x06" => ['archive', null],
+            str_starts_with($head, "\x89PNG\r\n\x1a\n") => ['image', 'png'],
+            str_starts_with($head, "\xff\xd8\xff") => ['image', 'jpeg'],
+            str_starts_with($head, 'GIF87a'), str_starts_with($head, 'GIF89a') => ['image', 'gif'],
+            str_starts_with($head, 'BM') && substr($head, 6, 4) === "\0\0\0\0" => ['image', 'bmp'],
+            $magic === "\0\0\1\0" => ['image', 'ico'],
+            $riff === 'WEBP' => ['image', 'webp'],
+            $riff === 'WAVE' => ['media', 'wav'],
+            str_starts_with($head, "OggS\0") => ['media', 'ogg'],
+            $magic === "\x1a\x45\xdf\xa3" => ['media', 'webm'],
+            substr($head, 4, 4) === 'ftyp' && ord($head[0]) < 32 => ['media', 'mp4'],
+            in_array($magic, ["ID3\2", "ID3\3", "ID3\4"], true),
+            str_starts_with($head, "\xff") && isset($head[1]) && (ord($head[1]) & 0xE6) === 0xE2 => ['media', 'mp3'],
+            $magic === 'wOFF' && str_contains($head, "\0") => ['font', 'woff'],
+            $magic === 'wOF2' && str_contains($head, "\0") => ['font', 'woff2'],
+            $magic === 'OTTO' && str_contains($head, "\0") => ['font', 'otf'],
+            $magic === "\0\1\0\0", $magic === 'true' && str_contains($head, "\0") => ['font', 'ttf'],
+            default => ['text', null],
+        };
+    }
+
+    private function pdf(string $file, int $limit): JsonResponse|BinaryFileResponse
+    {
         $size = @filesize($file);
         if ($size === false) {
             throw new UnexpectedValueException('Arquivo indisponível.');
@@ -79,7 +143,12 @@ final class ProjectFilePreview
         $extension = mb_strtolower(pathinfo($name, PATHINFO_EXTENSION));
         $kind = $this->format(mb_strtolower($name), $extension, $asText, $asHex);
 
-        return [$kind, max(0, (int) config('madhive.preview.'.$kind))];
+        return [$kind, $this->limit($kind)];
+    }
+
+    private function limit(?string $kind): int
+    {
+        return max(0, (int) config('madhive.preview.'.$kind));
     }
 
     /** Aplica o catálogo compartilhado com a interface sem aceitar uma troca de extensão para contornar uma restrição. */
@@ -113,6 +182,9 @@ final class ProjectFilePreview
             return 'markdown';
         }
 
+        if (! $asText && ! $namedText && in_array($extension, $rules['auto'], true)) {
+            return 'auto';
+        }
         if ($asText || $namedText || in_array($extension, $rules['text'], true)
             || preg_match('/^dockerfile\.[^.]+$|\.log\.\d+$/D', $name)) {
             return 'text';

@@ -101,6 +101,90 @@ final class ProjectFilePreviewTest extends PilotTestCase
         }
     }
 
+    public function test_sufixos_mistos_servem_pdf_imagem_audio_video_e_fonte_pelo_conteudo_validado(): void
+    {
+        $disk = $this->project();
+        foreach ([
+            'guia.DaT' => ['application/pdf', "%PDF-1.7\n%%EOF"],
+            'arte.model' => ['image/png', file_get_contents(base_path('docs/conhecimento/menu.png'))],
+            'som.body' => ['audio/wav', 'RIFF'.pack('V', 36).'WAVEfmt '.str_repeat("\0", 28)],
+            'video.cache' => ['video/mp4', pack('N', 20).'ftypisom'.pack('N', 0).'mp42'],
+            'fonte.pth' => ['font/woff2', file_get_contents(base_path('../prototipos/assets/inter.woff2'))],
+        ] as $name => [$mime, $bytes]) {
+            $disk->put('produto/docs/'.$name, $bytes);
+            $response = $this->postJson(self::URL, ['path' => 'docs', 'name' => $name, 'paged' => true])
+                ->assertOk()->assertHeader('Content-Type', $mime)->assertHeader('X-Content-Type-Options', 'nosniff')
+                ->assertHeaderMissing('X-Edit-Version');
+            self::assertSame($bytes, file_get_contents($response->baseResponse->getFile()->getPathname()));
+        }
+        config(['madhive.preview.pdf' => 5]);
+        $target = ['path' => 'docs', 'name' => 'guia.DaT'];
+        $this->postJson(self::URL, $target)->assertStatus(413);
+        $this->postJson(self::URL, $target + ['paged' => true])->assertOk()
+            ->assertHeader('X-Preview-Fallback', '413')->assertHeader('X-Preview-Version')
+            ->assertJsonPath('kind', 'binary')->assertJsonPath('bytes', bin2hex("%PDF-1.7\n%%EOF"));
+    }
+
+    public function test_sufixos_mistos_preservam_texto_vazio_bom_e_paginacao_com_versao(): void
+    {
+        $disk = $this->project();
+        $disk->put('produto/vazio.tmp', '');
+        $this->postJson(self::URL, ['name' => 'vazio.tmp', 'paged' => true])->assertOk()
+            ->assertExactJson(['kind' => 'text', 'text' => '', 'encoding' => 'utf-8']);
+        $text = "\u{FEFF}Olá";
+        $disk->put('produto/legado.nib', mb_convert_encoding($text, 'UTF-16LE', 'UTF-8'));
+        $this->postJson(self::URL, ['name' => 'legado.nib', 'paged' => true])->assertOk()
+            ->assertHeaderMissing('X-Edit-Version')->assertExactJson(['kind' => 'text', 'text' => $text, 'encoding' => 'utf-16le']);
+
+        config(['madhive.preview.text' => 5]);
+        $disk->put('produto/notas.dat', "Olá\n🐝");
+        $request = ['name' => 'notas.dat', 'paged' => true];
+        $first = $this->postJson(self::URL, $request)->assertOk()->assertHeaderMissing('X-Edit-Version')
+            ->assertJsonPath('kind', 'text')->assertJsonPath('text', "Olá\n")->assertJsonPath('page.end', 5);
+        $next = $request + ['offset' => 5, 'version' => $first->json('page.version')];
+        $this->postJson(self::URL, $next)->assertOk()->assertJsonPath('text', '🐝');
+        $disk->put('produto/notas.dat', "%PDF-1.7\n%%EOF");
+        $this->postJson(self::URL, $next)->assertConflict();
+    }
+
+    public function test_sufixos_mistos_preservam_a_inspecao_dos_bytes_e_as_escolhas_manuais(): void
+    {
+        $disk = $this->project();
+        $request = ['name' => 'item.dat', 'paged' => true];
+        $bytes = str_repeat("\0\x01", 2048);
+        $disk->put('produto/item.dat', $bytes.'fim');
+        $first = $this->postJson(self::URL, $request)->assertOk()->assertHeader('X-Preview-Version')
+            ->assertHeader('X-Preview-Fallback', '415')
+            ->assertHeaderMissing('X-Edit-Version')->assertJsonPath('kind', 'binary')->assertJsonPath('bytes', bin2hex($bytes));
+        $next = $request + ['asHex' => true, 'offset' => 4096, 'version' => $first->headers->get('X-Preview-Version')];
+        $this->postJson(self::URL, $next)->assertOk()->assertJsonPath('bytes', bin2hex('fim'));
+        $this->postJson(self::URL, $request + ['asText' => true])->assertUnsupportedMediaType();
+        $disk->put('produto/item.dat', "\x89PNG\r\n\x1a\n");
+        $this->postJson(self::URL, $next)->assertConflict();
+        $this->postJson(self::URL, $request)->assertOk()->assertJsonPath('kind', 'binary')
+            ->assertJsonPath('bytes', '89504e470d0a1a0a');
+        $disk->put('produto/item.dat', "caf\xe9");
+        $this->postJson(self::URL, $request)->assertOk()->assertJsonPath('kind', 'binary')->assertJsonPath('bytes', '636166e9');
+        $this->postJson(self::URL, $request + ['asText' => true])->assertUnsupportedMediaType()->assertJsonPath('code', 'encoding');
+        $this->postJson(self::URL, $request + ['asText' => true, 'encoding' => 'windows-1252'])
+            ->assertOk()->assertJsonPath('text', 'café');
+        $disk->put('produto/item.dat', 'true');
+        $this->postJson(self::URL, $request)->assertOk()->assertJsonPath('kind', 'text')->assertJsonPath('text', 'true');
+        $this->postJson(self::URL, $request + ['asHex' => true])->assertOk()->assertJsonPath('bytes', bin2hex('true'));
+    }
+
+    public function test_sufixos_mistos_respeitam_bloqueios_e_nomes_convencionais_antes_de_detectar_o_conteudo(): void
+    {
+        $disk = $this->project();
+        foreach (['copia.PeM.dat', '.env.tmp', 'credentials.cache'] as $name) {
+            $disk->put('produto/'.$name, "%PDF-1.7\n%%EOF");
+            $this->postJson(self::URL, ['name' => $name, 'paged' => true])->assertUnsupportedMediaType()
+                ->assertJsonMissingPath('bytes')->assertHeaderMissing('X-Edit-Version');
+        }
+        $disk->put('produto/.phpunit.result.cache', "\0\x01");
+        $this->postJson(self::URL, ['name' => '.phpunit.result.cache', 'paged' => true])->assertUnsupportedMediaType();
+    }
+
     public function test_rejeita_formatos_nao_suportados_e_extensoes_incompativeis_com_o_conteudo(): void
     {
         $disk = $this->project();
@@ -176,6 +260,10 @@ final class ProjectFilePreviewTest extends PilotTestCase
         $this->postJson(self::URL, $params + ['offset' => 51])->assertUnprocessable();
         self::assertSame($hash, hash_file('sha256', $file));
         self::assertSame(['produto/dados.db'], $disk->files('produto'));
+        $disk->copy('produto/dados.db', 'produto/esquema.cache');
+        $this->postJson(self::URL, ['name' => 'esquema.cache', 'paged' => true])->assertOk()
+            ->assertHeader('X-Preview-Version')->assertJsonPath('kind', 'sqlite')->assertJsonPath('entries.0.name', 'frutas')
+            ->assertDontSee('dado privado');
         foreach (['-wal', '-journal'] as $suffix) {
             $disk->put('produto/dados.db'.$suffix, 'ativo');
             $this->postJson(self::URL, $params)->assertUnsupportedMediaType();
@@ -220,6 +308,10 @@ final class ProjectFilePreviewTest extends PilotTestCase
         $params = ['name' => 'pacote.jar', 'paged' => true];
         $response = $this->postJson(self::URL, $params)->assertOk()->assertJsonPath('kind', 'archive')
             ->assertJsonPath('entries.0.name', 'leia.txt')->assertDontSee('conteúdo');
+        $disk->copy('produto/pacote.jar', 'produto/pacote.tmp');
+        $this->postJson(self::URL, ['name' => 'pacote.tmp', 'paged' => true])->assertOk()
+            ->assertHeader('X-Preview-Version')->assertJsonPath('kind', 'archive')->assertJsonPath('entries.0.name', 'leia.txt')
+            ->assertDontSee('conteúdo');
         $version = $response->headers->get('X-Preview-Version');
         $disk->put('produto/pacote.jar', 'falha');
         $this->postJson(self::URL, $params + compact('version'))->assertConflict();

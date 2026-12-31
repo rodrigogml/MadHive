@@ -1,4 +1,7 @@
 import { fileError, postProjectFiles } from '../workspace/projectFilesApi'
+import { parseBinary, type Catalog, type HexContent } from './binaryPreview'
+import { parseMedia, type MediaContent } from './mediaPreview'
+import { parsePackage, type PackageContent } from './packagePreview'
 import type { OpenDocument } from './useDocumentWindows'
 
 /** Intervalo de bytes [start, end) do arquivo na versão indicada. */
@@ -8,6 +11,12 @@ export type TextContent = { editVersion?: string; kind: 'text'; text: string; en
 export type DocumentContent = TextContent
   | { editVersion?: string; kind: 'markdown'; text: string; html: string; encoding?: string }
   | { kind: 'pdf'; data: Uint8Array }
+export type BinaryContent = MediaContent | ((HexContent | Catalog | PackageContent) & { version: string })
+export type BinaryPage = { sheet?: number; offset?: number }
+
+export function isBinaryContent(value: DocumentContent | BinaryContent): value is BinaryContent {
+  return value.kind !== 'text' && value.kind !== 'markdown' && value.kind !== 'pdf'
+}
 
 export type EditableContent = Exclude<DocumentContent, { kind: 'pdf' }> & { editVersion: string }
 
@@ -38,20 +47,31 @@ export async function preview(project: string, path: string, name: string, signa
   return response
 }
 
+/** A detecção usa a própria resposta de leitura. O nome só admite troca de leitor no modo automático. */
 export async function readDocument(
-  { projectId, path, name, format, asText }: OpenDocument, signal: AbortSignal, options: TextRequest = {},
-): Promise<DocumentContent> {
-  const response = await preview(projectId, path, name, signal, format === 'pdf' ? undefined : { paged: true, asText, ...options })
-  if (format === 'pdf') {
-    if (response.headers.get('Content-Type')?.split(';')[0] === 'application/pdf') {
-      return { kind: 'pdf', data: new Uint8Array(await response.arrayBuffer()) }
-    }
-  } else {
-    const content = await response.json()
+  { projectId, path, name, format, asText }: OpenDocument, signal: AbortSignal,
+  options: TextRequest & BinaryPage & { asHex?: boolean } = {},
+): Promise<DocumentContent | BinaryContent> {
+  const expected = options.asHex ? 'binary' : format
+  const media = expected === 'image' || expected === 'media' || expected === 'font'
+  const response = await preview(projectId, path, name, signal, expected === 'pdf' || media ? undefined : {
+    paged: true, asText: asText || undefined, ...options, asHex: expected === 'binary' || undefined,
+  })
+  const type = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+  const auto = expected === 'auto'
+  const invalid = new Error('O conteúdo recebido não corresponde ao formato do arquivo.')
+  if (expected === 'pdf' || (auto && type === 'application/pdf')) {
+    if (type !== 'application/pdf') throw invalid
+    return { kind: 'pdf', data: new Uint8Array(await response.arrayBuffer()) }
+  }
+  if (media || (expected === 'auto' && type !== 'application/json')) return parseMedia(response, expected)
+
+  const content = await response.json()
+  if (expected === 'text' || expected === 'markdown' || (auto && content?.kind === 'text')) {
     const editVersion = response.headers.get('X-Edit-Version') || undefined
     if (typeof content?.text === 'string') {
-      if (content.kind === 'markdown' && format === 'markdown' && typeof content.html === 'string') return { ...content, editVersion }
-      if (content.kind === 'text' && (format === 'text' || content.page)) {
+      if (content.kind === 'markdown' && expected === 'markdown' && typeof content.html === 'string') return { ...content, editVersion }
+      if (content.kind === 'text' && (expected !== 'markdown' || content.page)) {
         const page: TextPage | undefined = content.page
         if (!page || ([page.start, page.end, page.size].every(Number.isSafeInteger) && page.start >= 0
           && page.end > page.start && page.end <= page.size && typeof page.version === 'string' && page.version)) {
@@ -59,8 +79,18 @@ export async function readDocument(
         }
       }
     }
+    throw invalid
   }
-  throw new Error('O conteúdo recebido não corresponde ao formato do arquivo.')
+
+  const result = content?.kind === 'spreadsheet' || content?.kind === 'archive' ? parsePackage(content) : parseBinary(content)
+  if ((!auto && result.kind !== expected) || result.offset !== (options.offset ?? 0)
+    || (result.kind === 'spreadsheet' && result.sheet !== (options.sheet ?? 0))) {
+    throw new Error('O conteúdo recebido não corresponde à página solicitada.')
+  }
+  const version = response.headers.get('X-Preview-Version')
+  if (!version || (options.version && version !== options.version)) throw new Error('Versão inesperada. Atualize o arquivo.')
+  if (result.kind === 'binary') result.limited = response.headers.get('X-Preview-Fallback') === '413'
+  return { ...result, version }
 }
 
 export type ExistingDestination = { version: string; bom: boolean }
@@ -70,9 +100,9 @@ export async function saveDocument(
   { projectId, path, name, asText, format }: OpenDocument, { version, bom }: ExistingDestination, text: string,
 ): Promise<EditableContent> {
   const endpoint = '/api/projects/' + encodeURIComponent(projectId) + '/files/save'
-  const response = await postProjectFiles(endpoint, { path, name, asText, text, version }, undefined, 'keepDraft')
+  const response = await postProjectFiles(endpoint, { path, name, asText: format === 'auto' || asText, text, version }, undefined, 'keepDraft')
   if (!response.ok) throw await fileError(response)
-  return confirmed(response, format, bom ? '\uFEFF' + text : text)
+  return confirmed(response, format === 'auto' ? 'text' : format, bom ? '\uFEFF' + text : text)
 }
 
 /** A primeira tentativa nunca substitui um item. A versão só será usada após confirmação explícita. */

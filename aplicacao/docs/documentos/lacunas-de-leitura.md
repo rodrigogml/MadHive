@@ -1,7 +1,7 @@
 # O que ainda falta abrir no MadEditor
 
 > [!NOTE]
-> **Após a auditoria**, os 57 sufixos classificados como **Manual · texto provável** passaram a [abrir diretamente como texto](../documentos.md#formatos). Eles correspondem a 687 arquivos do inventário original. Com essa mudança, 243 sufixos têm leitor direto, 78 abrem em hexadecimal e 82 ainda dependem do menu. Os sete sufixos mistos continuam manuais.
+> **Após a auditoria**, os 57 sufixos classificados como **Manual · texto provável** passaram a abrir diretamente como texto. Os sete sufixos mistos agora usam [detecção pelo conteúdo](../documentos.md#formatos). Dos 414 sufixos públicos, 243 têm leitor definido pelo nome, 7 escolhem o leitor pelos bytes, 78 abrem diretamente em hexadecimal, 75 dependem do menu e 11 são bloqueados.
 
 A [lista de lacunas por extensão](lacunas-de-leitura.csv) e as tabelas abaixo preservam os resultados da auditoria de 31/12/2026 sobre o [inventário original](inventario-extensoes.csv) de `C:\x`. Para localizar os 57 sufixos, filtre a coluna **Diagnóstico** por **Manual · texto provável**. Consulte o [registro compartilhado](../../resources/document-formats.json) para conferir a abertura atual.
 
@@ -44,8 +44,8 @@ Das 823 recusas, 15 foram por tamanho e 808 por incompatibilidade ou codificaç�
 
 ### Prioridades por impacto
 
-1. **Identificar os dados por assinatura.** Dos 3.607 casos que terminaram em hexadecimal, 2.492 eram `.xsb` e 669 eram `.dat` (87,6% juntos). Os primeiros compartilhavam o prefixo `DA 7A BA BE`. A fase 3 encontrou também texto em `.dat`, por isso um único leitor para todo o sufixo pode classificar arquivos incorretamente.
-2. **Duplo clique em texto implementado.** Entre os novos sufixos estavam 27 arquivos `.in`, 22 `.component`, 12 `.mf` e 8 `.nlp` no recorte. A leitura manual também funcionou para 30 `.model`, mas o perfil misto na base mais ampla justifica manter esse sufixo no menu.
+1. **Identificar os dados por assinatura.** Dos 3.607 casos que terminaram em hexadecimal, 2.492 eram `.xsb` e 669 eram `.dat` (87,6% juntos). Os primeiros compartilhavam o prefixo `DA 7A BA BE`. A detecção já atende os sete sufixos mistos, incluindo `.dat` e `.model`. A interpretação específica de `.xsb` continua pendente.
+2. **Duplo clique em texto implementado.** Os 57 sufixos correspondem a 687 arquivos do inventário original. No recorte, a leitura manual já funcionava para 27 arquivos `.in`, 22 `.component`, 12 `.mf` e 8 `.nlp`.
 3. **Separar limites dos formatos sem visualizador.** Os 15 `.webp` recusados tinham assinatura WebP e excediam 5 MiB. Entre os formatos com apenas hexadecimal estavam 56 `.eot`, 36 `.swf`, 16 `.psd`, 13 `.gz`, 13 `.f4v`, 9 `.icns`, 8 `.vsd`, 4 `.psb` e 4 `.rar`. Já três `.png` recusados tinham conteúdo incompatível com a extensão, dois com indícios de texto e um com assinatura JPEG.
 
 Em uma verificação adicional **dentro dos filtros**, os dois `.ear` excederam o limite de 128 MiB, um `.opus` tinha indícios de texto e 14 `.frag` ficaram sem texto confirmado. Dos cinco `.s`, dois retornaram texto com Windows-1252. Os outros três só foram lidos em hexadecimal. Esses 22 casos ficam fora da tabela acima.

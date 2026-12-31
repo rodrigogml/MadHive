@@ -23,7 +23,7 @@ ALIASES = {'jpg': 'jpeg', 'opus': 'ogg'}
 
 def catalog():
     rules = json.loads(CATALOG.read_text(encoding='utf-8'))
-    return {ext: kind for kind in [*LIMITS, 'binary'] for ext in rules[kind]}
+    return {ext: kind for kind in [*LIMITS, 'binary', 'auto'] for ext in rules[kind]}
 
 
 def grade(key, formats):
@@ -37,14 +37,20 @@ def grade(key, formats):
     if head == 'error':
         return 'Erro', None
     kind = formats.get(ext, 'text' if named else 'manual')
+    if kind == 'auto' and named:
+        kind = 'text'
     if head == 'empty':
         return 'Vazio', kind
     # Para esta projeção só há evidência textual com UTF-8 válido. O serviço também pode
     # decodificar outras codificações, algo que a sondagem curta não tenta confirmar.
-    if kind in ('text', 'markdown', 'manual') and head == 'text':
+    if kind in ('text', 'markdown', 'manual', 'auto') and head == 'text':
         if bucket > LIMITS.get(kind, 2):
             return 'Parcial', kind
         return ('Específico' if kind == 'markdown' else 'Texto'), kind
+    if kind == 'auto':
+        # O censo estima o leitor pela assinatura, mas a sondagem deixa o serviço decidir.
+        reader = formats.get(head)
+        return ('Específico' if reader in LIMITS and bucket <= LIMITS[reader] else 'Hexadecimal'), kind
     signature = SIGNATURE.get(kind, ALIASES.get(ext, ext))
     if kind in LIMITS and kind not in ('text', 'markdown') and bucket <= LIMITS[kind] and head == signature:
         return 'Específico', kind

@@ -41,7 +41,7 @@ export function useDocumentDestination(
             : 'Esse arquivo já está aberto no MadEditor. Escolha outro destino ou feche a outra aba.')
         }
         const file: OpenDocument = {
-          ...target, projectId, format, asText: documentFormat(target.name) ? undefined : true,
+          ...target, projectId, format, asText: documentFormat(target.name) === format ? undefined : true,
         }
         const text = source?.text ?? ''
         if (version) {
@@ -67,7 +67,7 @@ export function useDocumentDestination(
     if (!accepted || !result || projectId !== project()) return
     const { file, content } = result
     if (source) {
-      session.documents.set(source.id, file)
+      session.documents.set(source.id, { ...file, readerKey: origin?.readerKey })
     } else {
       const id = session.register(projectId, file, file.format)
       session.initial.set(id, content)

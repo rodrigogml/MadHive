@@ -2,9 +2,12 @@
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import ProjectFileManager from '../workspace/ProjectFileManager.vue'
-import type { DocumentTarget } from './documentFormats'
+import type { DocumentFormat, DocumentTarget } from './documentFormats'
 import { saveAsKey, type DocumentEdit, type DocumentId, type OpenDocument } from './useDocumentWindows'
-import { canSaveAs, editable, EncodingError, readDocument, type DocumentContent, type EditableContent } from './documentsApi'
+import {
+  canSaveAs, editable, EncodingError, isBinaryContent, readDocument,
+  type BinaryContent, type BinaryPage, type DocumentContent, type EditableContent,
+} from './documentsApi'
 import TextEditing from './TextEditing.vue'
 import DocumentToolbar from './DocumentToolbar.vue'
 import TextReader from './TextReader.vue'
@@ -45,7 +48,11 @@ const selected = ref<number>()
 const target = ref<number>()
 const sections = shallowRef<OutlineItem[]>([])
 const warning = ref('')
-const binary = !['markdown', 'text', 'pdf'].includes(props.document.format)
+const binary = shallowRef<BinaryContent>()
+const detected = ref<DocumentFormat>()
+const reader = computed(() => detected.value ?? props.document.format)
+const binaryReader = computed(() => !['auto', 'markdown', 'text', 'pdf'].includes(reader.value))
+const hex = ref(false)
 const canSvg = computed(() => content.value?.kind === 'text' && !!reading.value?.formatted && /\.svg$/i.test(props.document.name))
 const canPreview = computed(() => canSvg.value || content.value?.kind === 'markdown' || !!reading.value?.table || !!reading.value?.preview)
 const formatted = computed(() => mode.value === 'formatted')
@@ -68,7 +75,7 @@ const revision = ref(0)
 let request: AbortController | undefined
 let loadedPath: string | undefined
 
-async function refresh(choice = encoding.value, saved?: EditableContent) {
+async function refresh(choice = encoding.value, saved?: EditableContent, page?: BinaryPage) {
   if (editing.value || (props.document.issue && !saved) || pending.value) return
   const controller = new AbortController()
   request = controller
@@ -78,9 +85,27 @@ async function refresh(choice = encoding.value, saved?: EditableContent) {
   missingHeading.value = false
   try {
     const path = props.document.path + '/' + props.document.name
-    const result = saved ?? await readDocument(props.document, controller.signal, { encoding: choice || undefined })
+    const current = binary.value
+    const result = saved ?? await readDocument(props.document, controller.signal, {
+      encoding: choice || undefined,
+      asHex: hex.value || (page && current?.kind === 'binary') || undefined,
+      version: page && current && 'version' in current ? current.version : undefined,
+      ...page,
+    })
+    if (controller.signal.aborted) return
+    if (page && result.kind !== current?.kind) throw new Error('O arquivo mudou. Atualize para retomar a leitura.')
+    if (isBinaryContent(result)) {
+      // A página conserva seu leitor. Uma atualização automática pode identificar outro formato.
+      if (props.document.format === 'auto' && !hex.value) detected.value = result.kind
+      if (page && result.kind === 'binary' && current?.kind === 'binary') result.limited = current.limited
+      binary.value = result
+      content.value = reading.value = undefined
+      encoding.value = warning.value = ''
+      return
+    }
     const analysis = await readAnalysis(props.document.name, result, controller.signal)
     if (controller.signal.aborted) return
+    binary.value = detected.value = undefined
     const previous = loadedPath === path && content.value && mode.value
     reading.value = analysis
     warning.value = analysis.error ?? ''
@@ -104,6 +129,13 @@ async function refresh(choice = encoding.value, saved?: EditableContent) {
   } finally {
     pending.value = false
   }
+}
+
+function switchBinaryMode(value: boolean) {
+  if (props.document.issue || pending.value || hex.value === value) return
+  hex.value = value
+  binary.value = undefined
+  void refresh()
 }
 
 async function startEdit() {
@@ -239,13 +271,15 @@ watch([() => props.document.heading, markdown, () => props.active], async ([head
 }, { flush: 'post' })
 
 watch(() => props.document.issue, issue => { if (issue) request?.abort() })
-if (!binary && !editing.value) void refresh()
+if (!editing.value) void refresh()
 onBeforeUnmount(() => request?.abort())
 </script>
 
 <template>
   <div class="document-window">
-    <BinaryReader v-if="binary" :document="document" :active="active" @download="download" />
+    <BinaryReader v-if="binaryReader" :name="document.name" :format="reader" :active="active" :unavailable="!!document.issue"
+      :content="binary" :hex="hex" :pending="pending" :failure="failure" @download="download"
+      @request="refresh('', undefined, $event)" @mode="switchBinaryMode" />
     <TextEditing v-else-if="editing" ref="writer" :initial="editing" :tab-id="tabId" :document="document"
       :active="active" :offset="editOffset" :saving-all="savingAll"
       v-model:expanded="showTree" v-model:wrap="wrap" v-model:numbers="numbers" v-model:marks="marks"

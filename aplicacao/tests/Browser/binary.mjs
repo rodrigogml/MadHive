@@ -23,6 +23,95 @@ async function listing(page, openFileTool, name, respond) {
 }
 
 export function binaryTests({ workspace, openFileTool }) {
+  test('Detecção de conteúdo abre a imagem por duplo clique e troca de leitor ao atualizar a mesma aba', async t => {
+    const page = await workspace(t, 1440, 900)
+    const name = 'amostra.DAT'
+    let response = { path: 'docs/conhecimento/menu.png', contentType: 'image/png' }
+    const { panel, requests } = await listing(page, openFileTool, name, () => response)
+    const opened = page.getByRole('tabpanel', { name, exact: true })
+    const automatic = { path: '', name, paged: true }
+    await button(panel, name).dblclick()
+    await button(opened, 'Ajustar').waitFor()
+    assert.deepEqual(requests, [automatic])
+
+    response = { headers: { 'X-Edit-Version': 'rev' }, json: { kind: 'text', text: 'Novo conteúdo', encoding: 'utf-8' } }
+    await button(opened, 'Atualizar').click()
+    await opened.getByText('Novo conteúdo', { exact: true }).waitFor()
+    assert.ok(await button(opened, 'Editar').isEnabled())
+    assert.equal(await opened.locator('.image-reader').count(), 0)
+
+    response = null
+    await button(opened, 'Atualizar').click()
+    await opened.getByRole('table', { name: 'Bytes por posição' }).waitFor()
+    assert.equal(await button(opened, 'Editar').count(), 0)
+    response = { json: { kind: 'text', text: '', encoding: 'utf-8' } }
+    await button(opened, 'Atualizar').click()
+    await opened.getByText('Este arquivo está vazio.').waitFor()
+    assert.deepEqual(requests, [automatic, automatic, automatic, automatic])
+    assert.equal(await page.locator('#window-mad-editor').getByRole('tab').count(), 1)
+  })
+
+  test('Detecção de conteúdo conserva os dois comandos manuais e permite retomar a abertura automática', async t => {
+    const page = await workspace(t, 1440, 900)
+    const name = 'dados.model'
+    const { panel, requests } = await listing(page, openFileTool, name, input =>
+      input.asHex ? null : { json: { kind: 'text', text: 'Parâmetros do modelo' } })
+    await button(page, 'Fixar painel de ferramentas').click()
+    const row = button(panel, name)
+    const opened = page.getByRole('tabpanel', { name, exact: true })
+    const text = opened.getByText('Parâmetros do modelo', { exact: true })
+    const automatic = { path: '', name, paged: true }
+    await row.dblclick()
+    await text.waitFor()
+    await row.click({ button: 'right' })
+    await button(panel, 'Abrir em hexadecimal').click()
+    await opened.getByRole('table', { name: 'Bytes por posição' }).waitFor()
+    await row.click({ button: 'right' })
+    await button(panel, 'Abrir como texto').click()
+    await text.waitFor()
+    await row.click({ button: 'right' })
+    const reopened = page.waitForResponse('**/api/projects/mh/files/preview')
+    await button(panel, 'Abrir').click()
+    await reopened
+    await text.waitFor()
+    assert.deepEqual(requests, [automatic, { ...automatic, asHex: true }, { ...automatic, asText: true }, automatic])
+    assert.equal(await page.locator('#window-mad-editor').getByRole('tab').count(), 1)
+  })
+
+  test('Detecção de conteúdo mantém a versão ao paginar o índice de um pacote temporário', async t => {
+    const page = await workspace(t, 1440, 900)
+    const name = 'exportacao.tmp'
+    const { panel, requests } = await listing(page, openFileTool, name, ({ offset = 0 }) => ({
+      json: { kind: 'archive', offset, limit: 1, total: 2, entries: [
+        { name: 'Parte ' + (offset + 1), size: 20, packed: 14, directory: false, encrypted: false },
+      ] },
+    }))
+    await button(panel, name).dblclick()
+    const viewer = page.getByRole('region', { name: 'Conteúdo do pacote' })
+    await viewer.getByText('Parte 1').waitFor()
+    await button(viewer, 'Próxima').click()
+    await viewer.getByText('Parte 2').waitFor()
+    const automatic = { path: '', name, paged: true }
+    assert.deepEqual(requests, [automatic, { ...automatic, version: 'v1', offset: 1 }])
+  })
+
+  test('Detecção de conteúdo informa o limite e pagina os bytes sem repetir a leitura do pacote', async t => {
+    const page = await workspace(t, 1440, 900)
+    const name = 'pesos.pth'
+    const { panel, requests } = await listing(page, openFileTool, name, input => input.asHex ? null : {
+      headers: { 'X-Preview-Version': 'v1', 'X-Preview-Fallback': '413' },
+      json: { kind: 'binary', offset: 0, size: data.length, limit: 4096, bytes: data.subarray(0, 4096).toString('hex') },
+    })
+    await button(panel, name).dblclick()
+    const opened = page.getByRole('tabpanel', { name, exact: true })
+    const notice = opened.getByText(/excede os limites do visualizador/)
+    await notice.waitFor()
+    await button(opened, 'Próxima').click()
+    await opened.getByText('00001000', { exact: true }).waitFor()
+    assert.ok(await notice.isVisible())
+    assert.deepEqual(requests[1], { path: '', name, paged: true, asHex: true, offset: 4096, version: 'v1' })
+  })
+
   test('Inspeção hexadecimal mostra ASCII, aceita posição absoluta e bloqueia a mistura de versões', async t => {
     const page = await workspace(t, 1440, 900)
     const { panel, requests } = await listing(page, openFileTool, 'Teste.class', (_, count) =>
