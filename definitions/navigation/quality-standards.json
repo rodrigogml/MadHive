@@ -154,6 +154,35 @@
           "Preserve prazos, canais de aviso, ferramentas ou indicadores exigidos expressamente pelo cliente. Aceite marcos como “antes da abertura da loja”. Evite inventar valores ou exigir que o cliente escolha registros, métricas ou ferramentas de monitoramento. Reserve os padrões internos da software house e as decisões técnicas para as etapas correspondentes."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "operation.performance",
+        "dependsOn": [
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "O tempo de resposta ou a fluidez de uma atividade de {{card:scope.functional-scope}} puder comprometer o uso do produto, mesmo por uma única pessoa.",
+            "O volume de dados, o ritmo das operações, os acessos simultâneos ou os picos de uso puderem afetar a capacidade de atendimento.",
+            "Uma operação precisar terminar antes de um marco da atividade ou o cliente indicar uma expectativa específica de desempenho ou capacidade."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos, conforme a natureza do produto, para identificar em quais situações o desempenho afeta o uso e qual carga o sistema precisa atender.\n\n| Aspecto | Exemplos para contextualizar a conversa |\n| --- | --- |\n| Tempo de resposta | No caixa, o preço precisa aparecer antes da leitura do próximo item. |\n| Fluidez | Ao arrastar uma imagem grande, a prévia deve acompanhar o movimento sem interromper a edição. |\n| Uso simultâneo | Na abertura das inscrições, quantas pessoas costumam disputar as vagas ao mesmo tempo? |\n| Ritmo de processamento | Na produção, a cada minuto chegam leituras de várias máquinas. O processamento precisa acompanhar o ritmo da linha. |\n| Volume de dados | Buscar um produto no catálogo de uma loja ou entre milhões de itens de toda a rede. |\n| Picos e atividades concorrentes | O fechamento das filiais coincide com vendas nos caixas. O que precisa continuar funcionando no ritmo habitual? |\n| Prazo da operação | A tabela de preços chega de madrugada e precisa estar disponível em todas as filiais antes da abertura. |",
+          "Parta das atividades de {{card:scope.functional-scope}} e dos canais e interfaces já identificados em {{card:interaction.channel-interfaces}}. Escolha uma situação em que a espera ou o acúmulo de trabalho possa prejudicar a atividade. Use a tabela para contextualizar a conversa e aproveite as informações já disponíveis.",
+          "**Exemplo de abordagem com o cliente**\n“Você comentou que os pedidos se concentram no almoço. Como é o movimento no horário mais cheio?”",
+          "Aprofunde uma dúvida por vez. Por exemplo, “Quantos caixas atendem ao mesmo tempo nesse horário?” Depois, se ainda faltar uma referência de espera, “Em que momento a demora para mostrar o preço começa a atrapalhar o atendimento?”",
+          "Considere, quando disponíveis, as prioridades de {{card:scope.decision-priorities}}, as trocas de {{card:technology.integrations}}, os conjuntos de {{card:data.categories}} e as situações de {{card:operation.observability}}. Investigue limites relevantes mesmo quando o desempenho não aparecer entre as prioridades gerais.",
+          "Distinga cadastros de acessos simultâneos. Compare o movimento habitual com o pico e diferencie o volume acumulado da quantidade de operações por período. Inclua tarefas automáticas que disputem capacidade com outras operações. Se a pessoa usar o produto sozinha, considere o tamanho dos arquivos, os equipamentos e a fluidez quando pertinentes.",
+          "Registre uma linha por cenário de uso. Identifique a operação, a carga de referência e o resultado esperado. Separe cenários da mesma operação quando as expectativas variarem. Esclareça se a espera diz respeito à primeira resposta, à possibilidade de continuar trabalhando ou à conclusão de todo o processamento.",
+          "Preserve unidades, intervalos, estimativas e limites declarados. Distinga o movimento observado da capacidade desejada e uma preferência de um limite obrigatório. Aceite descrições qualitativas quando deixarem claro qual atividade seria prejudicada. Se faltar informação decisiva, mantenha a dúvida em aberto. Evite converter exemplos em metas ou presumir tempos e quantidades.",
+          "Considere a carga que a próxima entrega precisa suportar. Preserve como **previsão futura** uma expansão ainda hipotética. Se o cliente exigir desde a próxima entrega capacidade para uma carga maior, registre essa exigência e diferencie-a da previsão de crescimento.",
+          "Use `hasPerformanceNeeds` igual a `true` e preencha `scenarios` quando houver uma expectativa específica de tempo, fluidez ou capacidade. Um volume que o produto precisa atender já pode definir uma necessidade, mesmo sem tempo máximo. Use `false` e omita a lista somente quando o cliente confirmar que dispensa exigências específicas e não restarem dúvidas relevantes.",
+          "Reserve as formas de detectar desvios para {{card:operation.observability}}, as metas detalhadas de aceite para a Especificação e as escolhas de arquitetura, infraestrutura e medição para o Planejamento. Preserve qualquer compromisso concreto já informado pelo cliente."
+        ]
+      }
     }
   ]
 }

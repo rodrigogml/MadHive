@@ -757,6 +757,33 @@ test('Observabilidade distingue consulta sem aviso, alerta e dispensa de acompan
   await sheet(frame, 'Auditoria e rastreabilidade das operações').waitFor()
 })
 
+test('Desempenho mostra a carga de cada cenário e diferencia dispensa de estimativa pendente', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, 'Desempenho e capacidade de operação').click()
+  await sheet(frame, 'Desempenho e capacidade de operação').waitFor()
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), ['Escopo funcional do produto'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const examples = panel.locator('.examples > li')
+  const prices = examples.filter({ hasText: 'Consulta de preço no caixa' })
+  assert.equal(await prices.locator('dd').first().innerText(), 'Sim')
+  const table = prices.getByRole('table')
+  assert.deepEqual(await table.locator('th').allTextContents(), ['Operação', 'Carga de referência', 'Resultado esperado'])
+  const loads = table.locator('tbody tr td:nth-child(2)')
+  assert.match(await loads.first().innerText(), /oito caixas/)
+  assert.match(await loads.last().innerText(), /50 mil preços/)
+  const confirmed = examples.filter({ hasText: 'organiza fotos em lotes ocasionais' })
+  const pending = examples.filter({ hasText: 'não soube estimar o volume de remessas' })
+  for (const example of [confirmed, pending]) {
+    assert.equal(await example.locator('dd').first().innerText(), 'Não')
+    assert.equal(await example.getByRole('table').count(), 0)
+  }
+  assert.equal(await confirmed.getByText('Suficiente', { exact: true }).count(), 1)
+  assert.equal(await pending.getByText('Insuficiente', { exact: true }).count(), 1)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('a fase acompanha a posição do cartão sem acrescentar os valores herdados à Origem', async t => {
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const inherited = { card: { id: card.id } }

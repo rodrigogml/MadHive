@@ -1,0 +1,250 @@
+{
+  "id": "operation.performance",
+  "title": "Desempenho e capacidade de operação",
+  "version": 1,
+  "intent": "Identificar as operações em que o tempo de resposta, a fluidez ou a capacidade de processamento afetam o uso do produto, a carga prevista e o resultado esperado em cada situação.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer **se existem expectativas específicas de desempenho ou capacidade para a próxima entrega**. A dispensa confirmada pelo cliente é suficiente quando nenhuma necessidade relevante de tempo, fluidez ou capacidade permanecer em aberto.\n\nPara cada cenário relevante, a resposta deve identificar **a operação, a carga de referência e o resultado esperado**. A carga pode ser expressa pelo ritmo de trabalho, quantidade de acessos simultâneos, volume de dados, tamanho de um lote ou outra referência adequada à atividade. Deve distinguir funcionamento habitual e picos quando a diferença afetar o resultado.\n\nUma descrição qualitativa é suficiente quando torna claro em que ponto a espera ou a perda de fluidez prejudicaria a atividade. Uma capacidade exigida também pode ser suficiente sem um tempo máximo. Quando houver um prazo, a resposta deve esclarecer a partir de que evento ele conta e qual resultado precisa estar disponível.\n\nA resposta deve distinguir estimativas, preferências e limites exigidos. Uma expansão apenas cogitada deve preservar seu caráter de previsão futura.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando faltar uma operação relevante, uma referência de carga ou uma expectativa que permita reconhecer o que prejudicaria o uso.\n\n- Expressões como “rápido”, “escalável” ou “suportar muitos usuários” são insuficientes sem um contexto concreto.\n- O total de cadastros não esclarece a simultaneidade quando a dificuldade está na concentração dos acessos.\n- A média diária pode ocultar um pico que determina a capacidade necessária.\n- Um tempo sem referência de início e de resultado pode confundir a confirmação de recebimento com a conclusão da tarefa.\n- Um aviso de lentidão ou uma tecnologia proposta, isoladamente, deixa a expectativa de desempenho em aberto.\n- Uma estimativa tratada como garantia, uma expansão hipotética tratada como demanda imediata ou uma dúvida registrada como dispensa altera o que foi definido pelo cliente.",
+    "examples": [
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Consulta de preço no caixa",
+              "workload": "No pico do almoço, cerca de oito caixas atendem ao mesmo tempo.",
+              "expectation": "Exibir o preço antes da leitura do próximo item, sem interromper o ritmo do operador."
+            },
+            {
+              "operation": "Importação dos preços",
+              "workload": "Cerca de 50 mil preços chegam às 5h para as 12 filiais.",
+              "expectation": "Concluir a atualização em todas as filiais antes da abertura às 7h."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A consulta tem um limite perceptível no trabalho do caixa. A importação tem um volume estimado e um prazo para a conclusão em toda a rede."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Edição de fotos",
+              "workload": "Uma pessoa edita fotos de cerca de 40 megapixels no notebook usado em campo.",
+              "expectation": "Ao arrastar a foto, a prévia deve acompanhar o movimento sem obrigar a pessoa a parar e esperar a imagem atualizar."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A exigência de fluidez é relevante mesmo para um único usuário. A atividade e o tamanho das imagens dão contexto à expectativa."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Inscrição em cursos",
+              "workload": "Na abertura das vagas, o produto deve atender até 300 candidatos simultâneos.",
+              "expectation": "Permitir que todos consultem vagas e enviem inscrições durante a abertura. O cliente exige essa capacidade, sem estipular tempo máximo por tela."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A capacidade exigida está explícita. O número de candidatos simultâneos é a referência importante neste cenário."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Recepção de leituras",
+              "workload": "As máquinas enviam cerca de 1.200 leituras por minuto durante o turno.",
+              "expectation": "Processar o fluxo no ritmo de chegada para que a fila não cresça continuamente ao longo do turno."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A referência é o volume por período. A expectativa permite avaliar se o processamento acompanha a produção."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Busca no catálogo",
+              "workload": "Até 20 atendentes simultâneos pesquisam um catálogo de aproximadamente 80 mil produtos.",
+              "expectation": "Exibir os primeiros resultados em até dois segundos após o envio da busca. O restante da lista pode aparecer depois."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente indicou um limite para a primeira resposta visível e distinguiu esse momento da carga completa da lista."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Fechamento diário",
+              "workload": "As filiais fecham os lotes enquanto os últimos caixas ainda registram vendas.",
+              "expectation": "O fechamento pode esperar até o fim do turno, desde que os caixas continuem registrando itens no ritmo habitual."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A resposta distingue as prioridades de duas atividades concorrentes e permite entender qual espera é aceitável."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Acesso ao portal",
+              "workload": "A empresa estima 40 acessos simultâneos no lançamento e estuda abrir novas unidades.",
+              "expectation": "Desde a próxima entrega, o portal deve permitir 100 atendimentos simultâneos. A abertura de novas unidades permanece uma previsão futura."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "A estimativa inicial e a capacidade já exigida são diferentes. A expansão das unidades continua em discussão."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": false
+        },
+        "evaluation": "sufficient",
+        "reason": "A pessoa organiza fotos em lotes ocasionais, pode deixar o processamento terminar quando for conveniente e confirmou que não tem uma exigência específica de capacidade ou duração."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Uso do sistema",
+              "workload": "Muitos usuários.",
+              "expectation": "Precisa ser rápido e escalável."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Faltam a atividade que seria prejudicada, uma referência de carga e o resultado esperado."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Inscrição em cursos",
+              "workload": "Há 20 mil candidatos cadastrados.",
+              "expectation": "Atender todos na abertura das vagas."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O total de cadastros foi informado, mas ainda não se sabe quantos candidatos precisam se inscrever ao mesmo tempo."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Recepção de pedidos",
+              "workload": "A loja recebe em média mil pedidos por dia.",
+              "expectation": "Processar todos sem formar fila na hora do almoço."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente informou que os pedidos se concentram no almoço. A média diária esconde o ritmo que o sistema precisa acompanhar nesse intervalo."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Exportação de vendas",
+              "workload": "Relatório mensal com 100 mil vendas.",
+              "expectation": "Responder em até cinco segundos."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta esclarecer se os cinco segundos terminam quando a solicitação é aceita ou quando o arquivo está disponível para baixar."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": true,
+          "scenarios": [
+            {
+              "operation": "Acesso ao portal",
+              "workload": "Hoje há 40 acessos simultâneos e existe a possibilidade de expansão.",
+              "expectation": "Exigir desde a próxima entrega 500 acessos simultâneos."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente citou 500 acessos apenas como possibilidade futura. A resposta transformou a projeção em uma exigência imediata."
+      },
+      {
+        "answer": {
+          "hasPerformanceNeeds": false
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente não soube estimar o volume de remessas e ainda vai consultar a expedição. A falta dessa informação foi tratada como dispensa."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Desempenho e capacidade de operação",
+    "additionalProperties": false,
+    "required": [
+      "hasPerformanceNeeds"
+    ],
+    "properties": {
+      "hasPerformanceNeeds": {
+        "type": "boolean",
+        "title": "Há necessidades específicas de desempenho ou capacidade?",
+        "description": "Considere a carga que a próxima entrega precisa suportar."
+      },
+      "scenarios": {
+        "type": "array",
+        "title": "Cenários de uso",
+        "minItems": 1,
+        "uniqueItems": true,
+        "description": "Preencha uma linha por cenário. Omita a lista quando a dispensa estiver confirmada.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "workload",
+            "expectation"
+          ],
+          "properties": {
+            "operation": {
+              "title": "Operação",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Atividade ou resultado cujo desempenho importa."
+            },
+            "workload": {
+              "title": "Carga de referência",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Condições de uso, volumes, simultaneidade, ritmo ou picos relevantes. Preserve as unidades e indique estimativas."
+            },
+            "expectation": {
+              "title": "Resultado esperado",
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Tempo, fluidez, prazo operacional ou capacidade esperada. Identifique o limite de espera ou o resultado que deve ser preservado."
+            }
+          }
+        }
+      }
+    }
+  }
+}

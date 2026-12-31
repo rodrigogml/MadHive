@@ -41,6 +41,8 @@ Em [Exigências de conformidade do produto](../../definitions/cards/compliance.r
 
 Em [Observabilidade e acompanhamento da operação](../../definitions/cards/operation.observability.json), a aba **Exemplos de avaliação** mostra como a mesma atualização de preços gera duas necessidades. O gerente consulta o resultado e o suporte recebe um aviso. Compare as colunas **Quem acompanha** e **Acompanhamento esperado** para identificar quando a informação precisa chegar a cada um.
 
+Em [Desempenho e capacidade de operação](../../definitions/cards/operation.performance.json), compare na aba **Exemplos de avaliação** a consulta no caixa e a importação de preços. As colunas **Carga de referência** e **Resultado esperado** distinguem a simultaneidade no atendimento do volume de um lote que precisa estar disponível antes da abertura.
+
 ### Abas da ficha de cartão
 
 | Aba | Conteúdo |

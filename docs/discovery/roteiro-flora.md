@@ -176,3 +176,11 @@ Registre as exigências conhecidas em `requirements` com `hasKnownRequirements: 
 Identifique quem precisa perceber ou investigar cada situação, em que momento e para qual decisão. O gerente pode dispensar alertas e ainda precisar consultar a última atualização antes de abrir a loja. Nesse caso, registre a consulta em `needs` com `hasMonitoringNeeds: true`. Reserve `false` sem lista para a dispensa confirmada de acompanhamento específico pelo cliente.
 
 Separe a necessidade de perceber que uma atualização parou da necessidade de comprovar quem a autorizou e da meta de tempo para concluí-la. A primeira pertence a este cartão, a segunda à [auditoria](../../definitions/cards/audit.operations.json) e a terceira ao desempenho. A software house define seus próprios padrões de diagnóstico nas etapas posteriores.
+
+### Cartão 20 — Desempenho e capacidade de operação
+
+[Desempenho e capacidade de operação](../../definitions/cards/operation.performance.json) depende de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json). É obrigatório no Briefing quando a espera, a fluidez ou a carga puderem afetar uma atividade, quando houver prazo operacional ou quando o cliente tiver uma expectativa específica. Uma única pessoa editando uma foto grande já pode ter uma necessidade de fluidez.
+
+Registre a operação, a carga de referência e o resultado esperado. No caixa, exibir o preço antes da leitura do próximo item pode ser uma referência suficiente. Preserve unidades e estimativas fornecidas. Diferencie cadastros de acessos simultâneos, médias de picos e capacidade exigida para a próxima entrega de uma previsão de crescimento.
+
+Use `hasPerformanceNeeds: true` com os cenários em `scenarios` quando houver necessidade específica, inclusive de capacidade sem tempo máximo. Reserve `false` sem lista para a dispensa confirmada. A ausência de uma estimativa importante mantém a resposta incompleta.
