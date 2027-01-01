@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { editorBatchTests } from './editorBatch.mjs'
+import { editorAssistanceTests } from './editorAssistance.mjs'
 
 const java = [
   'class Fila {', '    void enviar(Pedido pedido) {', '        if (pedido.valido()) {',
@@ -10,7 +11,7 @@ const java = [
 export function editorCommandTests({ workspace, openFileTool, click, mockFiles }) {
   async function setup(t, files, mobile = false) {
     const page = await workspace(t, mobile ? 390 : 1440, mobile ? 844 : 900, mobile)
-    const { errors, writes } = await mockFiles(page, files)
+    const { errors, writes, versions, stored } = await mockFiles(page, files)
     t.after(() => assert.deepEqual(errors, []))
     const panel = await openFileTool(page)
     if (!mobile) await click(page, 'Fixar painel de ferramentas')
@@ -26,7 +27,7 @@ export function editorCommandTests({ workspace, openFileTool, click, mockFiles }
     }
     await open(Object.keys(files)[0])
     return {
-      page, menu, root, edit, option, open, writes,
+      page, menu, root, edit, option, open, writes, versions, stored,
       search: menu.getByRole('combobox', { name: 'Buscar comando' }),
       footer: root.locator('footer:visible'),
       text: () => edit.locator('.cm-line').allTextContents(),
@@ -35,6 +36,7 @@ export function editorCommandTests({ workspace, openFileTool, click, mockFiles }
   }
 
   editorBatchTests({ setup, click })
+  editorAssistanceTests({ setup, click })
 
   test('Comandos do MadEditor preservam as quebras mistas ao mover, desfazer, refazer e salvar', async t => {
     const { edit, page, text, root, writes, footer } = await setup(t, { 'misto.txt': 'A\r\nB\nC' })
@@ -51,6 +53,7 @@ export function editorCommandTests({ workspace, openFileTool, click, mockFiles }
     assert.deepEqual(await text(), ['B', 'A', 'C'])
     await edit.press('Control+s')
     await changed.waitFor({ state: 'hidden' })
+    assert.match(await footer.innerText(), /Ln 2, Col 1/)
     assert.deepEqual(writes.map(w => w.text), ['B\r\nA\nC'])
     await edit.press('Alt+l')
     await edit.press('Alt+Shift+ArrowDown')

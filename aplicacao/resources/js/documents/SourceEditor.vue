@@ -10,6 +10,13 @@ import {
 import { highlightSelectionMatches } from '@codemirror/search'
 import { classHighlighter } from '@lezer/highlight'
 import { editorLineEndings, editorOffset, editorText, originalOffset, pastedText } from './editorLineEndings.ts'
+import { bookmarks, navigationSupport, navigationCommands, sharedNavigation } from './editorNavigation'
+import { dispatchEditorTransactions, dispatchMirror, type Split } from './editorSplit'
+import { writingSupport, writingCommands, writingPreferences } from './editorWriting'
+import { applyEdits, selectionRanges } from './editorFormatting'
+import type { LayoutEdit, Span } from './analysis/types'
+import EditorWritingSettings from './EditorWritingSettings.vue'
+import EditorDivider from './EditorDivider.vue'
 import { editorIndent, editorLanguage } from './editorLanguage.ts'
 import EditorCommands from './EditorCommands.vue'
 import { commandBindings, editorCommands, editorPosition, type EditorCommand } from './editorCommands'
@@ -25,16 +32,39 @@ import { markResults, searchHighlights } from './editorReplacements'
 const props = defineProps<{
   text: string; name: string; active: boolean; wrap: boolean; numbers: boolean; marks: boolean; saving: boolean
 }>()
-const emit = defineEmits<{ change: [text: string]; save: []; locate: [offset: number] }>()
+const emit = defineEmits<{
+  change: [text: string]; save: []; locate: [offset: number]; compare: []; format: [ranges?: Span[]]
+}>()
 const indent = defineModel<Indentation>('indent', { required: true })
 const detected = computed(() => editorIndent(props.name, props.text))
 const indentation = computed(() => resolvedIndent(indent.value, detected.value))
 const position = ref<ReturnType<typeof editorPosition>>()
 const menuState = shallowRef<EditorState>()
 const showSettings = ref(false)
+const showWriting = ref(false)
+const marked = shallowRef<number[]>([])
+const split = ref<Split>()
+const ratio = ref(50)
+const secondHost = ref<HTMLElement>()
+const inSecond = ref(false)
 const mac = /Mac|iPhone|iPad/.test(navigator.platform)
+const mod = mac ? 'Meta' : 'Ctrl'
 const commands = computed<EditorCommand[]>(() => [
-  ...editorCommands(keyProfile.value, mac, documentFormat(props.name) === 'markdown'),
+  ...editorCommands(keyProfile.value, mac, documentFormat(props.name) === 'markdown').map(command => {
+    if (command.run !== undo && command.run !== redo) return command
+    const backwards = command.run === undo
+    return { ...command, run: () => changeHistory(backwards ? undo : redo),
+      available: () => backwards ? canUndo.value : canRedo.value }
+  }),
+  ...writingCommands(props.name), ...navigationCommands,
+  { label: 'Assistência à escrita', run: writingSettings },
+  { label: 'Dividir verticalmente', run: () => divide('vertical') },
+  { label: 'Dividir horizontalmente', run: () => divide('horizontal') },
+  { label: 'Fechar divisão', run: () => divide(), available: () => !!split.value },
+  { label: 'Comparar alterações', run: () => { emit('compare'); return true } },
+  { label: 'Formatar documento', key: 'Alt-Shift-f', run: () => { emit('format'); return true } },
+  { label: 'Formatar seleção', key: mod + '-k ' + mod + '-f', available: state => state.selection.ranges.some(r => !r.empty),
+    run: editor => { emit('format', selectionRanges(editor.state)); return true } },
   { label: 'Buscar no texto', key: mac ? 'Meta-f' : 'Ctrl-f', run: () => { void navigate('find'); return true } },
   { label: 'Buscar e substituir', key: mac ? 'Meta-Alt-f' : 'Ctrl-h', run: () => { void navigate('replace'); return true } },
 ])
@@ -54,14 +84,18 @@ const source = ref(props.text)
 const settings = new Compartment()
 const grammar = new Compartment()
 let language: Extension = []
+let primary: EditorView | undefined
+let secondary: EditorView | undefined
 let view: EditorView | undefined
-let returnFocus = false
 
 function options() {
   const { width, unit } = indentation.value
   return [
-    EditorState.readOnly.of(props.saving), EditorView.editable.of(!props.saving),
+    // Preserva o foco e a seleção enquanto a gravação bloqueia edições.
+    EditorState.readOnly.of(props.saving),
+    props.saving ? EditorState.changeFilter.of(() => false) : [],
     EditorState.tabSize.of(width), indentUnit.of(unit),
+    writingSupport(props.name),
     keymap.of([
       { key: palette.key, run: () => openCommands() },
       ...commandBindings(commands.value), ...historyKeymap, ...foldKeymap, ...defaultKeymap,
@@ -70,16 +104,18 @@ function options() {
   ]
 }
 
-function stateFor(text: string) {
+function stateFor(text: string, second = false) {
   return EditorState.create({
     doc: text,
     extensions: [
-      editorLineEndings(text), editorScopes, searchHighlights, history(), settings.of(options()), grammar.of(language),
+      editorLineEndings(text), editorScopes, searchHighlights, navigationSupport, second ? [] : history(),
+      settings.of(options()), grammar.of(language),
       EditorState.allowMultipleSelections.of(true),
       EditorView.clickAddsSelectionRange.of(event => event.altKey && !event.shiftKey),
       rectangularSelection({ eventFilter: event => event.button === 0 && event.altKey && event.shiftKey }),
       EditorView.contentAttributes.of({
-        'aria-label': 'Editar texto', 'aria-multiline': 'true', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off',
+        'aria-label': second ? 'Editar texto na segunda vista' : 'Editar texto',
+        'aria-multiline': 'true', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off',
       }),
       EditorState.phrases.of({
         'Fold line': 'Recolher linha', 'Unfold line': 'Expandir linha', 'folded code': 'Código recolhido',
@@ -90,10 +126,19 @@ function stateFor(text: string) {
       syntaxHighlighting(classHighlighter),
       EditorView.clipboardOutputFilter.of(clipboardText),
       Prec.high(EditorView.domEventHandlers({
+        beforeinput(event) {
+          if (!second || !['historyUndo', 'historyRedo'].includes(event.inputType)) return false
+          changeHistory(event.inputType === 'historyUndo' ? undo : redo)
+          return true
+        },
         keydown(event, editor) {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y' && !event.altKey) {
+            changeHistory(redo)
+            return true
+          }
           // Alguns teclados enviam "z" minúsculo com Shift, que o mapa padrão entende como desfazer.
           if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.altKey || event.key.toLowerCase() !== 'z') return false
-          if (!editor.state.readOnly) redo(editor)
+          if (!editor.state.readOnly) changeHistory(redo)
           return true
         },
         paste(event, editor) {
@@ -116,6 +161,19 @@ function stateFor(text: string) {
         },
       })),
       EditorView.updateListener.of(update => {
+        const other = second ? primary : secondary
+        if (other) for (const tr of update.transactions) dispatchMirror(tr, other)
+        const { state } = update
+        if (!second) {
+          marked.value = bookmarks(state)
+          if (update.docChanged) {
+            source.value = editorText(state)
+            emit('change', source.value)
+            canUndo.value = undoDepth(state) > 0
+            canRedo.value = redoDepth(state) > 0
+          }
+        }
+        if (view !== update.view) return
         if (menuState.value) menuState.value = update.state
         if (update.transactions.some(tr => tr.effects.some(effect => effect.is(cursorLimit)))) {
           limit.value = 'Limite de ' + maxCursors + ' cursores. Refine a seleção ou use Substituir tudo.'
@@ -126,13 +184,6 @@ function stateFor(text: string) {
         }
         if (!update.docChanged && !update.selectionSet) return
         limit.value = ''
-        const { state } = update
-        if (update.docChanged) {
-          source.value = editorText(state)
-          emit('change', source.value)
-          canUndo.value = undoDepth(state) > 0
-          canRedo.value = redoDepth(state) > 0
-        }
         emit('locate', originalOffset(state, state.selection.main.from))
       }),
     ],
@@ -145,7 +196,52 @@ async function loadLanguage(name: string) {
   if (!view || name !== props.name) return
   canFold.value = !!support
   language = support ? [support, foldGutter()] : []
-  view.dispatch({ effects: grammar.reconfigure(language) })
+  primary?.dispatch({ effects: grammar.reconfigure(language) })
+  secondary?.dispatch({ effects: grammar.reconfigure(language) })
+}
+
+function activate(second: boolean) {
+  const next = second ? secondary : primary
+  if (!next || view === next) return
+  dismissSearch()
+  view = next
+  inSecond.value = second
+  position.value = editorPosition(next.state)
+  emit('locate', originalOffset(next.state, next.state.selection.main.from))
+}
+
+function dismissSearch() {
+  if (navigation.value === 'find') view?.dispatch({ effects: markResults.of([]) })
+  navigation.value = null
+}
+
+function divide(direction?: Split) {
+  if (!primary || !secondHost.value) return false
+  if (!direction) {
+    if (secondary && inSecond.value) {
+      primary.dispatch({ selection: secondary.state.selection, scrollIntoView: true })
+      activate(false)
+    }
+    secondary?.destroy()
+    secondary = undefined
+  } else if (!secondary) {
+    secondary = new EditorView({
+      state: stateFor(source.value, true), parent: secondHost.value, dispatchTransactions: dispatchEditorTransactions,
+    })
+    secondary.dispatch({ selection: primary.state.selection, effects: sharedNavigation(primary.state), scrollIntoView: true })
+  }
+  split.value = direction
+  void nextTick(() => {
+    primary?.requestMeasure()
+    secondary?.requestMeasure()
+    focus()
+  })
+  return true
+}
+
+function writingSettings() {
+  showWriting.value = true
+  return true
 }
 
 function focus() {
@@ -217,7 +313,7 @@ function shortcut(event: KeyboardEvent) {
   const key = event.key.toLowerCase()
   if (!['f', 'g', 's', 'h'].includes(key)) return
   const target = event.target
-  if (target instanceof Element && !host.value?.parentElement?.contains(target)
+  if (target instanceof Element && !host.value?.closest('.source-editor')?.contains(target)
     && target.closest('.workspace-tools, [popover], input, [contenteditable], textarea')) return
   event.preventDefault()
   if (key !== 's') void navigate(key === 'f' ? 'find' : key === 'h' ? 'replace' : 'line')
@@ -225,13 +321,16 @@ function shortcut(event: KeyboardEvent) {
 }
 
 function changeHistory(command: typeof undo) {
-  if (!view || props.saving) return false
-  const changed = command(view)
+  if (!primary || props.saving) return false
+  const changed = command(primary)
   focus()
   return changed
 }
 
 defineExpose({
+  marked, split, divide, writingSettings,
+  apply: (edits: LayoutEdit[]) => !!view && applyEdits(view, edits),
+  goToLine: (line: number) => { if (view) { select(view.state.doc.line(line).from); focus() } },
   openCommands, position, indentation,
   goToOffset, focus, find: () => navigate('find'), jump: () => navigate('line'),
   foldAll: (close: boolean) => view && (close ? foldAll(view) : unfoldAll(view)),
@@ -246,22 +345,30 @@ watch(() => props.text, value => {
   source.value = value
   navigation.value = null
   canUndo.value = canRedo.value = false
-  view?.setState(stateFor(value))
+  primary?.setState(stateFor(value))
+  secondary?.setState(stateFor(value, true))
+  marked.value = []
   if (view) position.value = editorPosition(view.state)
 })
 watch(() => props.name, loadLanguage)
-watch([() => props.saving, () => props.wrap, () => props.numbers, () => props.marks, indentation, commands], ([saving], [wasSaving]) => {
-  if (saving && !wasSaving) returnFocus = !!view?.hasFocus
+watch([() => props.saving, () => props.wrap, () => props.numbers, () => props.marks, indentation, commands, writingPreferences], ([saving]) => {
   if (saving) menuState.value = undefined
-  view?.dispatch({ effects: settings.reconfigure(options()) })
-  if (!saving && wasSaving && returnFocus && document.activeElement === document.body) focus()
+  primary?.dispatch({ effects: settings.reconfigure(options()) })
+  secondary?.dispatch({ effects: settings.reconfigure(options()) })
 })
 watch(() => props.active, active => {
-  if (active) view?.requestMeasure()
-  else menuState.value = undefined
+  if (active) {
+    primary?.requestMeasure()
+    secondary?.requestMeasure()
+  } else {
+    menuState.value = undefined
+    showWriting.value = false
+  }
 }, { flush: 'post' })
 onMounted(() => {
-  view = new EditorView({ state: stateFor(props.text), parent: host.value })
+  primary = view = new EditorView({
+    state: stateFor(props.text), parent: host.value, dispatchTransactions: dispatchEditorTransactions,
+  })
   position.value = editorPosition(view.state)
   window.addEventListener('keydown', shortcut)
   void loadLanguage(props.name)
@@ -269,8 +376,9 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', shortcut)
-  view?.destroy()
-  view = undefined
+  secondary?.destroy()
+  primary?.destroy()
+  primary = secondary = view = undefined
 })
 </script>
 
@@ -289,7 +397,14 @@ onBeforeUnmount(() => {
       <output v-if="notice" aria-live="polite">{{ notice }}</output>
     </form>
     <div v-if="limit" class="navigate" role="status">{{ limit }}</div>
-    <div ref="host" class="code" :class="{ marks }" @contextmenu="contextMenu"></div>
+    <div class="views" :class="[split, { marks }]" @contextmenu="contextMenu">
+      <div ref="host" class="code" :class="{ current: !inSecond }" :style="split ? { flex: ratio } : undefined"
+        @focusin="activate(false)" @pointerdown.capture="activate(false)" />
+      <EditorDivider v-if="split" :split="split" v-model="ratio" />
+      <div v-show="split" ref="secondHost" class="code" :class="{ current: inSecond }" :style="{ flex: 100 - ratio }"
+        @focusin="activate(true)" @pointerdown.capture="activate(true)" />
+    </div>
+    <EditorWritingSettings v-if="showWriting" @close="showWriting = false; focus()" />
     <EditorCommands v-if="menuState" :state="menuState" :commands="commands" :detected="detected"
       :settings="showSettings" v-model:indent="indent" @close="closeCommands()" @execute="closeCommands" />
   </div>
@@ -304,7 +419,10 @@ onBeforeUnmount(() => {
 .navigate input { flex: 1 1 8rem; min-width: 0; max-width: 28rem }
 .navigate output { font-size: var(--font-size-xs); padding-inline: var(--space-2); overflow-wrap: anywhere }
 .suggest { margin: 0 }
-.code { flex: 1; min-height: 0; min-width: 0 }
+.views, .code { flex: 1; min-height: 0; min-width: 0 }
+.views { display: flex }
+.views.horizontal { flex-direction: column }
+.views:is(.vertical,.horizontal) .current { box-shadow: inset 0 2px var(--accent) }
 .code :deep(.cm-editor) { height: 100%; color: var(--text) }
 .code :deep(.cm-focused) { outline: none }
 .code :deep(.cm-scroller) { overflow: auto; overscroll-behavior: contain; font: var(--font-size-base)/1.65 var(--mono) }
@@ -320,7 +438,7 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--primary) 32%, transparent);
 }
 .code :deep(.cm-selectionMatch), .code :deep(.cm-matchingBracket) { background: var(--hover) }
-.find ~ .code :deep(.cm-selectionMatch) { background: transparent }
+.find ~ .views :deep(.cm-selectionMatch) { background: transparent }
 .code :deep(.cm-search-hit) { background: color-mix(in srgb, var(--primary) 18%, transparent); border-bottom: 1px solid var(--accent) }
 .code :deep(:is(.tok-keyword, .tok-typeName, .tok-macroName, .tok-bool, .tok-atom)) { color: var(--purple) }
 .code :deep(:is(.tok-className, .tok-propertyName, .tok-heading, .tok-link, .tok-url)) { color: var(--blue) }

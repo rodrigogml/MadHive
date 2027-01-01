@@ -6,6 +6,9 @@ import {
 } from '@lucide/vue'
 import type { StructureNode } from './analysis/layout'
 import { firstIndex } from './textPositions'
+import { iconFor } from '../iconography/symbols'
+
+const Bookmark = iconFor('line-bookmark')
 
 const props = defineProps<{
   tree: StructureNode[]
@@ -13,8 +16,9 @@ const props = defineProps<{
   source: string
   position: (offset: number) => number
   canFold: boolean
+  bookmarks?: number[]
 }>()
-const emit = defineEmits<{ select: [node: StructureNode]; close: []; foldAll: [close: boolean] }>()
+const emit = defineEmits<{ select: [node: StructureNode]; close: []; foldAll: [close: boolean]; jump: [line: number] }>()
 const panel = ref<HTMLElement>()
 const cursor = ref(0)
 const hidden = shallowRef(new Set<number>())
@@ -117,9 +121,17 @@ watch(() => props.selected, id => {
         <X :size="16" />
       </button>
     </div>
+    <details v-if="bookmarks?.length" open class="bookmarks">
+      <summary>Marcadores ({{ bookmarks.length }})</summary>
+      <button v-for="number in bookmarks" :key="number" type="button" :aria-label="'Ir ao marcador da linha ' + number"
+        @click="emit('jump', number)">
+        <Bookmark :size="14" /><span>{{ number }}</span>
+        <span class="label">{{ source.slice(lines[number - 1], lines[number]).trim() }}</span>
+      </button>
+    </details>
     <input v-if="tree.length > 12" v-model.trim="filter" aria-label="Filtrar estrutura" placeholder="Filtrar estrutura"
       type="search" @keydown.down.prevent="visible.length && move(visible[0].id)" />
-    <div role="tree" aria-label="Estrutura" class="nodes">
+    <div v-if="tree.length" role="tree" aria-label="Estrutura" class="nodes">
       <div v-for="(item, index) in visible" :key="item.id" role="treeitem" :aria-label="item.label"
         :data-node="item.id" :aria-level="item.depth + 1" :aria-selected="selected === item.id"
         :aria-expanded="item.children ? !!filter || !hidden.has(item.id) : undefined"
@@ -149,6 +161,13 @@ watch(() => props.selected, id => {
 }
 .outline-tools, .fold-tools { display: flex; align-items: center; padding: var(--space-1) var(--space-2) }
 .outline-tools { border-bottom: 1px solid var(--line) }
+.bookmarks { font-size: var(--font-size-sm); padding: var(--space-2); overflow: auto; border-bottom: 1px solid var(--line) }
+.bookmarks:has(~ .nodes) { max-height: 36% }
+.bookmarks summary { cursor: pointer; padding-inline: var(--space-1); color: var(--sub) }
+.bookmarks button { display: flex; width: 100%; align-items: center; min-height: var(--control-md); gap: var(--space-2); color: var(--accent) }
+.bookmarks button:hover { background: var(--hover) }
+.bookmarks svg { flex: none }
+.bookmarks .label { color: var(--text) }
 strong { margin: 0 auto 0 var(--space-2); font-size: var(--font-size-sm) }
 input { margin: var(--space-2); width: auto; min-width: 0; font-size: var(--font-size-sm) }
 .nodes { overflow: auto; overscroll-behavior: contain; flex: 1; padding: var(--space-1) }

@@ -7,6 +7,11 @@ import { editorScopes } from '../../resources/js/documents/editorScopes.ts'
 import { editorLineEndings } from '../../resources/js/documents/editorLineEndings.ts'
 import { editorLanguage } from '../../resources/js/documents/editorLanguage.ts'
 
+test('A paleta identifica o sentido de cada atalho do histórico de navegação', () => {
+  assert.equal(shortcutLabel('Alt-ArrowLeft'), 'Alt+←')
+  assert.equal(shortcutLabel('Alt-ArrowRight'), 'Alt+→')
+})
+
 test('O perfil é compartilhado entre abas e continua disponível quando o navegador recusa armazenamento', async t => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   t.after(() => {

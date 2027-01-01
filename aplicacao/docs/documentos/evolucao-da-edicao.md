@@ -1,6 +1,6 @@
 # MadEditor · evolução da edição de texto
 
-As duas primeiras fases estão disponíveis no [guia de edição do MadEditor](mad-editor.md#atalhos-de-edição-no-windows). A terceira fase continua planejada.
+As três fases estão disponíveis no [guia de edição do MadEditor](mad-editor.md#atalhos-de-edição-no-windows).
 
 > [!NOTE]
 > A comparação considera o Windows, o Eclipse IDE com o editor Java do JDT, o VS Code e o Notepad++ sem extensões adicionais. Os atalhos da última coluna usam o perfil Clássico. O suporte a sintaxe depende da linguagem.
@@ -73,10 +73,27 @@ A [barra de busca](../../resources/js/documents/EditorFind.vue) mantém os inter
 
 As [substituições](../../resources/js/documents/editorReplacements.ts) e as [transformações de texto](../../resources/js/documents/editorBatch.ts) isolam o histórico de cada operação. Os [comandos de seleção](../../resources/js/documents/editorSelections.ts) preservam a seleção principal. Os comandos de linha agrupam blocos sobrepostos para evitar repetir a mesma ação. Consulte o [guia de uso](mad-editor.md#buscar-e-substituir) e os [testes de navegador](../../tests/Browser/editorBatch.mjs).
 
-### 3. Apoio à escrita e revisão
+### 3. Apoio à escrita e revisão · implementada
 
-- Oferecer fechamento de pares e aspas, envolver seleção, modelos de código e sugestões locais de palavras por linguagem.
-- Permitir marcar linhas, voltar à última edição, dividir a visualização e comparar o rascunho com a versão carregada antes de salvar. No conflito externo, identificar a versão do disco separadamente.
-- Avaliar a formatação explícita de um trecho com prévia. Manter o modo **Formatado** da leitura independente da gravação.
+#### 3.1. Assistência à escrita
 
-**Aceite** — revisar o que mudou sem escrever no arquivo, preservar o cursor ao mudar de aba e exigir gravação explícita. As duas vistas de um arquivo devem compartilhar rascunho e histórico.
+O [provedor de sugestões](../../resources/js/documents/editorWriting.ts) combina símbolos da árvore sintática próxima, palavras em memória e o [catálogo por linguagem](../../resources/js/documents/editorWritingCatalog.ts). A busca considera até 256 sugestões e reconhece símbolos até 16.384 posições de cada lado do cursor. A consulta a outras abas em edição exige ativação. Apenas as [preferências](../../resources/js/documents/editorWritingPreferences.ts) vão para o armazenamento do navegador. As [regras de pares](../../resources/js/documents/editorWritingPairs.ts) identificam fechamentos gerados pela própria vista.
+
+#### 3.2. Navegação
+
+Os [marcadores e a última edição](../../resources/js/documents/editorNavigation.ts) acompanham o documento. Cada vista mantém até 100 posições em cada sentido do seu histórico de navegação. O deslocamento de uma linha por comando carrega o marcador com ela. O histórico de texto recebe os efeitos necessários para desfazer a mudança.
+
+#### 3.3. Divisão da edição
+
+O [editor](../../resources/js/documents/SourceEditor.vue) cria a segunda vista sob demanda. A [sincronização](../../resources/js/documents/editorSplit.ts) repassa mudanças, terminadores e posições compartilhadas sem reaplicar filtros de digitação. Só a primeira vista mantém o histórico de texto e comunica as mudanças ao rascunho. Trocar a orientação mantém as duas instâncias. Fechar a divisão mantém a seleção da vista ativa.
+
+#### 3.4. Revisão e formatação
+
+A [comparação](../../resources/js/documents/editorDiff.ts) distingue inclusive linhas com o mesmo texto e terminadores diferentes. Um worker compara as linhas com prazo de seis segundos. Trechos muito grandes podem ser agrupados. A janela mostra até 16 trechos juntos quando somam até 100 linhas modificadas. Acima desse limite, exibe um trecho por vez em páginas de até 100 linhas por lado.
+
+A [prévia de formatação](../../resources/js/documents/editorFormatting.ts) aproveita a análise de todo o arquivo. Aplica só as trocas de espaços e quebras contidas nas faixas escolhidas. Preserva cada quebra existente reaproveitada e segue o terminador local ao inserir linhas. A prévia é descartada quando o rascunho muda.
+
+> [!IMPORTANT]
+> Um conflito de versão não atualiza a base automaticamente. A [sessão de edição](../../resources/js/documents/TextEditing.vue) consulta o disco sob demanda e mantém o rascunho se a sessão expirar. Somente **Adotar disco como base** aceita a versão consultada para a próxima gravação. O servidor volta a validá-la ao salvar.
+
+Consulte os [cenários de navegador](../../tests/Browser/editorAssistance.mjs) e o [guia de revisão](mad-editor.md#revisar-alterações).

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import EditorCommandBar from './EditorCommandBar.vue'
+import type { Split } from './editorSplit'
 import { palette } from './editorPreferences'
 import { iconFor } from '../iconography/symbols'
 import { documentFormats, type DocumentFormat } from './documentFormats'
@@ -8,11 +9,12 @@ import type { DocumentMode } from './analysis/types'
 defineProps<{
   format: DocumentFormat; pending: boolean; unavailable: boolean; mode: DocumentMode; formatted: boolean
   preview?: boolean; structure: boolean; analyzed?: boolean; editable?: boolean; canCopy?: boolean
-  editing?: { untitled: boolean; dirty: boolean; saving: boolean; canUndo: boolean; canRedo: boolean }
+  editing?: { untitled: boolean; dirty: boolean; saving: boolean; canUndo: boolean; canRedo: boolean; split?: Split }
 }>()
 defineEmits<{
   refresh: []; download: []; mode: [mode: DocumentMode]; edit: []; save: []; saveAs: []; saveClose: []; cancelEdit: []
   undo: []; redo: []; find: []; jump: []; commands: []
+  split: [direction?: Split]; compare: []; writing: []
 }>()
 const navigation = defineModel<'find' | 'line' | null>('navigation', { required: true })
 const expanded = defineModel<boolean>('expanded', { required: true })
@@ -27,6 +29,10 @@ const Cancel = iconFor('cancel-edit')
 const Undo = iconFor('undo')
 const Redo = iconFor('redo')
 const Commands = iconFor('editor-commands')
+const Columns2 = iconFor('split-vertical')
+const Rows2 = iconFor('split-horizontal')
+const FileDiff = iconFor('compare-changes')
+const Settings = iconFor('settings')
 const Preview = iconFor('document-preview')
 const Formatted = iconFor('document-formatted')
 const Raw = iconFor('document-raw')
@@ -70,6 +76,9 @@ const Wrap = iconFor('wrap-lines')
         :aria-keyshortcuts="palette.key" aria-haspopup="dialog" :disabled="editing.saving" @click="$emit('commands')">
         <Commands :size="19" aria-hidden="true" />
       </button>
+      <button type="button" aria-label="Comparar alterações" :disabled="editing.saving" @click="$emit('compare')">
+        <FileDiff :size="18" aria-hidden="true" />
+      </button>
     </div>
     <div v-else class="read-actions">
       <button v-if="editable" type="button" class="edit" aria-label="Editar" :disabled="pending || unavailable" @click="$emit('edit')">
@@ -99,6 +108,22 @@ const Wrap = iconFor('wrap-lines')
       <strong v-else>{{ analyzed ? 'Raw' : documentFormats[format].label }}</strong>
     </div>
     <div class="commands">
+      <template v-if="editing">
+        <button type="button" aria-label="Dividir verticalmente" :aria-pressed="editing.split === 'vertical'"
+          :data-hint="editing.split === 'vertical' ? 'Fechar divisão vertical' : 'Dividir verticalmente'"
+          @click="$emit('split', editing.split === 'vertical' ? undefined : 'vertical')">
+          <Columns2 :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Dividir horizontalmente" :aria-pressed="editing.split === 'horizontal'"
+          :data-hint="editing.split === 'horizontal' ? 'Fechar divisão horizontal' : 'Dividir horizontalmente'"
+          @click="$emit('split', editing.split === 'horizontal' ? undefined : 'horizontal')">
+          <Rows2 :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Assistência à escrita" aria-haspopup="dialog" :disabled="editing.saving"
+          @click="$emit('writing')">
+          <Settings :size="18" aria-hidden="true" />
+        </button>
+      </template>
       <button v-if="structure" class="structure" type="button" :aria-expanded="expanded" aria-label="Estrutura"
         @click="expanded = !expanded">
         <Structure :size="18" aria-hidden="true" />

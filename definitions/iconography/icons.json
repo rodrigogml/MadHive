@@ -57,6 +57,46 @@
     "examples": ["Selecionar um bloco", "Mover linhas", "Escolher perfil de atalhos"]
   },
   {
+    "id": "line-bookmark",
+    "title": "Marcador de linha",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Bookmark",
+    "use": "Identificar uma posição marcada no texto para voltar a ela durante a edição.",
+    "avoid": "Sinalizar uma alteração pendente de gravação.",
+    "examples": ["Ir ao marcador da linha 22"]
+  },
+  {
+    "id": "split-vertical",
+    "title": "Dividir verticalmente",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Columns2",
+    "use": "Colocar duas vistas lado a lado, separadas por um divisor vertical.",
+    "avoid": "Criar outra cópia do arquivo.",
+    "examples": ["Consultar duas regiões do mesmo texto"]
+  },
+  {
+    "id": "split-horizontal",
+    "title": "Dividir horizontalmente",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Rows2",
+    "use": "Colocar uma vista acima da outra, separadas por um divisor horizontal.",
+    "avoid": "Inserir uma linha no texto.",
+    "examples": ["Manter o cabeçalho em cima e o método embaixo"]
+  },
+  {
+    "id": "compare-changes",
+    "title": "Comparar alterações",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "FileDiff",
+    "use": "Abrir uma comparação das diferenças entre versões de um documento.",
+    "avoid": "Salvar o rascunho ou aceitar automaticamente uma mudança.",
+    "examples": ["Comparar o rascunho com a versão original"]
+  },
+  {
     "id": "undo",
     "title": "Desfazer",
     "scope": "general",

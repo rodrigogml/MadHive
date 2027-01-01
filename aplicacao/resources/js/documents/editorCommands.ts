@@ -77,6 +77,8 @@ export function shortcutLabel(key: string) {
   return key.split(' ').map(chord => chord.split('-').map(part => {
     if (part === 'ArrowUp') return '↑'
     if (part === 'ArrowDown') return '↓'
+    if (part === 'ArrowLeft') return '←'
+    if (part === 'ArrowRight') return '→'
     if (part === 'Meta') return '⌘'
     return part.length === 1 ? part.toUpperCase() : part
   }).join('+')).join(' ')

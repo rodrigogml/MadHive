@@ -13,6 +13,11 @@ function codes(text: string, count: number) {
 const separator = (code: string) => code === 'D' ? '\r\n' : code === 'R' ? '\r' : '\n'
 const localCode = (types: string, index: number) => types[index] ?? types[index - 1] ?? 'L'
 const restore = StateEffect.define<string>()
+/** A vista que recebe uma edição deve usar inclusive os terminadores restaurados por Desfazer. */
+export function sharedEndings(state: EditorState) {
+  return restore.of(state.field(breaks).types)
+}
+
 export const pastedText = Annotation.define<string>()
 /** Texto original de cada alteração em ordem de documento, inclusive nas substituições adjacentes. */
 export const insertedText = Annotation.define<readonly string[]>()

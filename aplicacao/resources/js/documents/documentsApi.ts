@@ -30,10 +30,11 @@ export function editable(content?: DocumentContent): content is EditableContent 
 }
 
 export class EncodingError extends Error {}
+export class DocumentConflict extends Error {}
 
-export async function preview(project: string, path: string, name: string, signal: AbortSignal, options?: object) {
+export async function preview(project: string, path: string, name: string, signal: AbortSignal, options?: object, keepDraft = false) {
   const endpoint = '/api/projects/' + encodeURIComponent(project) + '/files/preview'
-  const response = await postProjectFiles(endpoint, { path, name, ...options }, signal)
+  const response = await postProjectFiles(endpoint, { path, name, ...options }, signal, keepDraft ? 'keepDraft' : 'reload')
   if (response.status === 415) {
     const error = await response.json().catch(() => null)
     if (error?.code === 'encoding') throw new EncodingError(error.message)
@@ -50,13 +51,13 @@ export async function preview(project: string, path: string, name: string, signa
 /** A detecção usa a própria resposta de leitura. O nome só admite troca de leitor no modo automático. */
 export async function readDocument(
   { projectId, path, name, format, asText }: OpenDocument, signal: AbortSignal,
-  options: TextRequest & BinaryPage & { asHex?: boolean } = {},
+  options: TextRequest & BinaryPage & { asHex?: boolean } = {}, keepDraft = false,
 ): Promise<DocumentContent | BinaryContent> {
   const expected = options.asHex ? 'binary' : format
   const media = expected === 'image' || expected === 'media' || expected === 'font'
   const response = await preview(projectId, path, name, signal, expected === 'pdf' || media ? undefined : {
     paged: true, asText: asText || undefined, ...options, asHex: expected === 'binary' || undefined,
-  })
+  }, keepDraft)
   const type = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
   const auto = expected === 'auto'
   const invalid = new Error('O conteúdo recebido não corresponde ao formato do arquivo.')
@@ -101,6 +102,7 @@ export async function saveDocument(
 ): Promise<EditableContent> {
   const endpoint = '/api/projects/' + encodeURIComponent(projectId) + '/files/save'
   const response = await postProjectFiles(endpoint, { path, name, asText: format === 'auto' || asText, text, version }, undefined, 'keepDraft')
+  if (response.status === 409) throw new DocumentConflict((await fileError(response)).message)
   if (!response.ok) throw await fileError(response)
   return confirmed(response, format === 'auto' ? 'text' : format, bom ? '\uFEFF' + text : text)
 }

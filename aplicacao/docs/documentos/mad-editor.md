@@ -82,6 +82,8 @@ Quando o servidor autoriza a edição, **Editar** aparece à esquerda dos modos 
 | **Salvar e fechar** | O disquete com X em círculo grava e encerra a edição. Volta à leitura na mesma aba e atualiza a prévia, inclusive a de Markdown. |
 | **Cancelar edição** | O X em círculo encerra a edição. Quando há mudanças, oferece salvar, descartar ou continuar editando. O X da aba fecha o arquivo. |
 | **Desfazer** e **Refazer** | Percorrem o histórico da edição atual. Ao retornar ao último conteúdo salvo, o indicador desaparece. |
+| [**Comparar alterações**](#revisar-alterações) | Mostra as mudanças desde a abertura ou o último salvamento e permite restaurar um trecho no rascunho. |
+| [**Dividir**](#dividir-a-área-de-edição) e [**Assistência à escrita**](#assistência-à-escrita) | Os ícones de colunas, linhas e engrenagem ficam à direita na edição. |
 | **Estrutura**, números, quebra de linhas, ¶, busca e salto | Ficam à direita. A árvore acompanha o rascunho após uma pausa na digitação, conforme a linguagem e os limites de análise. |
 
 O [ponto vermelho](../iconografia.md) no canto superior direito marca o arquivo na faixa e na lista de abas. A tarefa e o caderno permanecem marcados enquanto houver ao menos um arquivo alterado. No [celular](celular-edicao.png), a marca também aparece no seletor de janelas. Minimizar ou mudar de aba mantém texto, cursor e histórico em memória.
@@ -117,6 +119,71 @@ Os demais atalhos funcionam nos dois perfis. Com um trecho marcado, os comandos 
 | Ampliar a seleção pela sintaxe, inclusive expressões e parênteses | Ctrl+I |
 | Buscar ou ir para uma linha | Ctrl+F / Ctrl+G |
 | [Buscar e substituir](#buscar-e-substituir) | Ctrl+H |
+| [Mostrar sugestões](#assistência-à-escrita) | Ctrl+Espaço |
+| [Alternar marcador de linha](#marcadores-e-navegação) | Ctrl+F2 |
+| Próximo marcador ou anterior | F2 / Shift+F2 |
+| Voltar à última edição | Ctrl+Q |
+| Voltar ou avançar na navegação | Alt+← / Alt+→ |
+| [Formatar documento](#formatar-o-documento-ou-a-seleção) | Alt+Shift+F |
+| Formatar seleção | Ctrl+K e depois Ctrl+F |
+
+### Assistência à escrita
+
+Digite três caracteres ou pressione **Ctrl+Espaço** para consultar sugestões locais. Use ↑ e ↓ para escolher, Enter ou Tab para aceitar e Esc para fechar. Também é possível tocar na opção. Os resultados incluem palavras, símbolos próximos, palavras da linguagem e modelos. A lista usa o texto disponível no navegador, sem enviar o rascunho a um serviço de IA ou consultar dependências do projeto.
+
+![Sugestões de nomes no arquivo Java](sugestoes.png)
+
+Em Java, digite `for` e aceite a opção **Modelo**. Substitua o índice selecionado por `indice` para atualizar as três referências. Tab avança para o limite e depois para o corpo, Shift+Tab volta e Esc encerra o modelo. Para uma abreviação curta como `if`, pressione Ctrl+Espaço. Sem sugestão ou modelo ativo, Tab mantém a função de recuo.
+
+| Contexto | Exemplos de modelos e ações |
+| --- | --- |
+| Java | `for`, `foreach`, `method`, `main`, `sout`, `tryf` |
+| JavaScript, TypeScript, PHP, C, C++, Python e Rust | Modelos conforme a linguagem, como `if`, `for`, `def` em Python e `fn` em Rust |
+| HTML, XML e variantes | `tag` ou **Envolver com tag** sobre a seleção. Substitua os dois nomes em conjunto. |
+| CSS e SQL | `regra` em CSS e `select`, `update`, `join` em SQL |
+| Markdown | `tabela`, `codigo`, `link`, `imagem`, `alerta`. Em F1, procure **Envolver com** para negrito, itálico, código, tachado ou link. |
+
+Ao abrir parênteses, colchetes, chaves ou aspas em contexto compatível, o cursor fica dentro do par. Digitar o fechamento gerado avança sobre ele. Backspace entre os dois remove o par vazio. Com texto selecionado, o delimitador envolve o trecho. O recuo de Enter em blocos depende da gramática.
+
+Na [engrenagem da barra direita](celular-assistencia.png), ajuste os pares, o recuo de novos blocos, as fontes e o início das sugestões automáticas entre 1 e 8 caracteres. **Palavras de outras abas em edição** começa desativada. **Aplicar** atualiza as abas e guarda as preferências neste navegador. Desligar as sugestões automáticas mantém a consulta manual às fontes habilitadas.
+
+### Marcadores e navegação
+
+Clique na margem junto à linha ou use **Ctrl+F2**. A seção **Marcadores** no painel **Estrutura** permite saltar para a linha mesmo em texto simples. F2 e Shift+F2 percorrem as marcas. Para limpá-las, use F1 e **Remover todos os marcadores**. As marcas duram enquanto a edição está aberta e não alteram o arquivo.
+
+Após consultar outro trecho, **Ctrl+Q** volta à última edição. **Alt+←** e **Alt+→** percorrem as posições visitadas na vista ativa. Se o navegador ou o sistema interceptar algum atalho, use o comando em F1.
+
+### Dividir a área de edição
+
+Use **Dividir verticalmente** para abrir duas colunas ou **Dividir horizontalmente** para empilhar as vistas. Arraste a divisória ou use as setas com ela em foco. Enter ou duplo clique centraliza. Acione o ícone ativo novamente ou use **Fechar divisão** em F1.
+
+![Mesmo arquivo com dois cursores independentes e marcadores compartilhados](divisao-editor.png)
+
+Cada vista mantém cursor, seleção, dobras e rolagem independentes. Os comandos da barra atuam na última vista usada. O texto, os marcadores, Desfazer, Refazer e a gravação pertencem à aba. Ao trocar de aba, as duas vistas permanecem montadas.
+
+### Revisar alterações
+
+Clique em **Comparar alterações** na barra esquerda. A versão original corresponde à abertura da edição ou ao último salvamento. A comparação exibe totais de linhas adicionadas e removidas, destaca os caracteres alterados e identifica diferenças de fim de linha. Alterne entre **Lado a lado** e **Unificada**. Selecione uma mudança com as setas ou clique em uma linha alterada.
+
+![Comparação entre o último texto salvo e o rascunho](revisao-editor.png)
+
+**Restaurar trecho do original** modifica apenas o rascunho. Em um trecho paginado, a restauração abrange todas as páginas daquele trecho. Use **Voltar à edição** ou Esc. Ctrl+Z desfaz a restauração.
+
+#### Conflito com o disco
+
+1. Se o arquivo mudar fora do MadEditor, a gravação é recusada. Use **Comparar com disco** para consultar a versão atual.
+2. Escolha **Original × Disco** para identificar mudanças externas, **Original × Rascunho** para revisar as suas ou **Disco × Rascunho** para comparar as duas versões atuais.
+3. Use **Usar trecho do disco** nos trechos que deseja recuperar. Volte à edição para combinar manualmente mudanças no mesmo trecho. **Salvar como** permite guardar uma cópia separada.
+4. Quando concluir a revisão, **Adotar disco como base** mantém seu texto e usa a versão consultada como referência. Se houver diferenças, confira-as e use **Salvar** explicitamente.
+
+> [!WARNING]
+> O próximo salvamento substitui o conteúdo da versão aceita, inclusive os trechos do disco que você decidiu deixar de fora. Uma nova alteração externa gera outro conflito. A comparação e a adoção da base, por si sós, não escrevem no arquivo.
+
+### Formatar o documento ou a seleção
+
+Use **Alt+Shift+F** no documento ou **Ctrl+K**, **Ctrl+F** com um ou mais trechos selecionados. A prévia mostra exatamente as mudanças propostas. **Cancelar** mantém o conteúdo. **Aplicar formatação** altera o rascunho em uma única operação que pode ser desfeita. O modo **Formatado** da leitura continua independente e salvar mantém o texto do rascunho.
+
+Há prévia para Java, JavaScript, TypeScript, JSX, TSX, Python, PHP, C, C++, Rust, JSON, CSS, HTML, XML, XSD e SVG, conforme a sintaxe e os [limites de análise](../documentos.md#contrato-de-leitura). O limite de entrada é 524.288 unidades UTF-16. JSONL e NDJSON ficam de fora porque uma quebra de linha separa registros nesses formatos.
 
 ### Buscar e substituir
 
@@ -178,7 +245,7 @@ Se ocorrer um erro ou você cancelar a escolha de um destino, a sequência para 
 
 O X de uma aba oferece **Salvar**, **Descartar** e **Cancelar** quando há uma alteração pendente. Ao fechar a janela, confira os caminhos no [diálogo de alterações não salvas](salvar-abas.png). Use **Salvar todos**, **Descartar todos** ou marque **Descartar** nos arquivos específicos e confirme as escolhas. Cada rascunho sem título que você salvar pede um destino. Cancelar essa escolha também cancela o fechamento. Rascunhos sem título vazios ou descartados saem da lista de abas.
 
-As gravações ocorrem uma por vez. Se houver um conflito, as anteriores permanecem salvas, as demais edições continuam abertas e nenhum descarte pendente é aplicado. Cancele o fechamento e confira o arquivo indicado. Em caso de alteração externa, copie o rascunho antes de descartar a edição e atualizar a leitura para reconciliar as versões.
+As gravações ocorrem uma por vez. Se houver um conflito, as anteriores permanecem salvas, as demais edições continuam abertas e nenhum descarte pendente é aplicado. Cancele o fechamento e [compare as versões](#conflito-com-o-disco) no arquivo indicado.
 
 > [!IMPORTANT]
 > Os rascunhos ficam na memória da página. A IDE pede confirmação antes de trocar ou fechar o projeto, sair, mudar a pasta cadastrada ou invalidar uma edição pelo explorador. Ao fechar ou recarregar a página, o navegador pode exibir seu próprio aviso. Esse aviso depende do navegador e não oferece salvamento automático. O encerramento forçado do aplicativo pode perder rascunhos.
@@ -207,3 +274,5 @@ Os cenários de [criação e Salvar como](../../tests/Browser/fileCreation.mjs),
 Os [testes dos comandos](../../tests/Browser/editorCommands.mjs) usam o editor real e uma gravação simulada. Verificam atalhos, perfis, seleção por escopo, recuos, quebras mistas e toque. Use `MH_CAPTURE_COMMANDS=1` para atualizar as capturas da lista de comandos.
 
 Os [cenários de edição em lote](../../tests/Browser/editorBatch.mjs) cobrem busca no escopo, expressões, colunas, área de transferência, histórico e ações no celular. Use `MH_CAPTURE_BATCH=1` para atualizar as capturas da busca.
+
+Os [testes de assistência e revisão](../../tests/Browser/editorAssistance.mjs) cobrem modelos, marcadores, vistas sincronizadas, comparação, conflitos e prévia da formatação. Use `MH_CAPTURE_STAGE3=1` para atualizar as imagens dessas funções.
