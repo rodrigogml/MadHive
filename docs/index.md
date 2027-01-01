@@ -19,6 +19,7 @@ O [roadmap do MadHive](roadmap.md) reúne a visão da software house e as etapas
 | Validar dependências, entender ciclos e planejar propostas da Hexa no Chat e consultas por MCP | [Validação da Base de Conhecimento](curadoria/validacao-da-base.md) |
 | Comparar os cartões com a entrevista, a síntese e o documento do Sapient e acompanhar as correções | [Auditoria de cobertura do Briefing](discovery/auditoria-cobertura-briefing.md) |
 | Acompanhar a análise da segunda skill de Discovery e classificar cada conhecimento por fase | [Constituição no Sapient e no MadHive](discovery/analise-constituicao.md) |
+| Retomar a coleta e a conservação de informações ao especificar cada funcionalidade | [Minimização de dados por funcionalidade](especificacao/minimizacao-de-dados.md) |
 | Retomar o pré-preenchimento depois da revisão dos cartões da skill | [Esboço dos rascunhos de respostas](discovery/rascunhos-de-respostas.md) |
 | Distinguir Briefing, Constituição, Especificação e Planejamento e filtrar a árvore de cartões | [Fases do SDD e navegação dos cartões](repertorios/fases-da-navegacao.md) |
 | Registro local das observações da Flora, triagem pela Hexa e proposta para várias instâncias | [Curadoria assíncrona dos cartões de entrevista](curadoria/cobertura-da-entrevista.md) |

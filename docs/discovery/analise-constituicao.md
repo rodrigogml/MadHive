@@ -125,6 +125,19 @@ Sem uma definição suficiente, explique as consequências ao usuário em termos
 
 Uma dúvida na entrevista permanece pendente. Uma falha técnica ao avaliar permissões e um conflito entre regras são situações distintas da ausência de regra aplicável. O cartão documenta uma decisão do produto, sem alterar as permissões do MadHive.
 
+## Minimização de dados — adiada para a Especificação
+
+O último exemplo de segurança do Sapient (`SKILL.md`, linha 197) orienta limitar a coleta e a persistência ao necessário. A finalidade e o destino do mesmo tipo de arquivo podem variar entre funcionalidades. O [rascunho para a fase 3](../especificacao/minimizacao-de-dados.md) conserva os critérios, os exemplos e o formato proposto para revisão. A Flora pode aproveitar restrições já informadas durante o Discovery, sem abrir uma investigação geral sobre cada dado.
+
+## Em avaliação — Princípios de processo
+
+Os dois últimos exemplos da skill (`SKILL.md`, linhas 199–202) tratam de como a equipe produz e revisa código.
+
+| Exemplo | Encaminhamento sugerido |
+| --- | --- |
+| Código legível e comentários que expliquem decisões | Orientação para quem desenvolve e revisa. O [cartão 23](../../definitions/cards/product.documentation.json) já registra a documentação a entregar quando houver um destinatário e uma finalidade, inclusive para manutenção pelo cliente. |
+| Alterações pequenas e focadas para facilitar a revisão | Prática do fluxo de desenvolvimento. Se o sistema em construção oferecer revisão de alterações como funcionalidade, seu comportamento entra na Especificação dessa funcionalidade. |
+
 ## Próxima análise
 
-Examinar a minimização de dados, último exemplo de segurança e conformidade do Sapient. Depois, examinar processo.
+Revisar a governança da Constituição (`SKILL.md`, §3.1 e `templates/constitution.md`, linhas 33–37). Comparar as exceções específicas do produto com os cartões 11, 27 e 34 e separar o que cabe ao fluxo de alteração, versionamento e análise de impacto do artefato.
