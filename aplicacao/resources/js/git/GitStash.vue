@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { ChevronDown } from '@lucide/vue'
-import type { GitFiles } from './gitApi'
-import { empty, pair, type GitPanelContext } from './gitPanel'
+import { stashLayers, type GitStashContents } from './gitStash'
+import type { GitPanelContext } from './gitPanel'
 import { useGitRequest } from './useGitRequest'
 import GitFileList from './GitFileList.vue'
 
 type Entry = { index: number; hash: string; date: string; subject: string }
-type Contents = { staged: GitFiles; disk: GitFiles; untracked: GitFiles }
 const props = defineProps<{ repo: GitPanelContext; active: boolean }>()
 const { run, loading, error, cancel } = useGitRequest()
 const entries = shallowRef<Entry[]>([])
 const selected = shallowRef<Entry>()
-const content = shallowRef<Contents>()
+const content = shallowRef<GitStashContents>()
 const untracked = ref(false)
 const restoreIndex = ref(true)
+const branch = ref('')
 const message = ref('')
 const failed = ref('')
 const pending = ref(false)
@@ -22,19 +22,12 @@ const changes = computed(() => props.repo.status.changes.filter(file => file.x !
 const tracked = computed(() => changes.value.filter(file => file.x !== '?').length)
 const newFiles = computed(() => changes.value.length - tracked.value)
 const disabled = computed(() => pending.value || props.repo.busy)
-const choices = { 'stash-apply': 'Aplicar e manter', 'stash-pop': 'Aplicar e remover', 'stash-drop': 'Excluir stash' }
+const choices = {
+  'stash-apply': 'Aplicar e manter', 'stash-pop': 'Aplicar e remover',
+  'stash-branch': 'Criar branch do stash', 'stash-drop': 'Excluir stash',
+}
 const operation = ref<keyof typeof choices>()
-const groups = computed(() => {
-  if (!content.value || !selected.value) return []
-  const { hash, index } = selected.value
-  const side = (part: string, name: string) => ({ id: 'stash:' + hash + ':' + part, label: 'Stash ' + index + ' · ' + name })
-  const prepared = side('index', 'Preparado')
-  return [
-    { name: 'Preparados', layer: content.value.staged, versions: pair(side('base', 'Base'), prepared) },
-    { name: 'No disco', layer: content.value.disk, versions: pair(prepared, side('disk', 'Disco')) },
-    { name: 'Não rastreados', layer: content.value.untracked, versions: pair(empty, side('new', 'Novo')) },
-  ].filter(item => item.layer.files.length)
-})
+const groups = computed(() => content.value && selected.value ? stashLayers(content.value, selected.value) : [])
 
 function list() {
   failed.value = ''
@@ -51,9 +44,10 @@ function expand(entry: Entry) {
     return
   }
   selected.value = entry
+  branch.value = ''
   restoreIndex.value = true
   const { index, hash } = entry
-  void run(signal => props.repo.query<Contents>('stash-files', { index, hash }, signal), data => { content.value = data })
+  void run(signal => props.repo.query<GitStashContents>('stash-files', { index, hash }, signal), data => { content.value = data })
 }
 
 async function submit(action: 'stash-push' | keyof typeof choices) {
@@ -67,7 +61,9 @@ async function submit(action: 'stash-push' | keyof typeof choices) {
       message.value = ''
     } else if (selected.value && content.value) {
       const { index, hash } = selected.value
-      await props.repo.run(action, { index, hash, restoreIndex: restoreIndex.value })
+      await props.repo.run(action, action === 'stash-branch'
+        ? { index, hash, name: branch.value, confirmed: true }
+        : { index, hash, restoreIndex: restoreIndex.value })
     }
   } catch (failure) {
     failed.value = failure instanceof Error ? failure.message : 'O Git recusou a alteração no stash.'
@@ -125,6 +121,11 @@ watch([() => props.repo.status, () => props.active], ([next, active], [previous]
         </div>
         <div v-else class="confirm">
           <p v-if="operation === 'stash-drop'" class="git-warning">Excluir esta entrada da pilha sem recuperar seus arquivos?</p>
+          <template v-else-if="operation === 'stash-branch'">
+            <p>Criar e abrir uma branch na base original, aplicar os arquivos e restaurar o preparo. O stash será mantido.</p>
+            <label>Nome da nova branch<input v-model.trim="branch" maxlength="240" /></label>
+            <p v-if="changes.length" class="git-warning">Guarde as alterações locais antes de mudar de branch.</p>
+          </template>
           <template v-else>
             <p>Aplicar em {{ repo.status.branch || 'HEAD destacado' }}? A entrada
               {{ operation === 'stash-pop' ? 'só será removida em caso de sucesso' : 'será mantida' }}.</p>
@@ -133,7 +134,8 @@ watch([() => props.repo.status, () => props.active], ([next, active], [previous]
           <div class="options">
             <button type="button" :disabled="disabled" @click="operation = undefined">Cancelar</button>
             <button type="button" class="git-action" :class="{ remove: operation === 'stash-drop' }"
-              :disabled="disabled" @click="submit(operation)">{{ choices[operation] }}</button>
+              :disabled="disabled || (operation === 'stash-branch' && (!branch || !!changes.length))"
+              @click="submit(operation)">{{ choices[operation] }}</button>
           </div>
         </div>
       </template>

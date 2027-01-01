@@ -124,6 +124,7 @@ const Wrap = iconFor('wrap-lines')
           <Settings :size="18" aria-hidden="true" />
         </button>
       </template>
+      <slot name="git" />
       <button v-if="structure" class="structure" type="button" :aria-expanded="expanded" aria-label="Estrutura"
         @click="expanded = !expanded">
         <Structure :size="18" aria-hidden="true" />

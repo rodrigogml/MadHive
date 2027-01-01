@@ -51,6 +51,26 @@ final class GitRepositories
         return file_exists($path.'/.git') || (is_file($path.'/HEAD') && is_dir($path.'/objects') && is_dir($path.'/refs'));
     }
 
+    /** Localiza o repositório mais próximo da pasta sem subir além da raiz autorizada. */
+    public function rootFor(string $project, string $folder): string
+    {
+        $this->validatePath($folder);
+        $root = '';
+        $found = $this->candidate($project) ? '' : null;
+        foreach ($folder === '' ? [] : explode('/', $folder) as $name) {
+            $root = $root === '' ? $name : $root.'/'.$name;
+            $directory = $this->directories->projectFolder($project, $root);
+            if (is_link($directory) || realpath($directory) !== $directory || ! is_dir($directory)) {
+                throw new GitReadException('A pasta não está disponível neste projeto.');
+            }
+            if ($this->candidate($directory)) {
+                $found = $root;
+            }
+        }
+
+        return $found ?? throw new GitReadException('Não há repositório Git nesta pasta do projeto.');
+    }
+
     /** Impede que uma subpasta herde o repositório do pai ou que a seleção atravesse os metadados de outro Git. */
     public function open(string $project, string $root): GitReader
     {

@@ -328,6 +328,11 @@ function changeHistory(command: typeof undo) {
 }
 
 defineExpose({
+  selectedLines() {
+    if (!view) return
+    const { doc, selection: { main } } = view.state
+    return { line: doc.lineAt(main.from).number, endLine: doc.lineAt(Math.max(main.from, main.to - 1)).number }
+  },
   marked, split, divide, writingSettings,
   apply: (edits: LayoutEdit[]) => !!view && applyEdits(view, edits),
   goToLine: (line: number) => { if (view) { select(view.state.doc.line(line).from); focus() } },

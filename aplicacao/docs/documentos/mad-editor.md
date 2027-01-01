@@ -171,9 +171,15 @@ Em comparações locais compatíveis, **Preparo Git** permite [marcar linhas ou 
 
 Ao abrir um arquivo pela [Central de conflitos](../git/index.md#resolver-conflitos), compare a base e os dois lados acima do resultado editável. A aba preserva o trabalho pendente ao alternar de arquivo. **Salvar como** guarda uma cópia. **Marcar resolução** confirma o conteúdo e prepara o resultado para o Git.
 
-As linhas removidas aparecem acima das adicionadas. Use as setas para percorrer as alterações. A mesma aba e o trecho selecionado permanecem ao redimensionar a janela ou girar o celular. Abrir o mesmo par novamente atualiza o conteúdo nessa aba. Fechar o MadEditor libera essas comparações.
+Em **Unificada**, as linhas removidas aparecem acima das adicionadas. **Lado a lado** alinha as duas versões. Use **Destacar palavras inteiras** para conferir nomes e identificadores ou **Mostrar espaços, tabulações e finais de linha** para distinguir recuos, LF, CRLF e CR. O texto usado nas operações de preparo continua intacto.
 
-Para integrar outra origem, entregue a `openComparison` da [sessão](../../resources/js/documents/useDocumentWindows.ts) um par identificado por projeto e chave estável. Cada lado informa caminho, rótulo e texto integral. Use `null` para ausência e inclua um aviso quando a leitura for limitada. O [componente de revisão](../../resources/js/documents/EditorReview.vue) recebe o par completo e apresenta a diferença unificada em qualquer largura.
+Use as setas para percorrer as alterações. Quando há mais de uma, o mapa na margem direita permite clicar, arrastar ou navegar pelo teclado com ↑, ↓, Home e End. A mesma aba e o trecho selecionado permanecem ao redimensionar a janela ou girar o celular. Abrir o mesmo par novamente atualiza o conteúdo nessa aba. Fechar o MadEditor libera essas comparações. [Revisões Git entre commits](../git/index.md#revisar-um-intervalo) conservam a posição por arquivo.
+
+Nas comparações do Git, imagens PNG, JPEG, GIF, WebP e BMP reconhecidas pelo conteúdo admitem **Lado a lado** ou **Sobrepor imagens**. Arraste o divisor para revelar uma das versões. A leitura respeita o limite de bytes da comparação e até 16 milhões de pixels por imagem. Um SVG permanece no modo texto.
+
+Na barra de leitura ou edição de texto, **Histórico e autoria no Git** abre a [investigação](../git/investigacao.md) do arquivo, da linha ou da seleção em `HEAD`. Confira os números indicados quando houver mudanças locais. O rascunho não é transmitido com essa consulta.
+
+Para integrar outra origem, entregue a `openComparison` da [sessão](../../resources/js/documents/useDocumentWindows.ts) um par identificado por projeto e chave estável. Cada lado informa caminho, rótulo e texto integral. Use `null` para ausência e inclua um aviso quando a leitura for limitada. O [componente de revisão](../../resources/js/documents/EditorReview.vue) recebe o par completo e começa com a diferença unificada em qualquer largura.
 
 ### Revisar alterações
 

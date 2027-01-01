@@ -37,6 +37,8 @@ Em [Git](git/index.md), consulte o histórico, prepare alterações, faça commi
 
 Use [Remotos](git/index.md#remotos-e-sincronização) para clonar, buscar, integrar e publicar. A [Central de conflitos](git/index.md#resolver-conflitos) abre o resultado editável no MadEditor.
 
+Para acompanhar uma mudança, [investigue o histórico e a autoria](git/investigacao.md), [fixe uma revisão entre commits](git/index.md#revisar-um-intervalo) ou [separe trechos em prateleiras](git/prateleiras.md). Consulte [Operações e recuperação](git/recuperacao.md) para recuperar uma referência, corrigir a sequência de commits ou localizar uma regressão.
+
 ### Aparência
 
 Após entrar, use o botão de sol e lua na barra superior. Escolha **Sistema**, **Claro** ou **Escuro** e ajuste separadamente a fonte, o espaçamento e o tamanho dos ícones e controles. **Restaurar padrão** volta a acompanhar o sistema operacional e repõe as três escalas no nível intermediário.

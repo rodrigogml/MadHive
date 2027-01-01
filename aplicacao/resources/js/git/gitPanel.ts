@@ -4,7 +4,10 @@ import type { DocumentComparison } from '../documents/useDocumentWindows'
 export type PanelFile = GitFile & Pick<GitChange, 'mode'>
 export type Revision = { id: string; label: string }
 export type Pair = Pick<GitComparison, 'from' | 'to' | 'fromLabel' | 'toLabel'>
-export type HistorySelection = { mode: GitHistoryMode; ref?: Revision; path?: string }
+export type HistorySelection = {
+  mode: GitHistoryMode; ref?: Revision; path?: string; follow?: boolean
+  line?: number; endLine?: number; blame?: boolean
+}
 export type GitPanelContext = {
   project: string
   status: GitStatus
@@ -19,6 +22,8 @@ export type GitPanelContext = {
   open(path: string): void
   copy(value: string, confirmation: string): void
   inspect(selection: HistorySelection): void
+  recover(commit?: string): void
+  shelves(path?: string, revision?: string): void
   selectBase(revision: Revision, target?: Revision): void
 }
 

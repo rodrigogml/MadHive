@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { fileIconFor, iconFor } from '../iconography/symbols'
+import { useGitWorkspace } from '../git/gitWorkspace'
 import { documentFormat, type DocumentTarget } from '../documents/documentFormats'
 import type { DocumentChanges } from '../documents/documentChanges'
 import type { DocumentComparison } from '../documents/useDocumentWindows'
@@ -26,6 +27,12 @@ const emit = defineEmits<{
   documentChanges: [changes: DocumentChanges]
 }>()
 const FolderIcon = iconFor('folder')
+const GitIcon = iconFor('project-git')
+const git = useGitWorkspace()
+function historyOf(entry: Entry) {
+  contextMenu.value?.hidePopover()
+  git.investigate({ path: entryKey(entry), folder: entry.type === 'directory' })
+}
 const OpenFile = iconFor('open-document')
 const CopyIcon = iconFor('copy')
 const DeleteIcon = iconFor('delete')
@@ -655,6 +662,7 @@ defineExpose({ goBack, fileCreated, refreshAfterGit })
           && contextFormat !== 'binary'" type="button" @click="openEntry(contextItem, false, true)">
           <OpenFile :size="16" aria-hidden="true" /> Abrir em hexadecimal
         </button>
+        <button v-if="contextItem" type="button" @click="historyOf(contextItem)"><GitIcon :size="16" aria-hidden="true" /> Histórico no Git</button>
         <button type="button" @click="manage('rename', contextItem)"><Rename :size="16" aria-hidden="true" /> Renomear</button>
         <button type="button" @click="manage('download', contextItem)"><Download :size="16" aria-hidden="true" /> Baixar</button>
         <button type="button" @click="manage('details', contextItem)"><Details :size="16" aria-hidden="true" /> Detalhes</button>

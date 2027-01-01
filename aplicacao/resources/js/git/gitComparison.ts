@@ -1,5 +1,6 @@
 import type { DocumentComparison } from '../documents/useDocumentWindows'
-import { gitQuery, type GitComparison } from './gitApi'
+import { gitLocal, gitQuery, type GitComparison, type GitContents } from './gitApi'
+import { fixed } from './gitReview'
 
 /** O servidor lê somente as versões do repositório. O rascunho é capturado no instante do clique. */
 export async function readGitComparison(projectId: string, request: GitComparison,
@@ -16,12 +17,25 @@ export async function readGitComparison(projectId: string, request: GitCompariso
   }
   const before = snapshot(from, beforeName)
   const after = snapshot(to, afterName)
-  const content = await gitQuery(projectId, 'compare', {
+  const input = {
     root, path, oldPath: oldPath || undefined, from: before ? 'empty' : from, to: after ? 'empty' : to,
-  }, signal)
+  }
+  const content = from.startsWith('worktree:') || to.startsWith('worktree:')
+    ? await gitLocal<GitContents>(projectId, 'review-pair', root, '', input, signal)
+    : await gitQuery(projectId, 'compare', input, signal)
   signal.throwIfAborted()
+  const key = JSON.stringify(['git', root, oldPath || path, path, request.preparation?.source ?? from, to])
+  const authorized = content.external && !before && !after && content.before.text !== null && content.after.text !== null
   return {
-    projectId, key: JSON.stringify(['git', root, oldPath || path, path, request.preparation?.source ?? from, to]),
+    projectId, key,
+    positionKey: fixed(from) && fixed(to) ? 'madhive.git.position.' + projectId + '.' + key : undefined,
+    external: !authorized ? undefined : async signal => {
+      const result = await gitLocal<GitContents & { output: string }>(projectId, 'review-external', root, '', input, signal)
+      if (result.before.text !== content.before.text || result.after.text !== content.after.text) {
+        throw new Error('As versões mudaram. Reabra a comparação.')
+      }
+      return result.output
+    },
     before: { ...(before ?? content.before), name: beforeName, label: fromLabel },
     after: { ...(after ?? content.after), name: afterName, label: toLabel },
   }

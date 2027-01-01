@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
-import { ArrowUp } from '@lucide/vue'
+import { ArrowUp, Star } from '@lucide/vue'
 import { iconFor } from '../iconography/symbols'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import { gitQuery, type GitCommit, type GitFiles, type GitTreeEntry } from './gitApi'
@@ -8,8 +8,13 @@ import { empty, pair, revision, type GitPanelContext } from './gitPanel'
 import { useGitRequest } from './useGitRequest'
 import GitFileList from './GitFileList.vue'
 import GitLocalRefs from './GitLocalRefs.vue'
+import type { GitLayout } from './gitInvestigation'
 
-const props = defineProps<{ commit: GitCommit; repo: GitPanelContext; active: boolean }>()
+const props = defineProps<{ commit: GitCommit; repo: GitPanelContext; active: boolean; favorite: boolean; layout: GitLayout }>()
+const emit = defineEmits<{ jump: [hash: string]; favorite: [] }>()
+type Links = { refs: string[]; children: string[]; truncated: boolean }
+const links = shallowRef<Links>()
+const relations = useGitRequest()
 const Copy = iconFor('copy')
 const Folder = iconFor('folder')
 const parent = ref(props.commit.parents[0])
@@ -74,19 +79,40 @@ watch(() => props.active, active => {
   if (!active) cancel()
   else if (!result.value) load()
 }, { immediate: true })
+watch(() => props.active && props.layout.links, active => {
+  if (!active) relations.cancel()
+  else if (!links.value) void relations.run(
+    signal => props.repo.query<Links>('investigation-links', { hash: props.commit.hash }, signal),
+    result => { links.value = result })
+}, { immediate: true })
 defineExpose({ goBack })
 </script>
 
 <template>
   <div class="commit-detail">
-    <div class="git-line">
-      <button type="button" class="git-icon" :aria-label="'Copiar hash · ' + commit.hash.slice(0, 8)"
+    <div class="git-line commands">
+      <button type="button" class="git-icon" :aria-pressed="favorite" aria-label="Favoritar commit" @click="emit('favorite')">
+        <Star :size="16" :fill="favorite ? 'currentColor' : 'none'" aria-hidden="true" />
+      </button>
+      <button v-if="layout.copy" type="button" class="git-icon" :aria-label="'Copiar hash · ' + commit.hash.slice(0, 8)"
         @click="repo.copy(commit.hash, 'Hash copiado')"><Copy :size="16" aria-hidden="true" /></button>
-      <button type="button" class="git-action" @click="repo.selectBase(revision(commit.hash))">Comparar com…</button>
+      <button v-if="layout.compare" type="button" class="git-action" @click="repo.selectBase(revision(commit.hash))">Comparar com…</button>
     </div>
-    <button type="button" class="git-action" :disabled="checking" @click="verify">Verificar assinatura do commit</button>
+    <div v-if="layout.links" class="links">
+      <button v-for="hash in commit.parents" :key="hash" type="button" @click="emit('jump', hash)">Pai · {{ hash.slice(0,8) }}</button>
+      <template v-if="links">
+        <button v-for="hash in links.children" :key="hash" type="button" @click="emit('jump', hash)">Filho · {{ hash.slice(0,8) }}</button>
+        <small v-if="!links.children.length">Sem filhos</small>
+        <small class="refs">Contido em · {{ links.refs.map(name => name.replace('refs/heads/', '').replace('refs/remotes/', '').replace('refs/tags/', 'tag ')).join(' · ') || 'Nenhuma branch ou tag' }}</small>
+        <small v-if="links.truncated" class="git-warning">Lista parcial de referências e descendentes.</small>
+      </template>
+      <small v-else-if="relations.error.value" role="alert">{{ relations.error.value }}</small>
+      <small v-else role="status">Localizando referências…</small>
+    </div>
+    <button v-if="layout.recover && !repo.status.bare" type="button" class="git-action" @click="repo.recover(commit.hash)">Operações neste commit</button>
+    <button v-if="layout.verify" type="button" class="git-action" :disabled="checking" @click="verify">Verificar assinatura do commit</button>
     <p v-if="verification" class="git-note" role="status">{{ verification }}</p>
-    <GitLocalRefs ref="local" :repo="repo" :active="active" :commit="commit.hash" />
+    <GitLocalRefs v-if="layout.branches" ref="local" :repo="repo" :active="active" :commit="commit.hash" />
     <div class="detail-tabs git-line">
       <button type="button" :aria-pressed="!tree" @click="tree = false; load()">Arquivos alterados</button>
       <button type="button" :aria-pressed="tree" @click="tree = true; load()">Árvore nesta revisão</button>
@@ -119,6 +145,11 @@ defineExpose({ goBack })
 
 <style scoped>
 .commit-detail { background: var(--surface); border-block: 1px solid var(--line); padding: var(--space-2) }
+.links, .commands { flex-wrap: wrap }
+.links { display: flex; align-items: center; gap: var(--space-1); padding-block: var(--space-1); font-size: var(--font-size-xs) }
+.links button { background: var(--paper); color: var(--blue); font-family: var(--mono); padding-inline: var(--space-1); min-height: var(--git-control) }
+.links button:hover { background: var(--hover) }
+.refs { flex-basis: 100% }
 .detail-tabs { flex-wrap: wrap; margin-block: var(--space-2) }
 .detail-tabs button { flex: 1 0 7rem; font-size: var(--font-size-xs); min-height: var(--git-control); padding-inline: var(--space-1) }
 .detail-tabs button[aria-pressed=true] { background: var(--wash); color: var(--accent) }

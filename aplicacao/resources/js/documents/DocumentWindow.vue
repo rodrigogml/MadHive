@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import GitDocumentHistory from '../git/GitDocumentHistory.vue'
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import ProjectFileManager from '../workspace/ProjectFileManager.vue'
@@ -208,6 +209,14 @@ function locate(offset: number) {
   selected.value = nodeAt(tree.value, target.value)?.id
 }
 
+function visibleLine() {
+  const text = content.value
+  if (!text || text.kind === 'pdf') return
+  const offset = visible() ?? 0
+  const line = 1 + (text.text.slice(0, offset).match(/\r\n?|\n/g)?.length ?? 0)
+  return { line, endLine: line }
+}
+
 function visible() {
   if (mode.value !== 'preview') {
     if (target.value !== undefined && source.value?.isOffsetVisible(display(target.value))) return target.value
@@ -290,7 +299,11 @@ onBeforeUnmount(() => request?.abort())
       <DocumentToolbar :can-copy="canSaveAs(content)" @save-as="saveCopy" :editable="editable(content)" @edit="startEdit" :format="content?.kind ?? document.format" :pending="pending || savingAll" :unavailable="!!document.issue" v-model:wrap="wrap"
         :mode="mode" :formatted="!!reading?.formatted" :preview="canPreview" :analyzed="!!reading?.error || !!reading?.highlights.length"
         :structure="!!tree.length" v-model:expanded="showTree" @mode="changeMode"
-        v-model:numbers="numbers" v-model:marks="marks" v-model:navigation="navigation" @refresh="refresh()" @download="download" />
+        v-model:numbers="numbers" v-model:marks="marks" v-model:navigation="navigation" @refresh="refresh()" @download="download">
+        <template #git>
+          <GitDocumentHistory v-if="!document.issue && content && content.kind !== 'pdf'" :document="document" :lines="visibleLine" />
+        </template>
+      </DocumentToolbar>
       <ContentLoading v-if="pending" :overlay="!!content" :label="content ? 'Atualizando documento…' : 'Abrindo documento…'" />
       <div v-if="failure && !document.issue" :class="content ? 'warning' : 'loading'" role="alert">
         <p>{{ failure }} {{ content ? 'A versão anterior permanece aberta.' : '' }}</p>

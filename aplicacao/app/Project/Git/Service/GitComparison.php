@@ -139,6 +139,14 @@ final class GitComparison
     {
         $size = strlen($text);
         if (str_contains($text, "\0") || ! mb_check_encoding($text, 'UTF-8')) {
+            // Apenas formatos raster identificados pelo conteúdo. Um SVG continua como texto inerte.
+            $dimensions = @getimagesizefromstring($text);
+            if ($dimensions && in_array($dimensions['mime'], ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp'], true)
+                && $dimensions[0] * $dimensions[1] <= 16000000) {
+                return ['text' => null, 'size' => $size, 'notice' => 'Imagem binária.',
+                    'image' => 'data:'.$dimensions['mime'].';base64,'.base64_encode($text)];
+            }
+
             return ['text' => null, 'size' => $size, 'notice' => 'Arquivo binário ou texto em outra codificação.'];
         }
 

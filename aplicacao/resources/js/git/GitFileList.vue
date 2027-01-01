@@ -11,12 +11,15 @@ type Operation = 'stage' | 'unstage'
 const props = defineProps<{
   repo: GitPanelContext; files: PanelFile[]; versions: Pair; folders?: boolean
   operation?: Operation; selected?: ReadonlySet<string>
+  reviewed?: ReadonlySet<string>
 }>()
 const emit = defineEmits<{
   apply: [operation: Operation, paths: string[]]
   select: [operation: Operation, path: string]
   dragFile: [operation: Operation, path: string]
   finishDrag: []
+  visit: [path: string]
+  review: [path: string]
 }>()
 const restore = ref<InstanceType<typeof GitIndexAction>>()
 const command = computed(() => props.operation === 'stage' ? 'Preparar' : 'Retirar do preparo')
@@ -27,6 +30,7 @@ const modes = { chmod: 'Permissão alterada', symlink: 'Link simbólico', submod
 const labels: Record<string, string> = {
   A: 'Adicionado', C: 'Copiado', D: 'Excluído', M: 'Modificado', R: 'Renomeado', T: 'Tipo alterado',
   U: 'Conflito', '?': 'Não rastreado', '!': 'Ignorado',
+  u: 'Conteúdo não verificável',
 }
 const limit = ref(100)
 const closed = ref(new Set<string>())
@@ -117,13 +121,17 @@ function description(file: PanelFile) {
       </div>
       <template v-else>
         <div class="file-row">
+          <label v-if="reviewed" class="pick">
+            <input type="checkbox" :checked="reviewed.has(row.path)" :aria-label="'Revisado · ' + row.path"
+              @change="emit('review', row.path)" />
+          </label>
           <label v-if="operation && selected" class="pick">
             <input type="checkbox" :checked="selected.has(row.path)" :aria-label="'Selecionar para ' + command.toLowerCase() + ' · ' + row.path"
               @change="emit('select', operation, row.path)" />
           </label>
           <button type="button" class="file" :aria-label="'Comparar ' + description(row.file)"
             :draggable="!!operation && !repo.busy" @dragstart="drag($event, row.path)" @dragend="emit('finishDrag')"
-            @click="repo.compare(row.file, versions)">
+            @click="emit('visit', row.path); repo.compare(row.file, versions)">
             <IconWithChanges :dirty="repo.dirty.has(row.path)">
               <component :is="fileIconFor(row.name)" :size="17" />
             </IconWithChanges>
@@ -131,8 +139,9 @@ function description(file: PanelFile) {
               <small v-if="row.file.oldPath">De {{ row.file.oldPath }}</small>
               <small v-else-if="!repo.tree && !folders">{{ row.parent || 'Raiz' }}</small>
               <small v-if="row.file.mode">{{ modes[row.file.mode] }}</small>
+              <small v-if="row.file.status === 'unknown'">Conteúdo não verificável</small>
             </span>
-            <span v-if="row.file.status" class="status" :data-status="row.file.status[0]">{{ row.file.status[0] }}</span>
+            <span v-if="row.file.status" class="status" :data-status="row.file.status[0]">{{ row.file.status === 'unknown' ? '?' : row.file.status[0] }}</span>
           </button>
           <button v-if="row.canOpen" type="button" class="git-icon show-file" :aria-label="'Abrir arquivo atual · ' + row.path"
             @click="repo.open(row.path)">
@@ -171,7 +180,12 @@ function description(file: PanelFile) {
           </template>
           <button v-if="repo.dirty.has(row.path) && versions.to !== 'draft'" type="button"
             @click="repo.compare({ path: row.path, status: '' }, pair(disk, draft))">Disco → Rascunho</button>
-          <button type="button" @click="repo.inspect({ mode: 'local', path: row.path })">Histórico do arquivo</button>
+          <button type="button" @click="repo.inspect({ mode: 'local', path: row.path, follow: true })">Histórico do arquivo</button>
+          <button v-if="!repo.status.bare && (historical || operation)" type="button"
+            @click="repo.shelves(row.file.status === 'D' ? row.file.oldPath || row.path : row.path,
+              historical ? (row.file.status === 'D' ? versions.from : versions.to) : undefined)">
+            {{ historical ? 'Recuperar versão…' : 'Listas e prateleiras…' }}
+          </button>
           <button type="button" @click="repo.copy(row.path, 'Caminho copiado')">Copiar caminho</button>
         </div>
       </template>

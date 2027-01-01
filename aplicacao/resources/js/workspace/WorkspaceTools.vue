@@ -5,6 +5,7 @@ import { iconFor } from '../iconography/symbols'
 import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue'
 import ProjectFiles from './ProjectFiles.vue'
 import GitPanel from '../git/GitPanel.vue'
+import type { FileHistory } from '../git/gitWorkspace'
 import type { GitComparison } from '../git/gitApi'
 import type { DocumentChanges } from '../documents/documentChanges'
 import type { DocumentComparison } from '../documents/useDocumentWindows'
@@ -208,6 +209,7 @@ onUnmounted(() => {
 })
 
 defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPreview, refreshGit,
+  investigate: (request: FileHistory) => git.value?.investigate(request),
   refreshAfterGit: () => files.value?.refreshAfterGit() })
 </script>
 

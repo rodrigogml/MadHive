@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { ArrowDown, ArrowUp, Check, Columns2, Rows2, Undo2, X } from '@lucide/vue'
+import { ArrowDown, ArrowUp, Check, Columns2, ExternalLink, Pilcrow, Rows2, Undo2, WholeWord, X } from '@lucide/vue'
 import { restoreChange, reviewPage, type EditorDiff } from './editorDiff'
 import type { DocumentComparison } from './useDocumentWindows'
 import ReviewPreparation from './ReviewPreparation.vue'
+import EditorCommandBar from './EditorCommandBar.vue'
+import ReviewMap from './ReviewMap.vue'
+import ReviewImages from './ReviewImages.vue'
 
 type DraftReview = { original: string; draft: string; disk?: string; formatted?: string }
 const props = defineProps<{ source: DraftReview | DocumentComparison; saving?: boolean }>()
@@ -16,6 +19,12 @@ const disk = computed(() => 'disk' in props.source ? props.source.disk : undefin
 const preview = computed(() => 'formatted' in props.source && props.source.formatted !== undefined)
 const title = computed(() => snapshot.value ? 'Comparação de arquivos' : preview.value ? 'Prévia da formatação' : 'Revisão de alterações')
 const sides = computed(() => snapshot.value ? [snapshot.value.before, snapshot.value.after] : [])
+const images = computed(() => sides.value.some(side => side.image))
+const words = ref(false)
+const spaces = ref(false)
+const external = ref(false)
+const output = ref('')
+const externalError = ref('')
 const blocked = computed(() => sides.value.some(side => side.notice))
 const preparation = computed(() => !!snapshot.value?.preparation && !blocked.value)
 const selectedLines = ref(new Set<number>())
@@ -52,7 +61,7 @@ const versions = computed(() => {
 })
 const count = computed(() => result.value?.chunks.length ?? 0)
 const current = computed(() => result.value && count.value
-  ? reviewPage(result.value, versions.value.before, versions.value.after, index.value, page.value, unified.value)
+  ? reviewPage(result.value, versions.value.before, versions.value.after, index.value, page.value, unified.value, words.value, spaces.value)
   : undefined)
 
 onMounted(() => {
@@ -62,10 +71,45 @@ onMounted(() => {
 })
 watch(disk, value => { comparison.value = value === undefined ? 'original' : 'disk' }, { immediate: true })
 watch([preview, comparison], () => { index.value = 0 })
+watch([external, snapshot], async ([visible, value], _, cleanup) => {
+  output.value = ''
+  externalError.value = ''
+  if (!visible || !value?.external) return
+  const controller = new AbortController()
+  cleanup(() => controller.abort())
+  try {
+    const text = await value.external(controller.signal)
+    if (!controller.signal.aborted) output.value = text || 'Sem diferenças.'
+  } catch (failure) {
+    if (!controller.signal.aborted) externalError.value = failure instanceof Error ? failure.message : 'Falha no comparador externo.'
+  }
+})
+
+function resume(data: EditorDiff) {
+  const key = snapshot.value?.positionKey
+  if (!key) return
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) ?? 'null')
+    if (!stored || !Number.isInteger(stored.index) || !Number.isInteger(stored.page)) return
+    const chunk = data.chunks[stored.index]
+    if (!chunk) return
+    index.value = stored.index
+    const pages = Math.ceil(Math.max(chunk.toA - chunk.fromA, chunk.toB - chunk.fromB) / 100)
+    page.value = Math.max(0, Math.min(pages - 1, stored.page))
+  } catch { /* O armazenamento do navegador é opcional. */ }
+}
+
+watch([index, page, result], () => {
+  const key = snapshot.value?.positionKey
+  if (!key || !result.value) return
+  try { localStorage.setItem(key, JSON.stringify({ index: index.value, page: page.value })) } catch { /* Só nesta aba. */ }
+})
 
 // Uma resposta tardia de outra comparação nunca pode oferecer um trecho para restaurar.
 watch(versions, ({ before, after }, _, cleanup) => {
   result.value = undefined
+  selectedLines.value.clear()
+  external.value = false
   failed.value = false
   page.value = 0
   if (snapshot.value) index.value = 0
@@ -88,6 +132,7 @@ watch(versions, ({ before, after }, _, cleanup) => {
       if (controller.signal.aborted) return
       controller.abort()
       index.value = Math.min(index.value, Math.max(0, data.chunks.length - 1))
+      resume(data)
       result.value = data
     }
     worker.postMessage([before, after])
@@ -125,7 +170,7 @@ function escape(event: KeyboardEvent) {
 
 <template>
   <section ref="root" class="review" :class="{ snapshot }" :aria-label="title" tabindex="-1" @keydown.esc="escape">
-    <div class="controls">
+    <EditorCommandBar class="controls">
       <div class="tools">
         <strong :class="{ conflict: disk !== undefined && !preview }">{{ title }}</strong>
         <span v-if="snapshot" class="read-only">{{ preparation ? 'Preparo Git' : 'Somente leitura' }}</span>
@@ -138,12 +183,21 @@ function escape(event: KeyboardEvent) {
           <span class="plus" :aria-label="result.added + ' linhas adicionadas'">+{{ result.added }}</span>
           <span class="minus" :aria-label="result.removed + ' linhas removidas'">−{{ result.removed }}</span>
         </div>
-        <div v-if="!snapshot" class="group layout">
-          <button type="button" aria-label="Lado a lado" title="Lado a lado" :aria-pressed="!unified" @click="unified = false">
+        <div v-if="!blocked || images" class="group layout">
+          <button type="button" aria-label="Lado a lado" :aria-pressed="!external && !unified" @click="external = false; unified = false">
             <Columns2 :size="17" />
           </button>
-          <button type="button" aria-label="Unificada" title="Unificada" :aria-pressed="unified" @click="unified = true">
+          <button type="button" :aria-label="images ? 'Sobrepor imagens' : 'Unificada'" :aria-pressed="!external && unified" @click="external = false; unified = true">
             <Rows2 :size="17" />
+          </button>
+          <button v-if="snapshot && !images" type="button" aria-label="Destacar palavras inteiras" :aria-pressed="words" :disabled="external" @click="words = !words">
+            <WholeWord :size="17" />
+          </button>
+          <button v-if="snapshot && !images" type="button" aria-label="Mostrar espaços, tabulações e finais de linha" :aria-pressed="spaces" :disabled="external" @click="spaces = !spaces">
+            <Pilcrow :size="17" />
+          </button>
+          <button v-if="snapshot?.external" type="button" aria-label="Comparador externo autorizado" :aria-pressed="external" @click="external = !external">
+            <ExternalLink :size="17" />
           </button>
         </div>
         <button v-if="preview" type="button" class="apply" :disabled="!count || saving" @click="emit('apply')">
@@ -154,7 +208,7 @@ function escape(event: KeyboardEvent) {
           <X :size="16" /><span :class="{ detail: !preview }">{{ preview ? 'Cancelar' : 'Voltar à edição' }}</span>
         </button>
       </div>
-      <div v-if="current" class="tools">
+      <div v-if="current && !external" class="tools">
         <div class="group">
           <button type="button" title="Alteração anterior" aria-label="Alteração anterior" :disabled="count < 2" @click="move(-1)">
             <ArrowUp :size="16" />
@@ -176,9 +230,9 @@ function escape(event: KeyboardEvent) {
           <span v-if="current.pages > 1">(todas as páginas)</span>
         </button>
       </div>
-      <ReviewPreparation v-if="snapshot && preparation" v-model:selected="selectedLines"
+      <ReviewPreparation v-if="snapshot && preparation && !external" v-model:selected="selectedLines"
         :snapshot="snapshot" :diff="result" :chunk="index" :pages="current?.pages ?? 1" />
-    </div>
+    </EditorCommandBar>
     <div v-if="snapshot" class="labels">
       <div v-for="(side, i) in sides" :key="i">
         <span :class="i ? 'plus' : 'minus'">{{ i ? '+' : '−' }}</span> <bdi>{{ side.label }}</bdi>
@@ -191,7 +245,9 @@ function escape(event: KeyboardEvent) {
       <div><span class="minus">−</span> {{ versions.left }}</div>
       <div><span class="plus">+</span> {{ versions.right }}</div>
     </div>
-    <div v-if="blocked" role="status" class="message">
+    <ReviewImages v-if="images" :sides="sides" :unified="unified" />
+    <pre v-else-if="external" class="external" :role="externalError ? 'alert' : 'status'">{{ externalError || output || 'Comparando as cópias…' }}</pre>
+    <div v-else-if="blocked" role="status" class="message">
       <template v-for="(side, i) in sides" :key="i">
         <p v-if="side.notice"><bdi>{{ side.label }}</bdi> — {{ side.notice }}</p>
       </template>
@@ -200,27 +256,30 @@ function escape(event: KeyboardEvent) {
       Não foi possível comparar estas versões.<template v-if="!snapshot"> O rascunho foi mantido.</template>
     </div>
     <div v-else-if="!current" role="status" class="message">{{ result ? noChanges : 'Comparando…' }}</div>
-    <div v-else ref="scroll" class="rows" :class="{ unified }" tabindex="0" role="region" aria-label="Trecho em revisão">
-      <div v-for="(row, i) in current.rows" :key="i" class="row" :class="{ active: row.chunk === index, gap: row.gap }"
-        @click="row.chunk !== undefined && (index = row.chunk)">
-        <span v-if="row.gap">⋯</span>
-        <template v-for="(line, side) in (unified ? [row.left ?? row.right] : [row.left, row.right])" :key="side">
-          <div v-if="line" class="line" :class="line.kind">
-            <span v-if="preparation" class="gutter">
-              <button v-if="line.kind" type="button" :aria-label="'Selecionar linha ' + (line.kind === 'removed' ? 'removida ' : 'adicionada ') + line.number"
-                :aria-pressed="selectedLines.has(line.kind === 'removed' ? -line.number : line.number)"
-                title="Marcar ou desmarcar a linha para o Git" @click="toggleLine(line.kind === 'removed' ? -line.number : line.number)">
-                <Check :size="13" aria-hidden="true" />
-              </button>
-            </span>
-            <span class="number">{{ unified ? row.left?.number : line.number }}</span>
-            <span v-if="unified" class="number">{{ row.right?.number }}</span>
-            <span class="sign">{{ line.kind === 'removed' ? '−' : line.kind ? '+' : '' }}</span>
-            <code><span v-for="(piece, j) in line.pieces" :key="j" :class="{ changed: piece.changed }">{{ piece.text }}</span><small v-if="line.ending">{{ line.ending }}</small></code>
-          </div>
-          <div v-else-if="!unified && !row.gap" class="blank"></div>
-        </template>
+    <div v-else class="changes">
+      <div ref="scroll" class="rows" :class="{ unified }" tabindex="0" role="region" aria-label="Trecho em revisão">
+        <div v-for="(row, i) in current.rows" :key="i" class="row" :class="{ active: row.chunk === index, gap: row.gap }"
+          @click="row.chunk !== undefined && (index = row.chunk)">
+          <span v-if="row.gap">⋯</span>
+          <template v-for="(line, side) in (unified ? [row.left ?? row.right] : [row.left, row.right])" :key="side">
+            <div v-if="line" class="line" :class="line.kind">
+              <span v-if="preparation" class="gutter">
+                <button v-if="line.kind" type="button" :aria-label="'Selecionar linha ' + (line.kind === 'removed' ? 'removida ' : 'adicionada ') + line.number"
+                  :aria-pressed="selectedLines.has(line.kind === 'removed' ? -line.number : line.number)"
+                  title="Marcar ou desmarcar a linha para o Git" @click="toggleLine(line.kind === 'removed' ? -line.number : line.number)">
+                  <Check :size="13" aria-hidden="true" />
+                </button>
+              </span>
+              <span class="number">{{ unified ? row.left?.number : line.number }}</span>
+              <span v-if="unified" class="number">{{ row.right?.number }}</span>
+              <span class="sign">{{ line.kind === 'removed' ? '−' : line.kind ? '+' : '' }}</span>
+              <code><span v-for="(piece, j) in line.pieces" :key="j" :class="{ changed: piece.changed }">{{ spaces ? piece.text.replaceAll(' ', '·').replaceAll('\t', '→   ') : piece.text }}</span><small v-if="line.ending">{{ line.ending }}</small></code>
+            </div>
+            <div v-else-if="!unified && !row.gap" class="blank"></div>
+          </template>
+        </div>
       </div>
+      <ReviewMap v-if="snapshot && result && count > 1" :diff="result" :index="index" @jump="page = 0; index = $event" />
     </div>
   </section>
 </template>
@@ -231,6 +290,8 @@ function escape(event: KeyboardEvent) {
   container-type: inline-size; background: var(--paper); color: var(--sub); font-variant-numeric: tabular-nums;
 }
 .review:focus { outline: none }
+.changes { flex: 1; min-height: 0; display: flex }
+.external { overflow: auto; flex: 1; color: var(--text); font: var(--font-size-sm)/1.6 var(--mono); padding: var(--space-3); margin: 0 }
 .controls { padding: var(--space-1) var(--space-2); overflow: auto; flex: none; max-height: 52% }
 .tools, .group, .summary, button { display: flex; align-items: center; gap: var(--space-1) }
 .tools { flex-wrap: wrap; gap: var(--space-1) var(--space-2) }
@@ -238,6 +299,7 @@ function escape(event: KeyboardEvent) {
 strong { color: var(--text) }
 .summary { font: 600 var(--font-size-sm)/1.5 var(--mono); gap: var(--space-2) }
 .layout { margin-left: auto; gap: 0 }
+.snapshot .layout { flex-wrap: wrap }
 select { width: auto; max-width: 100%; min-height: var(--control-md); padding-block: var(--space-1) }
 button { min-width: var(--control-md); min-height: var(--control-md); justify-content: center; padding-inline: var(--space-1-5) }
 button:enabled:hover { background: var(--hover); color: var(--text) }

@@ -9,11 +9,15 @@ use App\Project\Git\Exception\GitReadException;
 use App\Project\Git\Service\GitCommit;
 use App\Project\Git\Service\GitIndex;
 use App\Project\Git\Service\GitIntegration;
+use App\Project\Git\Service\GitInvestigation;
 use App\Project\Git\Service\GitLocalFiles;
 use App\Project\Git\Service\GitLocalRefs;
 use App\Project\Git\Service\GitReader;
+use App\Project\Git\Service\GitRecovery;
 use App\Project\Git\Service\GitRemotes;
 use App\Project\Git\Service\GitRepositories;
+use App\Project\Git\Service\GitReview;
+use App\Project\Git\Service\GitShelves;
 use App\Project\Git\Service\GitStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,7 +39,13 @@ final class ProjectGitLocalController
         'stash-push', 'stash-apply', 'stash-pop', 'stash-drop',
     ];
 
-    public const ACTIONS = [...self::FILES, ...self::INDEX, ...self::COMMIT, ...self::REFS, ...GitIntegration::ACTIONS];
+    public const ACTIONS = [
+        ...self::FILES, ...self::INDEX, ...self::COMMIT, ...self::REFS, ...GitIntegration::ACTIONS,
+        ...GitReview::QUERIES,
+        ...GitRecovery::ACTIONS,
+        ...GitShelves::ACTIONS,
+        ...GitInvestigation::ACTIONS,
+    ];
 
     public function __construct(
         private readonly GitRepositories $repositories,
@@ -53,6 +63,10 @@ final class ProjectGitLocalController
         $record = Project::query()->find($project, ['id', 'path']);
         abort_unless($record && $record->id === $project, 404, 'Projeto não encontrado.');
         $query = in_array($action, ['commit-preview', 'tag-verify', 'stash-list', 'stash-files', 'ignore-preview', 'disk-review', ...GitIntegration::QUERIES], true)
+            || in_array($action, GitReview::QUERIES, true)
+            || in_array($action, GitRecovery::QUERIES, true)
+            || in_array($action, GitShelves::QUERIES, true)
+            || in_array($action, GitInvestigation::ACTIONS, true)
             || (str_starts_with($action, 'remote-') && in_array(substr($action, 7), GitRemotes::QUERIES, true));
         $request->validate([
             'root' => ['present', 'string', 'max:4096'],
@@ -119,6 +133,10 @@ final class ProjectGitLocalController
     private function dispatch(GitReader $git, string $action, array $input, Project $project, ?array $current = null): array
     {
         return match (true) {
+            in_array($action, GitReview::QUERIES, true) => app(GitReview::class)->execute($git, $action, $input, $project),
+            in_array($action, GitRecovery::ACTIONS, true) => app(GitRecovery::class)->execute($git, $action, $input, $project, $current),
+            in_array($action, GitShelves::ACTIONS, true) => app(GitShelves::class)->execute($git, $action, $input, $project, $current),
+            in_array($action, GitInvestigation::ACTIONS, true) => app(GitInvestigation::class)->execute($git, $action, $input, $project, $current),
             str_starts_with($action, 'remote-') => app(GitRemotes::class)->execute($git, $project, substr($action, 7), $input),
             in_array($action, GitIntegration::ACTIONS, true) => app(GitIntegration::class)->execute($git, $action, $input, $project, $current),
             in_array($action, self::INDEX, true) => app(GitIndex::class)->execute($git, $action, $input, $project, $current),

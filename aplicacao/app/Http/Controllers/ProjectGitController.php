@@ -31,13 +31,11 @@ final class ProjectGitController
         abort_unless($record && $record->id === $project, 404, 'Projeto não encontrado.');
         $path = ['nullable', 'string', 'max:4096'];
         $revision = ['required', 'string', 'max:90'];
-        $search = ['nullable', 'string', 'max:256', 'not_regex:/\x00/'];
         $input = $request->validate(['root' => $path] + match ($operation) {
-            'status' => ['ignored' => ['sometimes', 'boolean:strict']],
-            'history' => [
-                'mode' => ['sometimes', 'string', 'in:local,out,in'], 'ref' => ['nullable', 'string', 'max:64'],
+            'status' => ['ignored' => ['sometimes', 'boolean:strict'], 'folder' => $path],
+            'history' => GitHistory::filterRules() + [
                 'offset' => ['sometimes', 'integer:strict', 'min:0', 'max:1000000'],
-                'q' => $search, 'author' => $search, 'path' => $path,
+                'stashes' => ['sometimes', 'boolean:strict'],
             ],
             'tree' => ['ref' => $revision, 'path' => $path],
             'commit' => ['hash' => $revision, 'parent' => ['nullable', 'string', 'max:64']],
@@ -57,6 +55,9 @@ final class ProjectGitController
             $roots = $operation === 'status' || ! array_key_exists('root', $input)
                 ? $this->repositories->roots($record->path) : [];
             $root = array_key_exists('root', $input) ? ($input['root'] ?? '') : ($roots[0] ?? '');
+            if (array_key_exists('folder', $input)) {
+                $root = $this->repositories->rootFor($record->path, $input['folder'] ?? '');
+            }
             if (! in_array($root, $roots, true)) {
                 $roots[] = $root;
             }
@@ -67,7 +68,7 @@ final class ProjectGitController
                 'tree' => $this->history->tree($git, $input['ref'], $input['path'] ?? ''),
                 'commit' => $this->history->commit($git, $input['hash'], $input['parent'] ?? null),
                 'changes' => $this->history->changes($git, $input['from'], $input['to']),
-                'compare' => $this->comparison->pair($git, $input),
+                'compare' => $this->comparison->pair($git, $input) + (config('madhive.git.diff') ? ['external' => true] : []),
             };
 
             return response()->json($result, options: JSON_INVALID_UTF8_SUBSTITUTE);

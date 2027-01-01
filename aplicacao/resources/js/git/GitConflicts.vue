@@ -9,7 +9,7 @@ const props = defineProps<{ repo: GitPanelContext; active: boolean }>()
 const { run, loading, error, cancel } = useGitRequest()
 const items = computed(() => props.repo.status.changes.filter(change => change.conflict))
 const operation = computed(() => props.repo.status.operation)
-const managed = computed(() => operation.value === 'Merge' || operation.value === 'Rebase')
+const managed = computed(() => ['Merge', 'Rebase', 'Cherry-pick', 'Revert'].includes(operation.value ?? ''))
 const expanded = ref(false)
 const pending = ref(false)
 const busy = computed(() => props.repo.busy || loading.value || pending.value)
@@ -94,7 +94,7 @@ watch(() => props.active, active => { if (!active) cancel() })
     </div>
     <div v-if="managed" class="actions">
       <button type="button" class="primary" :disabled="busy || !!items.length" @click="review('continue')">Continuar</button>
-      <button v-if="operation === 'Rebase'" type="button" :disabled="busy" @click="review('skip')">Pular commit</button>
+      <button v-if="operation !== 'Merge'" type="button" :disabled="busy" @click="review('skip')">Pular commit</button>
       <button type="button" class="danger" :disabled="busy" @click="review('abort')">Abortar</button>
     </div>
     <p v-if="loading || pending" role="status">{{ loading ? 'Lendo as versões…' : 'Atualizando o repositório…' }}</p>
@@ -106,12 +106,12 @@ watch(() => props.active, active => { if (!active) cancel() })
         poderão ser perdidas no índice e no disco.
       </p>
       <p v-else-if="selected === 'skip'">
-        O rebase seguirá sem aplicar este commit. As alterações dele e as resoluções pendentes serão descartadas.
+        O Git seguirá sem aplicar este commit. As alterações dele e as resoluções pendentes serão descartadas.
       </p>
       <p v-else-if="operation === 'Rebase'">
         O Git gravará a resolução preparada e retomará a aplicação dos commits. Podem surgir outros conflitos.
       </p>
-      <p v-else>O Git criará um commit de merge com todas as alterações preparadas, incluindo as resoluções.</p>
+      <p v-else>O Git criará um commit de {{ operation?.toLowerCase() }} com todas as alterações preparadas, incluindo as resoluções.</p>
       <div class="actions">
         <button type="button" autofocus @click="dialog?.close()">Cancelar</button>
         <button type="button" :class="selected === 'continue' ? 'primary' : 'danger'" @click="submit">{{ labels[selected] }}</button>

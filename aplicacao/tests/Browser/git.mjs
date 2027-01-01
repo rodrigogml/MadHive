@@ -61,7 +61,8 @@ async function assertDiff(page, before, after) {
   await view.locator('.rows.unified .removed').first().waitFor()
   assert.deepEqual(await view.locator('.line:is(.removed,.added) .sign').allTextContents(), ['−', '+'])
   assert.deepEqual(await view.locator('.line:is(.removed,.added) code').allTextContents(), [before, after])
-  assert.equal(await view.getByRole('button', { name: /Restaurar|Aplicar|Lado a lado|Salvar/ }).count(), 0)
+  assert.equal(await view.getByRole('button', { name: /Restaurar|Aplicar|Salvar/ }).count(), 0)
+  assert.equal(await view.getByRole('button', { name: 'Lado a lado' }).count(), 1)
   assert.equal(await view.locator('[contenteditable=true]').count(), 0)
   assert.equal(await page.locator('.git-panel .review').count(), 0)
 }

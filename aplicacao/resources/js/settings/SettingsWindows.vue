@@ -67,7 +67,11 @@ const hasDrafts = computed(() => tasks.value.some(task => task.changed))
 const editorDirty = editor.dirty
 const stage = ref<HTMLElement>()
 const tools = ref<InstanceType<typeof WorkspaceTools>>()
-const git = createGitWorkspace(editor, protect, () => projectKey.value, () => tools.value?.refreshAfterGit())
+const git = createGitWorkspace(editor, protect, () => projectKey.value, () => tools.value?.refreshAfterGit(), request => {
+  if (props.layout === 'phone') openTool('git')
+  else tools.value?.activateTool('git')
+  void nextTick(() => tools.value?.investigate(request))
+})
 provide(gitKey, git)
 const toolHandlesBack = computed(() => !!tools.value?.handlesBack)
 const knowledge = ref<InstanceType<typeof KnowledgeBrowser>[]>([])

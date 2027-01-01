@@ -84,11 +84,32 @@ function highlight(text: string, changes: readonly Chunk[], left: boolean) {
   return pieces
 }
 
-function highlightPair(left: Line, right: Line) {
+/** Mantém palavras e identificadores inteiros e evita tokenizar uma linha minificada sem limite. */
+function wordChanges(a: string, b: string): readonly Chunk[] {
+  if (a.length + b.length > 24000) return [{ fromA: 0, toA: a.length, fromB: 0, toB: b.length }]
+  const ids = new Map<string, number>()
+  function words(text: string) {
+    const offsets = [0]
+    let encoded = ''
+    for (const [token] of text.matchAll(/[\p{L}\p{N}\p{M}_]+|\s+|./gu)) {
+      if (!ids.has(token)) ids.set(token, ids.size)
+      encoded += String.fromCharCode(ids.get(token)!)
+      offsets.push(offsets[offsets.length - 1] + token.length)
+    }
+    return { encoded, offsets }
+  }
+  const left = words(a), right = words(b)
+  return diff(left.encoded, right.encoded, { scanLimit: 200, timeout: 5 }).map(change => ({
+    fromA: left.offsets[change.fromA], toA: left.offsets[change.toA],
+    fromB: right.offsets[change.fromB], toB: right.offsets[change.toB],
+  }))
+}
+
+function highlightPair(left: Line, right: Line, words: boolean, spaces: boolean) {
   const a = left.pieces[0].text, b = right.pieces[0].text
-  if (left.ending === right.ending) left.ending = right.ending = ''
+  if (!spaces && left.ending === right.ending) left.ending = right.ending = ''
   if (a === b) return
-  const changes = diff(a, b, { scanLimit: 200, timeout: 5 })
+  const changes = words ? wordChanges(a, b) : diff(a, b, { scanLimit: 200, timeout: 5 })
   left.pieces = highlight(a, changes, true)
   right.pieces = highlight(b, changes, false)
 }
@@ -97,7 +118,8 @@ function highlightPair(left: Line, right: Line) {
  * Reúne as alterações pequenas e linhas de contexto sem sobreposição. Lotes
  * grandes mostram um trecho por vez e paginam só a apresentação do trecho.
  */
-export function reviewPage(result: EditorDiff, before: string, after: string, index: number, page: number, unified: boolean) {
+export function reviewPage(result: EditorDiff, before: string, after: string, index: number, page: number,
+  unified: boolean, words = false, spaces = false) {
   const { a, b, chunks } = result
   const together = result.added + result.removed <= 100 && chunks.length <= 16
   const first = together ? 0 : index, last = together ? chunks.length - 1 : index
@@ -105,7 +127,7 @@ export function reviewPage(result: EditorDiff, before: string, after: string, in
   let pages = 1
   function context(i: number, j: number) {
     const left = lineAt(before, a, i, '')
-    left.ending = ''
+    if (!spaces) left.ending = ''
     rows.push({ left, right: { ...left, number: j + 1 } })
   }
   let previous = chunks[first - 1]?.toA ?? 0
@@ -122,7 +144,7 @@ export function reviewPage(result: EditorDiff, before: string, after: string, in
     for (let i = start; i < end; i++) {
       const left = fromA + i < toA ? lineAt(before, a, fromA + i, 'removed') : undefined
       const right = fromB + i < toB ? lineAt(after, b, fromB + i, 'added') : undefined
-      if (left && right) highlightPair(left, right)
+      if (left && right) highlightPair(left, right, words, spaces)
       if (unified) {
         if (left) rows.push({ left, chunk })
         if (right) additions.push({ right, chunk })

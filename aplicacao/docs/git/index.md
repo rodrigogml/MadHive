@@ -65,12 +65,26 @@ Use [**Revisar commit**](commit-celular.png) para conferir a mensagem, a identid
 
 ## Histórico e referências
 
+O [guia de investigação](investigacao.md) explica como partir do arquivo, da linha ativa ou de uma seleção, seguir renomeações, navegar pelos pais e filhos e consultar a atividade por autor e período.
+
 - **Histórico** apresenta commits em páginas de 50. Filtre por mensagem, autor ou caminho. Selecione o commit para consultar os arquivos alterados ou navegar pela árvore completa daquela revisão. Em commits de merge, escolha o pai que servirá de base. O primeiro commit é comparado com o vazio.
 - **↑ A enviar** mostra commits locais ausentes da referência de envio conhecida. **↓ A receber** mostra commits da referência acompanhada ausentes do histórico local. Em um fork, as duas referências podem ser diferentes. Se o painel não puder calcular uma direção, não infere zero.
 - **Referências** reúne branches e tags. Em **Comparar versões**, escolha a base e o destino, incluindo o disco, um commit, uma branch ou uma tag. Clique em **Listar diferenças** e selecione o caminho para abrir o MadEditor. A comparação entre pontas mostra a diferença final. Um arquivo alterado e depois revertido pode aparecer nos commits e desaparecer dessa lista.
 
 > [!IMPORTANT]
 > A referência remota usada na comparação é a última cópia conhecida no servidor. Use **Remotos → Buscar** para atualizá-la. O rodapé indica a última busca registrada pelo MadHive para o destino selecionado quando essa informação está disponível.
+
+### Revisar um intervalo
+
+1. Em **Referências → Comparar versões**, selecione **De** e **Para**. Use as pontas diretamente para ver a diferença líquida. Para revisar o que uma branch acrescentou desde a divergência, escolha a branch de destino em **De**, a proposta em **Para** e marque **Usar ancestral comum**. Se não houver [uma base comum única](https://git-scm.com/docs/git-merge-base), escolha manualmente o commit que servirá de base.
+2. Selecione **Listar diferenças**. Confira os totais e alterne entre lista e árvore. O clique no arquivo abre a comparação no MadEditor. Navegue com as setas ou com o mapa à direita. Os controles de [comparação de arquivos](../documentos/mad-editor.md#comparar-dois-arquivos-ou-revisões) afetam apenas a apresentação.
+3. Entre duas revisões fixas, marque a caixa de cada arquivo já revisado e use **Só pendentes** para ocultá-lo. **Fixar revisão** guarda os dois hashes efetivamente comparados, inclusive a base calculada. **Retomar revisão fixada** volta a esse par mesmo quando as branches avançam. Use **Continuar em** para reabrir o último caminho no trecho e na página em que parou.
+
+![Revisão lado a lado, palavras destacadas e arquivos já verificados no painel Git](revisao.png)
+
+O navegador guarda uma comparação fixada por projeto e raiz e separa o progresso pela ordem dos hashes. Salva caminhos, marcações, modo da lista e posição, sem copiar o conteúdo dos arquivos. O disco pode mudar entre consultas, por isso só há marcações persistentes entre commits. Uma revisão que deixou de estar acessível no histórico precisa ser [recuperada](recuperacao.md) antes de voltar a ser consultada.
+
+**Localizar outras pastas de trabalho** acrescenta aos seletores até 32 [worktrees](https://git-scm.com/docs/git-worktree) do mesmo repositório que estejam dentro do projeto. Compare uma delas com um commit ou compare dois discos sem trocar a branch ativa. Ao comparar dois discos, o levantamento examina até 500 caminhos rastreados candidatos e interrompe a leitura após atingir 32 MiB de arquivos. A tela indica quando a lista é parcial. Um ponto de interrogação indica conteúdo que não pôde ser conferido integralmente.
 
 ### Branches, checkout e tags
 
@@ -85,6 +99,12 @@ Em **Referências**, crie uma branch ou tag na revisão atual ou use o menu de u
 Em [**Referências → Stash**](stash-celular.png), informe uma mensagem opcional, escolha se deseja incluir arquivos não rastreados e selecione **Guardar alterações**. O stash exige pelo menos um commit e uma lista completa de alterações. Arquivos ignorados permanecem no disco.
 
 Abra uma entrada e clique nos arquivos para comparar a base, o preparo, o disco e os novos arquivos no MadEditor. Escolha **Aplicar e manter**, **Aplicar e remover** ou **Excluir stash**. A opção **Restaurar também a preparação** recupera a separação entre o índice e o disco. Em caso de conflito, a entrada fica guardada. Consulte **Alterações** antes de tentar novamente.
+
+**Criar branch do stash** inicia uma branch na base original da entrada. Para separar parte de uma mudança, guardar uma lista de trabalho, criar um instantâneo ou importar, aplicar e reverter patches, consulte [Prateleiras e patches](prateleiras.md). A linha do tempo local dos instantâneos fica separada do histórico Git.
+
+### Operações e recuperação
+
+Em **Referências → Operações e recuperação** ou nos detalhes de um commit, abra a prévia da operação. O [guia de recuperação](recuperacao.md) explica como recuperar referências pelo reflog, desfazer uma operação compatível, usar reset, reverter ou selecionar commits, reorganizar a sequência, procurar regressões e trabalhar com Gitflow.
 
 ## Remotos e sincronização
 
@@ -128,7 +148,7 @@ Se a integração parar, abra **Alterações**. Na **Central de conflitos**, sel
 1. Compare as versões atual, base comum e entrada. Use as setas para navegar pelos trechos ou alterne para arquivos inteiros.
 2. Escolha um lado, ambos os trechos ou linhas selecionadas e edite **Resultado**. Desfazer e refazer atuam nesse texto. **Salvar como** permite guardar uma cópia independente sem concluir a resolução.
 3. Escolha **Marcar resolução**, confira a versão final, o modo quando aplicável e confirme. Um resultado textual com marcadores pendentes precisa ser revisto. O resultado confirmado é preparado no índice.
-4. Resolva os demais caminhos. **Continuar** conclui o merge ou retoma o rebase. **Pular commit** só está disponível em rebase e descarta o passo atual. **Abortar** tenta voltar ao estado anterior e pode perder as resoluções feitas durante a operação.
+4. Resolva os demais caminhos. **Continuar** retoma a operação. Em rebase, cherry-pick e revert, **Pular commit** descarta o passo atual. **Abortar** tenta voltar ao estado anterior e pode perder as resoluções feitas durante a operação.
 
 Em arquivos binários ou sem edição textual, escolha um lado inteiro ou a exclusão. Se ambos os lados criaram o arquivo, a base pode estar ausente. Em renomeações divergentes, confira cada caminho que o Git apresentar. Em submódulos, a escolha atualiza o ponteiro do projeto pai e preserva os arquivos do filho.
 
@@ -149,6 +169,8 @@ O [transporte Git](../../app/Project/Git/Service/GitTransport.php) aceita outro 
 Proteja os arquivos privados com acesso exclusivo à conta de serviço, por exemplo `0600` em sistemas Unix. Mantenha os segredos fora das URLs, do repositório e dos registros. Os perfis de transporte são independentes das chaves OpenPGP de assinatura. Configurações locais que redirecionem o transporte ou executem programas externos podem impedir a conexão.
 
 ## Escopo técnico
+
+O comparador externo é opcional e vem desativado. Para habilitá-lo, configure `MH_GIT_DIFF` no servidor com o caminho absoluto de um executável confiável compatível com `diff -u`, fora das pastas dos projetos. **Comparador externo autorizado** atua somente sobre duas versões de texto que o servidor consegue ler. O [adaptador](../../app/Project/Git/Service/GitExternalDiff.php) entrega cópias temporárias com nomes fixos, remove-as ao terminar e apresenta a saída como texto no MadEditor. O limite é de oito segundos e 4 MiB de saída. Não são enviados rascunhos do navegador.
 
 A [API de leitura](../../app/Http/Controllers/ProjectGitController.php) usa a sessão autenticada e a raiz cadastrada. A seleção é sempre relativa ao projeto. A descoberta considera até 1.024 entradas no primeiro nível, sem procurar um repositório pai. O histórico de um repositório bare pode ser consultado sem área de trabalho.
 

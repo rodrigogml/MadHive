@@ -1,20 +1,23 @@
 import { inject, ref, type InjectionKey } from 'vue'
 import type { DocumentSession, EditScope, ProtectEdits } from '../documents/useDocumentWindows'
 import { gitLocal, type GitResult } from './gitApi'
+import type { HistorySelection } from './gitPanel'
+
+export type FileHistory = Pick<HistorySelection, 'line' | 'endLine' | 'blame'> & { path: string; folder?: boolean }
 
 const gitKey: InjectionKey<ReturnType<typeof createGitWorkspace>> = Symbol('git-workspace')
 
 /** As ações do painel e da margem do diff compartilham a mesma proteção das edições da sessão. */
 export function createGitWorkspace(editor: DocumentSession, protect: ProtectEdits, projectKey: () => string,
-  refreshFiles: () => void) {
+  refreshFiles: () => void, investigate: (request: FileHistory) => void) {
   const busy = ref(false)
 
   function affectedBy(root: string, action: string, data: Record<string, unknown>): EditScope | undefined {
     const entire = ['branch-checkout', 'checkout', 'stash-push', 'stash-apply', 'stash-pop', 'integrate',
-      'operation-continue', 'operation-abort', 'operation-skip', 'remote-clone'].includes(action)
+      'operation-continue', 'operation-abort', 'operation-skip', 'remote-clone', 'recovery-apply', 'stash-branch'].includes(action)
       || (action === 'commit' && data.hooks === true)
     let paths: string[] = []
-    if (action === 'restore') paths = data.paths as string[]
+    if (['restore', 'patch-apply', 'version-recover'].includes(action)) paths = data.paths as string[] ?? []
     if (action === 'restore-text' || action === 'clean' || action === 'conflict-resolve') paths = [data.path as string]
     if (action === 'ignore') paths = ['.gitignore']
     if (!entire && !paths.length) return
@@ -63,7 +66,7 @@ export function createGitWorkspace(editor: DocumentSession, protect: ProtectEdit
     }
   }
 
-  return { busy, execute }
+  return { busy, execute, investigate }
 }
 
 export { gitKey }

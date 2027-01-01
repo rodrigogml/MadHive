@@ -6,10 +6,12 @@ import type { ConflictSession } from './editorConflict'
 
 export type DocumentId = `document-${number}`
 /** Texto nulo sem aviso representa um arquivo ausente. Uma string vazia representa um arquivo vazio. */
-export type ComparisonSide = { name: string; label: string; text: string | null; notice?: string; size?: number }
+export type ComparisonSide = { name: string; label: string; text: string | null; notice?: string; size?: number; image?: string }
 export type DocumentComparison = {
   projectId: string; key: string; before: ComparisonSide; after: ComparisonSide
   conflict?: ConflictSession
+  positionKey?: string
+  external?: (signal: AbortSignal) => Promise<string>
   preparation?: { source: 'staged' | 'disk'; apply(text: string | null, restore: boolean): Promise<string> }
 }
 export type OpenDocument = {

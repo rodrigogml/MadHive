@@ -3,6 +3,7 @@
 return [
     'git' => [
         'hooks' => (bool) env('MH_GIT_HOOKS', false),
+        'diff' => env('MH_GIT_DIFF'),
         'hosts' => array_map('trim', explode(',', (string) env('MH_GIT_HOSTS', 'github.com,gitlab.com,bitbucket.org'))),
         // Somente o caminho da pasta administrativa vai para o cache de configuração.
         'profiles' => env('MH_GIT_PROFILES'),

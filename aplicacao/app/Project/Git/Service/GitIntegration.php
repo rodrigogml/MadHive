@@ -115,7 +115,7 @@ final class GitIntegration
     }
 
     /** O rebase faz checkouts intermediários. Não deixar um arquivo ignorado ocultar uma colisão de destino. */
-    private function guard(GitReader $git, string $affected): void
+    public function guard(GitReader $git, string $affected): void
     {
         $this->refs->guardPaths($git, $affected);
         $normalize = static fn (string $path) => PHP_OS_FAMILY === 'Windows' ? mb_strtolower($path) : $path;
@@ -166,18 +166,33 @@ final class GitIntegration
         return $this->run($git, $args, 'Integração concluída.', $rebase);
     }
 
+    /** Inicia somente um commit por vez. A retomada não aceita uma fila de instruções do repositório. */
+    public function applyCommit(GitReader $git, string $kind, string $hash, ?int $parent): array
+    {
+        if (! in_array($kind, ['cherry-pick', 'revert'], true) || file_exists($git->metadata.'/sequencer')) {
+            throw new GitReadException('Conclua a sequência pendente no ambiente de origem.');
+        }
+        $args = [$kind, '--no-edit', '--no-gpg-sign', ...($parent ? ['-m', (string) $parent] : []), $git->commitId($hash), '--'];
+
+        return $this->run($git, $args, 'Commit aplicado em uma nova revisão.', false);
+    }
+
     private function resume(GitReader $git, string $action, array $state): array
     {
         $operation = $state['operation'];
         $rebase = $operation === 'Rebase';
-        if (! $rebase && $operation !== 'Merge') {
-            throw new GitReadException('Não há um merge ou rebase em andamento.');
+        $single = in_array($operation, ['Cherry-pick', 'Revert'], true);
+        if (! $single && ! $rebase && $operation !== 'Merge') {
+            throw new GitReadException('Não há uma operação de integração em andamento.');
+        }
+        if ($single && Cache::get($this->key($git).':single') !== $this->singleState($git, $operation)) {
+            throw new GitReadException('A aplicação do commit foi iniciada ou alterada externamente. Conclua-a na origem.');
         }
         if ($rebase && Cache::get($this->key($git)) !== $this->rebaseState($git)) {
             throw new GitReadException('O rebase foi iniciado ou alterado externamente. Conclua-o no ambiente de origem.');
         }
-        if ($action === 'operation-skip' && ! $rebase) {
-            throw new GitReadException('Somente o rebase permite pular o commit atual.');
+        if ($action === 'operation-skip' && ! $rebase && ! $single) {
+            throw new GitReadException('Não é possível pular um merge.');
         }
         if ($action === 'operation-continue' && $git->read(['ls-files', '--unmerged', '-z']) !== '') {
             throw new GitReadException('Resolva todos os arquivos em conflito antes de continuar.');
@@ -201,11 +216,17 @@ final class GitIntegration
             $this->guard($git, $git->read(['log', '--format=', '--no-renames', '--name-only', '--no-ext-diff', '--no-textconv',
                 '-z', $onto.'...'.$start, '--']));
         }
-        $args = $rebase ? ['rebase', $command] : ['merge', $command];
+        if ($single && $command !== '--continue') {
+            if ($git->read(['ls-files', '--others', '--exclude-standard', '-z']) !== '') {
+                throw new GitReadException('Mova arquivos novos antes de descartar a resolução.');
+            }
+            $this->guard($git, $git->read(['diff', '--name-only', '--no-renames', '--no-ext-diff', '--no-textconv', '-z', 'HEAD', '--']));
+        }
+        $args = [strtolower($operation), $command];
         $message = match ($command) {
             '--continue' => $operation.' concluído.',
             '--abort' => $operation.' cancelado.',
-            '--skip' => 'Commit pulado. Rebase retomado.',
+            '--skip' => $single ? 'Aplicação do commit cancelada.' : 'Commit pulado. Rebase retomado.',
         };
 
         return $this->run($git, $args, $message, $rebase);
@@ -219,7 +240,7 @@ final class GitIntegration
         foreach (['name', 'email'] as $field) {
             if (! trim($git->read(['config', '--local', '--get', 'user.'.$field], optional: true) ?? '')) {
                 $env['GIT_COMMITTER_'.strtoupper($field)] = preg_replace('/[<>\x00-\x1f\x7f]/', '', auth()->user()->$field);
-                if (! $rebase) {
+                if (! $rebase && $args[0] !== 'cherry-pick') {
                     $env['GIT_AUTHOR_'.strtoupper($field)] = $env['GIT_COMMITTER_'.strtoupper($field)];
                 }
             }
@@ -232,6 +253,16 @@ final class GitIntegration
         }
         $conflicts = $git->read(['ls-files', '--unmerged', '-z']) !== '';
         $operation = $this->status->snapshot($git, false)['operation'];
+        if (in_array($args[0], ['cherry-pick', 'revert'], true)) {
+            if ($operation === ucfirst($args[0])) {
+                Cache::forever($this->key($git).':single', $this->singleState($git, $operation));
+                if ($failure && ! $conflicts && ! in_array('--abort', $args, true)) {
+                    return ['message' => 'Aplicação pausada. Revise o preparo ou pule o commit vazio em Alterações.', 'operation' => $operation, 'conflicts' => false];
+                }
+            } else {
+                Cache::forget($this->key($git).':single');
+            }
+        }
         if ($rebase && $operation === 'Rebase') {
             Cache::forever($this->key($git), $this->rebaseState($git));
         } elseif ($rebase) {
@@ -250,6 +281,16 @@ final class GitIntegration
     private function key(GitReader $git): string
     {
         return 'git-rebase:'.hash('sha256', $git->metadata);
+    }
+
+    private function singleState(GitReader $git, string $operation): string
+    {
+        if (file_exists($git->metadata.'/sequencer')) {
+            throw new GitReadException('A sequência mudou. Conclua a operação na origem.');
+        }
+        $ref = $operation === 'Revert' ? 'REVERT_HEAD' : 'CHERRY_PICK_HEAD';
+
+        return hash('sha256', $git->read(['symbolic-ref', '--quiet', 'HEAD']).$git->read(['rev-parse', 'HEAD', $ref, '--']));
     }
 
     /** A sequência do Git pode conter instruções executáveis. Não retomar roteiros externos ou alterados entre etapas. */

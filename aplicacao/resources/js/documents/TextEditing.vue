@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import GitDocumentHistory from '../git/GitDocumentHistory.vue'
 import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import DocumentToolbar from './DocumentToolbar.vue'
 import DocumentStructure from './DocumentStructure.vue'
@@ -251,7 +252,11 @@ onMounted(() => emit('ready', {
     v-model:wrap="wrap" v-model:marks="marks" v-model:numbers="numbers" :navigation="null"
     @save="save()" @save-as="saveCopy" @save-close="saveClose" @cancel-edit="emit('cancel')"
     @split="editor?.divide($event)" @compare="compare" @writing="editor?.writingSettings()"
-    @undo="editor?.undo()" @redo="editor?.redo()" @find="editor?.find()" @jump="editor?.jump()" @commands="editor?.openCommands()" />
+    @undo="editor?.undo()" @redo="editor?.redo()" @find="editor?.find()" @jump="editor?.jump()" @commands="editor?.openCommands()">
+    <template #git>
+      <GitDocumentHistory v-if="!document.untitled && !document.issue" :document="document" :lines="() => editor?.selectedLines()" />
+    </template>
+  </DocumentToolbar>
   <div v-if="failure" role="alert" class="save-error">
     {{ failure }} O texto foi mantido no editor.
     <button v-if="conflict && !reviewing" type="button" :disabled="tools.saving || !!document.issue" @click="compare">

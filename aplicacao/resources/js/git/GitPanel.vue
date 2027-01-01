@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue'
 import { ArrowDown, ArrowUp, ChevronDown, Clock3, FileCog } from '@lucide/vue'
 import type { DocumentTarget } from '../documents/documentFormats'
 import type { DocumentComparison } from '../documents/useDocumentWindows'
@@ -8,7 +8,7 @@ import { iconFor } from '../iconography/symbols'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import FloatingNotice from '../workspace/FloatingNotice.vue'
 import { gitLocal, gitQuery, type GitComparison, type GitFile, type GitStatus, type GitResult } from './gitApi'
-import { useGitWorkspace } from './gitWorkspace'
+import { useGitWorkspace, type FileHistory } from './gitWorkspace'
 import GitMaintenance from './GitMaintenance.vue'
 import GitCommit from './GitCommit.vue'
 import GitConflicts from './GitConflicts.vue'
@@ -29,6 +29,9 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ count: [value?: number]; openDocument: [target: DocumentTarget]; openConflict: [comparison: DocumentComparison] }>()
 const Refresh = iconFor('refresh')
+const GitRecovery = defineAsyncComponent(() => import('./GitRecovery.vue'))
+const GitShelves = defineAsyncComponent(() => import('./GitShelves.vue'))
+const extra = ref<{ page: 'recovery' | 'shelves'; commit?: string; path?: string }>()
 const Branch = iconFor('project-git')
 const Folder = iconFor('folder')
 const rootInput = ref<HTMLInputElement>()
@@ -69,6 +72,8 @@ const repo = computed<GitPanelContext | undefined>(() => {
     query: (action, data, signal) => gitLocal(props.projectId!, action, current.root, current.version, data, signal),
     manageFile: (file, action) => maintenance.value?.show(action, file.path),
     compare, copy, inspect, selectBase,
+    recover: commit => showExtra({ page: 'recovery', commit }),
+    shelves: (path, commit) => showExtra({ page: 'shelves', path, commit }),
     openConflict: comparison => emit('openConflict', comparison),
     open(path) {
       const full = prefix + path
@@ -89,7 +94,7 @@ async function change<T>(current: GitStatus, action: string, data?: Record<strin
   return result
 }
 
-async function refresh(feedback = '') {
+async function refresh(feedback = '', target?: FileHistory) {
   const project = props.projectId
   stale = true
   if (!project || !props.active) return
@@ -97,7 +102,8 @@ async function refresh(feedback = '') {
   if (panel.value?.contains(document.activeElement)) panel.value.focus({ preventScroll: true })
   cancelRead()
   notice.value = ''
-  await run(signal => gitQuery(project, 'status', { root: selectedRoot, ignored: ignored.value }, signal), result => {
+  const folder = target && (target.folder ? target.path : target.path.split('/').slice(0, -1).join('/'))
+  await run(signal => gitQuery(project, 'status', { root: selectedRoot, ignored: ignored.value, folder }, signal), result => {
     selectedRoot = result.root
     try { localStorage.setItem(storageKey.value, result.root) } catch { /* Seleção apenas nesta sessão. */ }
     status.value = result
@@ -105,11 +111,20 @@ async function refresh(feedback = '') {
     const paths = new Set(result.changes.filter(file => file.x !== '!').map(file => file.path))
     emit('count', result.truncated ? undefined : paths.size)
     if (result.bare && tab.value === 'changes') tab.value = 'history'
+    if (target) {
+      const { folder, path, ...options } = target
+      const relative = result.root ? path.slice(result.root.length + 1) : path
+      void nextTick(() => {
+        if (status.value !== result || !props.active) return
+        inspect({ mode: 'local', path: relative || undefined, follow: !folder, ...options })
+      })
+    }
   })
 }
 
 function switchRoot(root?: string) {
   if (local.busy.value) return
+  extra.value = undefined
   selectedRoot = root
   lastFetch.value = ''
   enteringRoot.value = false
@@ -127,8 +142,15 @@ function toggleRootInput() {
   void nextTick(() => { rootInput.value?.focus(); rootInput.value?.select() })
 }
 
+function showExtra(view?: typeof extra.value) {
+  cancelRead()
+  extra.value = view
+  void nextTick(() => panel.value?.querySelector<HTMLElement>(view ? '.git-extra' : '[data-tab="' + tab.value + '"]')?.focus({ preventScroll: true }))
+}
+
 function choose(next: Tab) {
   cancelRead()
+  extra.value = undefined
   tab.value = next
   panel.value?.querySelector<HTMLButtonElement>('[data-tab="' + next + '"]')?.focus({ preventScroll: true })
 }
@@ -196,6 +218,10 @@ function goBack() {
     cancelRead()
     return true
   }
+  if (extra.value) {
+    showExtra()
+    return true
+  }
   if (tab.value === 'refs' && references.value?.goBack()) return true
   if (tab.value === 'sync' && sync.value?.goBack()) return true
   if (tab.value === 'history' && history.value?.goBack()) return true
@@ -226,7 +252,19 @@ watch(() => props.active, active => {
   } else if (stale || !status.value) refresh()
 })
 
-defineExpose({ refresh, goBack })
+function investigate(target: FileHistory) {
+  if (local.busy.value) return
+  enteringRoot.value = false
+  selectedRoot = undefined
+  extra.value = undefined
+  status.value = undefined
+  lastFetch.value = ''
+  ignored.value = false
+  tab.value = 'changes'
+  emit('count')
+  void refresh('', target)
+}
+defineExpose({ refresh, goBack, investigate })
 </script>
 
 <template>
@@ -283,20 +321,26 @@ defineExpose({ refresh, goBack })
           </div>
           <nav class="git-tabs" aria-label="Consultas Git">
             <button v-for="(label, key) in tabs" :key="key" type="button" :data-tab="key"
-              :aria-pressed="tab === key" @click="choose(key)">{{ label }}</button>
+              :aria-pressed="!extra && tab === key" @click="choose(key)">{{ label }}</button>
           </nav>
         </header>
         <div v-show="!error && !loading" :key="status.root" class="git-views">
-          <div v-show="tab === 'changes'" class="git-working">
-            <GitConflicts v-if="!status.bare" :repo="repo" :active="active && tab === 'changes' && !loading && !error" />
-            <GitCommit v-if="!status.bare && !status.operation" :repo="repo" :active="active && tab === 'changes' && !loading && !error" @publish="publish" />
+          <div v-if="extra" class="git-extra" tabindex="-1">
+            <GitRecovery v-if="extra.page === 'recovery'" :key="extra.commit" :commit="extra.commit"
+              :repo="repo" :active="active && !loading && !error" @close="showExtra()" />
+            <GitShelves v-else :repo="repo" :active="active && !loading && !error" :path="extra.path"
+              :revision="extra.commit" @close="showExtra()" />
+          </div>
+          <div v-show="!extra && tab === 'changes'" class="git-working">
+            <GitConflicts v-if="!status.bare" :repo="repo" :active="active && !extra && tab === 'changes' && !loading && !error" />
+            <GitCommit v-if="!status.bare && !status.operation" :repo="repo" :active="active && !extra && tab === 'changes' && !loading && !error" @publish="publish" />
             <GitChanges v-model:tree="tree" :repo="repo" :ignored="ignored" @ignored="ignored = $event; refresh()" />
           </div>
-          <GitHistory v-show="tab === 'history'" ref="history" :repo="repo"
-            :active="active && tab === 'history' && !loading && !error" />
-          <GitReferences v-show="tab === 'refs'" ref="references" :repo="repo"
-            :active="active && tab === 'refs' && !loading && !error" />
-          <GitSync v-show="tab === 'sync'" ref="sync" :repo="repo" :active="active && tab === 'sync' && !error"
+          <GitHistory v-show="!extra && tab === 'history'" ref="history" :repo="repo"
+            :active="active && !extra && tab === 'history' && !loading && !error" />
+          <GitReferences v-show="!extra && tab === 'refs'" ref="references" :repo="repo"
+            :active="active && !extra && tab === 'refs' && !loading && !error" />
+          <GitSync v-show="!extra && tab === 'sync'" ref="sync" :repo="repo" :active="active && !extra && tab === 'sync' && !error"
             @clone="maintenance?.show('clone', '')" @fetched="lastFetch = $event" />
         </div>
         <footer v-show="!error && !loading" class="git-footer">

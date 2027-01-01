@@ -33,6 +33,9 @@ final class GitLocalRefs
             'tag-create' => ['name' => $name, 'hash' => $hash, 'kind' => ['required', 'in:light,annotated,signed'], 'message' => $message],
             'stash-push' => ['message' => $message, 'untracked' => ['sometimes', 'boolean:strict']],
             'stash-list' => [],
+            'stash-branch' => [
+                'index' => ['required', 'integer:strict', 'min:0', 'max:1000000'], 'hash' => $hash, 'name' => $name,
+            ],
             'stash-files', 'stash-drop', 'stash-apply', 'stash-pop' => [
                 'index' => ['required', 'integer:strict', 'min:0', 'max:1000000'], 'hash' => $hash,
                 'restoreIndex' => ['sometimes', 'boolean:strict'],
@@ -69,6 +72,10 @@ final class GitLocalRefs
             'stash-push' => $this->saveStash($git, $data),
             default => $this->restoreStash($git, $action, $data),
         };
+
+        if (in_array($action, ['stash-branch', 'stash-apply', 'stash-pop'], true)) {
+            return ['message' => $result, 'conflicts' => $git->read(['ls-files', '-u', '-z']) !== ''];
+        }
 
         return ['message' => $result];
     }
@@ -286,6 +293,18 @@ final class GitLocalRefs
             }
         }
 
+        if ($action === 'stash-branch') {
+            $this->validateName($git, 'heads', $data['name']);
+            if ($git->read(['status', '--porcelain', '-z', '--untracked-files=normal', '--ignore-submodules=dirty']) !== '') {
+                throw new GitReadException('Guarde também os arquivos novos antes de abrir uma branch do stash.');
+            }
+            $this->guardPaths($git, $git->read(['diff', '--name-only', '--no-renames', '--no-ext-diff', '--no-textconv', '-z', 'HEAD', $layers['base'], '--']));
+            // O primeiro pai pode não pertencer mais a uma branch. Ele vem da entrada validada, nunca do formulário.
+            $git->write(['checkout', '--no-overwrite-ignore', '--no-guess', '--no-recurse-submodules', '--no-track',
+                '-b', $data['name'], $layers['base'], '--']);
+            $data['restoreIndex'] = true;
+        }
+
         // A aplicação separada da remoção permite conferir a pilha novamente antes de descartar a entrada.
         $args = ['--no-literal-pathspecs', '-c', 'stash.index=false', 'stash', 'apply'];
         if ($data['restoreIndex'] ?? false) {
@@ -300,7 +319,13 @@ final class GitLocalRefs
             if ($git->read(['status', '--porcelain', '-z', '--untracked-files=no']) !== '') {
                 return 'Aplicação incompleta. O stash foi mantido. Revise as mudanças antes de continuar.';
             }
+            if ($action === 'stash-branch') {
+                return 'Branch criada, mas o stash não pôde ser aplicado. A entrada permanece guardada.';
+            }
             throw $error;
+        }
+        if ($action === 'stash-branch') {
+            return 'Branch criada na base original do stash. A preparação foi restaurada e a entrada foi mantida.';
         }
         if ($action === 'stash-pop') {
             try {
