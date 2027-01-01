@@ -129,6 +129,38 @@
           "**Exemplos de abordagem com o cliente**\n\n- “Se o usuário não permitir o acesso à câmera, ele ainda deverá conseguir realizar essa atividade?”\n- “Existem equipamentos ou ambientes em que algum desses recursos poderá estar bloqueado?”\n- “Quais funcionalidades precisam continuar disponíveis mesmo nessas condições?”\n- “Se essa operação não puder ser concluída, o que precisa acontecer com o trabalho que já foi realizado?”"
         ]
       }
+    },
+    {
+      "card": {
+        "id": "interaction.cross-interface-consistency",
+        "stage": "constitution",
+        "dependsOn": [
+          "interaction.channel-interfaces",
+          "scope.functional-scope",
+          "vision.product-principles"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Duas ou mais interfaces distintas de {{card:interaction.channel-interfaces}}, inclusive do mesmo canal, compartilharem um conceito, informação, estado ou operação cuja interpretação ou efeito precise permanecer coerente."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Considere as interfaces identificadas em {{card:interaction.channel-interfaces}}, as funcionalidades de {{card:scope.functional-scope}} e os compromissos estabelecidos em {{card:vision.product-principles}}.",
+          "Investigue os seguintes aspectos conforme a natureza do produto e as responsabilidades compartilhadas entre suas interfaces.\n\n| Aspecto | Exemplos para investigação |\n| --- | --- |\n| Terminologia | Cliente, consumidor, associado, beneficiário, usuário. |\n| Estados | Pendente, confirmado, processado, cancelado, liquidado. |\n| Valores financeiros | Preço bruto, preço líquido, descontos, impostos, saldo disponível. |\n| Unidades e grandezas | Percentuais, frações, medidas, pesos e quantidades. |\n| Identificadores | Número do pedido, código do cliente, protocolo, matrícula. |\n| Regras de cálculo | Arredondamentos, juros, comissões, totais e conversões. |\n| Operações | Cancelar, excluir, estornar, suspender, arquivar. |\n| Referências temporais | Data de emissão, vencimento, pagamento, competência e atualização. |\n| Disponibilidade das informações | Dados em tempo real, informações sincronizadas ou resultados de fechamentos anteriores. |\n| Mensagens e resultados | Correspondência entre mensagens apresentadas ao usuário e resultados disponibilizados por integrações. |",
+          "Identifique situações em que uma divergência possa alterar uma interpretação, decisão, cálculo ou resultado operacional.",
+          "Reutilize os nomes dos canais e das interfaces estabelecidos anteriormente. Considere também interfaces distintas pertencentes ao mesmo canal.",
+          "Estabeleça a regra compartilhada e delimite as circunstâncias em que a comparação será válida.",
+          "Registre representações específicas quando houver diferenças relevantes de terminologia, códigos, unidades, formatos ou comportamento.",
+          "Considere as diferenças de público, permissões e disponibilidade estabelecidas em {{card:interaction.channel-actors}}, {{card:access.control}} e {{card:interaction.channel-coverage}}.",
+          "Considere as condições de conectividade de {{card:interaction.channel-connectivity}}, as definições de {{card:interaction.internationalization}} e as limitações identificadas em {{card:interaction.essential-capabilities}} quando influenciarem a interpretação das informações.",
+          "Preserve as diferenças funcionais intencionais entre as interfaces. Evite exigir funcionalidades adicionais exclusivamente para uniformizar sua disponibilidade.",
+          "Agrupe as interfaces que compartilham a mesma regra. Evite produzir combinações individuais entre todos os pares de interfaces.",
+          "Aproveite as definições anteriores que permitam estabelecer correspondências inequívocas. Evite inventar nomenclaturas, códigos, estados ou contratos técnicos ainda não definidos.",
+          "Concentre-se nas definições transversais relevantes para o produto. Preserve o detalhamento das funcionalidades individuais, campos, telas e contratos para as fases correspondentes.",
+          "**Exemplos de abordagem com o cliente**\n\n- “Quando o cliente consulta essa informação, ele deve enxergar o mesmo valor que aparece para o administrador?”\n- “O que o sistema chama de pedido confirmado significa exatamente isso também para os parceiros integrados?”\n- “Essas duas expressões representam a mesma coisa ou existe alguma diferença entre elas?”\n- “Se os valores forem diferentes, em quais circunstâncias essa diferença será aceitável?”"
+        ]
+      }
     }
   ]
 }

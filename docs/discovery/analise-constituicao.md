@@ -81,6 +81,14 @@ Reutilize o canal e o nome da interface do cartão 7. Considere o escopo (8), as
 
 Uma parada obrigatória também resolve a definição quando estiver claro até onde se pode avançar e o que deve ser preservado. A Especificação detalha o fluxo e o Planejamento escolhe o mecanismo.
 
+## Cartão 31 — Consistência de conceitos e regras entre interfaces
+
+O [cartão 31](../../definitions/cards/interaction.cross-interface-consistency.json) pertence à Constituição em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json). Depende das interfaces (7), do escopo funcional (8) e dos princípios fundamentais (27). É obrigatório quando duas ou mais interfaces compartilham um conceito, informação, estado ou operação cujo significado ou efeito precisa permanecer coerente. Dois portais web podem atender a essa condição.
+
+Registre uma única regra por conceito, com as condições de comparação e uma lista das interfaces envolvidas. Reutilize o canal e o nome do cartão 7. Detalhe as representações específicas e as variações admitidas quando relevantes. O formato exige ao menos duas entradas e rejeita duplicatas integrais. O critério de suficiência exige pares distintos de canal e nome, inclusive quando os textos de apresentação diferem.
+
+Por exemplo, uma cobrança pode aparecer como “Em análise” no portal e “Aguardando confirmação” no painel financeiro. Ambos precisam distinguir pendência, recusa e pagamento. A consulta ao provedor pode continuar restrita ao painel. A regra comum preserva o significado e as diferenças de permissão.
+
 ## Próxima análise
 
-Seguir a sequência de exemplos do Sapient com consistência entre interfaces, interação adaptativa e padrões de referência da interface. Depois, examinar segurança e conformidade, e processo.
+Seguir a sequência de exemplos do Sapient com interação adaptativa e padrões de referência da interface. Depois, examinar segurança e conformidade, e processo.

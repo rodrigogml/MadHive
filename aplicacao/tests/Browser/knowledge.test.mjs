@@ -526,6 +526,35 @@ test('Funcionamento essencial preserva a identificação de cada interface e os 
   assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
 })
 
+test('Consistência entre interfaces agrupa dois painéis web e uma API sob uma única regra', async t => {
+  const { frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const name = 'Consistência de conceitos e regras entre interfaces'
+  await item(frame, 'Interfaces e Canais').locator('.twisty').click()
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Constituição')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Interfaces e diferenciação funcional', 'Escopo funcional do produto', 'Princípios fundamentais do produto'])
+  const panel = await selectCardTab(frame, 'Exemplos de avaliação')
+  const payment = panel.locator('.examples > li').filter({ hasText: 'Pagamento pendente' })
+  const rules = payment.getByRole('region', { name: 'Conceitos e regras compartilhados' })
+  assert.equal(await rules.locator(':scope > table > tbody > tr').count(), 1)
+  const interfaces = rules.getByRole('region', { name: 'Interfaces envolvidas' })
+  assert.deepEqual(await interfaces.locator('th').allTextContents(),
+    ['Canal', 'Interface', 'Representação ou comportamento específico'])
+  assert.deepEqual(await interfaces.locator('td:first-child').allTextContents(), ['Interface web', 'Interface web', 'API'])
+  assert.deepEqual(await interfaces.locator('td:nth-child(2)').allTextContents(),
+    ['Portal do cliente', 'Painel financeiro', 'API de pedidos'])
+  assert.match(await interfaces.innerText(), /Em análise.*Aguardando confirmação/s)
+  const stock = panel.locator('.examples > li').filter({ hasText: 'Saldo disponível' })
+  assert.equal(await stock.locator('table table td .missing').count(), 3)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  const source = await selectCardTab(frame, 'Origem')
+  const card = await expandSource(source, 'Arquivo do cartão')
+  assert.equal(card.answer.items.properties.interfaces.items.properties.channel.openEnum, 'interaction.channels')
+})
+
 test('Interfaces e diferenciação funcional distingue a disponibilidade por dispositivo dentro do mesmo canal no celular', async t => {
   const { frame } = await workspace(t, { width: 390, height: 844, current: true })
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()

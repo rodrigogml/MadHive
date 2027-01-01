@@ -1,0 +1,239 @@
+{
+  "id": "interaction.cross-interface-consistency",
+  "version": 1,
+  "title": "Consistência de conceitos e regras entre interfaces",
+  "intent": "Estabelecer quais termos, informações, estados, operações e regras devem manter significado ou efeito equivalente entre interfaces e quais diferenças são admitidas em cada contexto.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar, para cada definição de consistência relevante, os seguintes elementos.\n\n- **Conceito ou operação** — a informação, estado, grandeza, regra ou atividade compartilhada.\n- **Regra comum** — o significado, comportamento ou resultado que deverá permanecer consistente.\n- **Interfaces envolvidas** — pelo menos duas interfaces distintas, identificadas pela combinação de canal e nome.\n- **Representações específicas** — as diferentes formas de apresentação, identificação ou tratamento do mesmo conceito, quando existirem.\n- **Variações admitidas** — as diferenças funcionais ou de interpretação expressamente permitidas, quando pertinentes.\n\nA resposta deve delimitar as circunstâncias em que a equivalência é esperada, considerando fatores como unidade de medida, período, instante de referência, versão da informação, público e estado da operação.\n\nUma regra comum pode abranger múltiplas interfaces. Quando todas utilizarem a mesma representação, será suficiente identificar as interfaces abrangidas e a regra compartilhada.\n\nA consistência deverá preservar as diferenças de finalidade, permissões e abrangência funcional já estabelecidas para cada interface.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a determinar genericamente que as interfaces deverão ser consistentes.\n- Enumerar interfaces sem estabelecer o conhecimento compartilhado.\n- Repetir a mesma combinação de canal e nome sem identificar pelo menos duas interfaces distintas.\n- Utilizar termos equivalentes para situações que produzem consequências diferentes.\n- Deixar indefinida a correspondência entre representações distintas do mesmo conceito.\n- Omitir condições necessárias para comparar corretamente informações ou resultados.\n- Confundir diferenças de apresentação com diferenças de significado.\n- Pressupor que a consistência obriga todas as interfaces a oferecerem as mesmas funcionalidades.\n- Estabelecer regras incompatíveis com os princípios fundamentais ou com as responsabilidades anteriormente definidas.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "concept": "Pagamento pendente",
+            "rule": "Enquanto uma cobrança enviada aguardar confirmação, nenhuma interface poderá apresentar o pedido como pago ou recusado.",
+            "interfaces": [
+              {
+                "channel": "web",
+                "interface": "Portal do cliente",
+                "representation": "Exibe “Em análise”."
+              },
+              {
+                "channel": "web",
+                "interface": "Painel financeiro",
+                "representation": "Exibe “Aguardando confirmação” e permite consultar o provedor."
+              },
+              {
+                "channel": "api",
+                "interface": "API de pedidos",
+                "representation": "Informa o estado pendente."
+              }
+            ],
+            "variations": "O portal poderá omitir os detalhes técnicos da tentativa. A consulta ao provedor permanecerá restrita ao painel financeiro."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A interpretação financeira permanece consistente, preservando as diferenças funcionais de cada interface."
+      },
+      {
+        "answer": [
+          {
+            "concept": "Taxa mensal de juros",
+            "rule": "A mesma taxa efetiva mensal deverá representar a mesma grandeza antes do cálculo. Dois por cento ao mês equivalem a 0,02 em fração decimal.",
+            "interfaces": [
+              {
+                "channel": "desktop",
+                "interface": "Calculadora principal",
+                "representation": "Apresenta e recebe 2% ao mês."
+              },
+              {
+                "channel": "cli",
+                "interface": "Simulador em lote",
+                "representation": "Recebe 0.02 como fração mensal."
+              }
+            ]
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Estabelece uma correspondência verificável entre representações diferentes da mesma informação."
+      },
+      {
+        "answer": [
+          {
+            "concept": "Saldo disponível",
+            "rule": "Para o mesmo produto, depósito e instante de referência, o saldo disponível corresponde à quantidade física menos as reservas confirmadas.",
+            "interfaces": [
+              {
+                "channel": "web",
+                "interface": "Portal de vendas"
+              },
+              {
+                "channel": "mobile",
+                "interface": "Coletor de estoque"
+              },
+              {
+                "channel": "desktop",
+                "interface": "Administração de estoque"
+              }
+            ]
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A regra comum é suficiente para todas as interfaces. Não há necessidade de repetir sua definição individualmente."
+      },
+      {
+        "answer": [
+          {
+            "concept": "Especialista responsável por uma mensagem",
+            "rule": "Uma mensagem deverá permanecer associada ao especialista que efetivamente a produziu, mesmo quando a conversa tiver sido iniciada ou encaminhada por outro especialista.",
+            "interfaces": [
+              {
+                "channel": "web",
+                "interface": "Conversas",
+                "representation": "Nome e identificação visual do especialista autor."
+              },
+              {
+                "channel": "web",
+                "interface": "Histórico de execuções",
+                "representation": "Identificador e nome do especialista executado."
+              },
+              {
+                "channel": "api",
+                "interface": "Consulta de conversas",
+                "representation": "Identificador do especialista autor."
+              }
+            ],
+            "variations": "A apresentação poderá variar conforme a interface e o espaço disponível."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Permite identificar corretamente a autoria em diferentes representações. Este é um exemplo hipotético de evolução do MadHive."
+      },
+      {
+        "answer": [
+          {
+            "concept": "Informações do produto",
+            "rule": "A aplicação web e o aplicativo móvel deverão apresentar informações consistentes.",
+            "interfaces": [
+              {
+                "channel": "web",
+                "interface": "Portal principal"
+              },
+              {
+                "channel": "mobile",
+                "interface": "Aplicativo principal"
+              }
+            ]
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "Falta identificar quais informações são compartilhadas e as condições que determinam sua equivalência."
+      },
+      {
+        "answer": [
+          {
+            "concept": "Pedido cancelado",
+            "rule": "O estado cancelado identifica o cancelamento do pedido.",
+            "interfaces": [
+              {
+                "channel": "web",
+                "interface": "Portal do cliente",
+                "representation": "Cancelamento solicitado."
+              },
+              {
+                "channel": "api",
+                "interface": "API de pedidos",
+                "representation": "Cancelamento efetivamente concluído."
+              }
+            ]
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A solicitação e a efetivação podem produzir resultados diferentes. A correspondência apresentada gera uma interpretação incorreta do estado do pedido."
+      },
+      {
+        "answer": [
+          {
+            "concept": "Exclusão de produtos",
+            "rule": "Como o sistema desktop permite excluir produtos, todas as demais interfaces também deverão permitir sua exclusão.",
+            "interfaces": [
+              {
+                "channel": "desktop",
+                "interface": "Administração de produtos"
+              },
+              {
+                "channel": "web",
+                "interface": "Portal do cliente"
+              }
+            ]
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O compartilhamento do conceito de produto não estabelece automaticamente a disponibilidade das mesmas operações ou permissões."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Conceitos e regras compartilhados",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concept",
+        "rule",
+        "interfaces"
+      ],
+      "properties": {
+        "concept": {
+          "type": "string",
+          "title": "Conceito ou operação",
+          "pattern": "\\S"
+        },
+        "rule": {
+          "type": "string",
+          "title": "Regra comum",
+          "pattern": "\\S"
+        },
+        "interfaces": {
+          "type": "array",
+          "title": "Interfaces envolvidas",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "channel",
+              "interface"
+            ],
+            "properties": {
+              "channel": {
+                "title": "Canal",
+                "type": "string",
+                "openEnum": "interaction.channels"
+              },
+              "interface": {
+                "type": "string",
+                "title": "Interface",
+                "pattern": "\\S"
+              },
+              "representation": {
+                "type": "string",
+                "title": "Representação ou comportamento específico",
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "variations": {
+          "type": "string",
+          "title": "Variações admitidas",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}
