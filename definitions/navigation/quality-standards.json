@@ -166,6 +166,33 @@
     },
     {
       "card": {
+        "id": "access.default-policy",
+        "stage": "constitution",
+        "dependsOn": [
+          "access.control",
+          "compliance.requirements"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "O produto tomar decisões de autorização sobre atividades ou informações de {{card:access.control}} e precisar definir o tratamento das solicitações sem regra aplicável.",
+            "Uma exigência de {{card:compliance.requirements}} determinar uma política padrão de autorização."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Considere as definições de {{card:access.control}}, {{card:data.privacy}}, {{card:compliance.requirements}} e {{card:security.product-guarantees}}. Identifique as áreas do produto sujeitas a decisões de autorização.",
+          "Diferencie acesso público, dispensa de autenticação e ausência de uma regra de autorização aplicável. Uma permissão pública explícita já determina o acesso que ela abrange. A ausência de login, por si só, não determina a política do produto.",
+          "Considere apenas os casos em que a avaliação das regras termina sem encontrar uma regra aplicável. Trate separadamente as falhas de avaliação e os conflitos entre regras.",
+          "Quando a decisão ainda estiver em aberto, apresente as alternativas e suas consequências em uma situação concreta do produto.\n\n| Política | Consequência quando nenhuma regra se aplica |\n| --- | --- |\n| Negar por padrão (*deny by default*) | A operação permanece bloqueada até que uma regra a autorize. |\n| Permitir por padrão (*allow by default*) | A operação fica disponível até que uma regra a restrinja. |",
+          "Considere recomendar a **negação por padrão**, especialmente quando a liberação involuntária de novas funcionalidades puder comprometer informações ou operações protegidas. Explique a justificativa e permita que o cliente determine a política desejada.",
+          "Preserve as definições suficientes e compatíveis já existentes, inclusive quando a política escolhida for permitir por padrão. Esclareça somente as lacunas ou incompatibilidades que afetem a decisão.",
+          "Identifique eventuais diferenças entre módulos, funcionalidades ou tipos de recursos. Use `deny` para negar e `allow` para permitir. Registre uma única linha quando a política for uniforme. Quando houver políticas distintas, delimite o alcance de cada uma de modo que toda situação abrangida tenha uma única decisão.",
+          "**Exemplo de abordagem com o cliente**\n\n“Imagine que seja acrescentada uma funcionalidade ao sistema e que nenhuma das permissões existentes a contemple. Você prefere que ela permaneça bloqueada até que alguém conceda acesso ou que esteja disponível até que alguém estabeleça uma restrição?”\n\n“Como seu sistema tem diferentes usuários e informações financeiras, recomendo começar com o acesso bloqueado. Isso reduz o risco de liberar novas funcionalidades inadvertidamente.”"
+        ]
+      }
+    },
+    {
+      "card": {
         "id": "operation.observability",
         "dependsOn": [
           "scope.functional-scope"

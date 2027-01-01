@@ -1,0 +1,109 @@
+{
+  "id": "access.default-policy",
+  "version": 1,
+  "title": "Política padrão de autorização",
+  "intent": "Estabelecer se o produto deve permitir ou negar uma solicitação de acesso quando a avaliação das regras de autorização terminar sem encontrar uma regra aplicável, delimitando os contextos em que cada decisão deve prevalecer.",
+  "sufficiency": {
+    "sufficient": "A resposta deve estabelecer a decisão padrão de autorização e sua abrangência no produto.\n\nQuando houver políticas distintas, a resposta deve identificar claramente as funcionalidades, operações, recursos ou contextos abrangidos por cada uma, permitindo determinar uma única decisão padrão para cada situação.\n\nA definição de uma única política para todo o produto constitui uma resposta suficiente quando aplicável uniformemente. A resposta deve respeitar as permissões, proibições e exigências anteriormente estabelecidas.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a identificar os usuários ou suas permissões.\n- Determinar exclusivamente a necessidade de autenticação.\n- Deixar em aberto o comportamento esperado na ausência de uma regra aplicável.\n- Estabelecer políticas distintas sem delimitar suas respectivas abrangências.\n- Permitir interpretações contraditórias para uma mesma operação.\n- Confundir ausência de regra aplicável com falha técnica na avaliação das permissões.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "scope": "Todas as operações sujeitas a controle de acesso no ERP.",
+            "policy": "deny"
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Uma operação nova sem regra aplicável permanece bloqueada."
+      },
+      {
+        "answer": [
+          {
+            "scope": "Leitura de artigos internos por membros da associação.",
+            "policy": "allow"
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Artigos sem restrição específica ficam disponíveis para os membros. O alcance está limitado à leitura e a esse público."
+      },
+      {
+        "answer": [
+          {
+            "scope": "Leitura de artigos internos por membros da associação.",
+            "policy": "allow"
+          },
+          {
+            "scope": "Demais operações sujeitas a controle de acesso.",
+            "policy": "deny"
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A separação dos contextos determina a regra aplicável sem sobreposição."
+      },
+      {
+        "answer": [
+          {
+            "scope": "Todo o portal.",
+            "policy": "allow"
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O cliente só confirmou que os preços são públicos. A visibilidade do catálogo não define a política do restante do portal."
+      },
+      {
+        "answer": [
+          {
+            "scope": "Todas as operações do ERP.",
+            "policy": "allow"
+          },
+          {
+            "scope": "Todas as operações financeiras do ERP.",
+            "policy": "deny"
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O alcance das regras se sobrepõe sem indicar qual prevalece na área financeira."
+      },
+      {
+        "answer": [
+          {
+            "scope": "Qualquer operação se o serviço de autorização estiver indisponível.",
+            "policy": "allow"
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "Uma avaliação que falhou não determina que nenhuma regra cobre a solicitação."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Políticas por abrangência",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "policy"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "title": "Abrangência",
+          "pattern": "\\S"
+        },
+        "policy": {
+          "type": "string",
+          "title": "Na ausência de regra aplicável",
+          "enum": {
+            "deny": "Negar",
+            "allow": "Permitir"
+          }
+        }
+      }
+    }
+  }
+}

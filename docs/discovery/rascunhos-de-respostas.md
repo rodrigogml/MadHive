@@ -1,7 +1,7 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> Esboço conceitual para retomar após a revisão dos cartões da skill de Discovery. Os estados e o JSON abaixo são hipóteses para o futuro contrato de respostas. A persistência e o formato definitivo ainda serão definidos.
+> A origem única da resposta e sua precedência estão definidas. Os estados e os exemplos de JSON ilustram o futuro contrato de respostas. A persistência e o formato definitivo ainda serão definidos.
 
 ## Modelo escolhido na criação do projeto
 
@@ -23,14 +23,10 @@ Registre a origem separadamente do conteúdo de `answer` e do estado da resposta
 }
 ```
 
-Durante o levantamento, uma declaração do cliente (`explicit`) prevalece sobre uma inferência sustentada pelas informações dele (`inferred`). Ambas têm precedência sobre o valor inicial (`template`). Escolher o modelo não equivale a declarar individualmente suas respostas. Uma sugestão da Flora continua sendo uma sugestão até que exista fundamento ou autorização para decidir. Uma escolha delegada conserva sua própria justificativa.
-
-Se o cliente mudar somente parte da resposta, preserve a origem das partes mantidas. Por exemplo, o cliente pode definir uma política para uma biblioteca de leitura e manter a política do modelo no restante do sistema. A forma de representar a origem por trecho fica para o contrato de instâncias.
-
 | Ao avaliar a resposta | Tratamento previsto |
 | --- | --- |
-| Um caminho está liberado e o valor é suficiente e coerente. | Consolidar o valor sem pedir confirmação. Conservar a origem `template`, inclusive quando a recomendação habitual da Flora seria outra. |
-| Uma declaração ou conclusão inequívoca já resolve a diferença. | Aproveitar a informação de maior precedência e registrar a origem correta. |
+| A Flora apenas conferiu a compatibilidade de uma resposta suficiente. | Manter `template` sem pedir confirmação, inclusive quando a recomendação habitual da Flora seria outra. |
+| Uma declaração ou uma inferência fundamentada resolve a definição. | Consolidar a resposta inteira conforme a [precedência de origem](#origem-única-da-resposta). |
 | Falta um detalhe ou persiste uma contradição. | Preservar o que continua válido e esclarecer apenas a decisão em aberto. |
 | A fase ou uma dependência ainda não foi alcançada. | Conservar o preenchimento e aguardar a liberação. |
 | Um ramo foi descartado. | Aplicar o [critério de descarte por caminho](#descartar-com-segurança) à resposta compartilhada. |
@@ -39,27 +35,44 @@ Depois da consolidação, todas as definições têm o mesmo peso para a produç
 
 Uma coleção [consultada pela Flora durante a entrevista](../repertorios/fatos-e-templates.md) continua servindo para sugerir respostas. Só a escolha do modelo de projeto pelo usuário inicia o preenchimento automático descrito aqui.
 
+## Origem única da resposta
+
+Cada cartão tem um único conteúdo vigente e um único `origin`. A precedência é **`explicit` > `inferred` > `template`**. Ela vale para a resposta inteira, inclusive listas, tabelas e matrizes. Consolide os dados aproveitados em um só valor de `answer`. A origem nunca fica em linhas, células ou campos individuais. Eventuais revisões anteriores pertencem ao histórico.
+
+| Situação | Origem da resposta inteira |
+| --- | --- |
+| O MadHive copiou a resposta do modelo selecionado. | `template`. A escolha do modelo não confirma individualmente cada definição. |
+| A Flora deduziu a mesma conclusão a partir das informações do cliente, ou substituiu, acrescentou ou retirou conteúdo do modelo por inferência fundamentada. | `inferred`, mesmo se o valor continuar idêntico. Apenas constatar que o modelo é compatível não constitui uma inferência. |
+| O cliente declarou ou confirmou a resposta, ou alterou uma única linha da tabela apresentada. | `explicit`, incluindo tudo o que ele manteve. A alteração de uma linha dispensa confirmar as demais separadamente. |
+| Uma inferência posterior sugere alterar uma resposta explícita ou uma nova fala parece contradizê-la. | Preservar integralmente a resposta `explicit` até o cliente decidir. Se autorizar a revisão, substituir o conteúdo consolidado e manter `explicit`. Se rejeitar, preservar o valor anterior. |
+
+Por exemplo, o modelo permite a leitura de artigos pelos membros e nega as demais operações sem regra aplicável. O cliente restringe a primeira linha aos artigos de treinamento. A segunda linha passa a ser explícita junto com a primeira.
+
+```json
+{
+  "origin": "explicit",
+  "answer": [
+    { "scope": "Leitura de artigos de treinamento pelos membros", "policy": "allow" },
+    { "scope": "Demais operações sujeitas a controle de acesso", "policy": "deny" }
+  ]
+}
+```
+
+Uma possível mudança fica na conversa de revisão, fora da resposta vigente. Reapresente o cartão, indique o dado novo, explique o impacto e recomende uma solução. Peça ao cliente que decida o que manter, alterar ou descartar. Uma confirmação inequívoca já dada pelo cliente dispensa outra pergunta. A precedência também protege respostas explícitas ainda incompletas.
+
 ## Aproveitar o que o cliente já disse
 
 Desde a apresentação inicial, uma fala pode antecipar informações de vários cartões, inclusive em ramos de aplicabilidade incerta ou com pré-requisitos pendentes. Cada projeto mantém **uma única resposta por ID de cartão**, compartilhada por todos os caminhos. A primeira informação pertinente já permite criar o rascunho. Cartões sem informação antecipada podem aguardar o início da investigação.
 
-O especialista distingue em cada observação o que o cliente declarou (`explicit`) e o que ele próprio inferiu (`inferred`). Fragmentos podem ser úteis antes de existir um valor válido para `answer`.
-
-Por exemplo, na abertura o cliente diz “A segurança vem primeiro. Talvez eu ofereça o sistema a outras empresas no futuro”. Isso permite antecipar parte de [Prioridades em caso de conflito](../../definitions/cards/scope.decision-priorities.json).
+Por exemplo, na abertura o cliente diz “A segurança vem primeiro. Talvez eu ofereça o sistema a outras empresas no futuro”. A primeira frase antecipa uma definição de [Prioridades em caso de conflito](../../definitions/cards/scope.decision-priorities.json).
 
 ```json
 {
   "card": "scope.decision-priorities",
   "status": "draft",
-  "observations": [
-    {
-      "origin": "explicit",
-      "content": "A segurança é a primeira prioridade."
-    },
-    {
-      "origin": "inferred",
-      "content": "A possível expansão para outras empresas pode tornar a escalabilidade uma prioridade."
-    }
+  "origin": "explicit",
+  "answer": [
+    { "priority": "security" }
   ]
 }
 ```
@@ -75,9 +88,9 @@ Cada ocorrência na [navegação](../repertorios/navegador-corporativo.md) tem s
 | `complete` | A resposta atende ao formato e aos critérios de suficiência do cartão. |
 | `ignored` | A investigação de um assunto aplicável foi dispensada quando permitido. |
 
-No exemplo, depois de esclarecer propósito, atores e escopo, o especialista pode aproveitar a preferência explícita por segurança. A venda futura a outras empresas, por si só, deixa em aberto a prioridade da escalabilidade. A Flora pode sugeri-la. Se houver delegação para priorizar, registre a escolha da Flora como tal. Quando o conteúdo já é suficiente, a resposta pode passar diretamente de `draft` para `complete`, sem repetir perguntas.
+No exemplo, depois de esclarecer propósito, atores e escopo, a Flora pode aproveitar a prioridade explícita por segurança. A venda futura a outras empresas pode motivar uma sugestão sobre escalabilidade. Só inclua essa nova prioridade se o cliente autorizar. Quando o conteúdo já é suficiente, a resposta pode passar diretamente de `draft` para `complete`, sem repetir perguntas.
 
-Ao retomar o contrato, distinguir uma declaração, uma conclusão sustentada pelas definições, uma hipótese ainda em aberto e uma escolha delegada, conforme o [roteiro de autonomia](roteiro-flora.md#autonomia-de-preenchimento-nas-duas-fases). A forma de registrar essas diferenças continua em discussão.
+Uma delegação e sua justificativa fazem parte do contexto da decisão, conforme o [roteiro de autonomia](roteiro-flora.md#autonomia-de-preenchimento-nas-duas-fases). Não criam uma quarta origem nem autorizam modificar decisões explícitas fora do que o cliente aprovou.
 
 ## Descartar com segurança
 
@@ -86,4 +99,4 @@ Ao excluir o terminal do produto, o especialista revê as observações específ
 > [!IMPORTANT]
 > Preserve o rascunho enquanto houver ao menos um caminho aplicável ou indeterminado, inclusive quando faltar resolver uma dependência. Só elimine o rascunho inteiro quando todos os caminhos tiverem sido confirmados como inaplicáveis.
 
-Uma falha ao carregar um ramo mantém a situação em aberto. Quando uma decisão posterior contradisser uma resposta consolidada, preserve a decisão anterior para revisão explícita. O descarte automático proposto se limita aos rascunhos.
+Uma falha ao carregar um ramo mantém a situação em aberto. O descarte automático proposto se limita a rascunhos de origem `template` ou `inferred`. Se o fechamento do último caminho exigir descartar uma definição explícita, mesmo em rascunho, apresente a incompatibilidade ao cliente e aguarde sua decisão. Preserve as respostas consolidadas para revisão.

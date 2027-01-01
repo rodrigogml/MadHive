@@ -964,6 +964,26 @@ test('Observabilidade distingue consulta sem aviso, alerta e dispensa de acompan
   await sheet(frame, 'Auditoria e rastreabilidade das operações').waitFor()
 })
 
+test('Política de autorização apresenta as duas decisões e suas abrangências na Constituição', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const name = 'Política padrão de autorização'
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Constituição')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Controle de acesso e autenticação', 'Exigências de conformidade do produto'])
+  const examples = (await selectCardTab(frame, 'Exemplos de avaliação')).locator('.examples > li')
+  const mixed = examples.filter({ hasText: 'Demais operações sujeitas a controle de acesso' })
+  assert.deepEqual(await mixed.locator('th').allTextContents(), ['Abrangência', 'Na ausência de regra aplicável'])
+  assert.deepEqual(await mixed.locator('tbody td:last-child').allTextContents(), ['Permitir', 'Negar'])
+  await mixed.getByText('Suficiente', { exact: true }).waitFor()
+  const failure = examples.filter({ hasText: 'serviço de autorização estiver indisponível' })
+  await failure.getByText('Insuficiente', { exact: true }).waitFor()
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('Garantias de segurança distinguem a permissão de editar da validade da aprovação', async t => {
   const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
   const name = 'Garantias de segurança do produto'

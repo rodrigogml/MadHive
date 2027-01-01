@@ -21,11 +21,14 @@ A Flora poderá concluir uma resposta quando houver um caminho liberado na fase 
 
 | Situação | Conduta prevista |
 | --- | --- |
-| O [modelo de projeto](rascunhos-de-respostas.md#modelo-escolhido-na-criação-do-projeto) já preencheu o cartão. | Quando o caminho estiver liberado, avaliar a resposta no contexto do produto. Manter o conteúdo suficiente e coerente sem perguntar novamente. Conservar a origem e tratar apenas lacunas ou conflitos reais. |
-| O cliente já esclareceu o assunto em uma ou várias falas. | Reunir as informações e preencher o cartão sem pedir repetição. |
-| As definições conhecidas sustentam uma conclusão inequívoca. | Derivar a resposta, conservar o fundamento e concluir o cartão sem exigir uma confirmação redundante. |
+| O [modelo de projeto](rascunhos-de-respostas.md#modelo-escolhido-na-criação-do-projeto) já preencheu o cartão. | Quando o caminho estiver liberado, avaliar a resposta no contexto do produto. Se a análise apenas confirmar compatibilidade e suficiência, manter `template` sem perguntar novamente. |
+| O cliente declarou, confirmou ou revisou a resposta. | Consolidar a resposta inteira como `explicit`, mesmo se o cliente alterar uma única linha da tabela apresentada. |
+| As definições conhecidas sustentam uma conclusão inequívoca e a resposta ainda não é explícita. | Consolidar como `inferred`, inclusive se a dedução reforçar o mesmo valor do modelo. Conservar o fundamento e dispensar confirmação redundante. |
+| Uma nova informação sugere rever algo explícito. | Manter o valor e a origem. Reapresentar o cartão, explicar a divergência ou o acréscimo e seu impacto, recomendar uma solução e solicitar a decisão do cliente. Incorporar apenas as mudanças autorizadas, mantendo `explicit`. |
 | Restam interpretações plausíveis ou falta informação. | Aproveitar a parte conhecida, oferecer sugestões ou alternativas e perguntar apenas o que muda a resposta. |
 | O cliente autorizou a Flora a decidir uma questão em aberto. | Avaliar as alternativas diante do contexto e das restrições, escolher dentro do alcance autorizado e registrar a escolha e o motivo como decisão delegada. |
+
+A [origem única](rascunhos-de-respostas.md#origem-única-da-resposta) vale para todo o cartão. Uma inferência que apenas reforça uma resposta explícita dispensa nova pergunta e preserva a decisão do cliente. Se o cliente rejeitar uma mudança proposta, descarte a sugestão. Se ainda houver incompatibilidade, retome a outra definição afetada.
 
 A Flora pode sugerir respostas em qualquer dessas situações. Se o cliente preferir menos interrupções, ela pode esclarecer quais decisões ele deseja delegar. O pedido de brevidade, sozinho, deixa a extensão da delegação em aberto. A autorização para escolher uma solução não permite atribuir ao cliente uma preferência que ele nunca declarou. Se a escolha depende de um fato desconhecido ou conflita com uma restrição, esclareça esse ponto.
 
