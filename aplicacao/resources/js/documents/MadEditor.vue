@@ -7,6 +7,7 @@ import DocumentTabs from './DocumentTabs.vue'
 import DocumentWindow from './DocumentWindow.vue'
 
 const EditorReview = defineAsyncComponent(() => import('./EditorReview.vue'))
+const ConflictEditor = defineAsyncComponent(() => import('./ConflictEditor.vue'))
 const props = defineProps<{ session: DocumentSession; active: boolean; projectId?: string }>()
 defineEmits<{ openDocument: [target: DocumentTarget]; browse: []; selectProject: [] }>()
 const protect = inject(protectEditsKey)!
@@ -113,7 +114,10 @@ async function removeTab(id: DocumentId) {
         <Warning :size="18" aria-hidden="true" />
         <span>{{ notices[tab.document.issue] }} Feche a aba e abra o arquivo desejado pelo explorador.</span>
       </div>
-      <EditorReview v-if="visited.has(tab.id) && tab.document.comparison" :source="tab.document.comparison" />
+      <ConflictEditor v-if="visited.has(tab.id) && tab.document.comparison?.conflict" :key="tab.document.comparison.key"
+        :conflict="tab.document.comparison.conflict"
+        :tab-id="tab.id" :active="active && tab.id === current" :saving-all="savingAll" @editing="editing(tab.id, $event)" />
+      <EditorReview v-else-if="visited.has(tab.id) && tab.document.comparison" :source="tab.document.comparison" />
       <DocumentWindow v-else-if="visited.has(tab.id)" :key="tab.document.readerKey"
         :tab-id="tab.id" :initial="session.initial.get(tab.id)" :saving-all="savingAll" @discard-draft="removeTab(tab.id)"
         @editing="editing(tab.id, $event)" @cancel-edit="protect('sair da edição', (_, id) => id === tab.id)"

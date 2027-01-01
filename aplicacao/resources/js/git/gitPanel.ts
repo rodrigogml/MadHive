@@ -1,4 +1,5 @@
 import type { GitChange, GitComparison, GitFile, GitHistoryMode, GitResult, GitStatus } from './gitApi'
+import type { DocumentComparison } from '../documents/useDocumentWindows'
 
 export type PanelFile = GitFile & Pick<GitChange, 'mode'>
 export type Revision = { id: string; label: string }
@@ -14,6 +15,7 @@ export type GitPanelContext = {
   query<T>(action: string, data?: Record<string, unknown>, signal?: AbortSignal): Promise<T>
   manageFile(file: GitFile, action: 'ignore' | 'untrack' | 'clean'): void
   compare(file: GitFile, versions: Pair): void
+  openConflict(comparison: DocumentComparison): void
   open(path: string): void
   copy(value: string, confirmation: string): void
   inspect(selection: HistorySelection): void

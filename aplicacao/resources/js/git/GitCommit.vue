@@ -11,6 +11,7 @@ type Preview = {
   name: string; email: string; signing: boolean; signByDefault: boolean; hooks: string[]; hooksAllowed: boolean
 }
 const props = defineProps<{ repo: GitPanelContext; active: boolean }>()
+const emit = defineEmits<{ publish: [hash: string] }>()
 const { run, loading, error, cancel } = useGitRequest()
 const group = ref<HTMLDetailsElement>()
 const summary = ref<HTMLElement>()
@@ -30,6 +31,7 @@ const author = ref('')
 const coauthors = ref('')
 const warning = ref('')
 const saving = ref(false)
+let committing = false
 const disabled = computed(() => loading.value || saving.value || props.repo.busy)
 const coauthorList = computed(() => coauthors.value.split('\n').map(item => item.trim()).filter(Boolean))
 const stagedCount = computed(() => props.repo.status.changes.filter(file => !file.conflict && !['.', '?', '!'].includes(file.x)).length)
@@ -73,6 +75,7 @@ watch(message, value => storeDraft(key.value, value), { flush: 'sync' })
 watch(warnings, () => { acknowledge.value = false })
 
 function loadPreview() {
+  if (committing) return
   cancel()
   preview.value = undefined
   warning.value = ''
@@ -93,7 +96,7 @@ function loadPreview() {
 watch([key, expanded, () => props.repo.status.version], loadPreview)
 watch(() => props.active, active => {
   if (!active && loading.value) cancel()
-  if (active && !preview.value) loadPreview()
+  if (active && !preview.value && !loading.value) loadPreview()
 })
 
 function showError(text: string) {
@@ -122,7 +125,7 @@ function back() {
   void nextTick(() => group.value?.querySelector('textarea')?.focus())
 }
 
-async function save(action: 'commit' | 'identity') {
+async function save(action: 'commit' | 'identity', publish = false) {
   if (disabled.value || !preview.value) return
   const currentKey = key.value
   saving.value = true
@@ -133,7 +136,8 @@ async function save(action: 'commit' | 'identity') {
       await props.repo.run('identity', owner)
       return
     }
-    await props.repo.run('commit', {
+    committing = true
+    const result = await props.repo.run<{ hash: string }>('commit', {
       ...owner, review: preview.value.review, message: message.value, amend: amend.value,
       author: author.value.trim(), coauthors: coauthorList.value, signOff: signOff.value,
       sign: sign.value, hooks: hooks.value, acknowledge: acknowledge.value,
@@ -146,11 +150,13 @@ async function save(action: 'commit' | 'identity') {
     }
     reviewing.value = amend.value = signOff.value = false
     author.value = coauthors.value = ''
+    if (publish) emit('publish', result.hash)
   } catch (failure) {
     summary.value?.focus({ preventScroll: true })
     reviewing.value = false
     showError(failure instanceof Error ? failure.message : 'A operação não foi concluída. Revise e tente novamente.')
   } finally {
+    committing = false
     saving.value = false
   }
 }
@@ -226,6 +232,9 @@ async function save(action: 'commit' | 'identity') {
         <button type="button" class="primary" :disabled="disabled || (!!warnings.length && !acknowledge)" @click="save('commit')">
           {{ amend ? 'Confirmar correção' : 'Confirmar commit' }}
         </button>
+        <button v-if="repo.status.branch && !amend" type="button" class="git-action"
+          :disabled="disabled || (!!warnings.length && !acknowledge)" @click="save('commit', true)">Commit e enviar…</button>
+        <small v-if="repo.status.branch && !amend">O envio terá uma prévia e confirmação separada.</small>
         <button type="button" class="git-action" :disabled="disabled" @click="back">Voltar à mensagem</button>
       </template>
     </div>

@@ -46,7 +46,7 @@ function drop() {
 const summary = computed(() => {
   const status = props.repo.status
   const changes = {
-    conflict: { label: 'Conflitos', versions: pair(ours, theirs), files: [] as PanelFile[] },
+    conflict: { label: 'Comparar conflitos', versions: pair(ours, theirs), files: [] as PanelFile[] },
     staged: { label: 'Preparados', versions: pair(head(status), index), files: [] as PanelFile[] },
     disk: { label: 'No disco', versions: pair(index, disk), files: [] as PanelFile[] },
     untracked: { label: 'Não rastreados', versions: pair(empty, disk), files: [] as PanelFile[] },
@@ -100,7 +100,7 @@ const summary = computed(() => {
         {{ drag.operation === 'stage' ? 'Solte para preparar' : 'Solte para retirar do preparo' }} ({{ drag.paths.length }})
       </div>
       <GitIndexAction ref="action" :repo="repo" />
-      <p v-if="repo.status.operation" class="git-note git-warning">
+      <p v-if="repo.status.operation && !['Merge', 'Rebase'].includes(repo.status.operation)" class="git-note git-warning">
         <Warning :size="16" aria-hidden="true" /> {{ repo.status.operation }} em andamento
       </p>
       <p v-if="repo.status.truncated" class="git-note git-warning">Lista parcial. O total de arquivos pode ser maior.</p>

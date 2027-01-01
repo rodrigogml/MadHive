@@ -169,6 +169,8 @@ Em [**Git**](../git/index.md), selecione um caminho em uma lista de mudanças. O
 
 Em comparações locais compatíveis, **Preparo Git** permite [marcar linhas ou preparar um trecho](../git/index.md#preparar-e-revisar), ajustar a versão do índice ou retirar alterações preparadas. **Restaurar** altera o disco após confirmação. Comparações históricas, rascunhos e pares selecionados em Arquivos continuam em leitura.
 
+Ao abrir um arquivo pela [Central de conflitos](../git/index.md#resolver-conflitos), compare a base e os dois lados acima do resultado editável. A aba preserva o trabalho pendente ao alternar de arquivo. **Salvar como** guarda uma cópia. **Marcar resolução** confirma o conteúdo e prepara o resultado para o Git.
+
 As linhas removidas aparecem acima das adicionadas. Use as setas para percorrer as alterações. A mesma aba e o trecho selecionado permanecem ao redimensionar a janela ou girar o celular. Abrir o mesmo par novamente atualiza o conteúdo nessa aba. Fechar o MadEditor libera essas comparações.
 
 Para integrar outra origem, entregue a `openComparison` da [sessão](../../resources/js/documents/useDocumentWindows.ts) um par identificado por projeto e chave estável. Cada lado informa caminho, rótulo e texto integral. Use `null` para ausência e inclua um aviso quando a leitura for limitada. O [componente de revisão](../../resources/js/documents/EditorReview.vue) recebe o par completo e apresenta a diferença unificada em qualquer largura.

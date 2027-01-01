@@ -42,6 +42,9 @@
   flex: 1 0 auto; border-radius: 0; padding-inline: var(--space-1);
 }
 .git-panel .git-tabs button[aria-pressed=true] { border-color: var(--accent); color: var(--accent) }
+@container (max-width: 21rem) {
+  .git-panel .git-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
 .git-panel .git-views { flex: 1; min-height: min(6rem, 24dvh); display: flex; min-width: 0 }
 .git-panel .git-views > div { flex: 1; min-width: 0; overflow: auto; overscroll-behavior: contain }
 .git-panel .git-footer {

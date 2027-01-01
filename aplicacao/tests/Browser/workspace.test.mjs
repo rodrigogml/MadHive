@@ -13,6 +13,8 @@ import { gitTests } from './git.mjs'
 import { gitCommitTests } from './gitCommit.mjs'
 import { gitRefsTests } from './gitRefs.mjs'
 import { gitIndexTests } from './gitIndex.mjs'
+import { gitConflictsTests } from './gitConflicts.mjs'
+import { gitRemoteTests } from './gitRemote.mjs'
 import { editIndicatorTests } from './editIndicators.mjs'
 import { editDocumentTests } from './editDocuments.mjs'
 import { fileCreationTests } from './fileCreation.mjs'
@@ -1800,6 +1802,8 @@ gitTests({ workspace, openFileTool, click })
 gitCommitTests({ workspace, click })
 gitRefsTests({ workspace, click })
 gitIndexTests({ workspace, click })
+gitConflictsTests({ workspace, click })
+gitRemoteTests({ workspace, click })
 editIndicatorTests({ workspace, openFileTool, click })
 editDocumentTests({ workspace, openFileTool, click })
 fileCreationTests({ workspace, openFileTool, click, systemBack })

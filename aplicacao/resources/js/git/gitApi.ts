@@ -39,7 +39,8 @@ export type GitResult = { message?: string }
 
 export async function gitLocal<T = GitResult>(projectId: string, action: string, root: string, version: string,
   data: Record<string, unknown> = {}, signal?: AbortSignal): Promise<T> {
-  const response = await postProjectFiles('/api/projects/' + encodeURIComponent(projectId) + '/git/local/' + action,
+  const route = action.startsWith('remote-') ? 'remote/' + action.slice(7) : 'local/' + action
+  const response = await postProjectFiles('/api/projects/' + encodeURIComponent(projectId) + '/git/' + route,
     { ...data, root, version }, signal, 'keepDraft')
   if (!response.ok) throw await fileError(response)
   return response.json()

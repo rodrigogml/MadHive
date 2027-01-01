@@ -35,6 +35,8 @@ Em **Sistema → Configurações → Geral**, abra as [janelas de Projetos e Exe
 
 Em [Git](git/index.md), consulte o histórico, prepare alterações, faça commits locais e gerencie branches, tags e stash. A comparação no MadEditor permite preparar trechos ou linhas. Também é possível [comparar dois textos salvos](documentos/mad-editor.md#comparar-dois-arquivos-ou-revisões) em Arquivos do projeto, inclusive sem Git.
 
+Use [Remotos](git/index.md#remotos-e-sincronização) para clonar, buscar, integrar e publicar. A [Central de conflitos](git/index.md#resolver-conflitos) abre o resultado editável no MadEditor.
+
 ### Aparência
 
 Após entrar, use o botão de sol e lua na barra superior. Escolha **Sistema**, **Claro** ou **Escuro** e ajuste separadamente a fonte, o espaçamento e o tamanho dos ícones e controles. **Restaurar padrão** volta a acompanhar o sistema operacional e repõe as três escalas no nível intermediário.

@@ -316,8 +316,8 @@ final class GitLocalRefs
         return 'Stash aplicado e mantido na pilha.';
     }
 
-    /** Um checkout ou stash não pode redirecionar a gravação ou substituir scripts da área pública do MadHive. */
-    private function guardPaths(GitReader $git, string $paths): void
+    /** Operações de disco não podem redirecionar a gravação ou substituir scripts da área pública do MadHive. */
+    public function guardPaths(GitReader $git, string $paths): void
     {
         foreach (array_unique(explode("\0", $paths)) as $path) {
             if ($path === '') {

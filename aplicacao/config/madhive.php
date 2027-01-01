@@ -1,8 +1,12 @@
 <?php
 
 return [
-    // Somente o administrador pode habilitar a execução de hooks em repositórios confiáveis.
-    'git' => ['hooks' => (bool) env('MH_GIT_HOOKS', false)],
+    'git' => [
+        'hooks' => (bool) env('MH_GIT_HOOKS', false),
+        'hosts' => array_map('trim', explode(',', (string) env('MH_GIT_HOSTS', 'github.com,gitlab.com,bitbucket.org'))),
+        // Somente o caminho da pasta administrativa vai para o cache de configuração.
+        'profiles' => env('MH_GIT_PROFILES'),
+    ],
     'transport' => env('MH_TRANSPORT', 'simulated'),
     'workspace' => dirname(base_path()).DIRECTORY_SEPARATOR.'Work',
     // Executáveis compartilhados de confiança do servidor, na sintaxe do PATH.

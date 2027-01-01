@@ -8,9 +8,11 @@ use App\Project\Entity\Project;
 use App\Project\Git\Exception\GitReadException;
 use App\Project\Git\Service\GitCommit;
 use App\Project\Git\Service\GitIndex;
+use App\Project\Git\Service\GitIntegration;
 use App\Project\Git\Service\GitLocalFiles;
 use App\Project\Git\Service\GitLocalRefs;
 use App\Project\Git\Service\GitReader;
+use App\Project\Git\Service\GitRemotes;
 use App\Project\Git\Service\GitRepositories;
 use App\Project\Git\Service\GitStatus;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use UnexpectedValueException;
 
-/** Coordena escritas locais com o explorador e as demais cópias de trabalho do mesmo repositório. */
+/** Coordena alterações no repositório com o explorador. Apenas a rota de remotos pode iniciar conexões. */
 final class ProjectGitLocalController
 {
     private const FILES = ['init', 'ignore-preview', 'ignore', 'untrack', 'clean'];
@@ -33,22 +35,28 @@ final class ProjectGitLocalController
         'stash-push', 'stash-apply', 'stash-pop', 'stash-drop',
     ];
 
-    public const ACTIONS = [...self::FILES, ...self::INDEX, ...self::COMMIT, ...self::REFS];
+    public const ACTIONS = [...self::FILES, ...self::INDEX, ...self::COMMIT, ...self::REFS, ...GitIntegration::ACTIONS];
 
     public function __construct(
         private readonly GitRepositories $repositories,
         private readonly GitStatus $status,
     ) {}
 
+    public function remote(Request $request, string $project, string $action): JsonResponse
+    {
+        return $this($request, $project, 'remote-'.$action);
+    }
+
     /** Retorna 409 quando o estado mudou e 422 para instruções inválidas ou recusadas pelo Git local. */
     public function __invoke(Request $request, string $project, string $action): JsonResponse
     {
         $record = Project::query()->find($project, ['id', 'path']);
         abort_unless($record && $record->id === $project, 404, 'Projeto não encontrado.');
-        $query = in_array($action, ['commit-preview', 'tag-verify', 'stash-list', 'stash-files', 'ignore-preview', 'disk-review'], true);
+        $query = in_array($action, ['commit-preview', 'tag-verify', 'stash-list', 'stash-files', 'ignore-preview', 'disk-review', ...GitIntegration::QUERIES], true)
+            || (str_starts_with($action, 'remote-') && in_array(substr($action, 7), GitRemotes::QUERIES, true));
         $request->validate([
             'root' => ['present', 'string', 'max:4096'],
-            'version' => [$query || $action === 'init' ? 'nullable' : 'required', 'string', 'max:64'],
+            'version' => [$query || in_array($action, ['init', 'remote-clone'], true) ? 'nullable' : 'required', 'string', 'max:64'],
         ]);
         $input = $request->all();
         $root = $request->input('root');
@@ -57,7 +65,10 @@ final class ProjectGitLocalController
                 $git = $this->repositories->open($record->path, $root);
                 $result = $this->dispatch($git, $action, $input, $record);
             } else {
-                $result = Cache::lock('project-files:'.$record->id, 180)->get(function () use ($record, $root, $action, $input) {
+                $result = Cache::lock('project-files:'.$record->id, 300)->get(function () use ($record, $root, $action, $input) {
+                    if ($action === 'remote-clone') {
+                        return app(GitRemotes::class)->cloneInto($record, $root, $input);
+                    }
                     if ($action === 'init') {
                         return app(GitLocalFiles::class)->initialize($record, $root, $input);
                     }
@@ -65,7 +76,7 @@ final class ProjectGitLocalController
                     if ($git->bare) {
                         throw new GitReadException('Este repositório sem cópia de trabalho permite somente consultas.');
                     }
-                    $lock = Cache::lock('project-git:'.hash('sha256', $git->common ?? $git->metadata), 180);
+                    $lock = Cache::lock('project-git:'.hash('sha256', $git->common ?? $git->metadata), 300);
 
                     return $lock->get(function () use ($git, $action, $input, $record) {
                         $current = $this->status->snapshot($git, false);
@@ -84,6 +95,7 @@ final class ProjectGitLocalController
 
                         if ($current['operation'] !== null && in_array($action, [
                             'checkout', 'branch-checkout', 'branch-rename', 'stash-push', 'stash-apply', 'stash-pop',
+                            'commit', 'remote-push', 'integrate',
                         ], true)) {
                             throw new GitReadException('Conclua a operação em andamento antes de alterar a área de trabalho.');
                         }
@@ -107,6 +119,8 @@ final class ProjectGitLocalController
     private function dispatch(GitReader $git, string $action, array $input, Project $project, ?array $current = null): array
     {
         return match (true) {
+            str_starts_with($action, 'remote-') => app(GitRemotes::class)->execute($git, $project, substr($action, 7), $input),
+            in_array($action, GitIntegration::ACTIONS, true) => app(GitIntegration::class)->execute($git, $action, $input, $project, $current),
             in_array($action, self::INDEX, true) => app(GitIndex::class)->execute($git, $action, $input, $project, $current),
             in_array($action, self::COMMIT, true) => app(GitCommit::class)->execute($git, $action, $input),
             in_array($action, self::REFS, true) => app(GitLocalRefs::class)->execute($git, $action, $input),

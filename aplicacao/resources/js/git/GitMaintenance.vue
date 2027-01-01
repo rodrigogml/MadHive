@@ -9,7 +9,7 @@ const props = defineProps<{ projectId: string; repo?: GitPanelContext }>()
 const emit = defineEmits<{ created: [root: string] }>()
 const local = useGitWorkspace()
 const { review, version, loading, error: diskError, cancel } = useDiskReview()
-const titles = { init: 'Inicializar repositório', ignore: 'Regras do .gitignore', untrack: 'Parar de rastrear', clean: 'Excluir arquivo não rastreado' }
+const titles = { init: 'Inicializar repositório', clone: 'Clonar repositório', ignore: 'Regras do .gitignore', untrack: 'Parar de rastrear', clean: 'Excluir arquivo não rastreado' }
 type Action = keyof typeof titles
 type IgnorePreview = { original: string | null; text: string }
 const dialog = ref<HTMLDialogElement>()
@@ -17,6 +17,7 @@ const repo = shallowRef<GitPanelContext>()
 const action = ref<Action>('init')
 const path = ref('')
 const branch = ref('main')
+const url = ref('')
 const rules = ref('')
 const preview = shallowRef<IgnorePreview>()
 const working = ref(false)
@@ -34,6 +35,7 @@ function show(next: Action, target: string) {
   action.value = next
   path.value = target
   branch.value = 'main'
+  url.value = ''
   preview.value = undefined
   failed.value = ''
   copied.value = false
@@ -68,9 +70,10 @@ async function submit() {
   working.value = true
   failed.value = ''
   try {
-    if (action.value === 'init') {
+    if (action.value === 'clone' || action.value === 'init') {
       const root = path.value.replaceAll('\\', '/')
-      await local.execute(props.projectId, root, '', 'init', { branch: branch.value, confirmed: true })
+      if (action.value === 'clone') await local.execute(props.projectId, root, '', 'remote-clone', { url: url.value, confirmed: true })
+      else await local.execute(props.projectId, root, '', 'init', { branch: branch.value, confirmed: true })
       emit('created', root)
     } else if (repo.value) {
       if (action.value === 'ignore') {
@@ -94,13 +97,17 @@ defineExpose({ show })
 </script>
 
 <template>
-  <dialog ref="dialog" aria-labelledby="git-maintenance-title" @cancel="working && $event.preventDefault()" @close="cancel">
+  <dialog ref="dialog" aria-labelledby="git-maintenance-title" @keydown.esc.stop @cancel="working && $event.preventDefault()" @close="cancel">
     <form @submit.prevent="submit">
       <h3 id="git-maintenance-title">{{ titles[action] }}</h3>
-      <template v-if="action === 'init'">
+      <template v-if="action === 'clone' || action === 'init'">
+        <label v-if="action === 'clone'">Origem do clone<input v-model.trim="url" placeholder="HTTPS, SSH ou pasta do projeto" maxlength="4096" required /></label>
         <label>Pasta relativa ao projeto<input v-model="path" placeholder="Raiz do projeto" maxlength="4096" /></label>
-        <label>Branch inicial<input v-model="branch" required maxlength="200" /></label>
-        <p>O Git usará a pasta existente. Os arquivos continuarão no disco, sem preparo ou commit automático.</p>
+        <p v-if="action === 'clone'">Escolha uma pasta vazia já existente. Use um endereço sem senhas ou tokens.</p>
+        <template v-else>
+          <label>Branch inicial<input v-model="branch" required maxlength="200" /></label>
+          <p>O Git usará a pasta existente. Os arquivos continuarão no disco, sem preparo ou commit automático.</p>
+        </template>
       </template>
       <template v-else-if="action === 'ignore'">
         <template v-if="!preview">

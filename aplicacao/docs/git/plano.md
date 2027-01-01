@@ -7,7 +7,7 @@
 > [!IMPORTANT]
 > A inspeção real da fase 1 substitui o [estudo visual original](painel.html). A lista, o histórico e a escolha das revisões ficam no painel. Toda diferença entre dois arquivos ou versões abre em uma aba do MadEditor, tanto no desktop quanto no celular. Desde a fase 2, comparações locais compatíveis também permitem preparar alterações. Mudar o tamanho da janela preserva a mesma comparação, sem transferir conteúdo entre contêineres.
 
-O primeiro modo é unificado, com as linhas removidas acima das adicionadas. A composição de um resultado a partir de três versões está prevista para a fase 3. Os modos de comparação ampliada ficam na fase 4. A [revisão do rascunho](../documentos/mad-editor.md#revisar-alterações) mantém os controles próprios da edição.
+O primeiro modo é unificado, com as linhas removidas acima das adicionadas. A [resolução de conflitos](index.md#resolver-conflitos) usa três versões e um resultado editável. Os modos de comparação ampliada ficam na fase 4. A [revisão do rascunho](../documentos/mad-editor.md#revisar-alterações) mantém os controles próprios da edição.
 
 ## Como ocupar o painel
 
@@ -80,6 +80,10 @@ Essas separações seguem o [estado das duas camadas](https://git-scm.com/docs/g
 **Aceite** — Preparar só um trecho, alterar o restante, conferir o índice, fazer commit e provar que disco e rascunho preservaram o conteúdo restante. Repetir com falha de validação. Criar branch a partir de uma tag, trocar com mudanças pendentes, recuperar o trabalho e confirmar que nenhuma referência remota foi alterada.
 
 ### 3 · Remotos, sincronização e conflitos
+
+**Implementada.** [Remotos e sincronização](index.md#remotos-e-sincronização) separa a busca, a integração e o envio. A agenda opcional fica ativa durante a sessão com a lista visível. As credenciais são administradas no servidor por conta e destino. O editor de conflitos preserva a mesma aba ao redimensionar.
+
+Os testes usam repositórios temporários, duas cópias e um remoto local. Cobrem o primeiro envio, a recusa de reescrita, a concorrência, a perda do destino e a proteção dos perfis. A interface utiliza respostas controladas para reproduzir falhas sem publicar dados. A inspeção abrange os temas claro e escuro e larguras de 320, 390, 768 e 1440 px.
 
 - Clonar para destino autorizado, adicionar, renomear, editar e remover remotos. Separar URLs de envio e leitura, testar acesso e definir acompanhamento. Suportar HTTPS, SSH e remotos em pastas autorizadas. Usar credenciais e chaves vinculadas à conta no servidor. Verificar identidade do host e assinaturas. Proteger dados dos perfis.
 - Buscar de um ou vários remotos, consultar tags, limpar referências obsoletas com prévia e oferecer agenda opcional. Mostrar progresso, idade e falhas por destino. Permitir publicar branch, configurar upstream, criar uma branch local a partir da remota, enviar ou remover tags e excluir uma branch remota com confirmação.

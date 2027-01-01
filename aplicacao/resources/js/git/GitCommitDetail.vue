@@ -21,6 +21,18 @@ const { run, loading, error, cancel } = useGitRequest()
 const versions = computed(() => pair(tree.value || !parent.value ? empty : revision(parent.value), revision(props.commit.hash)))
 const pathBar = ref<HTMLElement>()
 const local = ref<InstanceType<typeof GitLocalRefs>>()
+const verification = ref('')
+const checking = ref(false)
+async function verify() {
+  checking.value = true
+  try {
+    verification.value = (await props.repo.query<{ message: string }>('remote-verify', { hash: props.commit.hash })).message
+  } catch (failure) {
+    verification.value = failure instanceof Error ? failure.message : 'Não foi possível verificar a assinatura.'
+  } finally {
+    checking.value = false
+  }
+}
 
 function load() {
   cancel()
@@ -72,6 +84,8 @@ defineExpose({ goBack })
         @click="repo.copy(commit.hash, 'Hash copiado')"><Copy :size="16" aria-hidden="true" /></button>
       <button type="button" class="git-action" @click="repo.selectBase(revision(commit.hash))">Comparar com…</button>
     </div>
+    <button type="button" class="git-action" :disabled="checking" @click="verify">Verificar assinatura do commit</button>
+    <p v-if="verification" class="git-note" role="status">{{ verification }}</p>
     <GitLocalRefs ref="local" :repo="repo" :active="active" :commit="commit.hash" />
     <div class="detail-tabs git-line">
       <button type="button" :aria-pressed="!tree" @click="tree = false; load()">Arquivos alterados</button>

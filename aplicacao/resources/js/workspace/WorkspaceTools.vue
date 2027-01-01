@@ -293,7 +293,8 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
   <div id="inactive-git" hidden></div>
   <Teleport defer :to="gitTarget">
     <GitPanel ref="git" :key="projectKey" :active="gitActive" :project-id="projectId" :project-name="projectName"
-      :open-comparison="openComparison" :dirty-paths="dirtyPaths" @count="gitCount = $event" @open-document="openDocument" />
+      :open-comparison="openComparison" :dirty-paths="dirtyPaths" @count="gitCount = $event" @open-document="openDocument"
+      @open-conflict="emit('compareDocuments', $event)" />
   </Teleport>
 </template>
 

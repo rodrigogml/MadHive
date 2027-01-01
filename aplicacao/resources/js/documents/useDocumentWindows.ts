@@ -2,12 +2,14 @@ import { computed, ref, shallowReactive } from 'vue'
 import type { InjectionKey } from 'vue'
 import type { EditableContent } from './documentsApi'
 import type { DocumentFormat, DocumentTarget } from './documentFormats'
+import type { ConflictSession } from './editorConflict'
 
 export type DocumentId = `document-${number}`
 /** Texto nulo sem aviso representa um arquivo ausente. Uma string vazia representa um arquivo vazio. */
 export type ComparisonSide = { name: string; label: string; text: string | null; notice?: string; size?: number }
 export type DocumentComparison = {
   projectId: string; key: string; before: ComparisonSide; after: ComparisonSide
+  conflict?: ConflictSession
   preparation?: { source: 'staged' | 'disk'; apply(text: string | null, restore: boolean): Promise<string> }
 }
 export type OpenDocument = {
@@ -49,6 +51,9 @@ function describeTabs(documents: Map<DocumentId, OpenDocument>) {
     const { path, name, comparison } = document
     if (comparison) {
       const { before, after } = comparison
+      if (comparison.conflict) {
+        return { id, document, title: 'Resolver conflito · ' + after.name, label: name + ' · Conflito' }
+      }
       const files = before.name === after.name ? after.name : before.name + ' → ' + after.name
       const versions = before.label + ' → ' + after.label
       return { id, document, title: 'Comparar ' + files + ' · ' + versions, label: name + ' · ' + versions }
@@ -165,8 +170,14 @@ export function useDocumentWindows() {
 
   /** A chave identifica o par de versões. Reabrir atualiza a comparação sem tocar na aba do arquivo. */
   function openComparison(comparison: DocumentComparison) {
-    const { projectId, key, before, after } = comparison
+    const { projectId, key, before, after, conflict } = comparison
     const matching = tabs.value.find(({ document }) => document.projectId === projectId && document.comparison?.key === key)
+      // Um novo passo do rebase pode parar no mesmo caminho com revisões diferentes.
+      // Só reciclamos a aba anterior quando ela não possui um resultado em edição.
+      ?? (conflict && tabs.value.find(({ document, dirty }) => {
+        const previous = document.comparison?.conflict
+        return !dirty && document.projectId === projectId && previous?.root === conflict.root && previous.path === conflict.path
+      }))
     const id: DocumentId = matching?.id ?? `document-${++sequence}`
     const path = after.name || before.name
     const name = path.slice(path.lastIndexOf('/') + 1)

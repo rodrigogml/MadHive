@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { ArrowDown, ArrowUp, ChevronDown, Clock3, FileCog } from '@lucide/vue'
 import type { DocumentTarget } from '../documents/documentFormats'
+import type { DocumentComparison } from '../documents/useDocumentWindows'
 import EditorCommandBar from '../documents/EditorCommandBar.vue'
 import { iconFor } from '../iconography/symbols'
 import ContentLoading from '../workspace/ContentLoading.vue'
@@ -10,6 +11,8 @@ import { gitLocal, gitQuery, type GitComparison, type GitFile, type GitStatus, t
 import { useGitWorkspace } from './gitWorkspace'
 import GitMaintenance from './GitMaintenance.vue'
 import GitCommit from './GitCommit.vue'
+import GitConflicts from './GitConflicts.vue'
+import GitSync from './GitSync.vue'
 import type { GitPanelContext, HistorySelection, Pair, Revision } from './gitPanel'
 import { useGitRequest } from './useGitRequest'
 import GitChanges from './GitChanges.vue'
@@ -24,7 +27,7 @@ const props = defineProps<{
   dirtyPaths: readonly string[]
   openComparison: (request: GitComparison, signal: AbortSignal) => Promise<void>
 }>()
-const emit = defineEmits<{ count: [value?: number]; openDocument: [target: DocumentTarget] }>()
+const emit = defineEmits<{ count: [value?: number]; openDocument: [target: DocumentTarget]; openConflict: [comparison: DocumentComparison] }>()
 const Refresh = iconFor('refresh')
 const Branch = iconFor('project-git')
 const Folder = iconFor('folder')
@@ -36,13 +39,15 @@ const maintenance = ref<InstanceType<typeof GitMaintenance>>()
 const local = useGitWorkspace()
 const history = ref<InstanceType<typeof GitHistory>>()
 const references = ref<InstanceType<typeof GitReferences>>()
+const sync = ref<InstanceType<typeof GitSync>>()
+const lastFetch = ref('')
 const status = shallowRef<GitStatus>()
 const { run, loading, error, cancel } = useGitRequest()
 const { run: read, loading: comparing, error: comparisonError, cancel: cancelRead } = useGitRequest()
 const notice = ref('')
 const ignored = ref(false)
 const tree = ref(false)
-const tabs = { changes: 'Alterações', history: 'Histórico', refs: 'Referências' }
+const tabs = { changes: 'Alterações', history: 'Histórico', refs: 'Referências', sync: 'Remotos' }
 type Tab = keyof typeof tabs
 const tab = ref<Tab>('changes')
 let stale = true
@@ -64,6 +69,7 @@ const repo = computed<GitPanelContext | undefined>(() => {
     query: (action, data, signal) => gitLocal(props.projectId!, action, current.root, current.version, data, signal),
     manageFile: (file, action) => maintenance.value?.show(action, file.path),
     compare, copy, inspect, selectBase,
+    openConflict: comparison => emit('openConflict', comparison),
     open(path) {
       const full = prefix + path
       const start = full.lastIndexOf('/') + 1
@@ -77,7 +83,9 @@ async function change<T>(current: GitStatus, action: string, data?: Record<strin
     throw new Error('O repositório mudou. Confira a seleção novamente.')
   }
   const result = await local.execute<T>(props.projectId, current.root, current.version, action, data)
-  await refresh((result as GitResult).message)
+  await refresh(action.startsWith('remote-') || action === 'integrate' && !(result as { conflicts?: boolean }).conflicts
+    ? '' : (result as GitResult).message)
+  if ((result as { conflicts?: boolean }).conflicts) choose('changes')
   return result
 }
 
@@ -103,6 +111,7 @@ async function refresh(feedback = '') {
 function switchRoot(root?: string) {
   if (local.busy.value) return
   selectedRoot = root
+  lastFetch.value = ''
   enteringRoot.value = false
   ignored.value = false
   tab.value = 'changes'
@@ -127,6 +136,11 @@ function choose(next: Tab) {
 function inspect(selection: HistorySelection) {
   choose('history')
   history.value?.inspect(selection)
+}
+
+function publish(hash: string) {
+  choose('sync')
+  void nextTick(() => sync.value?.afterCommit(hash))
 }
 
 function selectBase(base: Revision, target?: Revision) {
@@ -183,6 +197,7 @@ function goBack() {
     return true
   }
   if (tab.value === 'refs' && references.value?.goBack()) return true
+  if (tab.value === 'sync' && sync.value?.goBack()) return true
   if (tab.value === 'history' && history.value?.goBack()) return true
   if (tab.value === 'changes') return false
   choose('changes')
@@ -224,6 +239,7 @@ defineExpose({ refresh, goBack })
         <button type="button" class="git-action" @click="refresh()">Tentar novamente</button>
         <button v-if="error.includes('Não há repositório')" type="button" class="git-action"
           @click="maintenance?.show('init', selectedRoot ?? '')">Inicializar repositório</button>
+        <button type="button" class="git-action" @click="maintenance?.show('clone', selectedRoot ?? '')">Clonar repositório</button>
         <button v-if="selectedRoot !== undefined" type="button" class="git-action" @click="switchRoot()">Localizar repositórios</button>
         <button type="button" class="git-action" :aria-expanded="enteringRoot" @click="toggleRootInput">Informar caminho</button>
       </div>
@@ -272,13 +288,16 @@ defineExpose({ refresh, goBack })
         </header>
         <div v-show="!error && !loading" :key="status.root" class="git-views">
           <div v-show="tab === 'changes'" class="git-working">
-            <GitCommit v-if="!status.bare" :repo="repo" :active="active && tab === 'changes' && !loading && !error" />
+            <GitConflicts v-if="!status.bare" :repo="repo" :active="active && tab === 'changes' && !loading && !error" />
+            <GitCommit v-if="!status.bare && !status.operation" :repo="repo" :active="active && tab === 'changes' && !loading && !error" @publish="publish" />
             <GitChanges v-model:tree="tree" :repo="repo" :ignored="ignored" @ignored="ignored = $event; refresh()" />
           </div>
           <GitHistory v-show="tab === 'history'" ref="history" :repo="repo"
             :active="active && tab === 'history' && !loading && !error" />
           <GitReferences v-show="tab === 'refs'" ref="references" :repo="repo"
             :active="active && tab === 'refs' && !loading && !error" />
+          <GitSync v-show="tab === 'sync'" ref="sync" :repo="repo" :active="active && tab === 'sync' && !error"
+            @clone="maintenance?.show('clone', '')" @fetched="lastFetch = $event" />
         </div>
         <footer v-show="!error && !loading" class="git-footer">
           <p v-if="status.shallow">Histórico parcial</p>
@@ -291,7 +310,7 @@ defineExpose({ refresh, goBack })
             <p v-if="status.push && status.push !== status.upstream">↑ {{ status.push }}</p>
             <p v-if="status.upstream">{{ status.push === status.upstream ? '↕' : '↓' }} {{ status.upstream }}</p>
             <p v-if="(status.push && status.ahead === null) || (status.upstream && status.behind === null)">Referência indisponível</p>
-            <p><Clock3 :size="13" aria-hidden="true" /> Última busca desconhecida</p>
+            <p><Clock3 :size="13" aria-hidden="true" /> {{ lastFetch || 'Última busca desconhecida' }}</p>
           </template>
         </footer>
       </template>
