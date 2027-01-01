@@ -162,6 +162,6 @@ Se o campo estiver ausente, siga a regra com a força e o alcance definidos. Evi
 
 O futuro fluxo de revisão deve tratar aprovação de emendas, histórico, versão, datas e análise de impacto (`SKILL.md`, §§2.3, 4 e 5). A numeração do artefato é independente da versão dos cartões. A atualização do documento não exige transformar esses metadados em perguntas ao cliente.
 
-## Próxima análise
+## Resultado da auditoria
 
-Conferir a cobertura da Constituição contra a skill e o modelo de saída. Distinguir o conhecimento presente nos cartões, os itens reservados à Especificação e as responsabilidades da síntese e da revisão do artefato.
+A [auditoria de cobertura da Constituição](auditoria-cobertura-constituicao.md) mapeia os nove cartões da fase, os exemplos da skill e os campos do modelo de saída. Recomenda revisar as exceções do 28 e as interfaces sem entrada do usuário no 32 antes de fechar o contrato de respostas e síntese das duas fases.
