@@ -50,6 +50,22 @@ Avalie o cartão quando definir quem controla uma informação ou decisão compa
 
 O exemplo de modularidade do Sapient ajuda a identificar quem pode alterar um saldo ou confirmar uma operação. O de bibliotecas independentes orienta a investigação sobre reutilização. A existência de vários canais por si só deixa a organização interna em aberto. Evitar abstrações prematuras é uma orientação de desenvolvimento da software house.
 
+## Cartão 29 — Garantias de diagnóstico das operações críticas
+
+O [cartão 29](../../definitions/cards/operation.diagnostic-guarantees.json) pertence à Constituição em [Qualidade e Padrões](../../definitions/navigation/quality-standards.json). Depende do escopo (8), dos limites de privacidade (15) e das necessidades de acompanhamento (19), quando aplicáveis. É obrigatório se um resultado incerto comprometer uma decisão ou a retomada de uma operação, ou se o diagnóstico exigir que o produto distinga ou relacione ocorrências.
+
+| Conhecimento sobre uma cobrança | Onde registrar |
+| --- | --- |
+| Comprovar quem solicitou a cobrança e quando. | [Auditoria (17)](../../definitions/cards/audit.operations.json). |
+| O atendente precisa saber, durante o atendimento, que o pagamento está pendente. | [Observabilidade (19)](../../definitions/cards/operation.observability.json). |
+| Uma tentativa sem resposta precisa ser distinguida de uma recusa. Uma confirmação tardia precisa ser associada à tentativa correta, preservando o sigilo dos dados. | Garantias de diagnóstico (29). |
+| Escolher como registrar e correlacionar as tentativas. | Planejamento, respeitando as exigências já estabelecidas. |
+
+> [!IMPORTANT]
+> A dispensa de alertas ou de acompanhamento específico pelo cliente não dispensa a análise de um resultado incerto. Use `hasSpecificGuarantees: false` sem lista apenas quando tiver sido confirmado que os padrões gerais atendem ao produto. Uma dúvida pendente permanece em aberto.
+
+O registro estruturado citado pelo Sapient exemplifica um mecanismo possível. A [estratégia de testes](roteiro-flora.md#testes), incluindo desenvolvimento orientado por testes e integração com sistemas reais, continua sob responsabilidade da software house. Retomar os padrões mínimos e as adaptações por projeto ao fim da Constituição ou na etapa posterior apropriada.
+
 ## Próxima análise
 
-As seções opcionais do modelo têm títulos livres. Na sequência de exemplos da skill, o próximo assunto é qualidade. Retomar a [distinção entre estratégia de testes e compromissos do produto](roteiro-flora.md#testes) e conferir o alcance do [cartão 19](../../definitions/cards/operation.observability.json) antes de acrescentar definições sobre diagnóstico. Depois, examinar experiência e acessibilidade, segurança e conformidade, e processo.
+Seguir a sequência de exemplos da skill com experiência de uso e acessibilidade. Conferir a cobertura de canais, interfaces e barreiras de uso antes de propor novos cartões. Depois, examinar segurança e conformidade, e processo.

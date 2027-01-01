@@ -861,6 +861,34 @@ test('Observabilidade distingue consulta sem aviso, alerta e dispensa de acompan
   await sheet(frame, 'Auditoria e rastreabilidade das operações').waitFor()
 })
 
+test('Diagnóstico distingue evidências de um simples aviso e remete à observabilidade do Briefing', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const name = 'Garantias de diagnóstico das operações críticas'
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Constituição')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  const monitoring = 'Observabilidade e acompanhamento da operação'
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Escopo funcional do produto', 'Sensibilidade e privacidade dos dados', monitoring])
+  const examples = (await selectCardTab(frame, 'Exemplos de avaliação')).locator('.examples > li')
+  const payments = examples.filter({ hasText: 'Cobranças por cartão' })
+  assert.deepEqual(await payments.locator('th').allTextContents(),
+    ['Operação ou conjunto de operações', 'Evidências mínimas', 'Relação entre evidências', 'Justificativa', 'Limites e exceções'])
+  assert.match(await payments.getByRole('table').innerText(), /ainda sem resposta.*resposta tardia/s)
+  const notification = examples.filter({ hasText: 'Importação noturna' })
+  await notification.getByText('Insuficiente', { exact: true }).waitFor()
+  const none = examples.filter({ hasText: 'padrões gerais de diagnóstico' })
+  assert.equal(await none.locator('dd').first().innerText(), 'Não')
+  assert.equal(await none.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await selectCardTab(frame, 'Cartão')
+  await click(dependencies, monitoring)
+  await sheet(frame, monitoring).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+})
+
 test('Desempenho mostra a carga de cada cenário e diferencia dispensa de estimativa pendente', async t => {
   const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()

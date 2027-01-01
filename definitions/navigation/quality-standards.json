@@ -161,6 +161,37 @@
     },
     {
       "card": {
+        "id": "operation.diagnostic-guarantees",
+        "stage": "constitution",
+        "dependsOn": [
+          "scope.functional-scope",
+          "data.privacy",
+          "operation.observability"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Uma falha, interrupção ou repetição de uma operação de {{card:scope.functional-scope}} puder deixar seu resultado incerto e comprometer uma decisão ou uma retomada segura.",
+            "Uma necessidade de {{card:operation.observability}} ou uma exigência do produto depender de distinguir ou relacionar ocorrências para localizar uma falha ou confirmar a recuperação."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Considere as operações identificadas em {{card:scope.functional-scope}}, as necessidades de acompanhamento de {{card:operation.observability}} e os limites de utilização das informações definidos em {{card:data.privacy}}.",
+          "Investigue os seguintes aspectos conforme a natureza do produto.\n\n| Aspecto | Exemplos para investigação |\n| --- | --- |\n| Ausência de execução | Uma rotina agendada que deveria ter iniciado durante a madrugada. |\n| Execução parcial | Uma importação que processou apenas parte dos registros. |\n| Resultado desconhecido | Uma cobrança enviada cuja resposta não foi recebida. |\n| Repetição | Uma operação reenviada após uma interrupção de comunicação. |\n| Processamento distribuído | Um pedido que atravessa vendas, pagamentos, estoque e expedição. |\n| Operação assíncrona | Uma solicitação aceita imediatamente e processada posteriormente. |\n| Recuperação | Uma unidade que voltou a sincronizar após permanecer desconectada. |\n| Degradação | Uma funcionalidade que continua operando com perda progressiva de desempenho. |\n| Falha externa | Uma operação interrompida pela indisponibilidade de um fornecedor. |\n| Sigilo | Uma falha que precisa ser investigada sem revelar o conteúdo processado. |",
+          "Identifique quais decisões poderiam ser tomadas incorretamente caso duas situações diferentes fossem interpretadas como a mesma ocorrência.",
+          "Determine as informações mínimas necessárias para distinguir essas situações. Considere também as operações que podem deixar de acontecer sem produzir uma falha imediatamente perceptível.",
+          "Considere as integrações de {{card:technology.integrations}} e as responsabilidades estabelecidas em {{card:technology.architectural-boundaries}} quando uma operação atravessar diferentes partes do produto ou sistemas externos.",
+          "Identifique quando for necessário relacionar solicitações, etapas intermediárias, tentativas, respostas tardias e resultados de uma mesma operação.",
+          "Respeite as restrições estabelecidas em {{card:data.privacy}}, {{card:access.control}} e {{card:compliance.requirements}}. Preserve apenas as informações necessárias à finalidade do diagnóstico.",
+          "Considere {{card:audit.operations}} quando a finalidade envolver a comprovação histórica de uma ação ou a identificação de seus responsáveis.",
+          "Aproveite as definições anteriores que permitam determinar essas garantias de forma inequívoca. Esclareça apenas as situações cuja interpretação ainda possa alterar o comportamento esperado.",
+          "Reserve ao Planejamento a definição dos mecanismos de instrumentação, formatos de registro, ferramentas de monitoramento e estratégias de armazenamento ainda não determinados.",
+          "**Exemplos de abordagem com o cliente**\n\n- “Se essa operação for interrompida, o que você precisará conseguir descobrir sobre ela?”\n- “Como vocês precisam distinguir algo que não foi processado de algo que foi processado, mas cuja confirmação não chegou?”\n- “Se houver uma nova tentativa, vocês precisam conseguir identificar o que aconteceu na tentativa anterior?”\n- “Existe alguma informação que o suporte não poderá visualizar, mesmo durante a investigação de um problema?”"
+        ]
+      }
+    },
+    {
+      "card": {
         "id": "operation.performance",
         "dependsOn": [
           "scope.functional-scope"
