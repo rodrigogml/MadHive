@@ -129,15 +129,36 @@ Uma dúvida na entrevista permanece pendente. Uma falha técnica ao avaliar perm
 
 O último exemplo de segurança do Sapient (`SKILL.md`, linha 197) orienta limitar a coleta e a persistência ao necessário. A finalidade e o destino do mesmo tipo de arquivo podem variar entre funcionalidades. O [rascunho para a fase 3](../especificacao/minimizacao-de-dados.md) conserva os critérios, os exemplos e o formato proposto para revisão. A Flora pode aproveitar restrições já informadas durante o Discovery, sem abrir uma investigação geral sobre cada dado.
 
-## Em avaliação — Princípios de processo
+## Princípios de processo — fora da entrevista
 
-Os dois últimos exemplos da skill (`SKILL.md`, linhas 199–202) tratam de como a equipe produz e revisa código.
+Os dois últimos exemplos da skill (`SKILL.md`, linhas 199–202) tratam de como a equipe produz e revisa código. Ambos ficam fora dos cartões do Discovery.
 
-| Exemplo | Encaminhamento sugerido |
+| Exemplo | Encaminhamento |
 | --- | --- |
 | Código legível e comentários que expliquem decisões | Orientação para quem desenvolve e revisa. O [cartão 23](../../definitions/cards/product.documentation.json) já registra a documentação a entregar quando houver um destinatário e uma finalidade, inclusive para manutenção pelo cliente. |
 | Alterações pequenas e focadas para facilitar a revisão | Prática do fluxo de desenvolvimento. Se o sistema em construção oferecer revisão de alterações como funcionalidade, seu comportamento entra na Especificação dessa funcionalidade. |
 
+## Governança da Constituição — análise de cobertura
+
+A seção de governança do Sapient (`SKILL.md`, §3.1) pede regras de alteração, versionamento e tratamento de exceções. O modelo (`templates/constitution.md`, linhas 33–37) reserva um texto para essas regras e um rodapé para versão, adoção e última alteração. A recomendação é manter a exceção junto à regra que ela modifica e reservar o procedimento de revisão para a gestão do artefato. Um cartão geral repetiria decisões já disponíveis.
+
+| Cartão | O que a resposta já permite estabelecer |
+| --- | --- |
+| [11 — Restrições técnicas](../../definitions/cards/constraints.technical.json) | A abrangência e a aplicação delimitam onde vale a exigência ou proibição. A exceção identifica quando se admite um tratamento diferente dentro desse alcance. |
+| [27 — Princípios fundamentais](../../definitions/cards/vision.product-principles.json) | A força do princípio distingue obrigação de recomendação. A exceção descreve o caso particular e o tratamento admitido. A justificativa do princípio explica o compromisso geral. |
+| [34 — Garantias de segurança](../../definitions/cards/security.product-guarantees.json) | O risco e a garantia identificam o efeito a impedir. O critério de suficiência pede a circunstância da exceção, a justificativa e a proteção que precisa permanecer. |
+
+Nos três cartões, `exceptions` é um texto opcional por regra. O formato rejeita texto vazio, mas aceita “em casos especiais”. Cabe ao especialista avaliar se a resposta permite decidir **quando a exceção se aplica, o que muda e quais limites permanecem**. Se o campo estiver ausente, siga a regra com a força e o alcance definidos. Evite exigir uma negativa do cliente para cada item. Se uma ressalva conhecida ainda puder mudar a interpretação, mantenha a questão pendente.
+
+### Aplicar uma regra ou propor uma mudança
+
+- **Caso previsto.** No exemplo do cartão 27, uma renegociação formalizada permite alterar o preço contratado, preservando o histórico. A situação já está contemplada na Constituição.
+- **Limite de aplicação.** No exemplo do cartão 11, a instalação inicial fica fora da regra sobre atualizações. No 34, corrigir uma observação interna não muda o valor nem o favorecido. Em futura revisão dos exemplos, diferenciar esses esclarecimentos de uma dispensa dentro do alcance da regra.
+- **Mudança proposta.** Permitir a troca do favorecido sem nova aprovação contraria a garantia do exemplo do cartão 34. Preserve a decisão vigente, exponha a divergência e o impacto, recomende uma alternativa e aguarde a decisão do usuário antes de alterar uma [resposta explícita](rascunhos-de-respostas.md#origem-única-da-resposta). A síntese deve apontar os artefatos afetados.
+- **Funcionalidade do produto.** Se o software permitir que um gerente solicite, aprove e acompanhe dispensas, o [escopo funcional](../../definitions/cards/scope.functional-scope.json) identifica essa capacidade. A Especificação detalha as operações, os acessos e as evidências necessárias.
+
+O futuro fluxo de revisão deve tratar aprovação de emendas, histórico, versão, datas e análise de impacto (`SKILL.md`, §§2.3, 4 e 5). A numeração do artefato é independente da versão dos cartões. A atualização do documento não exige transformar esses metadados em perguntas ao cliente.
+
 ## Próxima análise
 
-Revisar a governança da Constituição (`SKILL.md`, §3.1 e `templates/constitution.md`, linhas 33–37). Comparar as exceções específicas do produto com os cartões 11, 27 e 34 e separar o que cabe ao fluxo de alteração, versionamento e análise de impacto do artefato.
+Conferir a cobertura da Constituição contra a skill e o modelo de saída. Distinguir o conhecimento presente nos cartões, os itens reservados à Especificação e as responsabilidades da síntese e da revisão do artefato.
