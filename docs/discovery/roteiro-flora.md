@@ -21,6 +21,7 @@ A Flora poderá concluir uma resposta quando houver um caminho liberado na fase 
 
 | Situação | Conduta prevista |
 | --- | --- |
+| O [modelo de projeto](rascunhos-de-respostas.md#modelo-escolhido-na-criação-do-projeto) já preencheu o cartão. | Quando o caminho estiver liberado, avaliar a resposta no contexto do produto. Manter o conteúdo suficiente e coerente sem perguntar novamente. Conservar a origem e tratar apenas lacunas ou conflitos reais. |
 | O cliente já esclareceu o assunto em uma ou várias falas. | Reunir as informações e preencher o cartão sem pedir repetição. |
 | As definições conhecidas sustentam uma conclusão inequívoca. | Derivar a resposta, conservar o fundamento e concluir o cartão sem exigir uma confirmação redundante. |
 | Restam interpretações plausíveis ou falta informação. | Aproveitar a parte conhecida, oferecer sugestões ou alternativas e perguntar apenas o que muda a resposta. |

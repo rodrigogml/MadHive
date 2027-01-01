@@ -115,12 +115,16 @@ Por exemplo, o gerente pode editar um pagamento pelo [cartão 16](../../definiti
 
 Registre o alcance, o efeito a impedir e a garantia verificável. Preserve as referências exigidas e as exceções justificadas. O Sapient usa o OWASP Top 10 como exemplo. Sua menção na fonte, por si só, não cria uma exigência do produto. A ausência confirmada de garantias adicionais mantém os padrões gerais de segurança. Uma dúvida em aberto continua pendente.
 
-## Em avaliação — Negação de acesso por padrão
+## Cartão 35 em proposta — Política padrão de autorização
 
-A recomendação para o segundo exemplo de segurança da skill é adotar a [negação por padrão](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#deny-by-default) como regra corporativa. O cartão 16 já identifica o ator, o contexto, as atividades, os limites e a exigência de autenticação. Uma permissão pública pode liberar a consulta do catálogo a visitantes sem login. Seu alcance não inclui automaticamente a exportação dos dados.
+O segundo exemplo de segurança do Sapient motivou uma decisão de produto. O [cartão 16](../../definitions/cards/access.control.json) descreve quem pode realizar quais atividades, em que contexto e com qual exigência de identificação. O novo conhecimento é a decisão a aplicar **quando a avaliação das regras termina e nenhuma delas cobre a solicitação**. Propõe-se registrar essa política na Constituição, em Qualidade e Padrões, sem valor predefinido no cartão.
 
-Durante a entrevista, uma autorização ainda indefinida permanece pendente. Na execução, uma operação sem autorização aplicável deve ser negada. A Especificação detalha as permissões por ação e o Planejamento define como aplicá-las e testá-las. Essa proposta ainda depende de aprovação e não altera as permissões do MadHive.
+As opções são negar por padrão (*deny by default*) e permitir por padrão (*allow by default*). Se o produto adotar políticas distintas por área, delimite cada alcance. Uma permissão pública expressa já resolve o acesso que ela cobre. A ausência de login, isoladamente, não determina a política nem a aplicabilidade. Um site inteiramente público sem decisões de autorização pode dispensar o cartão.
+
+Sem uma definição suficiente, explique as consequências ao usuário em termos do produto e apresente uma recomendação fundamentada para ele decidir. A [orientação da OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#deny-by-default) favorece negar por padrão, pois uma nova operação não contemplada permanece bloqueada. A recomendação não preenche o cartão. Se o [modelo escolhido](rascunhos-de-respostas.md#modelo-escolhido-na-criação-do-projeto) trouxer uma política aplicável, suficiente e compatível com as demais decisões, preserve-a sem repetir a pergunta, seja qual for a opção.
+
+Uma dúvida na entrevista permanece pendente. Uma falha técnica ao avaliar permissões e um conflito entre regras são situações distintas da ausência de regra aplicável. A proposta ainda não altera o catálogo nem as permissões do MadHive.
 
 ## Próxima análise
 
-Examinar a minimização de dados, último exemplo de segurança e conformidade do Sapient. Depois, examinar processo.
+Após a avaliação do cartão 35, examinar a minimização de dados, último exemplo de segurança e conformidade do Sapient. Depois, examinar processo.

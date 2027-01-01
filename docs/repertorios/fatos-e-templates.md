@@ -3,7 +3,7 @@
 **Fast Interview** é o nome informal de uma forma de conduzir a própria entrevista do Discovery. Ao reconhecer nas respostas um tipo de sistema, uma necessidade ou uma combinação recorrente de funcionalidades, o especialista pode consultar **coleções de cartões pré-preenchidos**. Ele preserva as escolhas já feitas e reúne as sugestões que fazem sentido em uma proposta curta. A conversa continua livre, sem uma etapa extra.
 
 > [!IMPORTANT]
-> O template serve somente para preparar a entrevista. A simples consulta ou apresentação de uma sugestão não responde um cartão, estabelece um fato ou restringe as escolhas do projeto.
+> Este piloto descreve as coleções consultadas pelo especialista. A simples consulta ou apresentação de uma sugestão não responde um cartão. O [modelo escolhido pelo usuário ao criar o projeto](../discovery/rascunhos-de-respostas.md#modelo-escolhido-na-criação-do-projeto) terá outro uso, com cópia das respostas antes da entrevista.
 
 ## Como preparar uma coleção
 

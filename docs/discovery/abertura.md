@@ -13,6 +13,8 @@ O MadHive preserva as oito dimensões no repertório e acrescenta o reúso e as 
 
 ## Roteiro proposto
 
+**Projeto novo.** Antes de acionar a Flora, o MadHive oferece a escolha de um [modelo de aplicação](rascunhos-de-respostas.md#modelo-escolhido-na-criação-do-projeto). As respostas copiadas do modelo já fazem parte do projeto e conservam sua origem.
+
 **Triagem pelo material disponível.** O sistema reúne fontes autorizadas, identifica o que já existe e fornece trechos relevantes com procedência. O Discovery distingue o que foi declarado, o que foi inferido e o que falta confirmar. Encontrar uma dependência de MySQL em um manifesto demonstra uso, sem estabelecer a obrigação de preservá-la. Se houver Briefing anterior, esclarecer se o trabalho é revisão ou nova versão quando o pedido for ambíguo.
 
 | Situação | Condução |
@@ -88,7 +90,7 @@ Para conferir a função principal, Flora acompanha um [cenário de uso](../cura
 
 ### Consolidação
 
-- Usar templates apenas para sugerir conjuntos de respostas.
+- Aproveitar as respostas do modelo escolhido na criação quando forem aplicáveis, suficientes e coerentes. Usar coleções apenas consultadas durante a entrevista para sugerir respostas.
 - Apresentar a síntese na linguagem do usuário, com as fontes, as inferências a confirmar, o impacto das pendências e o que ficou fora da entrega. Distinguir a revisão pontual da aprovação de uma versão do documento.
 - Manter no MadHive o vínculo com os cartões. A [documentação do produto](../artefatos.md) continua autônoma em `mh-docs/`. Os caminhos de saída das referências históricas pertencem a outros projetos.
 
