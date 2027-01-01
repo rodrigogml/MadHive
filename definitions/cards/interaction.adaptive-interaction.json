@@ -1,0 +1,231 @@
+{
+  "id": "interaction.adaptive-interaction",
+  "version": 1,
+  "title": "Interação adaptativa por interface",
+  "intent": "Estabelecer como cada interface deve permitir a realização das atividades nos formatos de uso e métodos de entrada suportados, definindo as adaptações necessárias e o que deve ser preservado quando o contexto mudar.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar, para cada interface destinada à interação humana, os contextos de utilização relevantes e estabelecer os seguintes elementos.\n\n- **Canal e interface** — a identificação da interface à qual a definição se aplica.\n- **Contexto de uso** — o formato de utilização, espaço disponível, orientação, equipamento ou circunstância que influencie a interação.\n- **Métodos de entrada** — os meios pelos quais o usuário poderá interagir com o produto.\n- **Comportamento esperado** — como as atividades deverão permanecer acessíveis e utilizáveis naquele contexto.\n- **Continuidade durante a adaptação** — quais informações, operações e estados deverão ser preservados quando ocorrer uma mudança de contexto, quando pertinente.\n\nA resposta deve esclarecer se os métodos de entrada são alternativos, complementares ou necessários em conjunto, quando essa distinção afetar a utilização.\n\nQuando diferentes dispositivos ou contextos compartilharem integralmente o mesmo comportamento, uma definição comum será suficiente.\n\nUma interface destinada a um único formato de utilização, com comportamento fixo, também constitui uma definição válida.\n\nA resposta dispensa a determinação de medidas exatas, pontos de quebra responsivos, posicionamento individual de componentes, tecnologias de interface ou desenhos detalhados das telas.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a enumerar dispositivos ou plataformas.\n- Utilizar expressões como *responsivo*, *adaptativo* ou *compatível com dispositivos móveis* sem estabelecer o comportamento esperado.\n- Presumir os métodos de entrada exclusivamente pelo tipo de dispositivo.\n- Exigir uma operação incompatível com os métodos de entrada disponíveis.\n- Omitir diferenças de utilização que afetem significativamente a realização das atividades.\n- Deixar indefinido o comportamento durante mudanças relevantes de orientação, tamanho, dispositivo de entrada ou modo de utilização.\n- Permitir que uma adaptação provoque perda de informações ou interrupção indevida de uma atividade.\n- Estabelecer adaptações contraditórias com as funcionalidades, restrições ou necessidades de acessibilidade já definidas.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Portal de vendas",
+            "context": "Janela ampla em computador ou tablet com teclado.",
+            "inputs": [
+              "keyboard",
+              "pointer"
+            ],
+            "behavior": "Permitir consultar o catálogo enquanto se edita o pedido. A inclusão e correção de itens devem ser possíveis pelo teclado.",
+            "transition": "Ao reduzir a janela, preservar o pedido, o item em edição e a quantidade ainda não confirmada."
+          },
+          {
+            "channel": "web",
+            "interface": "Portal de vendas",
+            "context": "Tablet em tela dividida ou janela estreita.",
+            "inputs": [
+              "touch",
+              "keyboard"
+            ],
+            "behavior": "Permitir alternar entre catálogo e pedido e concluir a venda integralmente por toque. O teclado também poderá ser utilizado.",
+            "transition": "Ao girar o tablet ou conectar o teclado, preservar a etapa e os valores em edição."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Estabelece diferenças de interação e apresentação, inclusive para o mesmo dispositivo em diferentes condições de utilização."
+      },
+      {
+        "answer": [
+          {
+            "channel": "tui",
+            "interface": "Calculadora principal",
+            "context": "Terminal de largura variável.",
+            "inputs": [
+              "keyboard"
+            ],
+            "behavior": "Em terminais estreitos, permitir consultar cada resultado com sua unidade e precisão completas, ainda que as simulações sejam apresentadas individualmente.",
+            "transition": "Ao redimensionar o terminal, preservar os parâmetros digitados e a simulação selecionada."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Determina o comportamento adaptativo de uma interface textual sem depender de elementos gráficos ou medidas em pixels."
+      },
+      {
+        "answer": [
+          {
+            "channel": "embedded",
+            "interface": "Totem de retirada",
+            "context": "Equipamento com tela vertical fixa e leitor integrado.",
+            "inputs": [
+              "scanner",
+              "touch"
+            ],
+            "behavior": "Identificar o pedido pelo leitor e permitir conferir e confirmar a retirada pela tela sensível ao toque. A orientação da tela será fixa."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Um único contexto de uso é suficiente. Os métodos de entrada são complementares e suas responsabilidades estão claras."
+      },
+      {
+        "answer": [
+          {
+            "channel": {
+              "other": "Interface gráfica do televisor"
+            },
+            "interface": "Catálogo principal",
+            "context": "Televisor utilizado a distância.",
+            "inputs": [
+              "directional"
+            ],
+            "behavior": "Permitir percorrer o catálogo, identificar inequivocamente o elemento selecionado, abrir detalhes e retornar utilizando os controles direcionais, confirmar e voltar.",
+            "transition": "Ao retornar dos detalhes, preservar o item selecionado e a posição anterior no catálogo."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Esclarece como uma interface poderá ser integralmente operada sem mouse, teclado ou toque."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Área de trabalho principal",
+            "transition": "Ao alternar entre os formatos, preservar o projeto selecionado, as janelas abertas, os conteúdos em edição e as conversas em andamento.",
+            "context": "Desktop.",
+            "inputs": [
+              "pointer",
+              "keyboard"
+            ],
+            "behavior": "Permitir trabalhar com janelas, painéis acoplados, menu lateral recolhível e barra de tarefas."
+          },
+          {
+            "channel": "web",
+            "interface": "Área de trabalho principal",
+            "transition": "Ao alternar entre os formatos, preservar o projeto selecionado, as janelas abertas, os conteúdos em edição e as conversas em andamento.",
+            "context": "Tablet.",
+            "inputs": [
+              "touch",
+              "keyboard",
+              "pointer"
+            ],
+            "behavior": "Permitir alternar janelas pela barra de tarefas e acessar o menu lateral através do drawer."
+          },
+          {
+            "channel": "web",
+            "interface": "Área de trabalho principal",
+            "transition": "Ao alternar entre os formatos, preservar o projeto selecionado, as janelas abertas, os conteúdos em edição e as conversas em andamento.",
+            "context": "Celular.",
+            "inputs": [
+              "touch"
+            ],
+            "behavior": "Permitir acessar o menu e as ferramentas através dos controles móveis, com alternância de janelas pela barra inferior."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Estabelece um compromisso global de comportamento para a interface do MadHive, deixando o detalhamento visual de cada elemento para as fases seguintes."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Portal de vendas",
+            "context": "Computadores, tablets e celulares.",
+            "inputs": [
+              "keyboard",
+              "pointer",
+              "touch"
+            ],
+            "behavior": "O sistema deverá ser responsivo e funcionar em computadores, tablets e celulares."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A lista de ambientes e métodos de entrada deixa indefinido como realizar as atividades em cada contexto."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Portal de vendas",
+            "context": "Tablet utilizado exclusivamente por toque.",
+            "inputs": [
+              "touch"
+            ],
+            "behavior": "A edição da quantidade será disponibilizada ao passar o mouse sobre o produto."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A atividade depende de um método de interação indisponível no contexto estabelecido."
+      },
+      {
+        "answer": [
+          {
+            "channel": "mobile",
+            "interface": "Aplicativo de pedidos",
+            "context": "Telefone em orientação vertical ou horizontal.",
+            "inputs": [
+              "touch"
+            ],
+            "behavior": "Permitir editar pedidos nas orientações vertical e horizontal.",
+            "transition": "Reorganizar a apresentação quando o aparelho for girado."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "Falta esclarecer o que acontecerá com as quantidades ainda em edição durante a mudança de orientação."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Interação por contexto de uso",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "interface",
+        "context",
+        "inputs",
+        "behavior"
+      ],
+      "properties": {
+        "channel": {
+          "title": "Canal",
+          "type": "string",
+          "openEnum": "interaction.channels"
+        },
+        "interface": {
+          "type": "string",
+          "title": "Interface",
+          "pattern": "\\S"
+        },
+        "context": {
+          "type": "string",
+          "title": "Contexto de uso",
+          "pattern": "\\S"
+        },
+        "inputs": {
+          "type": "array",
+          "title": "Métodos de entrada",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "openEnum": "interaction.input-methods"
+          }
+        },
+        "behavior": {
+          "type": "string",
+          "title": "Comportamento esperado",
+          "pattern": "\\S"
+        },
+        "transition": {
+          "type": "string",
+          "title": "Continuidade ao mudar de contexto",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

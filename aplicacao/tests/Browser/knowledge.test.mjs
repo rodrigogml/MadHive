@@ -526,6 +526,32 @@ test('Funcionamento essencial preserva a identificação de cada interface e os 
   assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
 })
 
+test('Interação adaptativa apresenta os métodos por contexto e mantém a enumeração compartilhada na origem', async t => {
+  const { frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const name = 'Interação adaptativa por interface'
+  await item(frame, 'Interfaces e Canais').locator('.twisty').click()
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Constituição')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Interfaces e diferenciação funcional', 'Cobertura das interfaces', 'Escopo funcional do produto'])
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const sales = examples.getByRole('table').filter({ hasText: 'Janela ampla' })
+  const rows = sales.locator('tbody tr')
+  assert.equal(await rows.count(), 2)
+  assert.deepEqual(await rows.first().locator('td li').allTextContents(), ['Teclado', 'Mouse ou touchpad'])
+  assert.deepEqual(await rows.last().locator('td li').allTextContents(), ['Toque', 'Teclado'])
+  assert.match(await rows.last().locator('td').last().innerText(), /preservar a etapa e os valores/)
+  const kiosk = examples.getByRole('table').filter({ hasText: 'Totem de retirada' })
+  assert.deepEqual(await kiosk.locator('td li').allTextContents(), ['Leitor de códigos', 'Toque'])
+  assert.equal(await kiosk.locator('td').last().innerText(), '—')
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  const source = await selectCardTab(frame, 'Origem')
+  const card = await expandSource(source, 'Arquivo do cartão')
+  assert.equal(card.answer.items.properties.inputs.items.openEnum, 'interaction.input-methods')
+})
+
 test('Consistência entre interfaces agrupa dois painéis web e uma API sob uma única regra', async t => {
   const { frame } = await workspace(t, { width: 390, height: 844, current: true })
   const name = 'Consistência de conceitos e regras entre interfaces'

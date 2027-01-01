@@ -161,6 +161,39 @@
           "**Exemplos de abordagem com o cliente**\n\n- “Quando o cliente consulta essa informação, ele deve enxergar o mesmo valor que aparece para o administrador?”\n- “O que o sistema chama de pedido confirmado significa exatamente isso também para os parceiros integrados?”\n- “Essas duas expressões representam a mesma coisa ou existe alguma diferença entre elas?”\n- “Se os valores forem diferentes, em quais circunstâncias essa diferença será aceitável?”"
         ]
       }
+    },
+    {
+      "card": {
+        "id": "interaction.adaptive-interaction",
+        "stage": "constitution",
+        "dependsOn": [
+          "interaction.channel-interfaces",
+          "interaction.channel-coverage",
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Pelo menos uma interface de {{card:interaction.channel-interfaces}} estiver prevista em {{card:interaction.channel-coverage}} para uso direto por pessoas, inclusive em um único formato ou com um único método de entrada."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Reutilize os canais e nomes das interfaces estabelecidos em {{card:interaction.channel-interfaces}}. Considere a cobertura identificada em {{card:interaction.channel-coverage}} e as atividades previstas em {{card:scope.functional-scope}}.",
+          "Investigue os seguintes aspectos conforme a natureza das interfaces e os ambientes de utilização do produto.\n\n| Aspecto | Exemplos para investigação |\n| --- | --- |\n| Formatos de utilização | Computador, tablet, celular, televisão, terminal, equipamento embarcado. |\n| Espaço disponível | Tela inteira, janela redimensionável, tela dividida, painéis acoplados. |\n| Orientação | Vertical, horizontal, orientação fixa, rotação durante o uso. |\n| Métodos de entrada | Teclado, mouse, toque, caneta, voz, controle remoto, controles físicos. |\n| Equipamentos híbridos | Tablet com teclado, notebook com tela sensível ao toque, celular conectado a monitor. |\n| Condições de operação | Utilização com uma mão, luvas, equipamento em movimento, interação a distância. |\n| Navegação | Menus permanentes, menus recolhidos, gestos, atalhos, navegação direcional. |\n| Apresentação de informações | Exibição simultânea, apresentação individual, reorganização e priorização de conteúdo. |\n| Mudanças durante o uso | Redimensionamento, rotação, conexão de periféricos e alternância de modos de interação. |\n| Continuidade | Preservação de dados preenchidos, seleção, posição de leitura e atividades em andamento. |",
+          "Utilize esses exemplos para contextualizar as possibilidades de interação. Selecione os aspectos pertinentes às interfaces identificadas.",
+          "Considere os papéis e as atividades estabelecidos em {{card:interaction.channel-actors}}. Exclua interfaces destinadas exclusivamente à comunicação entre sistemas e combinações descartadas na cobertura do produto.",
+          "Identifique os formatos de utilização e os métodos de entrada efetivamente suportados. Evite pressupor que todo computador utiliza exclusivamente mouse e teclado ou que todo dispositivo móvel utiliza exclusivamente toque.",
+          "Determine quais atividades poderão ser realizadas individualmente por cada método de entrada e quais exigirão a utilização combinada de diferentes métodos.",
+          "Identifique os comportamentos que deverão ser adaptados em função do espaço disponível, das condições de utilização e dos métodos de entrada.",
+          "Considere situações em que o mesmo equipamento possa assumir diferentes formatos de utilização durante uma atividade.",
+          "Quando houver possibilidade de mudança de contexto durante a utilização, esclareça quais dados, seleções, operações e estados deverão ser preservados.",
+          "Considere as restrições de {{card:constraints.technical}}, as barreiras de acessibilidade de {{card:interaction.accessibility}} e as particularidades de idioma e direção de escrita de {{card:interaction.internationalization}} quando influenciarem a interação.",
+          "Consulte {{card:interaction.essential-capabilities}} para situações de indisponibilidade de recursos e {{card:interaction.cross-interface-consistency}} para preservar a coerência entre interfaces.",
+          "Agrupe os contextos que compartilharem o mesmo comportamento. Separe as definições quando houver diferenças relevantes na forma de realizar as atividades.",
+          "Aproveite as definições inequívocas das respostas anteriores. Evite solicitar medidas, componentes, posições ou decisões visuais que poderão ser determinadas durante a especificação e o planejamento das interfaces.",
+          "**Exemplos de abordagem com o cliente**\n\n- “Como você imagina que essa atividade será realizada no celular?”\n- “Esse equipamento será utilizado com teclado, mouse, toque ou alguma combinação desses recursos?”\n- “Existe alguma atividade que precisa ser realizada integralmente pelo teclado?”\n- “O usuário poderá alternar entre diferentes formas de utilização durante o trabalho?”\n- “Se a tela for reduzida ou girada durante uma atividade, quais informações precisam permanecer disponíveis?”\n- “O equipamento será utilizado em alguma condição especial, como a utilização de luvas ou operação a distância?”"
+        ]
+      }
     }
   ]
 }

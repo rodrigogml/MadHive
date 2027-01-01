@@ -1,0 +1,16 @@
+{
+  "id": "interaction.input-methods",
+  "title": "Métodos de entrada",
+  "version": 1,
+  "values": {
+    "keyboard": "Teclado",
+    "pointer": "Mouse ou touchpad",
+    "touch": "Toque",
+    "pen": "Caneta",
+    "directional": "Controle direcional",
+    "gamepad": "Controle de jogo",
+    "voice": "Voz",
+    "physical": "Botões físicos",
+    "scanner": "Leitor de códigos"
+  }
+}

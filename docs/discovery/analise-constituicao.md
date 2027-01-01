@@ -89,6 +89,14 @@ Registre uma única regra por conceito, com as condições de comparação e uma
 
 Por exemplo, uma cobrança pode aparecer como “Em análise” no portal e “Aguardando confirmação” no painel financeiro. Ambos precisam distinguir pendência, recusa e pagamento. A consulta ao provedor pode continuar restrita ao painel. A regra comum preserva o significado e as diferenças de permissão.
 
+## Cartão 32 — Interação adaptativa por interface
+
+O [cartão 32](../../definitions/cards/interaction.adaptive-interaction.json) pertence à Constituição em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json). Depende da identificação das interfaces (7), da cobertura (5) e do escopo funcional (8). É obrigatório quando houver uso direto por pessoas, inclusive em uma única configuração fixa. Interfaces exclusivas de automação e ambientes fora do escopo ficam de fora.
+
+Registre uma linha por contexto de uso com comportamento distinto. Um tablet pode ser usado por toque, com teclado ou em tela dividida. Esclareça quais atividades precisam ser possíveis em cada configuração e o que deve permanecer ao mudar de uma para outra. Uma tela fixa pode dispensar o campo de continuidade. A indisponibilidade de um recurso pertence ao cartão 30 e a equivalência de significado entre interfaces ao 31.
+
+A [enumeração de métodos de entrada](../../definitions/enumerations/interaction.input-methods.json) é extensível e compartilhada. Para reutilizá-la em uma lista, declare `"items": { "type": "string", "openEnum": "interaction.input-methods" }`. Uma bancada que combine leitor e pedal pode registrar `["scanner", {"other": "Pedal industrial"}]`. A descrição do comportamento deve esclarecer a função de cada método. O projeto deve continuar compreensível sem consultar o catálogo da empresa.
+
 ## Próxima análise
 
-Seguir a sequência de exemplos do Sapient com interação adaptativa e padrões de referência da interface. Depois, examinar segurança e conformidade, e processo.
+Seguir a sequência de exemplos do Sapient com padrões de referência da interface. Depois, examinar segurança e conformidade, e processo.
