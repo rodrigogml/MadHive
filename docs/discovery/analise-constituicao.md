@@ -36,6 +36,20 @@ O [cartão 9](../../definitions/cards/scope.decision-priorities.json) registra c
 
 Se o cliente já definiu que o portal, a API e o relatório exibem o total da mesma revisão confirmada do pedido na mesma moeda, a Flora pode derivar que os três valores devem coincidir. A simples menção ao portal, à API e ao relatório deixa essa regra em aberto. A Especificação detalha o comportamento de cada consulta. O Planejamento escolhe como manter os valores consistentes.
 
+## Cartão 28 — Responsabilidades e limites entre partes do produto
+
+O [cartão 28](../../definitions/cards/technology.architectural-boundaries.json) pertence à Constituição em [Contexto Técnico](../../definitions/navigation/technical-context.json). Depende do escopo funcional (8), das restrições técnicas (11) e dos princípios fundamentais (27). Os canais (3) e as integrações (13) ajudam a reconhecer necessidades de separação e reutilização.
+
+Avalie o cartão quando definir quem controla uma informação ou decisão compartilhada afetar o funcionamento do produto, ou quando houver indícios de que uma capacidade precise funcionar, ser reutilizada, substituída ou evoluir de forma independente. Qualquer uma dessas condições torna o cartão obrigatório. Se a análise confirmar que a organização pode ficar inteiramente a cargo do Planejamento, registre `hasBoundaries: false` e omita a lista. Uma dúvida em aberto continua pendente.
+
+| Decisão na calculadora financeira | Onde registrar |
+| --- | --- |
+| Com as mesmas entradas e critérios, os resultados devem coincidir em todas as interfaces. | Princípios fundamentais (27). |
+| O processamento em lote deve calcular sem instalar ou abrir a interface gráfica. | Responsabilidades e limites (28). |
+| Empacotar o cálculo como uma biblioteca compartilhada. | Planejamento, quando a escolha da solução estiver em aberto. |
+
+O exemplo de modularidade do Sapient ajuda a identificar quem pode alterar um saldo ou confirmar uma operação. O de bibliotecas independentes orienta a investigação sobre reutilização. A existência de vários canais por si só deixa a organização interna em aberto. Evitar abstrações prematuras é uma orientação de desenvolvimento da software house.
+
 ## Próxima análise
 
-As seções opcionais do modelo têm títulos livres. Para examinar sua cobertura, seguir a sequência de exemplos da skill e verificar separadamente arquitetura, qualidade, experiência e acessibilidade, segurança e conformidade, e processo. A existência de uma seção geral de princípios não basta para considerar esses assuntos cobertos.
+As seções opcionais do modelo têm títulos livres. Na sequência de exemplos da skill, o próximo assunto é qualidade. Retomar a [distinção entre estratégia de testes e compromissos do produto](roteiro-flora.md#testes) e conferir o alcance do [cartão 19](../../definitions/cards/operation.observability.json) antes de acrescentar definições sobre diagnóstico. Depois, examinar experiência e acessibilidade, segurança e conformidade, e processo.

@@ -1,0 +1,182 @@
+{
+  "id": "technology.architectural-boundaries",
+  "title": "Responsabilidades e limites entre partes do produto",
+  "version": 1,
+  "intent": "Identificar quais responsabilidades devem permanecer sob o controle de uma parte específica do produto e quais capacidades precisam funcionar, ser reutilizadas ou evoluir de forma independente das demais.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer se existem responsabilidades, separações ou necessidades de independência que devam ser preservadas na organização do produto.\n\nPara cada definição identificada, a resposta deve estabelecer os seguintes elementos.\n\n- **Parte responsável** — a parte do produto que detém determinada responsabilidade, identificada pelo nome ou pela função que exerce.\n- **Responsabilidade** — a informação, decisão, operação ou capacidade sob seu controle.\n- **Limite a preservar** — o que as demais partes podem realizar diretamente, o que devem solicitar à parte responsável ou qual independência precisa ser garantida.\n- **Justificativa** — a necessidade que fundamenta essa organização.\n- **Exceções** — as situações conhecidas em que o limite admite tratamento distinto, quando existirem.\n\nA definição deve permitir avaliar se uma futura proposta de arquitetura preserva as responsabilidades e independências estabelecidas.\n\nA resposta dispensa a definição de classes, pacotes, bibliotecas, protocolos, serviços, bancos de dados ou outros mecanismos de implementação ainda não determinados.\n\nQuando `hasBoundaries` for verdadeiro, a resposta deve apresentar pelo menos uma definição. A ausência confirmada de limites adicionais também constitui uma resposta suficiente. Nesse caso, `hasBoundaries` deve ser falso e a lista deve ser omitida.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a enumerar módulos ou funcionalidades.\n- Utilizar termos como modular, desacoplado, reutilizável ou independente sem esclarecer seu significado para o produto.\n- Deixar ambígua a responsabilidade sobre decisões ou informações compartilhadas.\n- Indicar que uma capacidade deverá ser independente sem esclarecer de que parte ou circunstância ela deverá ser independente.\n- Apresentar exclusivamente escolhas de implementação.\n- Estabelecer separações incompatíveis entre si.\n- Transformar uma possibilidade de evolução futura em uma exigência arquitetural ainda não estabelecida.",
+    "examples": [
+      {
+        "answer": {
+          "hasBoundaries": true,
+          "boundaries": [
+            {
+              "owner": "Estoque",
+              "responsibility": "Confirmar reservas e alterar o saldo disponível dos produtos.",
+              "boundary": "Vendas pode solicitar e cancelar reservas. Toda alteração de saldo deve passar pelo Estoque, inclusive durante importações.",
+              "rationale": "Impedir que diferentes canais comprometam simultaneamente as mesmas unidades disponíveis."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Identifica quem possui autoridade sobre o saldo e delimita a participação dos demais módulos."
+      },
+      {
+        "answer": {
+          "hasBoundaries": true,
+          "boundaries": [
+            {
+              "owner": "Cálculo financeiro",
+              "responsibility": "Executar simulações de financiamento.",
+              "boundary": "O processamento em lote deve conseguir executar os cálculos sem instalar ou abrir a interface gráfica.",
+              "rationale": "Permitir a execução de simulações em servidores sem ambiente gráfico."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Estabelece uma necessidade verificável de independência, preservando a liberdade de escolha da solução técnica."
+      },
+      {
+        "answer": {
+          "hasBoundaries": true,
+          "boundaries": [
+            {
+              "owner": "Pagamentos",
+              "responsibility": "Registrar e confirmar a situação financeira das transações.",
+              "boundary": "A loja e o painel administrativo podem solicitar cobranças e consultar pagamentos. A confirmação deverá ocorrer exclusivamente pela área de pagamentos.",
+              "rationale": "Evitar divergências entre o estado financeiro e o estado comercial dos pedidos.",
+              "exceptions": "Pagamentos manuais autorizados poderão ser registrados pela administração, mantendo a confirmação sob responsabilidade da área de pagamentos."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Delimita a responsabilidade e esclarece uma exceção sem comprometer o controle financeiro."
+      },
+      {
+        "answer": {
+          "hasBoundaries": true,
+          "boundaries": [
+            {
+              "owner": "Execução de especialistas",
+              "responsibility": "Adaptar as solicitações dos especialistas ao executor de inteligência artificial selecionado.",
+              "boundary": "Todas as funcionalidades do MadHive deverão solicitar execuções por um único ponto de integração. As demais partes deverão permanecer independentes das particularidades do executor utilizado.",
+              "rationale": "Permitir a substituição ou inclusão de executores sem alterar individualmente as funcionalidades consumidoras."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Define o ponto de integração que protege as funcionalidades consumidoras das particularidades de cada executor."
+      },
+      {
+        "answer": {
+          "hasBoundaries": true,
+          "boundaries": [
+            {
+              "owner": "Sistema",
+              "responsibility": "Organizar as funcionalidades.",
+              "boundary": "O sistema deverá ser modular, organizado e desacoplado.",
+              "rationale": "Facilitar a manutenção."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta esclarecer quais responsabilidades precisam ser separadas e quais dependências devem ser evitadas."
+      },
+      {
+        "answer": {
+          "hasBoundaries": true,
+          "boundaries": [
+            {
+              "owner": "ERP",
+              "responsibility": "Atender às áreas da empresa.",
+              "boundary": "O ERP terá módulos de vendas, compras, estoque, financeiro e faturamento.",
+              "rationale": "Atender às necessidades de cada área."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Identifica o escopo funcional, mas deixa abertas as responsabilidades e relações entre os módulos."
+      },
+      {
+        "answer": {
+          "hasBoundaries": true,
+          "boundaries": [
+            {
+              "owner": "Calculadora financeira",
+              "responsibility": "Calcular financiamentos.",
+              "boundary": "Os resultados da calculadora deverão ser idênticos no desktop e no console.",
+              "rationale": "Evitar divergências entre as interfaces."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Essa definição constitui um princípio fundamental do produto. A igualdade dos resultados, isoladamente, permite diferentes formas de organização do cálculo e das interfaces."
+      },
+      {
+        "answer": {
+          "hasBoundaries": false
+        },
+        "evaluation": "sufficient",
+        "reason": "Foi confirmado que a organização interna das funcionalidades poderá ser determinada durante o Planejamento, respeitando os princípios e restrições já estabelecidos."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Responsabilidades e limites entre partes do produto",
+    "additionalProperties": false,
+    "required": [
+      "hasBoundaries"
+    ],
+    "properties": {
+      "hasBoundaries": {
+        "type": "boolean",
+        "title": "Há limites de responsabilidade ou independência a preservar?"
+      },
+      "boundaries": {
+        "type": "array",
+        "title": "Limites",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "responsibility",
+            "boundary",
+            "rationale"
+          ],
+          "properties": {
+            "owner": {
+              "type": "string",
+              "title": "Parte responsável",
+              "pattern": "\\S"
+            },
+            "responsibility": {
+              "type": "string",
+              "title": "Responsabilidade",
+              "pattern": "\\S"
+            },
+            "boundary": {
+              "type": "string",
+              "title": "Limite a preservar",
+              "pattern": "\\S"
+            },
+            "rationale": {
+              "type": "string",
+              "title": "Justificativa",
+              "pattern": "\\S"
+            },
+            "exceptions": {
+              "type": "string",
+              "title": "Exceções",
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    }
+  }
+}

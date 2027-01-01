@@ -49,6 +49,37 @@
           "Use `hasIntegrations` igual a `true` com a lista `integrations` quando houver integrações previstas, inclusive exclusivamente futuras. Use `false` e omita a lista somente quando a ausência estiver confirmada."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "technology.architectural-boundaries",
+        "stage": "constitution",
+        "dependsOn": [
+          "scope.functional-scope",
+          "constraints.technical",
+          "vision.product-principles"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Partes do produto podem interferir na mesma decisão ou informação e definir quem a controla tem impacto no funcionamento do produto.",
+            "Há necessidade declarada ou indício relevante de que uma capacidade precise funcionar, ser reutilizada, substituída ou evoluir independentemente de outra parte."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Considere as funcionalidades e previsões estabelecidas em {{card:scope.functional-scope}}, as restrições de {{card:constraints.technical}} e os compromissos identificados em {{card:vision.product-principles}}.",
+          "Investigue os seguintes aspectos conforme a natureza do produto.\n\n| Aspecto | Exemplos de definição |\n| --- | --- |\n| Responsabilidade sobre informações | Somente o cadastro central pode alterar os dados dos clientes. |\n| Responsabilidade sobre operações | Somente o estoque pode efetivar movimentações de produtos. |\n| Independência de interfaces | Os cálculos financeiros devem funcionar sem a interface gráfica. |\n| Reutilização | O mecanismo de emissão de documentos deve poder ser utilizado por outros produtos. |\n| Substituição | O mecanismo de pagamento deve permitir trocar o fornecedor sem modificar o processo de vendas. |\n| Independência operacional | Uma unidade deve conseguir continuar operando durante a indisponibilidade da matriz. |\n| Evolução independente | O aplicativo móvel deve poder receber atualizações sem exigir atualização simultânea do sistema desktop. |\n| Centralização de regras | Todas as interfaces devem utilizar a mesma autoridade responsável pela determinação dos preços. |\n| Isolamento | Uma extensão instalada pelo usuário não pode acessar diretamente informações internas de outras extensões. |",
+          "Utilize esses exemplos para contextualizar as possibilidades de organização do produto. Selecione apenas os aspectos pertinentes às necessidades identificadas.",
+          "Considere os canais definidos em {{card:interaction.channels}} e as integrações de {{card:technology.integrations}} quando contribuírem para identificar responsabilidades compartilhadas ou necessidades de independência.",
+          "Identifique as partes do produto pelos nomes já estabelecidos ou pelas funções que exercem. Preserve essas identificações nas definições seguintes.",
+          "Descreva o que cada parte pode decidir ou realizar diretamente, o que depende da participação de outra parte e o que precisa continuar funcionando de maneira independente.",
+          "Aproveite as definições anteriores que estabeleçam essas necessidades de forma inequívoca. Quando houver diferentes possibilidades, apresente situações concretas que permitam compreender suas consequências.",
+          "Evite pressupor que a existência de diferentes módulos, canais ou interfaces exige automaticamente sua separação em aplicações, bibliotecas, serviços ou bancos de dados distintos.",
+          "Preserve a liberdade de escolha das soluções técnicas que ainda poderão ser determinadas durante o Planejamento.",
+          "Considere as previsões futuras do produto quando elas fundamentarem uma necessidade presente de independência, reutilização ou separação de responsabilidades.",
+          "**Exemplos de abordagem com o cliente**\n\n- “O sistema de vendas poderá alterar diretamente o estoque ou deverá solicitar essa movimentação ao controle de estoque?”\n- “Você imagina utilizar essa funcionalidade em outros sistemas futuramente?”\n- “Essa parte do sistema precisa continuar funcionando quando a outra estiver indisponível?”\n- “Se futuramente trocarmos o fornecedor desse serviço, quais partes do sistema deveriam permanecer inalteradas?”\n- “Essas aplicações precisam poder ser instaladas ou atualizadas separadamente?”"
+        ]
+      }
     }
   ]
 }

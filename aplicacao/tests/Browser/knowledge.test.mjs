@@ -662,6 +662,32 @@ test('Recursos tecnológicos mostra a tabela como apoio a uma única instrução
   assert.equal(await hosting.locator('td').nth(1).innerText(), 'Proibida')
 })
 
+test('limites entre partes do produto mostram exemplos de independência e remetem aos princípios', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const name = 'Responsabilidades e limites entre partes do produto'
+  await item(frame, 'Contexto Técnico').locator('.twisty').click()
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Constituição')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Escopo funcional do produto', 'Restrições técnicas', 'Princípios fundamentais do produto'])
+  const guidance = frame.locator('#knowledge-instructions')
+  const independence = guidance.getByRole('row').filter({ hasText: 'Independência de interfaces' })
+  assert.match(await independence.innerText(), /sem a interface gráfica/)
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const payments = examples.getByRole('table').filter({ hasText: 'Pagamentos manuais' })
+  assert.deepEqual(await payments.locator('th').allTextContents(),
+    ['Parte responsável', 'Responsabilidade', 'Limite a preservar', 'Justificativa', 'Exceções'])
+  const delegated = examples.locator('.examples > li').filter({ hasText: 'organização interna das funcionalidades' })
+  assert.equal(await delegated.locator('dd').first().innerText(), 'Não')
+  assert.equal(await delegated.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await selectCardTab(frame, 'Cartão')
+  await click(dependencies, 'Princípios fundamentais do produto')
+  await sheet(frame, 'Princípios fundamentais do produto').waitFor()
+})
+
 test('tabelas nas instruções mantêm referências navegáveis e tratam marcação indevida como texto', async t => {
   const tree = structuredClone(navigation)
   const node = tree.dimensions.find(root => root.id === 'vision-purpose').children[0]
