@@ -640,6 +640,16 @@
     "examples": ["Aba Arquivos do projeto no painel de ferramentas"]
   },
   {
+    "id": "project-git",
+    "title": "Git",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "GitBranch",
+    "use": "Consultar alterações, histórico e referências do repositório do projeto.",
+    "avoid": "Indicar alterações de texto ainda não salvas ou executar uma sincronização.",
+    "examples": ["Aba Git do painel de ferramentas", "Git na lista de ferramentas do celular"]
+  },
+  {
     "id": "file-selection-mode",
     "title": "Seleção múltipla",
     "scope": "madhive",

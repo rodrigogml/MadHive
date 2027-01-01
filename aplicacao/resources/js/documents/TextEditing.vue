@@ -45,6 +45,9 @@ const checking = ref(false)
 const notice = ref('')
 const disk = shallowRef<EditableContent>()
 const proposal = shallowRef<{ changes: LayoutEdit[]; text: string }>()
+const reviewSource = computed(() => ({
+  original: baseline.value, draft: draft.value, disk: disk.value?.text.replace(/^\uFEFF/, ''), formatted: proposal.value?.text,
+}))
 let pending: AbortController | undefined
 const tree = shallowRef<StructureNode[]>([])
 const structure = computed(() => !!tree.value.length || !!editor.value?.marked.length)
@@ -237,6 +240,7 @@ onMounted(() => emit('ready', {
   get dirty() { return dirty.value },
   get saving() { return saving.value || choosing.value },
   get error() { return failure.value },
+  readDraft: () => saved.value.text.slice(0, bom.value) + draft.value,
   save, finish,
 }))
 </script>
@@ -264,8 +268,8 @@ onMounted(() => emit('ready', {
     </span>
     <button type="button" :disabled="tools.saving" @click="adoptDisk">Adotar disco como base</button>
   </div>
-  <EditorReview v-if="reviewing" :original="baseline" :draft="draft" :disk="disk?.text.replace(/^\uFEFF/, '')"
-    :formatted="proposal?.text" :saving="tools.saving" @restore="restore" @close="leaveReview" @apply="applyFormat" />
+  <EditorReview v-if="reviewing" :source="reviewSource" :saving="tools.saving"
+    @restore="restore" @close="leaveReview" @apply="applyFormat" />
   <div v-show="!reviewing" ref="body" class="editing-body">
     <button v-if="showTree && structure" class="backdrop" type="button" aria-label="Voltar ao documento"
       @click="showTree = false"></button>

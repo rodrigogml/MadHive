@@ -6,7 +6,7 @@ O **MadEditor** reúne os arquivos de um projeto em uma janela. Os arquivos abre
 
 ## Onde encontrar
 
-No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat → MadEditor → divisor → Arquivos do projeto**. O [caderno com a abelha](mad-editor.svg) traz a janela para a área central. Um painel fixado mantém a largura e a ferramenta selecionada. Um painel sobreposto se recolhe ao abrir um arquivo.
+No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat → MadEditor → divisor → Arquivos do projeto → Git**. O [caderno com a abelha](mad-editor.svg) traz a janela para a área central. Um painel fixado mantém a largura e a ferramenta selecionada. Um painel sobreposto se recolhe ao abrir um arquivo.
 
 No celular, o caderno fica entre **Chat** e **Ferramentas** na barra inferior. **Janelas abertas** lista o editor uma só vez. Use [**Listar abas**](celular-editor.png) dentro dele para procurar um arquivo. A rotação da tela preserva a aba ativa e o estado do explorador.
 
@@ -160,6 +160,16 @@ Use **Dividir verticalmente** para abrir duas colunas ou **Dividir horizontalmen
 ![Mesmo arquivo com dois cursores independentes e marcadores compartilhados](divisao-editor.png)
 
 Cada vista mantém cursor, seleção, dobras e rolagem independentes. Os comandos da barra atuam na última vista usada. O texto, os marcadores, Desfazer, Refazer e a gravação pertencem à aba. Ao trocar de aba, as duas vistas permanecem montadas.
+
+### Comparar dois arquivos ou revisões
+
+Em **Arquivos do projeto**, selecione primeiro a base e depois o segundo texto. Use Ctrl ou ⌘ com clique, ou **Selecionar itens** por toque. **Comparar** lê os dois arquivos salvos no disco. A comparação requer os textos completos e respeita as restrições de abertura. Não usa a prévia renderizada do Markdown nem inclui alterações em memória.
+
+Em [**Git**](../git/index.md), selecione um caminho em uma lista de mudanças. O cabeçalho da comparação identifica as duas versões e seus caminhos. A aba de comparação é independente da aba de edição e não oferece salvamento, restauração ou aplicação de trechos. A ausência de um arquivo é diferente de um arquivo vazio.
+
+As linhas removidas aparecem acima das adicionadas. Use as setas para percorrer as alterações. A mesma aba e o trecho selecionado permanecem ao redimensionar a janela ou girar o celular. Abrir o mesmo par novamente atualiza o conteúdo nessa aba. Fechar o MadEditor libera essas comparações.
+
+Para integrar outra origem, entregue a `openComparison` da [sessão](../../resources/js/documents/useDocumentWindows.ts) um par identificado por projeto e chave estável. Cada lado informa caminho, rótulo e texto integral. Use `null` para ausência e inclua um aviso quando a leitura for limitada. O [componente de revisão](../../resources/js/documents/EditorReview.vue) recebe o par completo e apresenta a diferença unificada em qualquer largura.
 
 ### Revisar alterações
 

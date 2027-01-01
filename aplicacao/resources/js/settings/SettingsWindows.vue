@@ -7,8 +7,10 @@ import { documentFormat, type DocumentTarget } from '../documents/documentFormat
 import DocumentDestination from '../documents/DocumentDestination.vue'
 import { useDocumentDestination } from '../documents/useDocumentDestination'
 import PendingEdits from '../documents/PendingEdits.vue'
-import { useDocumentWindows, protectEditsKey, type ProtectEdits } from '../documents/useDocumentWindows'
+import { useDocumentWindows, protectEditsKey, type DocumentComparison, type ProtectEdits } from '../documents/useDocumentWindows'
 import { applyDocumentChanges } from '../documents/documentChanges'
+import { readGitComparison } from '../git/gitComparison'
+import type { GitComparison } from '../git/gitApi'
 import MadEditor from '../documents/MadEditor.vue'
 import IconographyBrowser from '../iconography/IconographyBrowser.vue'
 import ProjectsSettings from './ProjectsSettings.vue'
@@ -73,10 +75,27 @@ async function openDocument(target: DocumentTarget) {
   const format = documentFormat(target.name, target.asText, target.asHex)
   if (!props.currentProject || !format) return
   if (editor.edits.size && !await protect('trocar o modo de abertura', doc =>
-    !doc.untitled && doc.path === target.path && doc.name === target.name && doc.format !== format)) return
+    !doc.untitled && !doc.comparison && doc.path === target.path && doc.name === target.name && doc.format !== format)) return
   editor.register(props.currentProject, target, format)
   open('mad-editor')
 }
+async function openComparison(request: GitComparison, signal: AbortSignal) {
+  const project = props.currentProject
+  const key = projectKey.value
+  if (!project) return
+  const comparison = await readGitComparison(project, request, editor.readDraft, signal)
+  if (key !== projectKey.value || signal.aborted) return
+  showComparison(comparison)
+}
+function showComparison(comparison: DocumentComparison) {
+  if (comparison.projectId !== props.currentProject) return
+  editor.openComparison(comparison)
+  tools.value?.dismissPreview()
+  open('mad-editor')
+}
+watch(editor.saving, saving => {
+  if (!saving) tools.value?.refreshGit()
+})
 const { destination, newFileAt } = useDocumentDestination(editor, () => props.currentProject, (file, fromExplorer) => {
   tools.value?.fileCreated(file.path, file.name)
   if (fromExplorer) {
@@ -222,8 +241,8 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
           </div>
           <button class="icon" type="button" :aria-label="'Fechar ' + item.label" @click="dismissTools"><X :size="19" /></button>
         </header>
-        <div class="tool-body" :class="{ 'file-surface': item.id === 'files' }">
-          <component v-if="item.id !== 'files'" :is="item.view" :key="projectKey" :active="mobileTool === item.id"
+        <div class="tool-body" :class="{ 'file-surface': item.id !== 'chat' }">
+          <component v-if="item.id === 'chat'" :is="item.view" :key="projectKey" :active="mobileTool === item.id"
             :project-id="currentProject" :project-name="projectName" @open-chat="openReviewChat" />
         </div>
       </section>
@@ -234,6 +253,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
   <DocumentDestination v-if="currentProject" ref="destination" :key="projectKey" :project-id="currentProject" :project-name="projectName" />
   <WorkspaceTools ref="tools" :phone="layout === 'phone'" :mobile-tool="mobileTool" :project-id="currentProject"
     :project-name="projectName" :project-revision="projectRevision" @open="openTool"
+    :dirty-paths="editor.dirtyPaths.value" :open-comparison="openComparison" @compare-documents="showComparison"
     :editor-dirty="editorDirty" :editor-active="visibleWindow === 'mad-editor'" @open-editor="open('mad-editor')"
     @new-document="newFileAt" @document-changes="applyDocumentChanges(editor.documents, $event)"
     @open-chat="openReviewChat" @open-document="openDocument" />

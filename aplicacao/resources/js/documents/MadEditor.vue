@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, ref, shallowReactive, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, nextTick, ref, shallowReactive, watch } from 'vue'
 import { iconFor } from '../iconography/symbols'
 import type { DocumentTarget } from './documentFormats'
 import { protectEditsKey, type DocumentEdit, type DocumentId, type DocumentSession, type OpenDocument } from './useDocumentWindows'
 import DocumentTabs from './DocumentTabs.vue'
 import DocumentWindow from './DocumentWindow.vue'
 
+const EditorReview = defineAsyncComponent(() => import('./EditorReview.vue'))
 const props = defineProps<{ session: DocumentSession; active: boolean; projectId?: string }>()
 defineEmits<{ openDocument: [target: DocumentTarget]; browse: []; selectProject: [] }>()
 const protect = inject(protectEditsKey)!
@@ -112,7 +113,8 @@ async function removeTab(id: DocumentId) {
         <Warning :size="18" aria-hidden="true" />
         <span>{{ notices[tab.document.issue] }} Feche a aba e abra o arquivo desejado pelo explorador.</span>
       </div>
-      <DocumentWindow v-if="visited.has(tab.id)" :key="tab.document.readerKey"
+      <EditorReview v-if="visited.has(tab.id) && tab.document.comparison" :source="tab.document.comparison" />
+      <DocumentWindow v-else-if="visited.has(tab.id)" :key="tab.document.readerKey"
         :tab-id="tab.id" :initial="session.initial.get(tab.id)" :saving-all="savingAll" @discard-draft="removeTab(tab.id)"
         @editing="editing(tab.id, $event)" @cancel-edit="protect('sair da edição', (_, id) => id === tab.id)"
         :document="tab.document" :active="active && tab.id === current" @open-document="$emit('openDocument', $event)" />

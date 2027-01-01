@@ -2,6 +2,72 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { reactive } from 'vue'
 import { useDocumentWindows } from '../../resources/js/documents/useDocumentWindows.ts'
+import { applyDocumentChanges } from '../../resources/js/documents/documentChanges.ts'
+
+test('comparações são independentes de arquivos homônimos, atualizam por chave e não bloqueiam renomeações', () => {
+  const session = useDocumentWindows()
+  const before = { name: 'antes.md', label: 'Original', text: null }
+  const after = { name: 'guia.md', label: 'Atual', text: '' }
+  const source = { projectId: 'mh', key: '1', before, after }
+  const comparison = session.openComparison(source)
+  assert.equal(session.selected.value.title, 'Comparar antes.md → guia.md · Original → Atual')
+  assert.equal(session.selected.value.label, 'guia.md · Original → Atual')
+  assert.equal(session.selected.value.document.comparison.before.text, null)
+  assert.equal(session.selected.value.document.comparison.after.text, '')
+  const file = session.register('mh', { path: '', name: 'guia.md' }, 'markdown')
+  assert.notEqual(comparison, file)
+  assert.equal(session.selected.value.label, 'guia.md')
+  assert.equal(session.openComparison({ ...source, after: { ...after, text: 'nova versão' } }), comparison)
+  assert.equal(session.selected.value.document.comparison.after.text, 'nova versão')
+  assert.equal(session.tabs.value.length, 2)
+  const alternate = session.openComparison({ ...source, key: '2', before: after })
+  assert.equal(session.selected.value.title, 'Comparar guia.md · Atual → Atual')
+  assert.notEqual(alternate, comparison)
+  assert.equal(session.goBack(), true)
+  assert.equal(session.current.value, comparison)
+  applyDocumentChanges(session.documents, { projectId: 'mh', items: [
+    { from: 'guia.md', directory: false, kind: 'move', to: 'antes.md' },
+  ] })
+  assert.equal(session.documents.get(file).name, 'antes.md')
+  assert.equal(session.documents.get(comparison).name, 'guia.md')
+  applyDocumentChanges(session.documents, { projectId: 'mh', items: [
+    { from: 'antes.md', directory: false, kind: 'move', to: 'guia.md' },
+  ] })
+  assert.equal(session.documents.get(file).issue, undefined)
+  assert.equal(session.documents.get(file).name, 'guia.md')
+  session.openComparison({ ...source, key: '3', before: after, after: { name: '', label: 'Removido', text: null } })
+  assert.equal(session.selected.value.document.name, 'guia.md')
+  assert.equal(session.dirty.value, false)
+  assert.deepEqual(session.editedTabs(), [])
+  session.suspend()
+  assert.deepEqual(session.tabs.value.map(tab => tab.id), [file])
+  assert.equal(session.current.value, file)
+})
+
+test('o instantâneo do rascunho só existe para arquivos alterados e preserva texto vazio e quebras originais', () => {
+  const session = useDocumentWindows()
+  const file = session.register('mh', { path: 'pasta', name: 'a.txt' }, 'text')
+  const other = session.register('mh', { path: '', name: 'a.txt' }, 'text')
+  const draft = session.newDraft('mh')
+  const edit = reactive({ dirty: true, readDraft: () => '\uFEFFum\r\ndois\n' })
+  session.edits.set(file, edit)
+  session.edits.set(draft, { dirty: true, readDraft: () => assert.fail('Sem arquivo') })
+  session.edits.set(other, { dirty: true, readDraft: () => '' })
+  assert.deepEqual(session.dirtyPaths.value, ['pasta/a.txt', 'a.txt'])
+  assert.equal(session.readDraft('pasta/a.txt'), '\uFEFFum\r\ndois\n')
+  assert.equal(session.readDraft('a.txt'), '')
+  assert.equal(session.readDraft('Sem título 1'), undefined)
+  assert.equal(session.readDraft('outra/pasta/a.txt'), undefined)
+  assert.equal(session.current.value, draft)
+  edit.dirty = false
+  assert.equal(session.readDraft('pasta/a.txt'), undefined)
+  assert.deepEqual(session.dirtyPaths.value, ['a.txt'])
+  session.remove(other)
+  assert.deepEqual(session.dirtyPaths.value, [])
+  assert.equal(session.dirty.value, true)
+  session.clear()
+  assert.equal(session.readDraft('a.txt'), undefined)
+})
 
 test('Salvar todos mantém a aba ativa e grava apenas alterações na ordem das abas', async () => {
   const session = useDocumentWindows()

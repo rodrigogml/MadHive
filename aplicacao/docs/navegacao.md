@@ -64,7 +64,7 @@ Para ajustar o tema e as escalas da interface, use **[Aparência](aparencia.md)*
 
 ## Painel de ferramentas
 
-No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat**, **MadEditor**, o divisor e **Arquivos do projeto**. As setas para cima e para baixo alternam as ferramentas do painel. O caderno do [MadEditor](documentos/mad-editor.md) abre uma janela central e mantém a ferramenta fixada.
+No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat**, **MadEditor**, o divisor, **Arquivos do projeto** e [**Git**](git/index.md). As setas para cima e para baixo alternam as ferramentas do painel. O caderno do [MadEditor](documentos/mad-editor.md) abre uma janela central e mantém a ferramenta fixada.
 
 - Ao escolher uma aba, o painel se abre sobre as janelas. Clique fora, mova o foco para outro controle ou pressione Esc para recolhê-lo.
 - Use o primeiro ícone para manter o painel aberto e reservar sua largura no layout. Ao desafixar, o painel volta a sobrepor as janelas e se recolhe quando perde o foco.
@@ -124,6 +124,8 @@ Use **Ordenar por** para escolher nome, tamanho ou data de modificação em cada
 > Criar, renomear e enviar preservam os itens já existentes. Se um nome estiver em uso, escolha outro. O envio e a renomeação no diretório público do próprio MadHive recusam scripts PHP e arquivos de configuração do servidor.
 
 #### Selecionar e operar em vários itens
+
+Quando a seleção contém exatamente dois arquivos de texto, o botão **Comparar** mostra os nomes na ordem de leitura. A primeira seleção serve de base. Abra a [comparação no MadEditor](documentos/mad-editor.md#comparar-dois-arquivos-ou-revisões) para ver as diferenças entre os conteúdos salvos. Se a ordem importar, selecione os dois arquivos individualmente.
 
 Use Ctrl ou ⌘ com clique para alternar itens e Shift com clique para marcar um intervalo. Mantenha um item pressionado ou use **Selecionar itens** para ativar a seleção múltipla. A segunda linha oferece **Selecionar todos** e **Limpar seleção**. Ao limpar a seleção, o foco volta a **Selecionar todos** e o painel continua aberto. O rodapé mostra os totais da pasta ou da pesquisa e, quando há seleção, acrescenta sua contagem.
 

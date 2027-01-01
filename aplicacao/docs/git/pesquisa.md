@@ -1,6 +1,9 @@
 # Git no MadHive · pesquisa de ferramentas e interfaces
 
-**Consulta em 1 de janeiro de 2027.** [Plano de entrega](plano.md) · [Estudo interativo do painel](painel.html)
+**Consulta em 1 de janeiro de 2027.** [Plano de entrega](plano.md) · [Estudo inicial do painel](painel.html) · [Guia da ferramenta implementada](index.md)
+
+> [!NOTE]
+> A revisão visual posterior à pesquisa manteve a navegação no painel Git e transferiu a comparação para o MadEditor em todas as larguras. As observações abaixo registram as alternativas estudadas.
 
 A questão de projeto é como responder no espaço de **Arquivos do projeto** a quatro perguntas. O que mudou no disco? O que entraria no próximo commit? O que já entrou em um commit? O que a referência de destino ainda não contém?
 

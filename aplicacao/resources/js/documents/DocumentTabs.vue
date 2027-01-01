@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import EditorCommandBar from './EditorCommandBar.vue'
 import { iconFor, fileIconFor } from '../iconography/symbols'
 import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue'
-import type { DocumentId, DocumentSession } from './useDocumentWindows'
+import type { DocumentId, DocumentSession, OpenDocument } from './useDocumentWindows'
 
 const props = defineProps<{
   tabs: DocumentSession['tabs']['value']; current?: DocumentId; active: boolean; canSaveAll: boolean; savingAll: boolean
@@ -13,6 +13,7 @@ const New = iconFor('new-document')
 const Loading = iconFor('loading')
 const SaveAll = iconFor('save-all-documents')
 const Draft = iconFor('text-document')
+const Comparison = iconFor('compare-changes')
 const List = iconFor('list-view')
 const Close = iconFor('close')
 const Warning = iconFor('warning')
@@ -21,6 +22,10 @@ const dialog = ref<HTMLDialogElement>()
 const filter = ref('')
 const term = computed(() => filter.value.trim().toLocaleLowerCase('pt-BR'))
 const results = computed(() => props.tabs.filter(tab => tab.title.toLocaleLowerCase('pt-BR').includes(term.value)))
+
+function tabIcon(file: OpenDocument) {
+  return file.comparison ? Comparison : file.untitled ? Draft : fileIconFor(file.name)
+}
 
 function selected() {
   return strip.value?.querySelector<HTMLButtonElement>('[aria-selected="true"]')
@@ -83,7 +88,7 @@ defineExpose({ focusSelected })
           :aria-label="tab.title" @click="select(tab.id)" @keydown="move($event, index)"
           @keydown.delete.prevent="emit('close', tab.id)">
           <IconWithChanges :dirty="tab.dirty">
-            <component :is="tab.document.untitled ? Draft : fileIconFor(tab.document.name)" :size="17" />
+            <component :is="tabIcon(tab.document)" :size="17" />
           </IconWithChanges>
           <span class="label"><bdi>{{ tab.label }}</bdi></span>
           <Warning v-if="tab.document.issue" class="attention" :size="15" aria-hidden="true" />
@@ -122,9 +127,13 @@ defineExpose({ focusSelected })
         <button v-for="tab in results" :key="tab.id" type="button" :aria-label="tab.title"
           v-bind="changesHint(tab.title, tab.dirty)" :aria-current="tab.id === current || undefined" @click="select(tab.id)">
           <IconWithChanges :dirty="tab.dirty">
-            <component :is="tab.document.untitled ? Draft : fileIconFor(tab.document.name)" :size="19" />
+            <component :is="tabIcon(tab.document)" :size="19" />
           </IconWithChanges>
-          <span class="label"><bdi>{{ tab.document.name }}</bdi><small>{{ tab.document.untitled ? 'Rascunho local' : tab.document.path || 'Raiz do projeto' }}</small></span>
+          <span class="label">
+            <bdi>{{ tab.document.name }}</bdi>
+            <small v-if="tab.document.comparison"><bdi>{{ tab.title }}</bdi></small>
+            <small v-else>{{ tab.document.untitled ? 'Rascunho local' : tab.document.path || 'Raiz do projeto' }}</small>
+          </span>
           <Warning v-if="tab.document.issue" class="attention" :size="16" aria-hidden="true" />
         </button>
       </div>

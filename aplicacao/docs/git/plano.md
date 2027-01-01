@@ -1,24 +1,13 @@
-# Git no MadHive · proposta de implementação
+# Git no MadHive · plano de implementação
 
-[Pesquisa e inspeção de 24 ferramentas](pesquisa.md) · [Protótipo interativo](painel.html) · [Tela no celular](celular.png)
+[Guia da ferramenta](index.md) · [Pesquisa e inspeção de 24 ferramentas](pesquisa.md)
 
-**Decisão para avaliação** — Uma ferramenta **Git** logo abaixo de **Arquivos do projeto**. O painel acompanha o projeto ativo e funciona inclusive com um repositório exclusivamente local no servidor do MadHive. Um repositório hospedado por GitHub, GitLab, Bitbucket ou outro serviço usa o mesmo fluxo básico. Contas dessas plataformas só entram nos recursos específicos de cada uma.
+**Decisão aprovada para a primeira fase** — Uma única ferramenta **Git** logo abaixo de **Arquivos do projeto** acompanha o projeto ativo. Funciona com um repositório exclusivamente local no servidor e com remotos de qualquer provedor. Contas dos serviços de hospedagem serão necessárias apenas para os recursos específicos de cada plataforma.
 
-> [!NOTE]
-> Esta entrega encerra a pesquisa e propõe a sequência de implementação. O protótipo usa dados fictícios. Não há integração Git ativa na aplicação. As três colunas da imagem são momentos independentes do **mesmo** painel.
+> [!IMPORTANT]
+> A inspeção real da fase 1 substitui o [estudo visual original](painel.html). A lista, o histórico e a escolha das revisões ficam no painel. Toda diferença entre dois arquivos ou versões abre em uma aba de leitura do MadEditor, tanto no desktop quanto no celular. Mudar o tamanho da janela preserva a mesma comparação, sem transferir conteúdo entre contêineres.
 
-![Dois grupos compartilham frete.ts. O segundo exemplo compara a preparação e o terceiro expande um commit a enviar.](painel.png)
-
-## Roteiro de verificação visual
-
-Abra [painel.html](painel.html) no navegador a partir da cópia local do projeto. Ele usa os recursos visuais locais do MadHive. Os controles do estudo ficam acima do painel. A barra lateral ilustra a posição dos ícones. Em largura reduzida, navegue pelos mesmos estados em um único painel.
-
-1. Em **Com remoto**, abra **frete.ts** em **Preparados**. Alterne entre **Preparado**, **No disco** e **Rascunho**. O limite passa de 100 para 150, depois para 180 e finalmente 200. O valor do próximo commit continua **150**. Volte pela seta ou por Esc.
-2. Abra **↑ 2** e expanda o segundo commit. Abra um arquivo para ver a mudança daquela revisão. **↓ 1** leva à alteração da outra branch. O número é de commits e cada lista informa a direção. Nenhuma seta executa uma operação de rede.
-3. Em **Só local**, consulte **Histórico** e **Referências**. Continuam disponíveis as alterações, os commits, as branches e as tags. Não há contadores de transferência.
-4. Em **Em conflito**, abra o arquivo em **Conflitos**. Compare o valor do ancestral comum, o local e o recebido. Use o sol ou a lua para rever a legibilidade de letras, sinais e ícones no outro tema.
-
-**Pontos de aprovação** — O contador de quatro arquivos fica claro com cinco entradas? A mudança que irá para o commit é identificável sem entender o índice? A navegação no painel basta para revisar um trecho? Os controles de branch e setas comunicam consulta? A aprovação dessas escolhas orienta a primeira implementação.
+O primeiro modo é unificado, com as linhas removidas acima das adicionadas. A composição de um resultado a partir de três versões está prevista para a fase 3. Os modos de comparação ampliada ficam na fase 4. A [revisão do rascunho](../documentos/mad-editor.md#revisar-alterações) mantém os controles próprios da edição.
 
 ## Como ocupar o painel
 
@@ -30,7 +19,7 @@ Seguir o [contrato de navegação](../navegacao.md#painel-de-ferramentas) e as [
 | Cabeçalho | Repositório e pasta de trabalho ativos, seletor se houver mais de um, branch atual ou revisão destacada. Nomes longos em uma linha com reticências e nome completo ao acionar. |
 | Faixa de estado | **↑** abre os commits a enviar e **↓** os a receber. Exibir referência e idade da informação. A seta circular **Atualizar** relê o estado local. **Buscar do remoto** tem rótulo e ação próprios. |
 | Alterações | Grupos recolhíveis, busca, lista ou árvore. Ícone do tipo, nome, caminho secundário e letra de estado. Conflitos e operações em curso têm prioridade. Abrir a linha mostra a comparação. Ações de escrita terão botões separados. |
-| Comparação | Seta de retorno, as duas versões nomeadas, trechos e totais com sinais + e −. Alternar a camada conserva o arquivo. Ao voltar, conservar filtro, posição e foco. Se faltar largura, oferecer revisão ampla na aba do MadEditor. |
+| Comparação | No MadEditor, identificar as duas versões e mostrar os trechos e totais com sinais + e −. A seleção no painel permanece disponível ao retornar. |
 | Histórico | Busca, filtros, trilhos, referências e assunto. Autor, tempo e hash curto na segunda linha. Expandir para arquivos, mudanças e pais. Diferenciar **Arquivos alterados** e **Árvore nesta revisão**. |
 | Referências | Branches locais e remotas, tags, favoritos e, quando disponíveis, stashes e worktrees. Mostrar a ativa por símbolo e texto, além da cor. Separar inspecionar, comparar e trocar. |
 | Ações posteriores | **+ Preparar**, **− Retirar do preparo**, menu de contexto e comandos de teclado equivalentes. Área de mensagem expansível só em Alterações. Expor o efeito de cada operação destrutiva antes de confirmar. |
@@ -56,7 +45,7 @@ A sequência depende dos riscos de cada operação. Cada fase entrega um fluxo v
 
 1. Registrar Git no painel. Identificar raízes autorizadas do projeto e suas pastas de trabalho. Selecionar uma por vez, lembrando a seleção por projeto. Explicar quando faltar Git, projeto, repositório, permissão ou uma cópia de trabalho. Em repositório bare, oferecer o histórico disponível.
 2. Ler alterações do índice e do disco, arquivos novos, conflitos, excluídos, renomeados, copiados, alterações de tipo, modo, links e submódulos. Permitir consultar ignorados separadamente. Contar cada caminho lógico uma vez no ícone, inclusive renomeações. Sinalizar totais incompletos em vez de apresentar uma amostra como total.
-3. Abrir diferenças por arquivo e trecho, navegar entre mudanças e oferecer o arquivo no MadEditor quando suportado. Mostrar estado, tamanho e limitação para arquivos binários, grandes, ausentes ou inacessíveis. Distinguir remoção de conteúdo vazio. Preservar os bytes originais na comparação, inclusive espaços e quebras de linha.
+3. Abrir diferenças em uma aba unificada do MadEditor, navegar entre mudanças e oferecer o arquivo atual em uma aba independente quando suportado. Mostrar estado, tamanho e limitação para arquivos binários, grandes, ausentes ou inacessíveis. Distinguir remoção de conteúdo vazio. Preservar os espaços e quebras de linha.
 4. Listar referências e histórico paginado com grafo básico, filtros por branch, caminho, autor e texto. Selecionar um commit mostra metadados, pais, arquivos alterados e árvore completa sob demanda. Permitir copiar hashes, nomes e caminhos e abrir a versão atual do arquivo. Comparar o primeiro commit com uma árvore vazia. Em merges, identificar o pai escolhido e permitir alternar.
 5. Mostrar listas a enviar e a receber quando houver referências conhecidas. Exibir caminhos em cada commit e, separadamente, a diferença líquida entre as pontas. Abrir um arquivo histórico em leitura não substitui o arquivo em edição.
 

@@ -35,7 +35,7 @@ export function useDocumentDestination(
           throw new Error('Escolha um nome de arquivo de texto permitido. Extensões binárias e nomes protegidos não são aceitos.')
         }
         for (const [id, file] of session.documents) {
-          if (file.untitled || !samePath(file, target)) continue
+          if (file.untitled || file.comparison || !samePath(file, target)) continue
           throw new Error(id === source?.id
             ? 'Este é o arquivo de origem. Escolha outro nome ou outra pasta.'
             : 'Esse arquivo já está aberto no MadEditor. Escolha outro destino ou feche a outra aba.')

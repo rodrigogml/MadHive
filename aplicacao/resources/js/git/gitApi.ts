@@ -1,0 +1,51 @@
+import { fileError, postProjectFiles } from '../workspace/projectFilesApi'
+
+export type GitRef = { name: string; hash: string; type: 'local' | 'remote' | 'tag' }
+export type GitChange = {
+  path: string; oldPath?: string | null; x: string; y: string; conflict: boolean
+  mode?: 'chmod' | 'symlink' | 'submodule' | 'type'
+}
+export type GitStatus = {
+  roots: string[]
+  root: string
+  branch: string | null
+  head: string | null
+  bare: boolean
+  shallow: boolean
+  remote: boolean
+  upstream: string | null
+  push: string | null
+  ahead: number | null
+  behind: number | null
+  operation: string | null
+  refs: GitRef[]
+  changes: GitChange[]
+  truncated: boolean
+}
+export type GitCommit = { hash: string; parents: string[]; subject: string; author: string; date: string }
+export type GitFile = { path: string; oldPath?: string | null; status: string }
+export type GitFiles = { files: GitFile[]; truncated: boolean }
+export type GitTreeEntry = { path: string; name: string; type: 'directory' | 'file' }
+export type GitHistoryMode = 'local' | 'out' | 'in'
+export type GitContent = { text: string | null; notice?: string; size?: number }
+type GitPair = { root: string; path: string; oldPath?: string | null; from: string; to: string }
+/** Cada revisão é um hash completo ou disk, index, empty, base, ours, theirs. draft só existe no MadEditor. */
+export type GitComparison = GitPair & { fromLabel: string; toLabel: string }
+
+type GitQueries = {
+  status: [{ root?: string; ignored?: boolean }, GitStatus]
+  history: [{ root: string; mode: GitHistoryMode; ref?: string; q?: string; author?: string; path?: string; offset: number },
+    { commits: GitCommit[]; more: boolean }]
+  commit: [{ root: string; hash: string; parent?: string }, GitFiles]
+  changes: [{ root: string; from: string; to: string }, GitFiles]
+  tree: [{ root: string; ref: string; path: string }, { entries: GitTreeEntry[]; truncated: boolean }]
+  compare: [GitPair, { before: GitContent; after: GitContent }]
+}
+
+export async function gitQuery<K extends keyof GitQueries>(projectId: string, op: K, input: GitQueries[K][0],
+  signal?: AbortSignal): Promise<GitQueries[K][1]> {
+  const response = await postProjectFiles('/api/projects/' + encodeURIComponent(projectId) + '/git/' + op,
+    input, signal, 'keepDraft')
+  if (!response.ok) throw await fileError(response)
+  return response.json()
+}

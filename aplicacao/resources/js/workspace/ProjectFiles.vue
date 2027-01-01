@@ -3,6 +3,8 @@ import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue
 import { fileIconFor, iconFor } from '../iconography/symbols'
 import { documentFormat, type DocumentTarget } from '../documents/documentFormats'
 import type { DocumentChanges } from '../documents/documentChanges'
+import type { DocumentComparison } from '../documents/useDocumentWindows'
+import CompareProjectFiles from './CompareProjectFiles.vue'
 import ContentLoading from './ContentLoading.vue'
 import ProjectFileActions from './ProjectFileActions.vue'
 import ProjectFileDelivery from './ProjectFileDelivery.vue'
@@ -19,6 +21,7 @@ const props = defineProps<{ projectId?: string; projectName?: string; active: bo
 const emit = defineEmits<{
   openChat: []
   openDocument: [target: DocumentTarget]
+  compareDocuments: [comparison: DocumentComparison]
   newDocument: [path: string]
   documentChanges: [changes: DocumentChanges]
 }>()
@@ -73,6 +76,8 @@ const selectedEntries = computed(() => [...selected.value.values()])
 const createdKey = ref<string>()
 let queuedCreation: Pick<Entry, 'path' | 'name'> | undefined
 const selectedFiles = computed(() => selectedEntries.value.filter(entry => entry.type === 'file'))
+const canCompare = computed(() => selectedEntries.value.length === 2 && selectedFiles.value.length === 2
+  && selectedFiles.value.every(file => !!documentFormat(file.name, true)))
 const totalLabel = computed(() => {
   const { directories = 0, files = 0 } = listing.value?.totals ?? {}
   return countFormat.format(directories) + (directories === 1 ? ' pasta, ' : ' pastas, ')
@@ -610,6 +615,8 @@ defineExpose({ goBack, fileCreated })
         <button v-if="!failed && listing && listing.nextOffset !== null" type="button" class="suggest more" :aria-disabled="pending"
           @click="!pending && load(listing.path, listing.nextOffset)">Carregar mais</button>
       </div>
+      <CompareProjectFiles v-if="canCompare && !pending" :project-id="projectId" :files="selectedFiles"
+        :active="active" @compare="emit('compareDocuments', $event)" />
       <footer class="file-status" role="status">
         <span v-if="listing && !loadingFolder">{{ totalLabel }}</span>
         <template v-if="!loadingFolder && selectedEntries.length">

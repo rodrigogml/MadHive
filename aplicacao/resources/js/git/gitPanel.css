@@ -1,0 +1,87 @@
+.git-panel {
+  --git-control: var(--control-md);
+  position: relative; min-width: 0; height: 100%; overflow: auto; overscroll-behavior: contain;
+  color: var(--text); background: var(--paper); overflow-wrap: anywhere; container-type: inline-size;
+}
+.git-panel:focus { outline: none }
+.git-panel .git-body {
+  display: flex; flex-direction: column; height: 100%; min-width: 0;
+}
+.git-panel :is(button, input, select, summary):focus-visible { outline-offset: -2px }
+.git-panel button { overflow-wrap: anywhere }
+.git-panel input:not([type=checkbox], .filter input), .git-panel select {
+  min-height: var(--git-control); min-width: 0; padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--field); color: var(--text);
+}
+.git-panel small { color: var(--sub); font-size: var(--font-size-xs) }
+.git-panel .git-header, .git-panel .git-footer { flex: none; background: var(--surface) }
+.git-panel .git-line { display: flex; align-items: center; gap: var(--space-1) }
+.git-panel .git-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  height: var(--git-control); width: var(--git-control); color: var(--sub);
+}
+.git-panel .git-icon:is(:hover, [aria-expanded=true], [aria-pressed=true]) { color: var(--accent); background: var(--wash) }
+.git-panel .project, .git-panel .branch { padding: var(--space-half) var(--space-2); color: var(--sub) }
+.git-panel .project { border-bottom: 1px solid var(--line); gap: var(--space-1) }
+.git-panel .git-root-form { padding: var(--space-2); border-bottom: 1px solid var(--line) }
+.git-panel .git-root-form input { display: block; width: 100%; margin-top: var(--space-1) }
+.git-panel .project > :is(span, select) { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.git-panel .branch { gap: 0 }
+.git-panel .branch button {
+  display: flex; align-items: center; justify-content: center; padding-inline: var(--space-1); gap: var(--space-1);
+  min-height: var(--git-control); font-weight: 550; font-variant-numeric: tabular-nums;
+}
+.git-panel .branch button:hover, .git-panel .git-tabs button:hover { background: var(--hover) }
+.git-panel .branch button:first-child { color: var(--accent); margin-inline-end: auto; min-width: 0 }
+.git-panel .branch span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.git-panel .branch .in { color: var(--blue) }
+.git-panel .branch .out { color: var(--green) }
+.git-panel .git-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line) }
+.git-panel .git-tabs button {
+  min-height: var(--git-control); color: var(--sub); border-bottom: 2px solid transparent; font-weight: 550;
+  flex: 1 0 auto; border-radius: 0; padding-inline: var(--space-1);
+}
+.git-panel .git-tabs button[aria-pressed=true] { border-color: var(--accent); color: var(--accent) }
+.git-panel .git-views { flex: 1; min-height: min(6rem, 24dvh); display: flex; min-width: 0 }
+.git-panel .git-views > div { flex: 1; min-width: 0; overflow: auto; overscroll-behavior: contain }
+.git-panel .git-footer {
+  padding: var(--space-2) var(--space-3); color: var(--sub); font-size: var(--font-size-xs); border-top: 1px solid var(--line);
+}
+.git-panel .git-footer svg, .git-panel .git-note svg { vertical-align: -0.15em; margin-inline-end: var(--space-half) }
+.git-panel .git-group { border-bottom: 1px solid var(--line) }
+.git-panel .git-group[open] { padding-bottom: var(--space-1) }
+.git-panel .git-group summary {
+  list-style: none; cursor: pointer; display: flex; gap: var(--space-2); align-items: center; font-weight: 600;
+  padding: var(--space-2) var(--space-3); min-height: var(--git-control);
+}
+.git-panel .git-group summary::-webkit-details-marker { display: none }
+.git-panel .git-group summary:hover { background: var(--hover) }
+.git-panel .git-group:not([open]) summary > svg:first-child { transform: rotate(-90deg) }
+.git-panel .git-count {
+  font-weight: 550; font-size: var(--font-size-2xs); background: var(--hover); color: var(--sub);
+  padding-inline: var(--space-1-5); border-radius: var(--radius-sm);
+}
+.git-panel .git-note { margin: var(--space-3); color: var(--sub) }
+.git-panel .git-warning { background: var(--wash); border-inline-start: 3px solid var(--accent); padding: var(--space-2) }
+.git-panel .git-action {
+  min-height: var(--git-control); display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  margin-inline: auto; color: var(--accent); font-weight: 550; padding-inline: var(--space-2);
+}
+.git-panel .git-action:not(:disabled):hover { background: var(--wash) }
+@container (max-width: 18rem) {
+  .git-panel .git-tabs { font-size: var(--font-size-xs) }
+  .git-panel .branch { padding-inline: var(--space-1) }
+  .git-panel .branch button { padding-inline: var(--space-half); gap: var(--space-half) }
+  .git-panel .branch button:first-child svg:last-child { display: none }
+  .git-panel .git-note { margin-inline: var(--space-2) }
+}
+@container (max-width: 14rem) {
+  .git-panel .git-tabs { font-size: var(--font-size-2xs) }
+  .git-panel .git-tabs button { padding-inline: var(--space-half) }
+  .git-panel .git-header .project { padding-inline: var(--space-1) }
+  .git-panel .git-footer { padding-inline: var(--space-2) }
+}
+@media (pointer: coarse) {
+  .git-panel { --git-control: var(--control-lg) }
+  .git-panel .branch button:is(.out,.in) { min-width: var(--control-lg) }
+}

@@ -1,0 +1,37 @@
+import type { GitChange, GitComparison, GitFile, GitHistoryMode, GitStatus } from './gitApi'
+
+export type PanelFile = GitFile & Pick<GitChange, 'mode'>
+export type Revision = { id: string; label: string }
+export type Pair = Pick<GitComparison, 'from' | 'to' | 'fromLabel' | 'toLabel'>
+export type HistorySelection = { mode: GitHistoryMode; ref?: Revision; path?: string }
+export type GitPanelContext = {
+  project: string
+  status: GitStatus
+  dirty: ReadonlySet<string>
+  tree: boolean
+  compare(file: GitFile, versions: Pair): void
+  open(path: string): void
+  copy(value: string, confirmation: string): void
+  inspect(selection: HistorySelection): void
+  selectBase(revision: Revision, target?: Revision): void
+}
+
+export const disk = { id: 'disk', label: 'Disco' }
+export const index = { id: 'index', label: 'Preparado' }
+export const empty = { id: 'empty', label: 'Vazio' }
+export const draft = { id: 'draft', label: 'Rascunho' }
+export const ours = { id: 'ours', label: 'Nosso lado' }
+export const theirs = { id: 'theirs', label: 'Outro lado' }
+export const ancestor = { id: 'base', label: 'Base comum' }
+
+export function pair(base: Revision, current: Revision): Pair {
+  return { from: base.id, fromLabel: base.label, to: current.id, toLabel: current.label }
+}
+
+export function revision(hash: string): Revision {
+  return { id: hash, label: hash.slice(0, 8) }
+}
+
+export function head(status: GitStatus) {
+  return status.head ? { id: status.head, label: 'HEAD · ' + status.head.slice(0, 8) } : empty
+}

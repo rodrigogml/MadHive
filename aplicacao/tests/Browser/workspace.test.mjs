@@ -9,6 +9,7 @@ import { packageTests } from './packages.mjs'
 import { documentTests } from './documents.mjs'
 import { madEditorTests } from './madEditor.mjs'
 import { editorChangesTests } from './editorChanges.mjs'
+import { gitTests } from './git.mjs'
 import { editIndicatorTests } from './editIndicators.mjs'
 import { editDocumentTests } from './editDocuments.mjs'
 import { fileCreationTests } from './fileCreation.mjs'
@@ -1584,7 +1585,7 @@ for (const viewport of [768, 1440]) {
     const railWidth = (await tools.boundingBox()).width
 
     assert.deepEqual(await tools.getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.ariaLabel)),
-      ['Chat', 'Arquivos do projeto'])
+      ['Chat', 'Arquivos do projeto', 'Git'])
     const divider = tools.locator('.tool-divider')
     const line = await divider.boundingBox()
     const first = await chat.boundingBox()
@@ -1792,6 +1793,7 @@ test('Arquivos do projeto mantém o caminho em uma linha e abre a hierarquia pel
 documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
 madEditorTests({ workspace, openFileTool, systemBack, openWindow, click })
 editorChangesTests({ workspace, openFileTool, click })
+gitTests({ workspace, openFileTool, click })
 editIndicatorTests({ workspace, openFileTool, click })
 editDocumentTests({ workspace, openFileTool, click })
 fileCreationTests({ workspace, openFileTool, click, systemBack })
@@ -2596,7 +2598,7 @@ test('o seletor de ferramentas abre Arquivos do projeto na área inteira da jane
   const box = await sheet.boundingBox()
   assert.equal(box.width, 390)
   assert.equal(box.y + box.height, 844)
-  assert.equal(await sheet.locator('.choice').count(), 1)
+  assert.deepEqual(await sheet.locator('.choice').allTextContents(), ['Arquivos do projeto', 'Git'])
   await click(page, 'Arquivos do projeto')
   await sheet.waitFor({ state: 'hidden' })
   await files.getByText('Selecione um projeto para navegar pelos arquivos.').waitFor()

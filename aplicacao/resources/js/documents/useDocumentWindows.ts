@@ -4,6 +4,9 @@ import type { EditableContent } from './documentsApi'
 import type { DocumentFormat, DocumentTarget } from './documentFormats'
 
 export type DocumentId = `document-${number}`
+/** Texto nulo sem aviso representa um arquivo ausente. Uma string vazia representa um arquivo vazio. */
+export type ComparisonSide = { name: string; label: string; text: string | null; notice?: string; size?: number }
+export type DocumentComparison = { projectId: string; key: string; before: ComparisonSide; after: ComparisonSide }
 export type OpenDocument = {
   projectId: string
   path: string
@@ -13,6 +16,7 @@ export type OpenDocument = {
   readerKey?: number
   asText?: boolean
   untitled?: boolean
+  comparison?: DocumentComparison
   heading?: { fragment: string }
   issue?: 'missing' | 'collision' | 'uncertain' | 'format'
 }
@@ -21,6 +25,7 @@ export type DocumentEdit = {
   readonly dirty: boolean
   readonly saving: boolean
   readonly error: string
+  readDraft?(): string
   save(): Promise<boolean>
   finish(): void
 }
@@ -38,11 +43,18 @@ export type DocumentSession = ReturnType<typeof useDocumentWindows>
 /** Acrescenta somente as pastas necessárias para distinguir homônimos. */
 function describeTabs(documents: Map<DocumentId, OpenDocument>) {
   const entries = Array.from(documents, ([id, document]) => {
-    const { path, name } = document
+    const { path, name, comparison } = document
+    if (comparison) {
+      const { before, after } = comparison
+      const files = before.name === after.name ? after.name : before.name + ' → ' + after.name
+      const versions = before.label + ' → ' + after.label
+      return { id, document, title: 'Comparar ' + files + ' · ' + versions, label: name + ' · ' + versions }
+    }
     return { id, document, title: path && !document.untitled ? path + '/' + name : name }
   })
   const suffixes = new Map<string, number>()
-  for (const { title } of entries) {
+  for (const { title, document } of entries) {
+    if (document.comparison) continue
     let suffix = title
     while (true) {
       suffixes.set(suffix, (suffixes.get(suffix) ?? 0) + 1)
@@ -52,6 +64,7 @@ function describeTabs(documents: Map<DocumentId, OpenDocument>) {
     }
   }
   return entries.map(entry => {
+    if (entry.label) return { ...entry, label: entry.label }
     let label = entry.document.name
     if (!entry.document.untitled && entry.document.path && suffixes.get(label)! > 1) {
       for (const folder of entry.document.path.split('/').reverse()) {
@@ -71,6 +84,16 @@ export function useDocumentWindows() {
   const descriptions = computed(() => describeTabs(documents))
   const tabs = computed(() => descriptions.value.map(tab => ({ ...tab, dirty: !!edits.get(tab.id)?.dirty })))
   const dirty = computed(() => tabs.value.some(tab => tab.dirty))
+  const drafts = computed(() => {
+    const pending = new Map<string, DocumentId>()
+    for (const { id, document, dirty } of tabs.value) {
+      if (!dirty || document.untitled || document.comparison) continue
+      const { path, name } = document
+      pending.set(path ? path + '/' + name : name, id)
+    }
+    return pending
+  })
+  const dirtyPaths = computed(() => Array.from(drafts.value.keys()))
   const savingAll = ref(false)
   const saving = computed(() => savingAll.value || Array.from(edits.values()).some(edit => edit.saving))
   const current = ref<DocumentId>()
@@ -79,6 +102,11 @@ export function useDocumentWindows() {
   let unnamed = 0
   let history: DocumentId[] = []
   let recent: DocumentId[] = []
+
+  function readDraft(path: string) {
+    const id = drafts.value.get(path)
+    return id && edits.get(id)?.readDraft?.()
+  }
 
   function editedTabs(scope?: EditScope): EditedTab[] {
     return tabs.value.flatMap(({ id, title, document }) => {
@@ -117,7 +145,7 @@ export function useDocumentWindows() {
   function register(projectId: string, { path, name, fragment, asText }: DocumentTarget, format: DocumentFormat): DocumentId {
     const heading = fragment === undefined ? undefined : { fragment }
     for (const [id, document] of documents) {
-      if (document.untitled || document.projectId !== projectId || document.path !== path || document.name !== name) continue
+      if (document.untitled || document.comparison || document.projectId !== projectId || document.path !== path || document.name !== name) continue
       if (!document.issue && !edits.has(id)) {
         if (format !== document.format) {
           documents.set(id, { projectId, path, name, format, heading, asText, readerKey: (document.readerKey ?? 0) + 1 })
@@ -128,6 +156,18 @@ export function useDocumentWindows() {
     }
     const id: DocumentId = `document-${++sequence}`
     documents.set(id, { projectId, path, name, format, heading, asText })
+    select(id)
+    return id
+  }
+
+  /** A chave identifica o par de versões. Reabrir atualiza a comparação sem tocar na aba do arquivo. */
+  function openComparison(comparison: DocumentComparison) {
+    const { projectId, key, before, after } = comparison
+    const matching = tabs.value.find(({ document }) => document.projectId === projectId && document.comparison?.key === key)
+    const id: DocumentId = matching?.id ?? `document-${++sequence}`
+    const path = after.name || before.name
+    const name = path.slice(path.lastIndexOf('/') + 1)
+    documents.set(id, { projectId, path: '', name, format: 'text', comparison })
     select(id)
     return id
   }
@@ -169,7 +209,7 @@ export function useDocumentWindows() {
     edits.clear()
     history = []
     for (const [id, document] of documents) {
-      if (document.untitled) remove(id)
+      if (document.untitled || document.comparison) remove(id)
       else if (document.heading) documents.set(id, { ...document, heading: undefined })
     }
   }
@@ -185,7 +225,7 @@ export function useDocumentWindows() {
   }
 
   return {
-    documents, initial, newDraft, edits, dirty, saving, savingAll, editedTabs, savePending,
+    documents, initial, newDraft, openComparison, edits, dirty, dirtyPaths, readDraft, saving, savingAll, editedTabs, savePending,
     tabs, current, selected, register, select, remove, goBack, suspend, clear,
   }
 }

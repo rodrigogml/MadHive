@@ -4,7 +4,10 @@ import { ChevronRight, X } from '@lucide/vue'
 import { iconFor } from '../iconography/symbols'
 import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue'
 import ProjectFiles from './ProjectFiles.vue'
+import GitPanel from '../git/GitPanel.vue'
+import type { GitComparison } from '../git/gitApi'
 import type { DocumentChanges } from '../documents/documentChanges'
+import type { DocumentComparison } from '../documents/useDocumentWindows'
 import type { DocumentTarget } from '../documents/documentFormats'
 import { chatTool, menuTools, workspaceTools as tools, type ToolId } from './workspaceTools'
 
@@ -13,6 +16,8 @@ const props = defineProps<{
   mobileTool?: ToolId
   editorActive?: boolean
   editorDirty?: boolean
+  dirtyPaths: readonly string[]
+  openComparison: (request: GitComparison, signal: AbortSignal) => Promise<void>
   projectId?: string
   projectName?: string
   projectRevision: number
@@ -20,6 +25,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   open: [id: ToolId]
   openDocument: [target: DocumentTarget]
+  compareDocuments: [comparison: DocumentComparison]
   newDocument: [path: string]
   documentChanges: [changes: DocumentChanges]
   openEditor: []
@@ -39,6 +45,19 @@ const expanded = computed(() => pinned.value || preview.value)
 const rail = ref<HTMLElement>()
 const railFocused = ref(false)
 const files = ref<InstanceType<typeof ProjectFiles>>()
+const git = ref<InstanceType<typeof GitPanel>>()
+const gitCount = ref<number>()
+const gitActive = computed(() => props.phone ? props.mobileTool === 'git' : expanded.value && tool.value === 'git')
+const gitTarget = computed(() => {
+  if (!props.phone) return '#tool-section-git'
+  return gitActive.value ? '#window-tool-git .file-surface' : '#inactive-git'
+})
+const gitHint = computed(() => !gitCount.value ? 'Git' :
+  gitCount.value === 1 ? 'Git · 1 arquivo alterado' : 'Git · ' + gitCount.value + ' arquivos alterados')
+watch(projectKey, () => { gitCount.value = undefined })
+function refreshGit() {
+  git.value?.refresh()
+}
 const filesActive = computed(() => props.phone ? props.mobileTool === 'files' : expanded.value && tool.value === 'files')
 const filesTarget = computed(() => {
   if (!props.phone) return '#tool-section-files'
@@ -124,7 +143,12 @@ function openDocument(target: DocumentTarget) {
   emit('openDocument', target)
 }
 function fileCreated(path: string, name: string) {
+  refreshGit()
   return files.value?.fileCreated(path, name)
+}
+function documentChanges(changes: DocumentChanges) {
+  emit('documentChanges', changes)
+  refreshGit()
 }
 function escapePreview(event: KeyboardEvent) {
   if (rail.value?.querySelector('[popover]:popover-open')) return
@@ -148,6 +172,7 @@ function onFocusOut(event: FocusEvent) {
 function handleBack() {
   if (!handlesBack.value) return false
   if (filesActive.value) files.value?.goBack()
+  if (gitActive.value) git.value?.goBack()
   return true
 }
 function measureViewport() {
@@ -180,7 +205,7 @@ onUnmounted(() => {
   document.removeEventListener('pointerdown', dismissOutside, true)
 })
 
-defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPreview })
+defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPreview, refreshGit })
 </script>
 
 <template>
@@ -196,9 +221,10 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
         <div class="tool-tabs" role="tablist" aria-label="Ferramentas" aria-orientation="vertical" @keydown="moveTab">
           <template v-for="item in tools" :key="item.id">
             <button :id="'tool-tab-' + item.id" type="button" class="tool-button" role="tab"
-              :title="item.label" :aria-label="item.label" :aria-selected="expanded && tool === item.id"
+              :title="item.id === 'git' ? gitHint : item.label" :aria-label="item.label" :aria-selected="expanded && tool === item.id"
               :aria-controls="'tool-section-' + item.id" :tabindex="tool === item.id ? 0 : -1" @click="activateTool(item.id)">
               <component :is="item.icon" :size="18" aria-hidden="true" />
+              <span v-if="item.id === 'git' && gitCount" class="git-count" aria-hidden="true">{{ gitCount > 99 ? '99+' : gitCount }}</span>
             </button>
             <span v-if="item.id === chatTool.id" class="tool-divider" aria-hidden="true"></span>
           </template>
@@ -216,9 +242,9 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
         @keydown="resizeWithKeyboard"></div>
       <h2>{{ selectedTool.label }}</h2>
       <section v-for="item in tools" v-show="tool === item.id" :id="'tool-section-' + item.id" :key="item.id"
-        class="tool-content" :class="{ 'file-surface': item.id === 'files' }"
+        class="tool-content" :class="{ 'file-surface': item.id !== 'chat' }"
         role="tabpanel" :aria-labelledby="'tool-tab-' + item.id" tabindex="0">
-        <component v-if="item.id !== 'files'" :is="item.view" :key="projectKey" :active="expanded && tool === item.id"
+        <component v-if="item.id === 'chat'" :is="item.view" :key="projectKey" :active="expanded && tool === item.id"
           :project-id="projectId" :project-name="projectName" @open-chat="activateTool('chat')" />
       </section>
     </div>
@@ -259,7 +285,12 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
   <Teleport defer :to="filesTarget">
     <ProjectFiles ref="files" :key="projectKey" :active="filesActive" :project-id="projectId" :project-name="projectName"
       @open-chat="emit('openChat')" @open-document="openDocument" @new-document="emit('newDocument', $event)"
-      @document-changes="$emit('documentChanges', $event)" />
+      @document-changes="documentChanges" @compare-documents="emit('compareDocuments', $event)" />
+  </Teleport>
+  <div id="inactive-git" hidden></div>
+  <Teleport defer :to="gitTarget">
+    <GitPanel ref="git" :key="projectKey" :active="gitActive" :project-id="projectId" :project-name="projectName"
+      :open-comparison="openComparison" :dirty-paths="dirtyPaths" @count="gitCount = $event" @open-document="openDocument" />
   </Teleport>
 </template>
 
@@ -283,8 +314,14 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
 .tool-shortcuts #show-mad-editor { grid-row: 2 }
 .tool-divider { height: 1px; margin-block: var(--space-half); background: var(--rail-divider) }
 .tool-button {
+  position: relative;
   display: grid; flex: none; place-items: center; width: var(--rail-target);
   height: var(--rail-target); color: var(--sub); border-radius: var(--radius-md);
+}
+.git-count {
+  position: absolute; top: 0; right: 0; min-width: 15px; padding-inline: 3px;
+  border-radius: 10px; background: var(--primary); color: var(--on-primary);
+  font-size: 10px; font-weight: 700; line-height: 15px;
 }
 @media (pointer: coarse) {
   .workspace-tools { --rail-target: max(44px, var(--control-md)) }

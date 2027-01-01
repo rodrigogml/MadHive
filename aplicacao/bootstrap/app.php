@@ -17,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Espaços no início ou fim de nomes de pastas fazem parte da hierarquia.
         $middleware->trimStrings(except: [
             'attachments.*.path', 'attachments.*.name',
-            fn (Request $request) => $request->is('api/projects/*/files', 'api/projects/*/files/*'),
+            fn (Request $request) => $request->is('api/projects/*/files', 'api/projects/*/files/*', 'api/projects/*/git/*'),
         ]);
         // Na gravação do editor, texto vazio e texto ausente têm significados diferentes.
         $middleware->convertEmptyStringsToNull(except: [

@@ -1,0 +1,268 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { ArrowDown, ArrowUp, ChevronDown, Clock3 } from '@lucide/vue'
+import type { DocumentTarget } from '../documents/documentFormats'
+import EditorCommandBar from '../documents/EditorCommandBar.vue'
+import { iconFor } from '../iconography/symbols'
+import ContentLoading from '../workspace/ContentLoading.vue'
+import FloatingNotice from '../workspace/FloatingNotice.vue'
+import { gitQuery, type GitComparison, type GitFile, type GitStatus } from './gitApi'
+import type { GitPanelContext, HistorySelection, Pair, Revision } from './gitPanel'
+import { useGitRequest } from './useGitRequest'
+import GitChanges from './GitChanges.vue'
+import GitHistory from './GitHistory.vue'
+import GitReferences from './GitReferences.vue'
+import './gitPanel.css'
+
+const props = defineProps<{
+  active: boolean
+  projectId?: string
+  projectName?: string
+  dirtyPaths: readonly string[]
+  openComparison: (request: GitComparison, signal: AbortSignal) => Promise<void>
+}>()
+const emit = defineEmits<{ count: [value?: number]; openDocument: [target: DocumentTarget] }>()
+const Refresh = iconFor('refresh')
+const Branch = iconFor('project-git')
+const Folder = iconFor('folder')
+const rootInput = ref<HTMLInputElement>()
+const enteringRoot = ref(false)
+const rootPath = ref('')
+const panel = ref<HTMLElement>()
+const history = ref<InstanceType<typeof GitHistory>>()
+const references = ref<InstanceType<typeof GitReferences>>()
+const status = shallowRef<GitStatus>()
+const { run, loading, error, cancel } = useGitRequest()
+const { run: read, loading: comparing, error: comparisonError, cancel: cancelRead } = useGitRequest()
+const notice = ref('')
+const ignored = ref(false)
+const tree = ref(false)
+const tabs = { changes: 'Alterações', history: 'Histórico', refs: 'Referências' }
+type Tab = keyof typeof tabs
+const tab = ref<Tab>('changes')
+let stale = true
+let selectedRoot: string | undefined
+const storageKey = computed(() => 'madhive.git.root.' + props.projectId)
+const branch = computed(() => status.value?.branch ?? (status.value?.head ? 'HEAD · ' + status.value.head.slice(0, 8) : 'Sem branch'))
+
+const repo = computed<GitPanelContext | undefined>(() => {
+  const current = status.value
+  if (!props.projectId || !current) return
+  const prefix = current.root ? current.root + '/' : ''
+  const children = current.roots.filter(root => root && root !== current.root && root.startsWith(prefix))
+  const dirty = props.dirtyPaths.filter(path => path.startsWith(prefix) && !children.some(root => path.startsWith(root + '/')))
+  return {
+    project: props.projectId, status: current, tree: tree.value,
+    dirty: new Set(dirty.map(path => path.slice(prefix.length))),
+    compare, copy, inspect, selectBase,
+    open(path) {
+      const full = prefix + path
+      const start = full.lastIndexOf('/') + 1
+      emit('openDocument', { path: start ? full.slice(0, start - 1) : '', name: full.slice(start) })
+    },
+  }
+})
+
+function refresh() {
+  const project = props.projectId
+  stale = true
+  if (!project || !props.active) return
+  stale = false
+  if (panel.value?.contains(document.activeElement)) panel.value.focus({ preventScroll: true })
+  cancelRead()
+  notice.value = ''
+  void run(signal => gitQuery(project, 'status', { root: selectedRoot, ignored: ignored.value }, signal), result => {
+    selectedRoot = result.root
+    try { localStorage.setItem(storageKey.value, result.root) } catch { /* Seleção apenas nesta sessão. */ }
+    status.value = result
+    const paths = new Set(result.changes.filter(file => file.x !== '!').map(file => file.path))
+    emit('count', result.truncated ? undefined : paths.size)
+    if (result.bare && tab.value === 'changes') tab.value = 'history'
+  })
+}
+
+function switchRoot(root?: string) {
+  selectedRoot = root
+  enteringRoot.value = false
+  ignored.value = false
+  tab.value = 'changes'
+  emit('count')
+  status.value = undefined
+  refresh()
+}
+
+function toggleRootInput() {
+  enteringRoot.value = !enteringRoot.value
+  if (!enteringRoot.value) return
+  rootPath.value = selectedRoot || ''
+  void nextTick(() => { rootInput.value?.focus(); rootInput.value?.select() })
+}
+
+function choose(next: Tab) {
+  cancelRead()
+  tab.value = next
+  panel.value?.querySelector<HTMLButtonElement>('[data-tab="' + next + '"]')?.focus({ preventScroll: true })
+}
+
+function inspect(selection: HistorySelection) {
+  choose('history')
+  history.value?.inspect(selection)
+}
+
+function selectBase(base: Revision, target?: Revision) {
+  choose('refs')
+  void nextTick(() => references.value?.selectBase(base, target))
+}
+
+function compare(file: GitFile, versions: Pair) {
+  if (!status.value || comparing.value) return
+  const request = { root: status.value.root, path: file.path, oldPath: file.oldPath, ...versions }
+  void read(signal => props.openComparison(request, signal), () => {})
+}
+
+async function copy(value: string, confirmation: string) {
+  try {
+    if (navigator.clipboard) await navigator.clipboard.writeText(value)
+    else {
+      const previous = document.activeElement
+      const input = document.createElement('textarea')
+      input.value = value
+      input.style.position = 'fixed'
+      input.style.opacity = '0'
+      panel.value?.append(input)
+      try {
+        input.select()
+        if (!document.execCommand('copy')) throw new Error()
+      } finally {
+        if (previous instanceof HTMLElement) previous.focus({ preventScroll: true })
+        input.remove()
+      }
+    }
+    notice.value = confirmation
+  } catch {
+    notice.value = 'Não foi possível copiar automaticamente. Selecione o texto para copiar.'
+  }
+}
+
+function goBack() {
+  if (enteringRoot.value) {
+    panel.value?.focus({ preventScroll: true })
+    enteringRoot.value = false
+    return true
+  }
+  if (comparing.value || comparisonError.value) {
+    cancelRead()
+    return true
+  }
+  if (tab.value === 'history' && history.value?.goBack()) return true
+  if (tab.value === 'changes') return false
+  choose('changes')
+  return true
+}
+
+function escape(event: KeyboardEvent) {
+  if (event.defaultPrevented || !goBack()) return
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+watch(() => props.projectId, () => {
+  cancel()
+  cancelRead()
+  selectedRoot = undefined
+  try { selectedRoot = localStorage.getItem(storageKey.value) ?? undefined } catch { /* Sem preferência local. */ }
+  switchRoot(selectedRoot)
+}, { immediate: true })
+watch(() => props.active, active => {
+  if (!active) {
+    if (loading.value || error.value) stale = true
+    cancel()
+    cancelRead()
+    notice.value = ''
+  } else if (stale || !status.value) refresh()
+})
+
+defineExpose({ refresh, goBack })
+</script>
+
+<template>
+  <div ref="panel" class="git-panel" tabindex="-1" @keydown.esc="escape">
+    <p v-if="!projectId" class="git-note">Selecione um projeto para consultar o Git.</p>
+    <EditorCommandBar v-else class="git-body">
+      <ContentLoading v-if="loading" label="Consultando o Git…" />
+      <div v-else-if="error" class="git-note">
+        <p role="alert">{{ error }}</p>
+        <button type="button" class="git-action" @click="refresh">Tentar novamente</button>
+        <button v-if="selectedRoot !== undefined" type="button" class="git-action" @click="switchRoot()">Localizar repositórios</button>
+        <button type="button" class="git-action" :aria-expanded="enteringRoot" @click="toggleRootInput">Informar caminho</button>
+      </div>
+      <form v-if="enteringRoot && !loading" class="git-root-form" @submit.prevent="switchRoot(rootPath.replaceAll('\\', '/'))">
+        <label>Caminho do repositório no projeto
+          <input ref="rootInput" v-model="rootPath" type="text" placeholder="pasta/repositório" maxlength="4096" />
+        </label>
+        <div class="git-line">
+          <button type="submit" class="git-action">Abrir</button>
+          <button type="button" class="git-action" @click="goBack">Cancelar</button>
+        </div>
+      </form>
+      <template v-if="repo && status">
+        <header v-show="!error && !loading" class="git-header">
+          <div class="git-line project">
+            <button type="button" class="git-icon" aria-label="Informar caminho do repositório" :aria-expanded="enteringRoot"
+              @click="toggleRootInput"><Folder :size="16" aria-hidden="true" /></button>
+            <select v-if="status.roots.length > 1" :value="status.root" aria-label="Repositório"
+              @change="switchRoot(($event.target as HTMLSelectElement).value)">
+              <option v-for="root in status.roots" :key="root" :value="root">{{ root || projectName || 'Raiz do projeto' }}</option>
+            </select>
+            <span v-else :title="status.root || projectName">{{ status.root || projectName || 'Raiz do projeto' }}</span>
+            <button type="button" class="git-icon" aria-label="Atualizar estado local" @click="refresh">
+              <Refresh :size="16" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="git-line branch">
+            <button type="button" :aria-label="'Consultar referências · ' + branch" @click="choose('refs')">
+              <Branch :size="16" aria-hidden="true" /><span>{{ branch }}</span><ChevronDown :size="14" aria-hidden="true" />
+            </button>
+            <button v-if="status.ahead !== null" type="button" class="out"
+              :aria-label="'A enviar · ' + status.ahead + ' · ' + status.push" @click="inspect({ mode: 'out' })">
+              <ArrowUp :size="15" aria-hidden="true" />{{ status.ahead }}
+            </button>
+            <button v-if="status.behind !== null" type="button" class="in"
+              :aria-label="'A receber · ' + status.behind + ' · ' + status.upstream" @click="inspect({ mode: 'in' })">
+              <ArrowDown :size="15" aria-hidden="true" />{{ status.behind }}
+            </button>
+          </div>
+          <nav class="git-tabs" aria-label="Consultas Git">
+            <button v-for="(label, key) in tabs" :key="key" type="button" :data-tab="key"
+              :aria-pressed="tab === key" @click="choose(key)">{{ label }}</button>
+          </nav>
+        </header>
+        <div v-show="!error && !loading" :key="status.root" class="git-views">
+          <GitChanges v-show="tab === 'changes'" v-model:tree="tree" :repo="repo" :ignored="ignored"
+            @ignored="ignored = $event; refresh()" />
+          <GitHistory v-show="tab === 'history'" ref="history" :repo="repo"
+            :active="active && tab === 'history' && !loading && !error" />
+          <GitReferences v-show="tab === 'refs'" ref="references" :repo="repo"
+            :active="active && tab === 'refs' && !loading && !error" />
+        </div>
+        <footer v-show="!error && !loading" class="git-footer">
+          <p v-if="status.shallow">Histórico parcial</p>
+          <p v-if="!status.head">Sem primeiro commit</p>
+          <p v-else-if="!status.branch">HEAD destacado</p>
+          <p v-if="!status.remote">Sem remoto</p>
+          <template v-else>
+            <p v-if="status.branch && status.head && !status.upstream">Sem branch de acompanhamento</p>
+            <p v-if="status.branch && status.head && !status.push">Destino de envio indefinido</p>
+            <p v-if="status.push && status.push !== status.upstream">↑ {{ status.push }}</p>
+            <p v-if="status.upstream">{{ status.push === status.upstream ? '↕' : '↓' }} {{ status.upstream }}</p>
+            <p v-if="(status.push && status.ahead === null) || (status.upstream && status.behind === null)">Referência indisponível</p>
+            <p><Clock3 :size="13" aria-hidden="true" /> Última busca desconhecida</p>
+          </template>
+        </footer>
+      </template>
+      <ContentLoading v-if="comparing" label="Abrindo no MadEditor…" overlay />
+      <FloatingNotice v-if="active" :message="comparisonError || notice" :error="!!comparisonError"
+        @dismiss="comparisonError ? cancelRead() : notice = ''" />
+    </EditorCommandBar>
+  </div>
+</template>

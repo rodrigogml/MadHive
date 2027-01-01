@@ -2,30 +2,47 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { ArrowDown, ArrowUp, Check, Columns2, Rows2, Undo2, X } from '@lucide/vue'
 import { restoreChange, reviewPage, type EditorDiff } from './editorDiff'
+import type { DocumentComparison } from './useDocumentWindows'
 
-const props = defineProps<{
-  original: string; draft: string; disk?: string; formatted?: string; saving?: boolean
-}>()
+type DraftReview = { original: string; draft: string; disk?: string; formatted?: string }
+const props = defineProps<{ source: DraftReview | DocumentComparison; saving?: boolean }>()
 const emit = defineEmits<{ close: []; apply: []; restore: [from: number, to: number, insert: string] }>()
 const root = ref<HTMLElement>()
 const scroll = ref<HTMLElement>()
 const comparison = ref<'original' | 'disk' | 'external'>('original')
-const preview = computed(() => props.formatted !== undefined)
-const title = computed(() => preview.value ? 'Prévia da formatação' : 'Revisão de alterações')
+const snapshot = computed(() => 'before' in props.source ? props.source : undefined)
+const disk = computed(() => 'disk' in props.source ? props.source.disk : undefined)
+const preview = computed(() => 'formatted' in props.source && props.source.formatted !== undefined)
+const title = computed(() => snapshot.value ? 'Comparação de arquivos' : preview.value ? 'Prévia da formatação' : 'Revisão de alterações')
+const sides = computed(() => snapshot.value ? [snapshot.value.before, snapshot.value.after] : [])
+const blocked = computed(() => sides.value.some(side => side.notice))
+const noChanges = computed(() => {
+  if (!snapshot.value) return 'Nenhuma alteração.'
+  const { before, after } = snapshot.value
+  if (before.text === null && after.text === null) return 'Arquivo ausente nas duas versões.'
+  if (before.text === null) return 'Arquivo vazio adicionado.'
+  if (after.text === null) return 'Arquivo vazio removido.'
+  return 'O conteúdo das duas versões é idêntico.'
+})
 const result = shallowRef<EditorDiff>()
 const failed = ref(false)
 const index = ref(0)
 const page = ref(0)
-const unified = ref(false)
+const unified = ref(!!snapshot.value)
 const versions = computed(() => {
-  if (props.formatted !== undefined) {
-    return { left: 'Rascunho', right: 'Formatado', before: props.draft, after: props.formatted }
+  if ('before' in props.source) {
+    const { before, after } = props.source
+    return { left: before.label, right: after.label, before: before.text ?? '', after: after.text ?? '' }
   }
-  if (props.disk !== undefined) {
-    if (comparison.value === 'external') return { left: 'Original', right: 'Disco', before: props.original, after: props.disk }
-    if (comparison.value === 'disk') return { left: 'Disco', right: 'Rascunho', before: props.disk, after: props.draft }
+  const { original, draft, formatted, disk } = props.source
+  if (formatted !== undefined) {
+    return { left: 'Rascunho', right: 'Formatado', before: draft, after: formatted }
   }
-  return { left: 'Original', right: 'Rascunho', before: props.original, after: props.draft }
+  if (disk !== undefined) {
+    if (comparison.value === 'external') return { left: 'Original', right: 'Disco', before: original, after: disk }
+    if (comparison.value === 'disk') return { left: 'Disco', right: 'Rascunho', before: disk, after: draft }
+  }
+  return { left: 'Original', right: 'Rascunho', before: original, after: draft }
 })
 const count = computed(() => result.value?.chunks.length ?? 0)
 const current = computed(() => result.value && count.value
@@ -33,10 +50,11 @@ const current = computed(() => result.value && count.value
   : undefined)
 
 onMounted(() => {
+  if (snapshot.value) return
   unified.value = root.value!.clientWidth < 680
   root.value!.focus({ preventScroll: true })
 })
-watch(() => props.disk, value => { comparison.value = value === undefined ? 'original' : 'disk' }, { immediate: true })
+watch(disk, value => { comparison.value = value === undefined ? 'original' : 'disk' }, { immediate: true })
 watch([preview, comparison], () => { index.value = 0 })
 
 // Uma resposta tardia de outra comparação nunca pode oferecer um trecho para restaurar.
@@ -44,6 +62,8 @@ watch(versions, ({ before, after }, _, cleanup) => {
   result.value = undefined
   failed.value = false
   page.value = 0
+  if (snapshot.value) index.value = 0
+  if (blocked.value) return
   const controller = new AbortController()
   cleanup(() => controller.abort())
   try {
@@ -83,18 +103,26 @@ function move(step: number) {
 }
 
 function restore() {
-  if (!result.value || !count.value || props.saving || versions.value.right !== 'Rascunho') return
+  if (snapshot.value || !result.value || !count.value || props.saving || versions.value.right !== 'Rascunho') return
   const change = restoreChange(result.value, versions.value.before, index.value)
   root.value?.focus({ preventScroll: true })
   emit('restore', change.from, change.to, change.insert)
 }
+
+function escape(event: KeyboardEvent) {
+  if (snapshot.value) return
+  event.stopPropagation()
+  event.preventDefault()
+  emit('close')
+}
 </script>
 
 <template>
-  <section ref="root" class="review" :aria-label="title" tabindex="-1" @keydown.esc.stop.prevent="emit('close')">
+  <section ref="root" class="review" :class="{ snapshot }" :aria-label="title" tabindex="-1" @keydown.esc="escape">
     <div class="controls">
       <div class="tools">
         <strong :class="{ conflict: disk !== undefined && !preview }">{{ title }}</strong>
+        <span v-if="snapshot" class="read-only">Somente leitura</span>
         <select v-if="disk !== undefined && !preview" v-model="comparison" aria-label="Versões comparadas">
           <option value="original">Original × Rascunho</option>
           <option value="disk">Disco × Rascunho</option>
@@ -104,7 +132,7 @@ function restore() {
           <span class="plus" :aria-label="result.added + ' linhas adicionadas'">+{{ result.added }}</span>
           <span class="minus" :aria-label="result.removed + ' linhas removidas'">−{{ result.removed }}</span>
         </div>
-        <div class="group layout">
+        <div v-if="!snapshot" class="group layout">
           <button type="button" aria-label="Lado a lado" title="Lado a lado" :aria-pressed="!unified" @click="unified = false">
             <Columns2 :size="17" />
           </button>
@@ -115,7 +143,7 @@ function restore() {
         <button v-if="preview" type="button" class="apply" :disabled="!count || saving" @click="emit('apply')">
           <Check :size="16" /> Aplicar formatação
         </button>
-        <button type="button" :title="preview ? 'Cancelar (Esc)' : 'Voltar à edição (Esc)'"
+        <button v-if="!snapshot" type="button" :title="preview ? 'Cancelar (Esc)' : 'Voltar à edição (Esc)'"
           :aria-label="preview ? 'Cancelar' : 'Voltar à edição'" @click="emit('close')">
           <X :size="16" /><span :class="{ detail: !preview }">{{ preview ? 'Cancelar' : 'Voltar à edição' }}</span>
         </button>
@@ -135,7 +163,7 @@ function restore() {
           <output>Página {{ page + 1 }} de {{ current.pages }}</output>
           <button type="button" aria-label="Próxima página" :disabled="page + 1 >= current.pages" @click="page++">›</button>
         </div>
-        <button v-if="versions.right === 'Rascunho'" type="button" class="restore" :disabled="saving"
+        <button v-if="!snapshot && versions.right === 'Rascunho'" type="button" class="restore" :disabled="saving"
           :aria-label="comparison === 'disk' ? 'Usar trecho do disco' : 'Restaurar trecho do original'" @click="restore">
           <Undo2 :size="16" /><span v-if="comparison === 'disk'">Usar<span class="detail"> trecho</span> do disco</span>
           <span v-else>Restaurar<span class="detail"> trecho do original</span></span>
@@ -143,12 +171,27 @@ function restore() {
         </button>
       </div>
     </div>
-    <div class="labels">
+    <div v-if="snapshot" class="labels">
+      <div v-for="(side, i) in sides" :key="i">
+        <span :class="i ? 'plus' : 'minus'">{{ i ? '+' : '−' }}</span> <bdi>{{ side.label }}</bdi>
+        <span v-if="side.text === null && !side.notice" class="meta"> · Ausente</span>
+        <span v-else-if="side.size !== undefined" class="meta"> · {{ side.size.toLocaleString('pt-BR') }} bytes</span>
+        <bdi class="path" :title="side.name">{{ side.name }}</bdi>
+      </div>
+    </div>
+    <div v-else class="labels">
       <div><span class="minus">−</span> {{ versions.left }}</div>
       <div><span class="plus">+</span> {{ versions.right }}</div>
     </div>
-    <div v-if="failed" role="alert" class="message">Não foi possível comparar estas versões. O rascunho foi mantido.</div>
-    <div v-else-if="!current" role="status" class="message">{{ result ? 'Nenhuma alteração.' : 'Comparando…' }}</div>
+    <div v-if="blocked" role="status" class="message">
+      <template v-for="(side, i) in sides" :key="i">
+        <p v-if="side.notice"><bdi>{{ side.label }}</bdi> — {{ side.notice }}</p>
+      </template>
+    </div>
+    <div v-else-if="failed" role="alert" class="message">
+      Não foi possível comparar estas versões.<template v-if="!snapshot"> O rascunho foi mantido.</template>
+    </div>
+    <div v-else-if="!current" role="status" class="message">{{ result ? noChanges : 'Comparando…' }}</div>
     <div v-else ref="scroll" class="rows" :class="{ unified }" tabindex="0" role="region" aria-label="Trecho em revisão">
       <div v-for="(row, i) in current.rows" :key="i" class="row" :class="{ active: row.chunk === index, gap: row.gap }"
         @click="row.chunk !== undefined && (index = row.chunk)">
@@ -192,6 +235,11 @@ button[aria-pressed="true"], .restore { color: var(--accent); background: var(--
 .labels { font-weight: 600; border-block: 1px solid var(--line); background: var(--surface) }
 .labels > div { padding: var(--space-1) var(--space-3) }
 .labels > :nth-child(2), .row > :nth-child(2) { border-left: 1px solid var(--line) }
+.snapshot .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) }
+.snapshot .tools + .tools { margin-top: 0 }
+.snapshot .labels { overflow: auto; max-height: 30%; overflow-wrap: anywhere }
+.snapshot .path { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.path, .read-only, .meta { font-size: var(--font-size-xs); font-weight: 450; color: var(--muted) }
 .message { padding: var(--space-3); text-align: center; color: var(--muted) }
 .rows { position: relative; flex: 1; overflow: auto; overscroll-behavior: contain; font: var(--font-size-sm)/1.7 var(--mono) }
 .unified .row { grid-template-columns: minmax(0, 1fr) }
@@ -211,6 +259,8 @@ code { min-width: 0; font: inherit; color: var(--text); white-space: pre-wrap; o
 small { color: var(--ink); font-size: .8em; margin-left: 1ch; padding-inline: .35ch; user-select: none }
 @container (max-width: 38rem) {
   .tools, .rows { font-size: var(--font-size-xs) }
+  .snapshot .labels { grid-template-columns: minmax(0, 1fr); font-size: var(--font-size-xs) }
+  .snapshot .labels > :nth-child(2) { border-left: 0; border-top: 1px solid var(--line) }
   .number { min-width: 3ch }
   .labels > div { padding-inline: var(--space-2) }
   .tools { gap: var(--space-1) }

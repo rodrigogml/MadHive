@@ -9,6 +9,7 @@ use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDirectoryController;
 use App\Http\Controllers\ProjectFileController;
+use App\Http\Controllers\ProjectGitController;
 use App\Http\Controllers\SessionController;
 use App\Http\Middleware\WorkspaceContext;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,8 @@ Route::middleware(['auth', WorkspaceContext::class])->group(function () use ($co
         Route::get('{project}/briefing', 'briefing');
         Route::get('{project}/briefing/knowledge', 'briefingKnowledge');
     });
+    Route::post('api/projects/{project}/git/{operation}', ProjectGitController::class)
+        ->whereIn('operation', ['status', 'history', 'tree', 'commit', 'changes', 'compare']);
     Route::controller(ProjectFileController::class)->prefix('api/projects/{project}/files')->group(function () {
         Route::post('preview', 'preview');
         Route::post('create', 'create');
