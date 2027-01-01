@@ -33,6 +33,8 @@ Em **Arquivos do projeto**, abra [textos, código, PDF, imagens, mídia, fontes,
 
 Em **Sistema → Configurações → Geral**, abra as [janelas de Projetos e Executor](configuracoes.md). **Projetos** gerencia o catálogo no MySQL e permite escolher e verificar pastas do servidor. O seletor da barra superior acompanha as alterações salvas. **Executor** permite gerenciar pelo navegador as [configurações do Codex CLI](#codex-e-discovery) do servidor.
 
+O [estudo da ferramenta Git](git/plano.md) apresenta a proposta para o painel lateral, a pesquisa de interfaces e as fases de implementação. O [protótipo navegável](git/painel.html) usa dados fictícios.
+
 ### Aparência
 
 Após entrar, use o botão de sol e lua na barra superior. Escolha **Sistema**, **Claro** ou **Escuro** e ajuste separadamente a fonte, o espaçamento e o tamanho dos ícones e controles. **Restaurar padrão** volta a acompanhar o sistema operacional e repõe as três escalas no nível intermediário.

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MadHive · Estudo do painel Git</title>
+<link rel="stylesheet" href="../../public/design-system/tokens.css">
+<link rel="stylesheet" href="../../public/design-system/themes.css">
+<style>
+@font-face{font-family:Inter;src:url(../../../prototipos/assets/inter.woff2);font-weight:100 900}
+@font-face{font-family:JetBrains;src:url(../../../prototipos/assets/jetbrains-mono.woff2)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 Inter,sans-serif}
+button,summary{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0}
+button:hover,summary:hover{background:var(--hover)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+svg{flex:none}
+h1,h2,p{margin:0}
+small{font-size:12px;color:var(--sub)}
+code{font:12px/1.7 JetBrains,monospace}
+main{width:min(1344px,95%);margin:auto;padding:32px 0}
+.row,.top,.brand,nav,.switch,.line,summary,.foot{display:flex;align-items:center}
+.top{gap:14px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.brand{gap:14px;margin-right:auto}
+.brand img{width:48px}
+h1{font-size:24px;letter-spacing:-.8px;line-height:1.25}
+.brand p,.tip{color:var(--sub);font-size:13px}
+.switch{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;color:var(--sub)}
+.switch button,.square{min-height:34px;border-radius:6px;padding:0 12px;font-size:13px;font-weight:550}
+.switch button[aria-pressed=true]{background:var(--wash);color:var(--accent)}
+.square{padding:0;min-width:34px}
+.top>.square{border:1px solid var(--line);height:42px;width:42px;border-radius:9px;background:var(--surface)}
+.top>.square:hover{background:var(--hover)}
+.tip{display:flex;justify-content:space-between;gap:12px;margin:20px 0 24px}
+.tip button{color:var(--accent);padding:0 4px;flex:none}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+h2{font-size:16px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+h2 code{color:var(--accent);background:var(--wash);padding:1px 6px;border-radius:5px}
+.frame{display:grid;grid-template-columns:minmax(0,1fr) 40px;height:clamp(634px,74vh,820px);border:1px solid var(--edge);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-card);background:var(--surface)}
+.rail{display:flex;align-items:center;flex-direction:column;gap:4px;padding:8px 0;border-left:1px solid var(--line);color:var(--sub)}
+.rail span{display:grid;place-items:center;width:34px;height:36px;position:relative}
+.rail hr{margin:0;width:28px;border:0;border-top:1px solid var(--edge)}
+.rail span:last-child{color:var(--accent);background:var(--wash);border-radius:6px}
+.rail b{position:absolute;right:0;top:0;border-radius:8px;background:var(--primary);color:var(--on-primary);font-size:10px;line-height:14px;min-width:14px;text-align:center}
+.dock{display:flex;flex-direction:column;min-height:0;container-type:inline-size}
+.bar{height:50px;padding:0 14px;gap:8px;font-size:16px;border-bottom:1px solid var(--line);flex:none}
+.bar strong{font-size:18px}
+.bar .repo{margin-left:auto;color:var(--sub);font-size:13px;gap:6px}
+.branch{padding:6px 10px;flex-wrap:wrap;gap:4px}
+.branch button{padding:6px;border-radius:6px;font-size:13px;font-weight:550}
+.branch button:first-child{margin-right:auto;color:var(--accent)}
+.blue,.branch .in{color:var(--blue)}
+.green,.branch .out{color:var(--green)}
+.red{color:var(--red)}
+.amber{color:var(--accent)}
+nav{border-bottom:1px solid var(--line)}
+nav button{flex:1;min-height:39px;font-size:13px;color:var(--sub);border-bottom:2px solid transparent;font-weight:550}
+nav [aria-pressed=true]{border-bottom-color:var(--accent);color:var(--accent)}
+.content{background:var(--paper);flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--field-edge) transparent}
+.foot{border-top:1px solid var(--line);color:var(--sub);min-height:36px;font-size:12px;gap:6px;padding:7px 14px;overflow-wrap:anywhere}
+summary{gap:8px;padding:10px 14px;font-weight:600;font-size:13px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary>svg:first-child{transform:rotate(-90deg);color:var(--sub)}
+[open]>summary>svg:first-child{transform:none}
+details{border-bottom:1px solid var(--line)}
+details[open]{padding-bottom:6px}
+.count{display:inline-block;color:var(--sub);font-size:11px;line-height:18px;min-width:20px;text-align:center;border-radius:6px;background:var(--hover)}
+.file{width:100%;justify-content:flex-start;text-align:left;min-height:48px;gap:11px;padding:5px 14px 5px 23px}
+.name{display:block;min-width:0;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.name small{font-weight:400;display:block}
+.doc{position:relative;display:flex;color:var(--sub)}
+.dot{position:absolute;width:9px;height:9px;top:-2px;right:-3px;border:1px solid var(--paper);background:var(--red);border-radius:50%}
+.status{margin-left:auto;font:600 13px JetBrains,monospace}
+.note{margin:14px 16px;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+.note strong{color:var(--text);display:block;font-weight:600;margin-bottom:4px}
+.back{padding:10px 14px;color:var(--accent);font-size:13px}
+.title{padding:4px 16px 12px;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.title small{display:block;margin-top:3px;font-weight:400}
+.content .switch{margin:0 14px 16px}
+.content .switch button{flex:1;padding:0 5px;font-size:12px}
+.diff{border-block:1px solid var(--line);background:var(--surface);padding:5px 0}
+.diff code{display:flex;gap:8px;padding:3px 9px;overflow-wrap:anywhere;white-space:pre-wrap}
+.diff i{color:var(--sub);text-align:right;min-width:20px;font-style:normal}
+.diff .green{background:color-mix(in srgb,var(--green) 10%,transparent)}
+.diff .red{background:var(--error-bg)}
+.diff .blue{padding:6px 14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.hint{border-left:3px solid var(--accent);background:var(--wash);margin:16px;padding:10px 12px;border-radius:0 6px 6px 0}
+.history{padding-top:14px}
+.commit{position:relative;margin:0 0 0 23px;border:0;border-left:2px solid var(--edge)}
+.commit summary{padding:9px 13px 10px 18px;position:relative}
+.commit summary:before{content:"";border:2px solid var(--green);background:var(--paper);position:absolute;left:-7px;top:15px;border-radius:50%;width:8px;height:8px}
+.commit.in summary:before{border-color:var(--blue)}
+.commit.base summary:before{border-color:var(--sub)}
+.commit summary>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.commit summary>svg{transform:rotate(-90deg);color:var(--sub)}
+.commit[open] summary>svg{transform:none}
+.commit small{display:block;font-weight:400;margin-top:4px}
+.commit .file{min-height:38px;padding:4px 16px 4px 22px}
+.commit .name{font-size:13px}
+.commit .name small{display:inline;margin-left:6px}
+.ref{padding:10px 16px;color:var(--sub);gap:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.ref code{margin-left:auto}
+@container (max-width:325px){
+  nav button,.content .switch button{font-size:11px}
+  .content .switch{margin-inline:5px;flex-wrap:wrap}
+  .file{padding-left:14px}
+  .branch{gap:0}
+  .branch button{padding:5px}
+  .foot{font-size:11px}
+}
+@container (max-width:256px){
+  .commit{margin-left:14px}
+  .commit .file{padding:6px 9px 6px 12px;gap:6px}
+  .commit .name small{display:block;margin-left:0}
+  .commit summary{padding:9px 7px 10px 12px;gap:4px}
+  .content .switch button{min-width:45%}
+  .branch{padding-inline:4px}
+  .branch button{gap:3px;padding-inline:3px;font-size:12px}
+  .branch button:first-child svg:last-child{display:none}
+  .ref{flex-wrap:wrap}
+}
+@container (max-width:225px){
+  nav button{min-width:0}
+  nav button span{display:none}
+  nav button::after{content:attr(data-short)}
+}
+@media(max-width:1060px){
+  main{width:min(490px,95%);padding:18px 0}
+  .top{flex-wrap:wrap;padding-bottom:12px;gap:12px}
+  .frames{grid-template-columns:minmax(0,1fr)}
+  section:not(:first-child),h2,.wide{display:none}
+  .tip{font-size:12px;margin:12px 0}
+  .top .switch{order:3;width:100%}
+  .top .switch button{flex:1;font-size:12px;padding:0 3px;min-height:38px}
+  .brand{gap:9px}
+  .brand img{width:37px}
+  h1{font-size:18px}
+  .brand p{font-size:11px}
+  .frame{height:max(600px,calc(100dvh - 206px))}
+}
+@media(max-width:540px){
+  main{width:100%;padding:14px 0 0}
+  .top,.tip{padding-inline:12px}
+  .frame{grid-template-columns:100%;border-inline:none;border-radius:0}
+  .rail{display:none}
+  .branch button,nav button,.content .switch button,summary,.back,.commit .file{min-height:42px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand">
+      <img src="../../public/madhive.svg" alt="">
+      <div><h1>Git no MadHive</h1><p>Estudo de interface · Dados fictícios</p></div>
+    </div>
+    <div class="switch" role="group" aria-label="Cenário">
+      <button data-scenario="remote">Com remoto</button>
+      <button data-scenario="local">Só local</button>
+      <button data-scenario="conflict">Em conflito</button>
+    </div>
+    <button class="square" id="theme"></button>
+  </div>
+  <div class="tip">
+    <p><span class="wide">Três momentos do mesmo painel. </span>Selecione um arquivo ou um contador para explorar.</p>
+    <button id="reset">Reiniciar</button>
+  </div>
+  <div class="frames"></div>
+</main>
+<script src="../../../prototipos/assets/icons.js"></script>
+<script>
+// Dados fixos do estudo. A página não solicita acesso ao projeto ou ao Git.
+const files = {
+  freight: ['frete.ts', 'src/entrega', 'braces'],
+  readme: ['README.md', 'Raiz', 'book-open'],
+  old: ['taxas.json', 'config', 'file-code-2'],
+  test: ['frete.test.ts', 'tests', 'braces'],
+  shipping: ['envio.ts', 'src/entrega', 'braces'],
+  cart: ['carrinho.ts', 'src/loja', 'braces']
+}
+const revisions = {
+  staged: {
+    freight: ['M', 'const limite = 100', 'const limite = 150'],
+    readme: ['M', '# Loja', '# Loja e entregas']
+  },
+  disk: {
+    freight: ['M', 'const limite = 150', 'const limite = 180'],
+    old: ['D', '{ "taxa": 10 }', '']
+  },
+  new: { test: ['?', '', 'test("frete grátis", verificaFrete)'] },
+  draft: { freight: ['M', 'const limite = 180', 'const limite = 200'] },
+  conflict: { freight: ['U', 'const limite = 100', 'const limite = 120'] },
+  '890ec51': {
+    freight: ['M', 'const limite = 80', 'const limite = 100'],
+    test: ['D', 'test("frete", verificaTaxa)', '']
+  },
+  '2a93fe1': { shipping: ['M', 'return dias', 'return dias + prazo'] },
+  'b221fa3': { freight: ['M', 'const limite = 80', 'const limite = 120'] },
+  'd074fc8': { cart: ['A', '', 'export const carrinho = []'] }
+}
+const commits = {
+  '890ec51': ['Ajusta o limite do frete grátis', 'Ana', 'há 14 min'],
+  '2a93fe1': ['Considera o prazo de entrega', 'Luís', 'há 42 min'],
+  'b221fa3': ['Atualiza a política de frete', 'Bia', 'há 20 min'],
+  'd074fc8': ['Inicia o carrinho de compras', 'Ana', 'ontem']
+}
+const labels = { changes:'Alterações', log:'Histórico', refs:'Referências' }
+const groups = { staged:'Preparados', disk:'No disco', new:'Não rastreados', conflict:'Conflitos' }
+const layers = { staged:'Preparado', disk:'No disco', draft:'Rascunho' }
+const status = { M:['blue','Modificado'], D:['red','Excluído'], '?':['green','Não rastreado'], A:['green','Adicionado'], U:['amber','Conflito'] }
+const outgoing = ['890ec51', '2a93fe1']
+let scenario = 'remote'
+
+function icon(key, size = 17) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor"
+    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none">${window.symbols[key]}</svg>`
+}
+
+function switcher(options, active, action) {
+  const short = { changes:'Mudanças', log:'Histórico', refs:'Refs' }
+  return Object.entries(options).map(([key, text]) =>
+    `<button data-${action}="${key}" aria-pressed="${key === active}" aria-label="${text}"
+      data-short="${short[key] || text}"><span>${text}</span></button>`).join('')
+}
+
+function fileList(layer) {
+  return Object.entries(revisions[layer]).map(([key,[change]]) => {
+    const [name, path, symbol] = files[key]
+    const [color, description] = status[change]
+    const draft = key === 'freight' && (layer === 'staged' || layer === 'disk')
+    const dot = draft ? '<span class="dot" title="Rascunho não salvo" role="img" aria-label="Rascunho não salvo"></span>' : ''
+    return `<button class="file" data-file="${key}" data-layer="${layer}">
+      <span class="doc">${icon(symbol)}${dot}</span>
+      <span class="name">${name}<small>${path}</small></span>
+      <span class="status ${color}" title="${description}" aria-label="${description}">${change}</span></button>`
+  }).join('')
+}
+
+function changes() {
+  const conflict = scenario === 'conflict'
+  const visible = conflict ? ['conflict','new'] : ['staged','disk','new']
+  return (conflict ? '<p class="note hint"><strong>Merge em andamento</strong>Há um conflito com origin/feat/frete.</p>' : '') +
+    visible.map(layer => `<details open><summary>${icon('chevron-down',15)}
+      ${layer === 'conflict' ? icon('triangle-alert') : ''}${groups[layer]}
+      <span class="count">${Object.keys(revisions[layer]).length}</span></summary>${fileList(layer)}</details>`).join('') +
+    (conflict ? '' : '<p class="note">4 arquivos alterados. <b>frete.ts</b> tem uma parte preparada e outra no disco.</p>')
+}
+
+function comparison(key, layer) {
+  const [name, path] = files[key]
+  const [change, oldLine, newLine] = revisions[layer][key]
+  const lines = (number, color, content) => `<code class="${color}"><i>${number}</i>${content}</code>`
+  const heading = `<p class="title">${name}<small>${path}</small></p>`
+  if (layer === 'conflict') return heading +
+    `<div class="note hint"><strong>Conflito de conteúdo</strong>As duas branches alteraram a mesma linha.</div>
+    <div class="diff">
+      <code class="blue">Base comum</code>${lines(1,'','const limite = 80')}
+      <code class="blue">Local · feat/frete</code>${lines(1,'',oldLine)}
+      <code class="blue">Recebido · origin/feat/frete</code>${lines(1,'',newLine)}
+    </div><p class="note">Revisão somente leitura. O merge aguarda resolução.</p>`
+  const partial = key === 'freight' && layer in layers
+  const title = { staged:'Último commit → Preparado', disk:'Índice → Disco', draft:'Disco → MadEditor', new:'Arquivo novo no disco' }[layer]
+    || (change === 'A' ? 'Arquivo adicionado em ' : 'Commit anterior → ') + layer
+  let message = ''
+  if (partial) {
+    message = `<div class="note hint"><strong>O próximo commit inclui 150.</strong>O disco contém 180. O valor 200 ainda está no rascunho do MadEditor.</div>`
+  } else if (commits[layer]) {
+    message = `<p class="note">${commits[layer][0]} · ${layer}</p>`
+  } else {
+    message = `<p class="note">${layer === 'staged' ? 'Esta mudança está preparada para o próximo commit.' : 'Esta mudança está fora do próximo commit.'}</p>`
+  }
+  return heading + (partial ? `<div role="group" aria-label="Versão" class="switch">${switcher(layers,layer,'version')}</div>` : '') +
+    `<div class="diff"><code class="blue">${title}</code>
+      ${oldLine ? lines(1,'red','− '+oldLine) : ''}
+      ${newLine ? lines(1,'green','+ '+newLine) : ''}
+      ${key === 'freight' ? lines(2,'','  export function frete(total) {') +
+        lines(3,'','    return total >= limite ? 0 : 10') + lines(4,'','  }') : ''}
+    </div>${message}`
+}
+
+function historyList(filter) {
+  const local = scenario === 'local'
+  const available = local ? {} : { all:'Locais', out:'A enviar ↑2', in:'A receber ↓1' }
+  const keys = filter === 'in' ? ['b221fa3'] : filter === 'out' ? outgoing : [...outgoing,'d074fc8']
+  const reference = filter === 'out' ? 'feat/frete → origin/feat/frete' :
+    filter === 'in' ? 'origin/feat/frete → feat/frete' : 'feat/frete · Histórico local'
+  const list = keys.map((key,index) => {
+    const [message, author, age] = commits[key]
+    return `<details class="commit ${filter === 'in' ? 'in' : key === 'd074fc8' ? 'base' : ''}" ${index ? '' : 'open'}>
+      <summary><span>${message}<small><code>${key}</code> · ${author} · ${age}</small></span>${icon('chevron-down',15)}</summary>
+      ${fileList(key)}</details>`
+  }).join('')
+  return `<div class="history">${local ? '' : `<div class="switch" role="group" aria-label="Histórico">${switcher(available,filter,'filter')}</div>`}
+    <p class="note"><strong>${reference}</strong></p>${list}</div>` +
+    (local ? '<p class="note">Este repositório só tem histórico local.</p>' :
+    '<p class="note hint"><strong>As branches divergiram.</strong>Há commits exclusivos dos dois lados. Os números usam a última consulta ao remoto.</p>')
+}
+
+function references() {
+  const row = (name, hash) => `<div class="row ref">${icon('git-branch')}${name}<code>${hash}</code></div>`
+  return `<p class="note"><strong>Branches locais</strong></p>${row('feat/frete · atual','890ec51')}${row('main','d074fc8')}
+    <p class="note"><strong>Remotos</strong></p>${scenario === 'local' ? '<p class="note">Nenhum remoto configurado.</p>' :
+      row('origin/feat/frete','b221fa3') + row('origin/main','d074fc8')}
+    <p class="note"><strong>Tags</strong></p><div class="row ref">${icon('git-commit-horizontal')}v1.0.0<code>d074fc8</code></div>`
+}
+
+function makePanel(index, initial) {
+  const local = scenario === 'local'
+  const conflict = scenario === 'conflict'
+  const total = conflict ? 2 : 4
+  const section = document.createElement('section')
+  const remote = local ? '<small>Sem remoto</small>' :
+    `<button class="out" data-filter="out" title="2 commits a enviar" aria-label="2 commits a enviar">${icon('arrow-up',16)}2</button>
+     <button class="in" data-filter="in" title="1 commit a receber" aria-label="1 commit a receber">${icon('arrow-down',16)}1</button>`
+  section.innerHTML = `<h2><code>0${index+1}</code><span></span></h2>
+    <div class="frame">
+      <div class="dock">
+        <div class="bar row"><strong>Git</strong><span class="repo row">${icon('folder',16)}Loja</span></div>
+        <div class="row branch"><button data-tab="refs">${icon('git-branch')}feat/frete${icon('chevron-down',14)}</button>${remote}</div>
+        <nav aria-label="Git · exemplo ${index+1}">${switcher(labels,initial,'tab')}</nav>
+        <div class="content"></div>
+        <div class="foot">${local ? icon('hard-drive',15)+'Repositório local' : icon('clock',15)+'origin/feat/frete · consulta há 8 min'}</div>
+      </div>
+      <div class="rail" aria-hidden="true">
+        <span class="amber">${icon('pin')}</span><span>${icon('message-square')}</span><span>${icon('notebook-pen')}</span>
+        <hr><span>${icon('folder-tree')}</span><span>${icon('git-branch',20)}<b>${total}</b></span>
+      </div>
+    </div>`
+  const content = section.querySelector('.content')
+  const heading = section.querySelector('h2 span')
+  const preview = document.createElement('div')
+  preview.className = 'content'
+  preview.hidden = true
+  content.after(preview)
+  let filter = initial === 'log' && !local ? 'out' : 'all'
+  let current, origin
+
+  function show(tab) {
+    current = tab
+    preview.hidden = true
+    content.hidden = false
+    for (const button of section.querySelectorAll('nav button')) {
+      button.setAttribute('aria-pressed', button.dataset.tab === tab)
+    }
+    heading.textContent = tab === 'log' && filter !== 'all' ? (filter === 'out' ? 'Commits a enviar' : 'Commits a receber') : labels[tab]
+  }
+
+  function navigate(tab) {
+    show(tab)
+    content.innerHTML = tab === 'log' ? historyList(filter) : tab === 'refs' ? references() : changes()
+    content.scrollTop = 0
+  }
+
+  function inspect(button, version, focus) {
+    origin = button
+    content.hidden = true
+    preview.hidden = false
+    heading.textContent = version === 'conflict' ? 'Comparar versões' : 'Revisar alteração'
+    preview.innerHTML = `<button class="back" data-back>${icon('arrow-left',16)}${labels[current]}</button>` +
+      comparison(button.dataset.file, version)
+    preview.scrollTop = 0
+    if (focus) preview.querySelector(focus).focus()
+  }
+
+  function back() {
+    show(current)
+    origin.focus()
+  }
+
+  navigate(initial)
+  if (index === 1) {
+    const first = content.querySelector('button[data-file]')
+    inspect(first, first.dataset.layer)
+  }
+  section.addEventListener('click', event => {
+    const target = event.target.closest('button')
+    if (!target) return
+    const data = target.dataset
+    if (data.tab) {
+      filter = 'all'
+      navigate(data.tab)
+    } else if (data.filter) {
+      filter = data.filter
+      navigate('log')
+      if (target.closest('.switch')) content.querySelector('[aria-pressed=true]').focus()
+    } else if (data.file) inspect(target, data.layer, '.back')
+    else if (data.version) inspect(origin, data.version, '[aria-pressed=true]')
+    else if (data.back !== undefined) back()
+  })
+  section.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !preview.hidden) back()
+  })
+  return section
+}
+
+function render() {
+  for (const button of document.querySelectorAll('[data-scenario]')) {
+    button.setAttribute('aria-pressed',button.dataset.scenario === scenario)
+  }
+  document.querySelector('.frames').replaceChildren(makePanel(0,'changes'),makePanel(1,'changes'),makePanel(2,'log'))
+}
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme
+  const toggle = document.querySelector('#theme')
+  toggle.title = theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'
+  toggle.setAttribute('aria-label',toggle.title)
+  toggle.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon',20)
+  toggle.onclick = () => setTheme(theme === 'dark' ? 'light' : 'dark')
+}
+
+for (const button of document.querySelectorAll('[data-scenario]')) {
+  button.onclick = () => { scenario = button.dataset.scenario; render() }
+}
+document.querySelector('#reset').onclick = () => { scenario = 'remote'; render() }
+setTheme('dark')
+render()
+</script>
+</body>
+</html>
