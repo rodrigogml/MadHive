@@ -115,7 +115,45 @@ Os demais atalhos funcionam nos dois perfis. Com um trecho marcado, os comandos 
 | Alternar entre recuar e navegar pelos controles com Tab | Ctrl+M |
 | Comentar ou descomentar, conforme a linguagem | Ctrl+/ |
 | Ampliar a seleção pela sintaxe, inclusive expressões e parênteses | Ctrl+I |
-| [Buscar ou ir para uma linha](../documentos.md#modos-e-estrutura) | Ctrl+F / Ctrl+G |
+| Buscar ou ir para uma linha | Ctrl+F / Ctrl+G |
+| [Buscar e substituir](#buscar-e-substituir) | Ctrl+H |
+
+### Buscar e substituir
+
+Em **Editar**, pressione **Ctrl+H** ou abra a busca com **Ctrl+F** e expanda a seta ao lado do campo. Os botões permitem diferenciar maiúsculas, procurar palavras inteiras e usar expressões regulares. Enter na busca avança e Shift+Enter volta. Enter em **Substituir por** troca a ocorrência atual. **Substituir tudo** mostra o total antes de alterar o rascunho da aba. Ctrl+Z desfaz o lote de uma vez.
+
+![Busca de duas ocorrências no ramo de um if sem alterar o else](substituir.png)
+
+Para limitar a operação a um bloco, selecione-o antes de abrir **Buscar e substituir**. **Na seleção** já fica ativo para seleções em várias linhas ou em vários trechos. Para um trecho de uma linha, ative o botão manualmente. A opção conserva os limites originais enquanto você navega pelos resultados e acompanha o comprimento do texto substituído. Desative-a para voltar ao arquivo inteiro.
+
+Em **Expressão regular**, busque `item-(\d+)` e substitua por `pedido-$1` para transformar `item-42` em `pedido-42`. Use `$<nome>` para grupos nomeados, `$&` para a ocorrência inteira, `$$` para um cifrão, `\n` para uma quebra, `\t` para tabulação e `\\` para uma barra invertida. A busca literal mantém esses caracteres como digitados.
+
+> [!IMPORTANT]
+> A busca é local e exclusiva da aba. Expressões regulares têm até dois segundos por consulta. Acima de 50.000 ocorrências ou 4 MiB de texto a inserir, o editor recusa o lote inteiro. Refine a busca ou reduza a seleção. Os [limites de gravação](#contrato-de-gravação) continuam valendo.
+
+### Vários cursores e seleção em coluna
+
+| Gesto em edição | Resultado |
+| --- | --- |
+| Ctrl+D | Selecionar a palavra sob o cursor ou acrescentar a próxima ocorrência literal do trecho selecionado. |
+| Ctrl+K e depois Ctrl+D | Pular a ocorrência ativa, mantendo as demais. |
+| Ctrl+Shift+L | Selecionar todas as ocorrências literais, diferenciando maiúsculas. |
+| Alt+clique | Adicionar um cursor independente. |
+| Ctrl+Alt+Shift+↑/↓ | Acrescentar um cursor acima ou abaixo. |
+| Alt+Shift+arrastar | Selecionar um retângulo de texto. |
+| Esc | Manter apenas a seleção principal. |
+
+Na [barra de busca do celular](celular-substituir.png) ou do computador, use **Selecionar todas as ocorrências** para trabalhar com os resultados filtrados, inclusive por expressão regular. Os comandos de seleção em massa aceitam até 1.000 cursores. Para mais ocorrências, use **Substituir tudo**. O rodapé soma os caracteres selecionados e mostra o número de cursores.
+
+Para criar uma coluna sem arrastar, marque um trecho entre dois cantos opostos e escolha **Selecionar em coluna** em **Comandos de edição**. Linhas curtas terminam no último caractere disponível.
+
+Copiar e recortar reúnem os trechos na ordem do documento. Ao colar uma linha para cada cursor, cada um recebe sua linha. Outras quantidades repetem o conteúdo em cada posição. Se a repetição exceder 4 MiB, o editor recusa a colagem inteira.
+
+### Transformar texto em lote
+
+Em **F1** ou no teclado da barra esquerda, procure **Converter para maiúsculas**, **Converter para minúsculas**, **Ordenar linhas**, **Remover linhas duplicadas** ou **Remover espaços finais**. Sem texto selecionado, os comandos atuam no arquivo inteiro. Com seleção, a conversão de caixa afeta só os caracteres marcados. Os comandos de linha abrangem as linhas tocadas e tratam blocos separados de forma independente.
+
+A ordenação considera números e português do Brasil. A remoção de duplicatas mantém a primeira linha idêntica. A limpeza de Markdown preserva dois espaços antes da quebra intencional. As alterações ficam no rascunho até salvar.
 
 ### Recuo e posição
 
@@ -167,3 +205,5 @@ Após `npm run build` em `aplicacao/`, rode `npm run test:workspace`. Os testes 
 Os cenários de [criação e Salvar como](../../tests/Browser/fileCreation.mjs), [edição e conflitos](../../tests/Browser/editDocuments.mjs), [indicadores](../../tests/Browser/editIndicators.mjs) e [gravação no servidor](../../tests/Feature/ProjectFileSaveTest.php) usam exemplos isolados. Defina `MH_CAPTURE_CREATE=1` ou `MH_CAPTURE_EDIT=1` ao executar os testes de navegador para renovar as capturas de criação ou edição.
 
 Os [testes dos comandos](../../tests/Browser/editorCommands.mjs) usam o editor real e uma gravação simulada. Verificam atalhos, perfis, seleção por escopo, recuos, quebras mistas e toque. Use `MH_CAPTURE_COMMANDS=1` para atualizar as capturas da lista de comandos.
+
+Os [cenários de edição em lote](../../tests/Browser/editorBatch.mjs) cobrem busca no escopo, expressões, colunas, área de transferência, histórico e ações no celular. Use `MH_CAPTURE_BATCH=1` para atualizar as capturas da busca.

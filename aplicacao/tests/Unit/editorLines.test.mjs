@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { EditorState } from '@codemirror/state'
+import { EditorSelection, EditorState } from '@codemirror/state'
 import { history, redo, undo, undoDepth } from '@codemirror/commands'
 import { indentUnit } from '@codemirror/language'
 import { editorLanguage } from '../../resources/js/documents/editorLanguage.ts'
@@ -36,6 +36,23 @@ function checkEdit(target, command, expected, anchor, head = anchor) {
   assert.ok(redo(target))
   assert.equal(editorText(target.state), expected)
   assert.ok(target.state.selection.eq(changed.selection))
+}
+
+function selection(ranges, main) {
+  return EditorSelection.create(ranges.map(([anchor, head = anchor]) => EditorSelection.range(anchor, head)), main)
+}
+
+function multiple(source, ranges, main) {
+  const target = editor(source, 0, 0, [EditorState.allowMultipleSelections.of(true)])
+  target.dispatch(target.state.update({ selection: selection(ranges, main) }))
+  return target
+}
+
+function checkMultiple(target, command, expected, ranges, main) {
+  const wanted = selection(ranges, main)
+  checkEdit(target, command, expected, wanted.main.anchor, wanted.main.head)
+  assert.ok(target.state.selection.eq(wanted), JSON.stringify(target.state.selection.toJSON()))
+  assert.ok(target.state.doc.eq(editor(expected).state.doc))
 }
 
 test('Selecionar e mover uma linha até o final não inclui a próxima nem cria uma quebra final', () => {
@@ -137,4 +154,56 @@ test('Limites e documentos protegidos ficam intactos sem criar histórico', () =
   }
   assert.equal(editorText(locked.state), 'a\nb\nc')
   assert.equal(undoDepth(locked.state), 0)
+})
+
+test('Selecionar linha reúne os cursores da mesma linha e mantém o bloco principal', () => {
+  const target = multiple('ab\ncd\nef', [[0], [1], [6], [7]], 3)
+  assert.ok(selectLine(target))
+  assert.ok(target.state.selection.eq(selection([[0, 3], [6, 8]], 1)))
+  assert.equal(undoDepth(target.state), 0)
+})
+
+test('Mover linhas adjacentes em bloco conserva até os cursores sem espaço para se mover', () => {
+  const text = 'A\r\nBB\nCCC\rD\r\nE\nFF'
+  const ranges = [[0], [6, 5], [9, 10], [13]]
+  checkMultiple(multiple(text, ranges, 2), moveLineUp, 'A\r\nCCC\nD\rBB\r\nFF\nE',
+    [[0], [3, 2], [6, 7], [11]], 2)
+  checkMultiple(multiple(text, ranges, 2), moveLineDown, 'BB\r\nA\nE\rCCC\r\nD\nFF',
+    [[3], [8, 7], [11, 12], [13]], 2)
+})
+
+test('Duplicar linhas selecionadas em dois blocos preserva as quebras distintas de cada cópia', () => {
+  const text = 'A\r\nBB\nCCC\rD\r\nE'
+  const ranges = [[0], [3], [9, 10]]
+  const copies = 'A\r\nBB\nA\r\nBB\nCCC\rD\r\nD\r\nE'
+  checkMultiple(multiple(text, ranges, 1), copyLineDown, copies, [[5], [8], [16, 17]], 1)
+  checkMultiple(multiple(text, ranges, 1), copyLineUp, copies, [[0], [3], [14, 15]], 1)
+})
+
+test('Duplicar trechos distingue seleções na mesma linha e mantém um cursor principal vazio', () => {
+  const target = multiple('A\r\nBB\nCCC\rD\r\nE', [[0, 2], [4, 3], [5], [8, 10]], 2)
+  checkMultiple(target, duplicateSelection, 'A\r\nA\r\nBBB\nCCC\rD\rD\r\nE', [[2, 4], [7, 6], [8], [13, 15]], 2)
+  checkMultiple(multiple('abcd', [[1, 0], [2, 4]], 1), duplicateSelection, 'aabcdcd', [[2, 1], [5, 7]], 1)
+})
+
+test('Inserir linhas cria uma por destino, inclusive em linhas vizinhas com quebras diferentes', () => {
+  const inputs = () => multiple('a\r\nb\nc', [[0], [1], [2], [4]], 2)
+  checkMultiple(inputs(), insertLineAbove, '\r\na\r\n\nb\n\nc', [[0], [3], [6]], 1)
+  checkMultiple(inputs(), insertLineBelow, 'a\r\n\r\nb\n\nc\n', [[2], [5], [8]], 1)
+})
+
+test('Juntar linhas sobrepostas atua uma vez em cada quebra e conserva os demais blocos', () => {
+  const target = multiple('A\r\n  BB\nC\rD\n E', [[0], [3], [13, 9]], 1)
+  checkMultiple(target, joinLines, 'A BB C\rD E', [[1], [4], [10, 7]], 1)
+  checkMultiple(multiple('x\ny\nz', [[0], [4]], 1), joinLines, 'x y\nz', [[1], [4]], 1)
+})
+
+test('Excluir grupos de linhas separados conserva o texto no intervalo e a seleção principal', () => {
+  const target = multiple('A\r\nBB\nCCC\rD\r\nE', [[0], [2], [9], [11]], 3)
+  checkMultiple(target, deleteLine, 'CCC', [[0], [3]], 1)
+})
+
+test('Excluir uma linha com várias ocorrências deixa um só cursor na coluna da ocorrência principal', () => {
+  const target = multiple('ab ab ab\n12345678', [[0, 2], [3, 5], [6, 8]], 1)
+  checkMultiple(target, deleteLine, '12345678', [[5]], 0)
 })

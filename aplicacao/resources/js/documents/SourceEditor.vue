@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { ArrowDown, ArrowUp, X } from '@lucide/vue'
+import { X } from '@lucide/vue'
 import { Compartment, EditorState, Prec, type Extension } from '@codemirror/state'
-import { drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers } from '@codemirror/view'
+import { drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers, rectangularSelection } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, redo, redoDepth, undo, undoDepth } from '@codemirror/commands'
 import {
   bracketMatching, foldAll, foldGutter, foldKeymap, indentOnInput, indentUnit, syntaxHighlighting, unfoldAll,
@@ -17,7 +17,10 @@ import { resolvedIndent, type Indentation } from './editorIndentation'
 import { keyProfile, palette } from './editorPreferences'
 import { editorScopes } from './editorScopes'
 import { editorMarks } from './editorMarks.ts'
-import { textMatches } from './textNavigation'
+import { documentFormat } from './documentFormats'
+import EditorFind from './EditorFind.vue'
+import { clipboardText, cursorLimit, maxCursors } from './editorSelections'
+import { markResults, searchHighlights } from './editorReplacements'
 
 const props = defineProps<{
   text: string; name: string; active: boolean; wrap: boolean; numbers: boolean; marks: boolean; saving: boolean
@@ -29,23 +32,25 @@ const indentation = computed(() => resolvedIndent(indent.value, detected.value))
 const position = ref<ReturnType<typeof editorPosition>>()
 const menuState = shallowRef<EditorState>()
 const showSettings = ref(false)
-const commands = computed(() => editorCommands(keyProfile.value, /Mac|iPhone|iPad/.test(navigator.platform)))
+const mac = /Mac|iPhone|iPad/.test(navigator.platform)
+const commands = computed<EditorCommand[]>(() => [
+  ...editorCommands(keyProfile.value, mac, documentFormat(props.name) === 'markdown'),
+  { label: 'Buscar no texto', key: mac ? 'Meta-f' : 'Ctrl-f', run: () => { void navigate('find'); return true } },
+  { label: 'Buscar e substituir', key: mac ? 'Meta-Alt-f' : 'Ctrl-h', run: () => { void navigate('replace'); return true } },
+])
 const host = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
 const canUndo = ref(false)
 const canRedo = ref(false)
 const canFold = ref(false)
 const navigation = ref<'find' | 'line' | null>(null)
+const search = ref<InstanceType<typeof EditorFind>>()
+const replacing = ref(false)
 const term = ref('')
 const line = ref('')
 const notice = ref('')
-const index = ref(0)
+const limit = ref('')
 const source = ref(props.text)
-const matches = computed(() => navigation.value === 'find' ? textMatches(source.value, term.value) : [])
-const result = computed(() => {
-  if (navigation.value !== 'find' || !term.value) return notice.value
-  return matches.value.length ? (index.value + 1) + ' de ' + matches.value.length : 'Nenhum resultado'
-})
 const settings = new Compartment()
 const grammar = new Compartment()
 let language: Extension = []
@@ -69,7 +74,10 @@ function stateFor(text: string) {
   return EditorState.create({
     doc: text,
     extensions: [
-      editorLineEndings(text), editorScopes, history(), settings.of(options()), grammar.of(language),
+      editorLineEndings(text), editorScopes, searchHighlights, history(), settings.of(options()), grammar.of(language),
+      EditorState.allowMultipleSelections.of(true),
+      EditorView.clickAddsSelectionRange.of(event => event.altKey && !event.shiftKey),
+      rectangularSelection({ eventFilter: event => event.button === 0 && event.altKey && event.shiftKey }),
       EditorView.contentAttributes.of({
         'aria-label': 'Editar texto', 'aria-multiline': 'true', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off',
       }),
@@ -80,10 +88,7 @@ function stateFor(text: string) {
       indentOnInput(),
       drawSelection(), highlightActiveLine(), highlightSelectionMatches(), bracketMatching(),
       syntaxHighlighting(classHighlighter),
-      EditorView.clipboardOutputFilter.of((text, state) => {
-        const { from, to } = state.selection.main
-        return from === to ? text : source.value.slice(originalOffset(state, from), originalOffset(state, to))
-      }),
+      EditorView.clipboardOutputFilter.of(clipboardText),
       Prec.high(EditorView.domEventHandlers({
         keydown(event, editor) {
           // Alguns teclados enviam "z" minúsculo com Shift, que o mapa padrão entende como desfazer.
@@ -93,7 +98,16 @@ function stateFor(text: string) {
         },
         paste(event, editor) {
           const raw = event.clipboardData?.getData('text/plain')
-          if (editor.state.readOnly || !raw || !/[\r\n]/.test(raw)) return false
+          if (editor.state.readOnly || !raw) return false
+          const cursors = editor.state.selection.ranges.length
+          const multiline = /[\r\n]/.test(raw)
+          // Uma linha por cursor é distribuída pelo CodeMirror. Um bloco comum preserva seus terminadores.
+          if (multiline && editor.state.toText(raw).lines === cursors) return false
+          if (cursors > 1 && new TextEncoder().encode(raw).length * cursors > 4 * 1024 * 1024) {
+            limit.value = 'Colagem acima de 4 MiB. Reduza o texto ou a quantidade de cursores.'
+            return true
+          }
+          if (!multiline) return false
           editor.dispatch({
             ...editor.state.replaceSelection(raw), annotations: pastedText.of(raw),
             userEvent: 'input.paste', scrollIntoView: true,
@@ -103,17 +117,21 @@ function stateFor(text: string) {
       })),
       EditorView.updateListener.of(update => {
         if (menuState.value) menuState.value = update.state
+        if (update.transactions.some(tr => tr.effects.some(effect => effect.is(cursorLimit)))) {
+          limit.value = 'Limite de ' + maxCursors + ' cursores. Refine a seleção ou use Substituir tudo.'
+        }
+        if (update.docChanged || update.selectionSet) search.value?.update(update)
         if (update.docChanged || update.selectionSet || update.state.tabSize !== update.startState.tabSize) {
           position.value = editorPosition(update.state)
         }
         if (!update.docChanged && !update.selectionSet) return
+        limit.value = ''
         const { state } = update
         if (update.docChanged) {
           source.value = editorText(state)
           emit('change', source.value)
           canUndo.value = undoDepth(state) > 0
           canRedo.value = redoDepth(state) > 0
-          index.value = 0
         }
         emit('locate', originalOffset(state, state.selection.main.from))
       }),
@@ -164,10 +182,16 @@ function goToOffset(offset: number) {
   focus()
 }
 
-async function navigate(mode: 'find' | 'line') {
-  navigation.value = mode
+async function navigate(mode: 'find' | 'replace' | 'line') {
+  replacing.value = mode === 'replace'
+  const alreadyOpen = navigation.value === 'find'
+  navigation.value = mode === 'line' ? 'line' : 'find'
   notice.value = ''
   await nextTick()
+  if (mode !== 'line') {
+    if (alreadyOpen) search.value?.open(replacing.value)
+    return
+  }
   input.value?.focus()
   input.value?.select()
 }
@@ -175,14 +199,6 @@ async function navigate(mode: 'find' | 'line') {
 function dismiss() {
   navigation.value = null
   focus()
-}
-
-function find(direction: number) {
-  const count = matches.value.length
-  if (!view || !count) return
-  index.value = (index.value + direction + count) % count
-  const offset = matches.value[index.value]
-  select(editorOffset(view.state, offset), editorOffset(view.state, offset + term.value.length))
 }
 
 function jump() {
@@ -199,12 +215,12 @@ function shortcut(event: KeyboardEvent) {
   if (!props.active || event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return
   if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
   const key = event.key.toLowerCase()
-  if (!['f', 'g', 's'].includes(key)) return
+  if (!['f', 'g', 's', 'h'].includes(key)) return
   const target = event.target
-  if (target instanceof Element && !host.value?.contains(target) && target !== input.value
+  if (target instanceof Element && !host.value?.parentElement?.contains(target)
     && target.closest('.workspace-tools, [popover], input, [contenteditable], textarea')) return
   event.preventDefault()
-  if (key !== 's') void navigate(key === 'f' ? 'find' : 'line')
+  if (key !== 's') void navigate(key === 'f' ? 'find' : key === 'h' ? 'replace' : 'line')
   else if (!props.saving && !event.repeat) emit('save')
 }
 
@@ -222,10 +238,9 @@ defineExpose({
   undo: () => changeHistory(undo), redo: () => changeHistory(redo), canUndo, canRedo, canFold,
 })
 
-watch([navigation, term], () => {
-  index.value = 0
-  if (navigation.value === 'find') find(0)
-}, { flush: 'post' })
+watch(navigation, (mode, previous) => {
+  if (previous === 'find' && mode !== 'find') view?.dispatch({ effects: markResults.of([]) })
+})
 watch(() => props.text, value => {
   if (value === source.value) return
   source.value = value
@@ -261,26 +276,19 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="source-editor">
-    <form v-if="navigation" class="navigate" aria-label="Navegar no texto" @submit.prevent="navigation === 'find' ? find(1) : jump()"
+    <EditorFind v-if="navigation === 'find' && view" ref="search" :view="view" :text="source" :active="active"
+      :saving="saving" :replace="replacing" v-model:term="term" @close="dismiss" />
+    <form v-else-if="navigation === 'line'" class="navigate" aria-label="Navegar no texto" @submit.prevent="jump"
       @keydown.esc.stop.prevent="dismiss">
-      <template v-if="navigation === 'find'">
-        <input ref="input" v-model="term" type="search" autocomplete="off" maxlength="512" placeholder="Buscar no texto"
-          aria-label="Buscar no texto" @keydown.shift.enter.prevent="find(-1)" />
-        <button type="button" class="icon" aria-label="Ocorrência anterior" title="Ocorrência anterior (Shift+Enter)"
-          :disabled="!term" @click="find(-1)"><ArrowUp :size="17" /></button>
-        <button class="icon" aria-label="Próxima ocorrência" title="Próxima ocorrência (Enter)"
-          :disabled="!term"><ArrowDown :size="17" /></button>
-      </template>
-      <template v-else>
-        <input ref="input" v-model="line" type="number" min="1" step="1" placeholder="Número da linha"
-          aria-label="Número da linha" @input="notice = ''" />
-        <button class="suggest">Ir</button>
-      </template>
+      <input ref="input" v-model="line" type="number" min="1" step="1" placeholder="Número da linha"
+        aria-label="Número da linha" @input="notice = ''" />
+      <button class="suggest">Ir</button>
       <button type="button" class="icon" aria-label="Fechar navegação no texto" title="Fechar (Esc)" @click="dismiss">
         <X :size="16" />
       </button>
-      <output v-if="result" aria-live="polite">{{ result }}</output>
+      <output v-if="notice" aria-live="polite">{{ notice }}</output>
     </form>
+    <div v-if="limit" class="navigate" role="status">{{ limit }}</div>
     <div ref="host" class="code" :class="{ marks }" @contextmenu="contextMenu"></div>
     <EditorCommands v-if="menuState" :state="menuState" :commands="commands" :detected="detected"
       :settings="showSettings" v-model:indent="indent" @close="closeCommands()" @execute="closeCommands" />
@@ -312,6 +320,8 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--primary) 32%, transparent);
 }
 .code :deep(.cm-selectionMatch), .code :deep(.cm-matchingBracket) { background: var(--hover) }
+.find ~ .code :deep(.cm-selectionMatch) { background: transparent }
+.code :deep(.cm-search-hit) { background: color-mix(in srgb, var(--primary) 18%, transparent); border-bottom: 1px solid var(--accent) }
 .code :deep(:is(.tok-keyword, .tok-typeName, .tok-macroName, .tok-bool, .tok-atom)) { color: var(--purple) }
 .code :deep(:is(.tok-className, .tok-propertyName, .tok-heading, .tok-link, .tok-url)) { color: var(--blue) }
 .code :deep(:is(.tok-string, .tok-string2, .tok-inserted)) { color: var(--green) }

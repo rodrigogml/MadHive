@@ -14,6 +14,8 @@ const separator = (code: string) => code === 'D' ? '\r\n' : code === 'R' ? '\r' 
 const localCode = (types: string, index: number) => types[index] ?? types[index - 1] ?? 'L'
 const restore = StateEffect.define<string>()
 export const pastedText = Annotation.define<string>()
+/** Texto original de cada alteração em ordem de documento, inclusive nas substituições adjacentes. */
+export const insertedText = Annotation.define<readonly string[]>()
 
 function endings(types: string) {
   const uniform = /^L*$|^D+$|^R+$/.test(types)
@@ -50,13 +52,16 @@ const breaks = StateField.define<ReturnType<typeof endings>>({
       if (effect.is(restore)) return effect.value === previous.types ? previous : endings(effect.value)
     }
     const { doc } = tr.startState
-    const pasted = tr.annotation(pastedText)
-    let next = '', start = 0
+    // O CodeMirror pode agrupar exclusões vizinhas e omitir substituições vazias.
+    const parts = tr.annotation(insertedText)?.filter(text => /[\r\n]/.test(text))
+    const clipboard = tr.annotation(pastedText)
+    let next = '', start = 0, index = 0
     tr.changes.iterChanges((from, to, _fromB, _toB, inserted) => {
       const first = doc.lineAt(from).number - 1
       const last = doc.lineAt(to).number - 1
       const count = inserted.lines - 1
       if (!count && first === last) return
+      const pasted = parts && count ? parts[index++] : clipboard
       next += previous.types.slice(start, first)
       // Enter segue a própria linha ou, no fim do arquivo, a última quebra disponível.
       const local = localCode(previous.types, first)
@@ -64,7 +69,7 @@ const breaks = StateField.define<ReturnType<typeof endings>>({
         ? previous.types.slice(first, Math.min(first + count, last)).padEnd(count, local)
         : codes(pasted, count)
       start = last
-    })
+    }, !!parts || clipboard !== undefined)
     next = separateBreaks(next + previous.types.slice(start), tr)
     return next === previous.types ? previous : endings(next)
   },

@@ -1,6 +1,6 @@
 # MadEditor · evolução da edição de texto
 
-A primeira fase está disponível no [guia de edição do MadEditor](mad-editor.md#atalhos-de-edição-no-windows). As fases 2 e 3 continuam planejadas.
+As duas primeiras fases estão disponíveis no [guia de edição do MadEditor](mad-editor.md#atalhos-de-edição-no-windows). A terceira fase continua planejada.
 
 > [!NOTE]
 > A comparação considera o Windows, o Eclipse IDE com o editor Java do JDT, o VS Code e o Notepad++ sem extensões adicionais. Os atalhos da última coluna usam o perfil Clássico. O suporte a sintaxe depende da linguagem.
@@ -18,10 +18,10 @@ A mesma operação pode ter atalhos e regras diferentes. Os exemplos abaixo usam
 | Alternar comentário | Ctrl+/ | Ctrl+/ | Ctrl+Q | Ctrl+/ com gramática compatível |
 | Navegar até o delimitador correspondente | Sim | Sim | Sim | Realce e comando de salto |
 | Recolher e expandir blocos | Sim | Sim | Sim | Disponível nas linguagens compatíveis |
-| Buscar e substituir, com opções de caixa, palavra inteira e expressão regular | Sim | Sim | Sim | Busca literal sem distinguir caixa, sem substituição |
-| Editar várias seleções e adicionar ocorrências | Sim | Sim | Sim | Realça ocorrências, edita uma seleção |
-| Selecionar em coluna | Seleção em bloco | Seleção em coluna | Modo coluna | Pendente |
-| Converter para maiúsculas e minúsculas | Sim | Sim | Sim | Pendente |
+| Buscar e substituir, com opções de caixa, palavra inteira e expressão regular | Sim | Sim | Sim | Ctrl+H, também na seleção |
+| Editar várias seleções e adicionar ocorrências | Sim | Sim | Sim | Ctrl+D e Alt+clique |
+| Selecionar em coluna | Seleção em bloco | Seleção em coluna | Modo coluna | Alt+Shift+arrastar ou menu |
+| Converter para maiúsculas e minúsculas | Sim | Sim | Sim | Menu de edição |
 
 As teclas de linha e comentário seguem as referências de [linhas do Eclipse](https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.user/tips/platform_tips.html), [exclusão no editor de texto](https://github.com/eclipse-platform/eclipse.platform.ui/blob/master/bundles/org.eclipse.ui.workbench.texteditor/plugin.xml#L600-L604), [JDT](https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/reference/ref-keybindings.htm), [VS Code](https://code.visualstudio.com/docs/reference/default-keybindings), [edição do Notepad++](https://github.com/notepad-plus-plus/npp-usermanual/blob/master/content/docs/editing.md) e [teclas do menu do Notepad++](https://github.com/notepad-plus-plus/notepad-plus-plus/blob/master/PowerEditor/src/Parameters.cpp#L171-L196).
 
@@ -67,13 +67,11 @@ Os [comandos de linha](../../resources/js/documents/editorLines.ts) mantêm os t
 
 Uma extensão possível é selecionar elementos HTML/XML e seções de Markdown pela hierarquia do documento.
 
-### 2. Alterações em lote
+### 2. Alterações em lote · implementada
 
-- Ampliar a [busca atual](../../resources/js/documents/textNavigation.ts) com substituir uma ocorrência ou todas, na seleção ou no arquivo. Incluir diferenciar maiúsculas, palavra inteira, expressões regulares e grupos de captura. Mostrar o total afetado antes de substituir tudo.
-- Adicionar próxima ocorrência, pular uma, selecionar todas, cursores independentes e seleção retangular. Esc volta ao cursor principal. Revisar cópia, recorte e colagem, que hoje dependem da seleção principal.
-- Incluir conversão de caixa, ordenação de linhas, remoção de duplicatas e limpeza de espaços finais sob comando. Preservar quebras intencionais de Markdown.
+A [barra de busca](../../resources/js/documents/EditorFind.vue) mantém os intervalos da seleção original separados da ocorrência ativa. A [consulta](../../resources/js/documents/editorSearch.ts) usa o texto original da aba, devolve posições normalizadas do CodeMirror e preserva as quebras de cada captura. Um worker isolado permite cancelar expressões demoradas e descartar respostas de buscas anteriores. A busca de leitura continua disponível em arquivos paginados.
 
-**Aceite** — selecionar um `if`, substituir um nome só naquele ramo e desfazer em um passo. Conferir texto acentuado, expressão inválida, correspondência vazia, colagem de várias linhas e restauração das quebras originais. Restringir alterações ao rascunho editável da aba ativa.
+As [substituições](../../resources/js/documents/editorReplacements.ts) e as [transformações de texto](../../resources/js/documents/editorBatch.ts) isolam o histórico de cada operação. Os [comandos de seleção](../../resources/js/documents/editorSelections.ts) preservam a seleção principal. Os comandos de linha agrupam blocos sobrepostos para evitar repetir a mesma ação. Consulte o [guia de uso](mad-editor.md#buscar-e-substituir) e os [testes de navegador](../../tests/Browser/editorBatch.mjs).
 
 ### 3. Apoio à escrita e revisão
 

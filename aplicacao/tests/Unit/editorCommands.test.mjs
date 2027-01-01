@@ -81,9 +81,9 @@ test('As opções acompanham a gramática, o histórico e a seleção e não dei
 test('O rodapé conta a coluna visual, a seleção invertida e uma posição por quebra e por par UTF-16', () => {
   const doc = 'a\r\n\t🐝z\nx'
   const state = EditorState.create({ doc, extensions: [editorLineEndings(doc)] })
-  assert.deepEqual(editorPosition(state), { line: 1, column: 1, size: 0, ending: 'Misto' })
+  assert.deepEqual(editorPosition(state), { line: 1, column: 1, size: 0, cursors: 1, ending: 'Misto' })
   const selected = state.update({ selection: { anchor: 0, head: 5 } }).state
-  assert.deepEqual(editorPosition(selected), { line: 2, column: 6, size: 4, ending: 'Misto' })
+  assert.deepEqual(editorPosition(selected), { line: 2, column: 6, size: 4, cursors: 1, ending: 'Misto' })
   const backwards = selected.update({ selection: { anchor: 5, head: 1 } }).state
-  assert.deepEqual(editorPosition(backwards), { line: 1, column: 2, size: 3, ending: 'Misto' })
+  assert.deepEqual(editorPosition(backwards), { line: 1, column: 2, size: 3, cursors: 1, ending: 'Misto' })
 })

@@ -135,7 +135,7 @@ onMounted(() => emit('ready', {
   </div>
   <footer>
     <span role="status">{{ saving ? 'Salvando…' : dirty ? 'Alterações não salvas' : document.untitled ? 'Rascunho local' : message || 'Edição' }}</span>
-    <span v-if="position">Ln {{ position.line }}, Col {{ position.column }}<template v-if="position.size"> · Sel {{ position.size }}</template></span>
+    <span v-if="position">Ln {{ position.line }}, Col {{ position.column }}<template v-if="position.size"> · Sel {{ position.size }}</template><template v-if="position.cursors > 1"> · {{ position.cursors }} cursores</template></span>
     <div class="format">
       <button v-if="indentation" type="button" aria-haspopup="dialog" title="Configurar recuo e atalhos" :disabled="tools.saving"
         @click="editor?.openCommands(true)">

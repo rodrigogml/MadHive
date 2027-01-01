@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { editorBatchTests } from './editorBatch.mjs'
 
 const java = [
   'class Fila {', '    void enviar(Pedido pedido) {', '        if (pedido.valido()) {',
@@ -32,6 +33,8 @@ export function editorCommandTests({ workspace, openFileTool, click, mockFiles }
       selection: () => page.evaluate(() => String(window.getSelection())),
     }
   }
+
+  editorBatchTests({ setup, click })
 
   test('Comandos do MadEditor preservam as quebras mistas ao mover, desfazer, refazer e salvar', async t => {
     const { edit, page, text, root, writes, footer } = await setup(t, { 'misto.txt': 'A\r\nB\nC' })
