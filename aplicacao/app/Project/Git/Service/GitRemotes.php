@@ -16,7 +16,7 @@ final class GitRemotes
 {
     public const QUERIES = ['list', 'probe', 'prune-preview', 'push-preview', 'verify'];
 
-    public const ACTIONS = [...self::QUERIES, 'clone', 'save', 'remove', 'fetch', 'track', 'prune', 'push'];
+    public const ACTIONS = [...self::QUERIES, 'clone', 'save', 'remove', 'fetch', 'track', 'prune', 'push', 'expand'];
 
     private const NAME_PATTERN = '/\A[A-Za-z0-9_][A-Za-z0-9._-]*\z/';
 
@@ -35,6 +35,8 @@ final class GitRemotes
         $data = validator($input, [
             'url' => ['required', 'string', 'max:4096'],
             'confirmed' => ['required', 'accepted'],
+            'depth' => ['sometimes', 'integer:strict', 'min:1', 'max:100000'],
+            'partial' => ['sometimes', 'boolean:strict'],
         ])->validate();
         $this->repositories->validatePath($root);
         $path = $this->directories->projectFolder($project->path, $root);
@@ -45,8 +47,24 @@ final class GitRemotes
         }
         $url = $this->transport->normalize($project, $data['url']);
         $git = new GitReader($path, $path.DIRECTORY_SEPARATOR.'.git', false);
-        $this->transport->run($git, $project, $url, ['clone', '--template=', '--origin', 'origin', '--'], ['.']);
+        $partial = $data['partial'] ?? false;
+        $this->transport->run($git, $project, $url, ['clone', '--template=', '--origin', 'origin',
+            ...(isset($data['depth']) ? ['--depth='.$data['depth'], '--no-single-branch'] : []),
+            ...($partial ? ['--filter=blob:none', '--no-checkout'] : []), '--'], ['.']);
         $clone = $this->repositories->open($project->path, $root);
+        if ($partial && $clone->read(['rev-parse', '--verify', 'HEAD'], true) !== null) {
+            // A busca tardia permanece bloqueada. O checkout inicial só precisa dos blobs da ponta.
+            try {
+                $missing = $clone->read(['rev-list', '--objects', '--no-object-names', '--missing=print', '-1', 'HEAD', '--']);
+                preg_match_all('/^\?([a-f0-9]{40}|[a-f0-9]{64})$/m', $missing, $ids);
+                foreach (array_chunk(array_unique($ids[1]), 300) as $batch) {
+                    $this->transport->run($clone, $project, $url, ['fetch', '--no-tags', '--no-recurse-submodules', '--no-write-fetch-head'], $batch);
+                }
+                $clone->write(['restore', '--source=HEAD', '--staged', '--worktree', '--', '.']);
+            } catch (GitReadException) {
+                throw new GitReadException('O clone parcial foi criado, mas a cópia da ponta falhou. Localize a pasta, complete os objetos e confira as alterações antes de restaurar os arquivos.');
+            }
+        }
         $this->remember($clone, 'origin', $url);
 
         return ['message' => 'Repositório clonado.'];
@@ -89,6 +107,42 @@ final class GitRemotes
 
         $push = in_array($action, ['push-preview', 'push'], true);
         $url = $this->address($git, $project, $name, $push);
+        if ($action === 'expand') {
+            $data = validator($input, [
+                'kind' => 'required|in:deepen,full,objects',
+                'depth' => 'required_if:kind,deepen|integer:strict|min:1|max:100000',
+                'confirmed' => 'required|accepted',
+            ])->validate();
+            $objects = $data['kind'] === 'objects';
+            if ($objects) {
+                if (trim($git->read(['config', '--local', '--bool', '--get', 'remote.'.$name.'.promisor'], true) ?? '') !== 'true') {
+                    throw new GitReadException('Escolha o remoto do clone parcial.');
+                }
+            } elseif (trim($git->read(['rev-parse', '--is-shallow-repository'])) !== 'true') {
+                throw new GitReadException('Esta cópia já tem histórico completo.');
+            }
+            $selection = match ($data['kind']) {
+                'objects' => ['--refetch', '--no-filter'],
+                'full' => ['--unshallow'],
+                'deepen' => ['--deepen='.$data['depth']],
+            };
+            $this->transport->run($git, $project, $url, ['fetch', ...$selection, '--atomic', '--no-write-fetch-head',
+                '--no-tags', '--no-recurse-submodules'], ['+refs/heads/*:refs/remotes/'.$name.'/*']);
+            $this->remember($git, $name, $url);
+            if ($objects) {
+                $missing = $git->read(['rev-list', '--objects', '--all', '--missing=print', '--no-object-names']);
+                if (preg_match('/^\?/m', $missing)) {
+                    throw new GitReadException('O remoto foi consultado, mas ainda faltam objetos referenciados localmente.');
+                }
+                foreach (['partialclonefilter', 'promisor'] as $field) {
+                    if ($this->values($git, $name, $field)) {
+                        $git->write(['config', '--local', '--unset-all', 'remote.'.$name.'.'.$field]);
+                    }
+                }
+            }
+
+            return ['message' => $objects ? 'Objetos disponíveis localmente.' : 'Histórico ampliado.'];
+        }
         if ($push) {
             $same = ! $this->values($git, $name, 'pushurl') || $url === $this->address($git, $project, $name);
 

@@ -10,8 +10,10 @@ use App\Project\Git\Service\GitCommit;
 use App\Project\Git\Service\GitIndex;
 use App\Project\Git\Service\GitIntegration;
 use App\Project\Git\Service\GitInvestigation;
+use App\Project\Git\Service\GitLargeFiles;
 use App\Project\Git\Service\GitLocalFiles;
 use App\Project\Git\Service\GitLocalRefs;
+use App\Project\Git\Service\GitPortfolio;
 use App\Project\Git\Service\GitReader;
 use App\Project\Git\Service\GitRecovery;
 use App\Project\Git\Service\GitRemotes;
@@ -19,6 +21,8 @@ use App\Project\Git\Service\GitRepositories;
 use App\Project\Git\Service\GitReview;
 use App\Project\Git\Service\GitShelves;
 use App\Project\Git\Service\GitStatus;
+use App\Project\Git\Service\GitTasks;
+use App\Project\Git\Service\GitWorktrees;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -39,9 +43,30 @@ final class ProjectGitLocalController
         'stash-push', 'stash-apply', 'stash-pop', 'stash-drop',
     ];
 
+    public const REMOTE = [
+        ...GitLargeFiles::REMOTE,
+        ...GitPortfolio::REMOTE,
+        ...GitRemotes::ACTIONS,
+    ];
+
+    private const REMOTE_QUERIES = [
+        ...GitLargeFiles::REMOTE_QUERIES, ...GitPortfolio::REMOTE_QUERIES, ...GitRemotes::QUERIES,
+    ];
+
+    private const QUERIES = [
+        'commit-preview', 'tag-verify', 'stash-list', 'stash-files', 'ignore-preview', 'disk-review',
+        ...GitIntegration::QUERIES, ...GitReview::QUERIES, ...GitWorktrees::QUERIES,
+        ...GitTasks::QUERIES, ...GitLargeFiles::QUERIES, ...GitPortfolio::QUERIES,
+        ...GitRecovery::QUERIES, ...GitShelves::QUERIES, ...GitInvestigation::ACTIONS,
+    ];
+
     public const ACTIONS = [
         ...self::FILES, ...self::INDEX, ...self::COMMIT, ...self::REFS, ...GitIntegration::ACTIONS,
         ...GitReview::QUERIES,
+        ...GitWorktrees::ACTIONS,
+        ...GitTasks::ACTIONS,
+        ...GitLargeFiles::ACTIONS,
+        ...GitPortfolio::ACTIONS,
         ...GitRecovery::ACTIONS,
         ...GitShelves::ACTIONS,
         ...GitInvestigation::ACTIONS,
@@ -62,12 +87,9 @@ final class ProjectGitLocalController
     {
         $record = Project::query()->find($project, ['id', 'path']);
         abort_unless($record && $record->id === $project, 404, 'Projeto não encontrado.');
-        $query = in_array($action, ['commit-preview', 'tag-verify', 'stash-list', 'stash-files', 'ignore-preview', 'disk-review', ...GitIntegration::QUERIES], true)
-            || in_array($action, GitReview::QUERIES, true)
-            || in_array($action, GitRecovery::QUERIES, true)
-            || in_array($action, GitShelves::QUERIES, true)
-            || in_array($action, GitInvestigation::ACTIONS, true)
-            || (str_starts_with($action, 'remote-') && in_array(substr($action, 7), GitRemotes::QUERIES, true));
+        $query = str_starts_with($action, 'remote-')
+            ? in_array(substr($action, 7), self::REMOTE_QUERIES, true)
+            : in_array($action, self::QUERIES, true);
         $request->validate([
             'root' => ['present', 'string', 'max:4096'],
             'version' => [$query || in_array($action, ['init', 'remote-clone'], true) ? 'nullable' : 'required', 'string', 'max:64'],
@@ -133,6 +155,12 @@ final class ProjectGitLocalController
     private function dispatch(GitReader $git, string $action, array $input, Project $project, ?array $current = null): array
     {
         return match (true) {
+            in_array($action, GitWorktrees::ACTIONS, true) => app(GitWorktrees::class)->execute($git, $action, $input, $project),
+            in_array($action, GitTasks::ACTIONS, true) => app(GitTasks::class)->execute($git, $action, $input, $project, $current),
+            in_array($action, GitLargeFiles::ACTIONS, true)
+                || (str_starts_with($action, 'remote-') && in_array(substr($action, 7), GitLargeFiles::REMOTE, true)) => app(GitLargeFiles::class)->execute($git, $action, $input, $project, $current),
+            in_array($action, GitPortfolio::ACTIONS, true)
+                || (str_starts_with($action, 'remote-') && in_array(substr($action, 7), GitPortfolio::REMOTE, true)) => app(GitPortfolio::class)->execute($git, $action, $input, $project, $current),
             in_array($action, GitReview::QUERIES, true) => app(GitReview::class)->execute($git, $action, $input, $project),
             in_array($action, GitRecovery::ACTIONS, true) => app(GitRecovery::class)->execute($git, $action, $input, $project, $current),
             in_array($action, GitShelves::ACTIONS, true) => app(GitShelves::class)->execute($git, $action, $input, $project, $current),

@@ -107,6 +107,10 @@ Os testes exercitam repositórios descartáveis, inclusive pastas vinculadas, re
 
 ### 5 · Escala e trabalho paralelo
 
+**Implementada.** Os guias de [repositórios e submódulos](repositorios.md), [cópias de trabalho e clones](copias.md), [tarefas e pilhas](tarefas.md) e [arquivos grandes e SVN](arquivos-grandes.md) descrevem o uso e os limites. As telas são carregadas sob demanda. A reserva para agentes prepara uma pasta com índice próprio e permite copiar o caminho para a execução. A ponte SVN utiliza um espelho autorizado pelo administrador.
+
+O aceite cobre a montagem reversível de duas tarefas no mesmo arquivo, rebase com conflito, retirada de um vínculo sem excluir a branch, interrupção e retomada de publicação por dependência, objeto LFS ausente e seleção esparsa por cópia. A inspeção visual inclui painel largo, tablet e celular.
+
 - Visão conjunta de várias raízes com indicadores por repositório, busca, favoritos, troca rápida, perfis de identidade e seleção explícita em lote. Gerenciar submódulos e destacar dependências, URLs e revisões. Ordenar publicação dos filhos antes do repositório pai. Mostrar êxito ou erro por raiz e permitir retomar a partir da falha.
 - Criar, listar, bloquear e remover worktrees. Suportar clones rasos ou parciais, checkout esparso, arquivos grandes, Git LFS, ponteiros, transferências e travas. Oferecer ponte Git SVN quando instalada e autorizada. Diagnóstico de capacidades, comandos com dados sensíveis ocultos e ferramentas externas configuráveis por ambiente.
 - Oferecer uma visão por tarefa com trechos ainda sem destino e grupos independentes. Organizar branches empilhadas em árvore, mostrar dependências e divergências, atualizar a partir da mãe e resolver conflitos por commit. Diferenciar tirar da pilha de excluir. Usar worktrees para isolar tarefas e execuções de agentes. Permitir uma organização virtual por assunto com prévia do índice real e reconstrução reversível.

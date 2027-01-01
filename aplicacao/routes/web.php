@@ -13,7 +13,6 @@ use App\Http\Controllers\ProjectGitController;
 use App\Http\Controllers\ProjectGitLocalController;
 use App\Http\Controllers\SessionController;
 use App\Http\Middleware\WorkspaceContext;
-use App\Project\Git\Service\GitRemotes;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -50,7 +49,7 @@ Route::middleware(['auth', WorkspaceContext::class])->group(function () use ($co
     Route::post('api/projects/{project}/git/local/{action}', ProjectGitLocalController::class)
         ->whereIn('action', ProjectGitLocalController::ACTIONS);
     Route::post('api/projects/{project}/git/remote/{action}', [ProjectGitLocalController::class, 'remote'])
-        ->whereIn('action', GitRemotes::ACTIONS);
+        ->whereIn('action', ProjectGitLocalController::REMOTE);
     Route::post('api/projects/{project}/git/{operation}', ProjectGitController::class)
         ->whereIn('operation', ['status', 'history', 'tree', 'commit', 'changes', 'compare']);
     Route::controller(ProjectFileController::class)->prefix('api/projects/{project}/files')->group(function () {

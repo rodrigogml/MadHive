@@ -18,6 +18,8 @@ const action = ref<Action>('init')
 const path = ref('')
 const branch = ref('main')
 const url = ref('')
+const depth = ref<number | ''>('')
+const partial = ref(false)
 const rules = ref('')
 const preview = shallowRef<IgnorePreview>()
 const working = ref(false)
@@ -36,6 +38,8 @@ function show(next: Action, target: string) {
   path.value = target
   branch.value = 'main'
   url.value = ''
+  depth.value = ''
+  partial.value = false
   preview.value = undefined
   failed.value = ''
   copied.value = false
@@ -72,7 +76,9 @@ async function submit() {
   try {
     if (action.value === 'clone' || action.value === 'init') {
       const root = path.value.replaceAll('\\', '/')
-      if (action.value === 'clone') await local.execute(props.projectId, root, '', 'remote-clone', { url: url.value, confirmed: true })
+      if (action.value === 'clone') await local.execute(props.projectId, root, '', 'remote-clone', {
+        url: url.value, confirmed: true, depth: depth.value || undefined, partial: partial.value || undefined,
+      })
       else await local.execute(props.projectId, root, '', 'init', { branch: branch.value, confirmed: true })
       emit('created', root)
     } else if (repo.value) {
@@ -103,7 +109,14 @@ defineExpose({ show })
       <template v-if="action === 'clone' || action === 'init'">
         <label v-if="action === 'clone'">Origem do clone<input v-model.trim="url" placeholder="HTTPS, SSH ou pasta do projeto" maxlength="4096" required /></label>
         <label>Pasta relativa ao projeto<input v-model="path" placeholder="Raiz do projeto" maxlength="4096" /></label>
-        <p v-if="action === 'clone'">Escolha uma pasta vazia já existente. Use um endereço sem senhas ou tokens.</p>
+        <template v-if="action === 'clone'">
+          <p>Escolha uma pasta vazia já existente. Use um endereço sem senhas ou tokens.</p>
+          <label>Profundidade do histórico
+            <input v-model.number="depth" type="number" min="1" max="100000" step="1" placeholder="Histórico completo" />
+          </label>
+          <label class="clone-partial"><input v-model="partial" type="checkbox" />Clone parcial</label>
+          <p v-if="partial">Baixa o conteúdo da revisão atual. As versões antigas podem exigir uma busca explícita. O servidor de origem pode enviar a cópia completa.</p>
+        </template>
         <template v-else>
           <label>Branch inicial<input v-model="branch" required maxlength="200" /></label>
           <p>O Git usará a pasta existente. Os arquivos continuarão no disco, sem preparo ou commit automático.</p>
@@ -151,6 +164,8 @@ dialog {
 dialog::backdrop { background: var(--backdrop) }
 form { display: grid; gap: var(--space-3); padding: var(--space-4); font-size: var(--font-size-sm); overflow-wrap: anywhere }
 label { display: grid; min-width: 0; gap: var(--space-1) }
+.clone-partial { display: flex; align-items: center; gap: var(--space-2) }
+.clone-partial input { accent-color: var(--accent) }
 p { color: var(--sub) }
 textarea, pre { font: var(--font-size-xs) var(--mono); white-space: pre-wrap; overflow: auto; max-height: 45dvh; padding: var(--space-2); background: var(--field); border: 1px solid var(--edge); color: var(--text) }
 .models, footer { display: flex; gap: var(--space-2); flex-wrap: wrap }

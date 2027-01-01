@@ -92,7 +92,8 @@ final class GitRepositories
         }
         $commonFile = $metadata.DIRECTORY_SEPARATOR.'commondir';
         $common = file_exists($commonFile) ? $this->pointer($project, $commonFile, '') : $metadata;
-        $this->guardMetadata($metadata, ['HEAD', 'index', 'config.worktree', 'commondir']);
+        $this->guardMetadata($metadata, ['HEAD', 'index', 'config.worktree', 'commondir', 'info', 'info/sparse-checkout', 'locked', 'gitdir']);
+        $this->guardMetadata($common, ['worktrees', 'config.worktree']);
         $this->guardMetadata($common, ['config', 'objects', 'objects/info', 'objects/pack', 'refs', 'refs/heads', 'refs/remotes', 'refs/tags', 'packed-refs', 'info', 'shallow']);
         if (! is_file($metadata.'/HEAD') || ! is_file($common.'/config') || ! is_dir($common.'/objects') || ! is_dir($common.'/refs')
             || file_exists($common.'/objects/info/alternates') || file_exists($common.'/objects/info/http-alternates')) {

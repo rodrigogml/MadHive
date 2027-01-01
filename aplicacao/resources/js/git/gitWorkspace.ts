@@ -14,13 +14,16 @@ export function createGitWorkspace(editor: DocumentSession, protect: ProtectEdit
 
   function affectedBy(root: string, action: string, data: Record<string, unknown>): EditScope | undefined {
     const entire = ['branch-checkout', 'checkout', 'stash-push', 'stash-apply', 'stash-pop', 'integrate',
-      'operation-continue', 'operation-abort', 'operation-skip', 'remote-clone', 'recovery-apply', 'stash-branch'].includes(action)
+      'operation-continue', 'operation-abort', 'operation-skip', 'remote-clone', 'recovery-apply', 'stash-branch',
+      'stack-update', 'remote-module-init', 'sparse-apply', 'worktree-create', 'worktree-remove'].includes(action)
       || (action === 'commit' && data.hooks === true)
     let paths: string[] = []
     if (['restore', 'patch-apply', 'version-recover'].includes(action)) paths = data.paths as string[] ?? []
     if (action === 'restore-text' || action === 'clean' || action === 'conflict-resolve') paths = [data.path as string]
     if (action === 'ignore') paths = ['.gitignore']
+    if (action === 'large-checkout' || action === 'large-collapse') paths = [String(data.path)]
     if (!entire && !paths.length) return
+    if (action === 'worktree-create' || action === 'worktree-remove') root = String(data.target)
     const prefix = root ? root + '/' : ''
     return doc => {
       if (doc.untitled) return false

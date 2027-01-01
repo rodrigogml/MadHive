@@ -37,6 +37,8 @@ Em [Git](git/index.md), consulte o histórico, prepare alterações, faça commi
 
 Use [Remotos](git/index.md#remotos-e-sincronização) para clonar, buscar, integrar e publicar. A [Central de conflitos](git/index.md#resolver-conflitos) abre o resultado editável no MadEditor.
 
+Para trabalhar em paralelo, consulte [repositórios e submódulos](git/repositorios.md), separe [tarefas e pilhas](git/tarefas.md) ou abra [cópias de trabalho](git/copias.md) com índices independentes. [Arquivos grandes e SVN](git/arquivos-grandes.md) reúne os recursos de Git LFS e da ponte com Subversion.
+
 Para acompanhar uma mudança, [investigue o histórico e a autoria](git/investigacao.md), [fixe uma revisão entre commits](git/index.md#revisar-um-intervalo) ou [separe trechos em prateleiras](git/prateleiras.md). Consulte [Operações e recuperação](git/recuperacao.md) para recuperar uma referência, corrigir a sequência de commits ou localizar uma regressão.
 
 ### Aparência

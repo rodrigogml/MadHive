@@ -23,6 +23,7 @@ final class GitIndex
         private readonly ProjectFilePreview $preview,
         private readonly ProjectTextEditor $editor,
         private readonly ProjectTextPreview $texts,
+        private readonly GitLfsObjects $lfs,
     ) {}
 
     /** Confere todos os bytes do destino antes de substituir ou excluir, inclusive arquivos grandes ou ignorados. */
@@ -113,6 +114,9 @@ final class GitIndex
         // O Git recebe somente os caminhos individuais, mesmo ao selecionar pastas ou grupos filtrados.
         $paths = array_values(array_unique($paths));
         $this->checkSelection($status['changes'], $paths);
+        if ($action === 'stage') {
+            $this->lfs->guardStage($git, array_filter($paths, fn ($path) => $changes[$path]['y'] !== 'D'));
+        }
         $arguments = match ($action) {
             'stage' => ['add', '-A'],
             'unstage' => ['reset', '--quiet'],
@@ -196,6 +200,9 @@ final class GitIndex
         $this->checkPath($git, $path, $target);
         $change = $changes[$path] ?? null;
         $this->checkChange($change, $target, $path);
+        if (! $restore) {
+            $this->lfs->guardStage($git, [$path]);
+        }
 
         $sides = $this->comparison->pair($git, [
             'path' => $path,

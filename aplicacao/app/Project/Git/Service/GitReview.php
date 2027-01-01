@@ -6,8 +6,6 @@ namespace App\Project\Git\Service;
 
 use App\Project\Entity\Project;
 use App\Project\Git\Exception\GitReadException;
-use Illuminate\Validation\ValidationException;
-use UnexpectedValueException;
 
 /** Resolve as pontas de uma revisão sem trocar HEAD, o índice nem a pasta ativa do projeto. */
 final class GitReview
@@ -16,6 +14,7 @@ final class GitReview
 
     public function __construct(
         private readonly GitRepositories $repositories,
+        private readonly GitWorktrees $worktrees,
         private readonly GitHistory $history,
         private readonly GitComparison $comparison,
     ) {}
@@ -95,24 +94,10 @@ final class GitReview
     private function worktrees(GitReader $git, string $project): array
     {
         $trees = [];
-        $base = rtrim(str_replace(DIRECTORY_SEPARATOR, '/', $project), '/');
-        foreach (explode("\0\0", $git->read(['worktree', 'list', '--porcelain', '-z'])) as $entry) {
-            $path = explode("\0", $entry, 2)[0];
-            if (! str_starts_with($path, 'worktree ')) {
-                continue;
-            }
-            $path = substr($path, 9);
-            if (($path !== $base && ! str_starts_with($path, $base.'/')) || $path === str_replace(DIRECTORY_SEPARATOR, '/', $git->directory)) {
-                continue;
-            }
-            $root = substr($path, strlen($base) + 1);
-            try {
-                $reader = $this->repositories->open($project, $root);
-                if (! $reader->bare && $reader->common === $git->common) {
-                    $trees['worktree:'.hash('sha256', $root)] = $root;
-                }
-            } catch (GitReadException|UnexpectedValueException|ValidationException) {
-                // Uma entrada removida ou inacessível não deve ocultar as demais.
+        foreach ($this->worktrees->locations($git, $project) as $item) {
+            if (! $item['active']) {
+                $root = $item['root'];
+                $trees['worktree:'.hash('sha256', $root)] = $root;
             }
             if (count($trees) >= 32) {
                 break;

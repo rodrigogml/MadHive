@@ -2,8 +2,11 @@
 
 return [
     'git' => [
+        'executable' => env('MH_GIT_EXECUTABLE'),
         'hooks' => (bool) env('MH_GIT_HOOKS', false),
         'diff' => env('MH_GIT_DIFF'),
+        'lfs_bytes' => (int) env('MH_GIT_LFS_BYTES', 512 * 1024 * 1024),
+        'svn_mirrors' => env('MH_GIT_SVN_MIRRORS'),
         'hosts' => array_map('trim', explode(',', (string) env('MH_GIT_HOSTS', 'github.com,gitlab.com,bitbucket.org'))),
         // Somente o caminho da pasta administrativa vai para o cache de configuração.
         'profiles' => env('MH_GIT_PROFILES'),

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
-import { Archive, ChevronDown, Ellipsis, GitBranch, History, List, Pin, PinOff, Tag } from '@lucide/vue'
+import { Archive, ChevronDown, Ellipsis, Folders, GitBranch, HardDrive, History, Layers, List, Pin, PinOff, Tag } from '@lucide/vue'
 import { iconFor } from '../iconography/symbols'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import { gitQuery, type GitFiles } from './gitApi'
@@ -149,12 +149,21 @@ defineExpose({ selectBase, goBack: () => local.value?.goBack() })
 
 <template>
   <div class="git-refs">
-    <div v-if="!repo.status.bare" class="extras">
-      <button type="button" class="git-action" aria-label="Prateleiras e patches" @click="repo.shelves()">
+    <div class="extras">
+      <button type="button" class="git-action" aria-label="Cópias de trabalho" @click="repo.worktrees()">
+        <Folders :size="16" aria-hidden="true" />Cópias de trabalho
+      </button>
+      <button v-if="!repo.status.bare" type="button" class="git-action" aria-label="Tarefas e pilhas" @click="repo.tasks()">
+        <Layers :size="16" aria-hidden="true" />Tarefas e pilhas
+      </button>
+      <button v-if="!repo.status.bare" type="button" class="git-action" aria-label="Prateleiras e patches" @click="repo.shelves()">
         <Archive :size="16" aria-hidden="true" />Prateleiras e patches
       </button>
-      <button type="button" class="git-action" aria-label="Operações e recuperação" @click="repo.recover()">
+      <button v-if="!repo.status.bare" type="button" class="git-action" aria-label="Operações e recuperação" @click="repo.recover()">
         <History :size="16" aria-hidden="true" />Operações e recuperação
+      </button>
+      <button v-if="!repo.status.bare" type="button" class="git-action" aria-label="Arquivos grandes e SVN" @click="repo.largeFiles()">
+        <HardDrive :size="16" aria-hidden="true" />Arquivos grandes e SVN
       </button>
     </div>
     <GitLocalRefs ref="local" :repo="repo" :active="active" />

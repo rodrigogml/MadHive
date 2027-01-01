@@ -32,6 +32,18 @@ final class GitTransport
         return $this->destination($project, $url)['url'];
     }
 
+    /** Retorna apenas a autorização da conta para o host HTTPS já validado. Nunca encaminhar a outra origem. */
+    public function httpsAuthorization(Project $project, string $url): ?string
+    {
+        $destination = $this->destination($project, $url);
+        if ($destination['protocol'] !== 'https') {
+            throw new GitReadException('Selecione um remoto HTTPS autorizado para o Git LFS.');
+        }
+        $header = $this->credentials('https', $destination['host'])['GIT_CONFIG_VALUE_0'] ?? null;
+
+        return $header ? substr($header, strlen('Authorization: ')) : null;
+    }
+
     /**
      * O serviço de cada operação fornece os argumentos de sua lista fechada. A URL é separada
      * das opções e os parâmetros posteriores são refspecs explícitos ou o destino do clone.

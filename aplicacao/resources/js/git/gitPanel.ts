@@ -15,6 +15,12 @@ export type GitPanelContext = {
   tree: boolean
   busy: boolean
   run<T = GitResult>(action: string, data?: Record<string, unknown>): Promise<T>
+  runAt<T = GitResult>(root: string, version: string, action: string, data?: Record<string, unknown>): Promise<T>
+  switchRoot(root: string): void
+  changes(): void
+  worktrees(task?: string, branch?: string): void
+  tasks(): void
+  largeFiles(): void
   query<T>(action: string, data?: Record<string, unknown>, signal?: AbortSignal): Promise<T>
   manageFile(file: GitFile, action: 'ignore' | 'untrack' | 'clean'): void
   compare(file: GitFile, versions: Pair): void

@@ -126,7 +126,8 @@ final class GitStatus
         $hash = hash_init('sha256');
         hash_update($hash, serialize([$git->directory, $state]));
         $common = $git->common ?? $git->metadata;
-        foreach ([$git->metadata.'/index', $common.'/config', $common.'/logs/refs/stash'] as $file) {
+        foreach ([$git->metadata.'/index', $git->metadata.'/config.worktree', $git->metadata.'/info/sparse-checkout',
+            $common.'/config', $common.'/shallow', $common.'/logs/refs/stash'] as $file) {
             if (is_file($file) && ! is_link($file) && realpath($file) === str_replace('/', DIRECTORY_SEPARATOR, $file)) {
                 hash_update($hash, hash_file('sha256', $file) ?: '-');
             }

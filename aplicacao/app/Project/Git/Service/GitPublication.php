@@ -15,9 +15,14 @@ final class GitPublication
         private readonly GitHistory $history,
     ) {}
 
-    /** @throws GitReadException Se faltar uma base conhecida, a confirmação caducar ou o servidor rejeitar a operação. */
-    public function execute(GitReader $git, Project $project, string $action, string $name, string $url, array $input, bool $same): array
+    /**
+     * A conferência de um lote ocorre depois de revalidar a prévia e antes do envio do pai.
+     *
+     * @throws GitReadException Se faltar uma base conhecida, a confirmação caducar ou o servidor rejeitar a operação.
+     */
+    public function execute(GitReader $git, Project $project, string $action, string $name, string $url, array $input, bool $same, ?callable $checkBatch = null): array
     {
+        $batch = $checkBatch !== null;
         $label = ['required', 'string', 'max:240', 'not_regex:/[\x00-\x20\x7f]/'];
         $data = validator($input, [
             'kind' => ['required', 'in:branch,tag'],
@@ -51,11 +56,18 @@ final class GitPublication
             }
             $head = trim($git->read(['rev-parse', '--verify', $oid.'^{commit}']));
         }
+        if ($batch && ($delete || ! $branch || $oid !== ($input['head'] ?? null))) {
+            throw new GitReadException('A referência deixou de corresponder à seleção do lote.');
+        }
         $expected = $this->tip($git, $project, $url, $ref);
         if ($delete && $expected === '') {
             throw new GitReadException('A referência não existe mais no remoto.');
         }
         if (! $delete && $expected === $oid) {
+            if ($batch) {
+                return ['skipped' => true, 'message' => 'O destino já contém esta versão.', 'oid' => $oid, 'expected' => $expected];
+            }
+
             throw new GitReadException('O destino já contém esta versão.');
         }
         $base = '';
@@ -72,7 +84,10 @@ final class GitPublication
                 $rewrite = true;
             }
         }
-        $review = hash('sha256', serialize([$name, $url, $ref, $source, $oid, $expected, $track, $rewrite]));
+        if ($batch && $rewrite) {
+            throw new GitReadException('O envio exige reescrita. Revise a divergência em Remotos antes de retomar o lote.');
+        }
+        $review = hash('sha256', ($batch ? 'portfolio:' : '').serialize([$name, $url, $ref, $source, $oid, $expected, $track, $rewrite]));
         if ($action === 'push-preview') {
             $details = ! $delete ? $this->details($git, $head, $base) : [];
 
@@ -85,6 +100,9 @@ final class GitPublication
         }
         if (($delete || $rewrite) && ($input['confirmation'] ?? null) !== $name.'/'.$target) {
             throw new GitReadException('Digite o destino completo para autorizar a exclusão ou reescrita.');
+        }
+        if ($checkBatch !== null) {
+            $checkBatch();
         }
 
         // A segunda conferência ocorre no receptor, mesmo que o destino mude depois do ls-remote.

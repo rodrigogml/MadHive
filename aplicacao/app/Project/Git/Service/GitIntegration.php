@@ -150,7 +150,18 @@ final class GitIntegration
         }
     }
 
-    private function start(GitReader $git, array $preview): array
+    /** Ao atualizar uma pilha, a mãe pode ter sido reescrita. Reaplique apenas os commits depois da antiga base da filha. */
+    public function updateStack(GitReader $git, array $preview, string $base): array
+    {
+        if (! $preview['canIntegrate'] || $preview['strategy'] !== 'rebase'
+            || $git->read(['merge-base', '--is-ancestor', $git->commitId($base), $preview['head']], true) === null) {
+            throw new GitReadException('Não foi possível confirmar a base da pilha.');
+        }
+
+        return $this->start($git, $preview, $base);
+    }
+
+    private function start(GitReader $git, array $preview, ?string $stackBase = null): array
     {
         $hash = $preview['hash'];
         $rebase = $preview['strategy'] === 'rebase';
@@ -159,7 +170,7 @@ final class GitIntegration
         }
         $args = $rebase
             ? ['rebase', '--merge', '--strategy=ort', '--no-autosquash', '--no-autostash', '--no-rebase-merges',
-                '--no-update-refs', '--no-fork-point', '--no-gpg-sign', $hash]
+                '--no-update-refs', '--no-fork-point', '--no-gpg-sign', ...($stackBase ? ['--onto', $hash, $stackBase] : [$hash])]
             : ['merge', '--strategy=ort', '--no-edit', '--no-overwrite-ignore', '--no-autostash', '--no-gpg-sign',
                 $preview['strategy'] === 'ff' ? '--ff-only' : '--no-ff', $hash];
 

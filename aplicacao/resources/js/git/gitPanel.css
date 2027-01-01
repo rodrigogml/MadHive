@@ -23,9 +23,13 @@
 .git-panel .git-icon:is(:hover, [aria-expanded=true], [aria-pressed=true]) { color: var(--accent); background: var(--wash) }
 .git-panel .project, .git-panel .branch { padding: var(--space-half) var(--space-2); color: var(--sub) }
 .git-panel .project { border-bottom: 1px solid var(--line); gap: var(--space-1) }
+.git-panel .project > :is(span, select) { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+@container (max-width: 15rem) {
+  .git-panel .project { flex-wrap: wrap; justify-content: space-between }
+  .git-panel .project > :is(span, select) { order: -1; flex-basis: 100%; min-height: var(--git-control); align-content: center }
+}
 .git-panel .git-root-form { padding: var(--space-2); border-bottom: 1px solid var(--line) }
 .git-panel .git-root-form input { display: block; width: 100%; margin-top: var(--space-1) }
-.git-panel .project > :is(span, select) { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
 .git-panel .branch { gap: 0 }
 .git-panel .branch button {
   display: flex; align-items: center; justify-content: center; padding-inline: var(--space-1); gap: var(--space-1);

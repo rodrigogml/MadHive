@@ -11,6 +11,15 @@ No [celular](mad-editor-celular.png), a mesma aba ocupa a área disponível. Amp
 > [!NOTE]
 > **Atualizar estado local** relê o repositório do servidor. Criar um commit ou uma tag é uma operação local. Para consultar um destino, integrar mudanças ou publicar, abra [Remotos](#remotos-e-sincronização).
 
+## Trabalho paralelo
+
+| Onde abrir | Para que serve |
+| --- | --- |
+| [Repositórios do projeto](repositorios.md), no cabeçalho | Localizar a raiz de cada mudança, acompanhar submódulos e aplicar perfis, buscar ou publicar em lote. |
+| [Referências → Tarefas e pilhas](tarefas.md) | Separar trechos do mesmo arquivo em commits diferentes e atualizar uma branch a partir da mãe. |
+| [Referências → Cópias de trabalho](copias.md) | Abrir branches em pastas independentes, reservar uma cópia, selecionar diretórios ou ampliar um clone. |
+| [Referências → Arquivos grandes e SVN](arquivos-grandes.md) | Conferir objetos e ponteiros Git LFS, gerenciar transferências e travas e consultar um espelho Git SVN autorizado. |
+
 ## Alterações
 
 A ferramenta procura repositórios na pasta do projeto e nas subpastas imediatas. Se houver mais de um, use o seletor. Para uma pasta mais profunda, escolha **Informar caminho do repositório** e digite, por exemplo, `servicos/loja`. A seleção fica guardada por projeto neste navegador.
@@ -109,6 +118,8 @@ Em **Referências → Operações e recuperação** ou nos detalhes de um commit
 ## Remotos e sincronização
 
 Abra [**Remotos**](remotos.png) no painel Git. Se a pasta ainda não tem repositório, **Clonar repositório** também aparece na tela inicial. Escolha uma pasta existente e vazia dentro do projeto. O clone cria o remoto `origin`. Se o destino estiver em uma subpasta, informe o caminho relativo ao projeto.
+
+Para [reduzir a transferência inicial](copias.md#reduzir-a-transferência-inicial), limite a profundidade do histórico ou solicite um clone parcial. Você pode ampliar a cópia depois em **Referências → Cópias de trabalho → Diagnóstico**.
 
 Use **+** para cadastrar um remoto e a engrenagem para editar seu nome, definir uma URL de envio diferente ou remover o vínculo. A remoção também apaga as referências locais de acompanhamento desse remoto. **Testar acesso e listar referências** consulta branches e tags no servidor de destino. O teste de leitura não garante permissão de escrita.
 

@@ -21,6 +21,8 @@ final class GitReader
 
     private array $verified = [];
 
+    private array $diagnostics = [];
+
     private bool $externalDriver = false;
 
     private bool $externalTransport = false;
@@ -31,8 +33,9 @@ final class GitReader
         public readonly bool $bare,
         public readonly ?string $common = null,
     ) {
-        $git = (new ExecutableFinder)->find(PHP_OS_FAMILY === 'Windows' ? 'git.exe' : 'git');
-        if (! $git || ! preg_match('~\A(?:[a-zA-Z]:[\\\\/]|/)~', $git) || ! ($absolute = realpath($git))) {
+        $git = config('madhive.git.executable') ?: (new ExecutableFinder)->find(PHP_OS_FAMILY === 'Windows' ? 'git.exe' : 'git');
+        if (! is_string($git) || ! preg_match('~\A(?:[a-zA-Z]:[\\\\/]|/(?!/))~', $git) || ! ($absolute = realpath($git))
+            || ! is_file($absolute) || ! is_executable($absolute) || (PHP_OS_FAMILY === 'Windows' && ! str_ends_with(strtolower($absolute), '.exe'))) {
             throw new GitReadException('Git indisponível no servidor. Confira a instalação e o PATH.');
         }
         $this->executable = $absolute;
@@ -64,20 +67,61 @@ final class GitReader
         // "config" é um arquivo regular. Nenhuma pasta Git pode existir abaixo dele.
         $keys = $this->read(['--git-dir='.$file.DIRECTORY_SEPARATOR.'.git', 'config',
             '--no-includes', '--file', $file, '--name-only', '-z', '--list']);
-        foreach (explode("\0", $keys) as $key) {
+        foreach (array_unique(explode("\0", $keys)) as $key) {
+            if (strtolower($key) === 'core.worktree' && $this->isModuleRoot($file)) {
+                continue;
+            }
+            // Os quatro filtros LFS são anulados na linha de comando, inclusive em processos filhos.
+            if (preg_match('/^filter\.lfs\.(process|clean|smudge|required)$/D', $key)) {
+                continue;
+            }
+            if (strtolower($key) === 'uploadpack.allowfilter') {
+                continue;
+            }
             // As consultas locais permanecem disponíveis mesmo com transporte personalizado no projeto.
             if (preg_match('~^(url\.|credential\.|https?\.|protocol\.|ssh\.|uploadpack\.|receive\.(?!deny)|core\.(sshcommand|askpass|gitproxy|alternaterefscommand)$)~i', $key)
-                || preg_match('~^remote\..*(?:[:/\\\\]|\.((?:upload|receive)pack|proxy|proxyauthmethod|vcs|promisor|partialclonefilter|mirror)$)~i', $key)) {
+                || preg_match('~^remote\..*(?:[:/\\\\]|\.((?:upload|receive)pack|proxy|proxyauthmethod|vcs|mirror)$)~i', $key)) {
                 $this->externalTransport = true;
             }
             if (preg_match('/^(merge\..*\.driver|gpg(\..*)?\.program)$/i', $key)
                 || (strtolower($key) === 'gpg.format' && trim($this->read(['config', '--no-includes', '--file', $file, '--get', 'gpg.format'])) !== 'openpgp')) {
                 $this->externalDriver = true;
             }
-            if (preg_match('/^(include(if)?\.|filter\.|diff\..*\.(command|textconv)$|core\.(worktree|attributesfile|excludesfile)$|extensions\.worktreeconfig$)/i', $key)) {
+            if (preg_match('/^(include(if)?\.|filter\.|diff\..*\.(command|textconv)$|core\.(worktree|attributesfile|excludesfile)$)/i', $key)) {
                 throw new GitReadException('A configuração local requer arquivos ou comandos externos. A consulta isolada não está disponível.');
             }
         }
+        $worktree = $this->metadata.DIRECTORY_SEPARATOR.'config.worktree';
+        if (file_exists($worktree)) {
+            $settings = $this->read(['--git-dir='.$worktree.DIRECTORY_SEPARATOR.'.git', 'config',
+                '--no-includes', '--file', $worktree, '--name-only', '-z', '--list']);
+            foreach (explode("\0", $settings) as $setting) {
+                if ($setting !== '' && ! in_array(strtolower($setting), ['core.sparsecheckout', 'core.sparsecheckoutcone', 'index.sparse'], true)) {
+                    throw new GitReadException('A configuração desta cópia de trabalho requer opções externas ao checkout esparso.');
+                }
+            }
+        }
+    }
+
+    /** O Git dos submódulos registra um caminho relativo de volta à mesma pasta da qual partiu a consulta. */
+    private function isModuleRoot(string $file): bool
+    {
+        if ($this->metadata !== $this->common || ! is_file($this->directory.DIRECTORY_SEPARATOR.'.git')) {
+            return false;
+        }
+        $path = $this->read(['--git-dir='.$file.DIRECTORY_SEPARATOR.'.git', 'config', '--no-includes', '--file', $file,
+            '-z', '--get-all', 'core.worktree']);
+        $path = substr($path, 0, -1);
+        if (! preg_match('~\A(?:\.\./)+[^:/\\\\\x00-\x1f][^:\\\\\x00-\x1f]*\z~u', $path)) {
+            return false;
+        }
+        $base = $this->metadata;
+        while (str_starts_with($path, '../')) {
+            $base = dirname($base);
+            $path = substr($path, 3);
+        }
+
+        return $base.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $path) === $this->directory;
     }
 
     /** Não aceita expressões de revisão, nomes de arquivo nem objetos órfãos fornecidos pelo navegador. */
@@ -100,13 +144,13 @@ final class GitReader
     }
 
     /** @throws GitReadException Se a saída for excessiva, ocorrer falha ou o tempo limite for excedido. */
-    public function read(array $args, bool $optional = false): ?string
+    public function read(array $args, bool $optional = false, ?string $input = null): ?string
     {
         if (in_array($args[0], ['verify-tag', 'verify-commit'], true) && $this->externalDriver) {
             throw new GitReadException('Não é possível verificar a assinatura com um programa externo configurado pelo projeto.');
         }
 
-        return $this->execute($args, $optional);
+        return $this->execute($args, $optional, input: $input);
     }
 
     /** @throws GitReadException Antes de alterar o disco ou o índice se houver programas externos do projeto. */
@@ -160,12 +204,20 @@ final class GitReader
             ...$args], false, env: $env, transfer: true);
     }
 
+    /** Somente verbos conhecidos e duração desta consulta. Argumentos, ambiente e saídas nunca entram no diagnóstico. */
+    public function diagnostics(): array
+    {
+        return $this->diagnostics;
+    }
+
     private function execute(array $args, bool $optional, bool $write = false, ?string $input = null, #[\SensitiveParameter] array $env = [], bool $hooks = false, bool $transfer = false): ?string
     {
+        $start = hrtime(true);
         $command = [$this->executable, '--no-pager', '--no-optional-locks', '--no-lazy-fetch',
             '--no-replace-objects', '--literal-pathspecs', '-c', 'core.fsmonitor=false',
             ...($hooks ? [] : ['-c', 'core.hooksPath=/dev/null']),
             '-c', 'core.untrackedCache=false', '-c', 'submodule.recurse=false',
+            '-c', 'filter.lfs.process=', '-c', 'filter.lfs.clean=', '-c', 'filter.lfs.smudge=', '-c', 'filter.lfs.required=false',
             '-c', 'commit.gpgSign=false', '-c', 'tag.gpgSign=false', '-c', 'tag.forceSignAnnotated=false',
             '-c', 'color.ui=false', '-c', 'log.showSignature=false', '-c', 'maintenance.auto=false', ...$args];
         try {
@@ -193,6 +245,11 @@ final class GitReader
             throw new GitReadException('A consulta Git excedeu o limite de tempo.');
         } catch (ExceptionInterface) {
             throw new GitReadException('Não foi possível iniciar o Git no servidor.');
+        } finally {
+            if (count($this->diagnostics) < 48 && in_array($args[0], ['--version', 'rev-parse', 'worktree',
+                'config', 'ls-files', 'sparse-checkout', 'count-objects', 'rev-list', 'remote', 'status', 'for-each-ref'], true)) {
+                $this->diagnostics[] = ['command' => 'git '.$args[0], 'ms' => (int) ((hrtime(true) - $start) / 1000000)];
+            }
         }
         if ($process->isSuccessful()) {
             return $process->getOutput();

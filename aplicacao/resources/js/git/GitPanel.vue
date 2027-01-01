@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue'
-import { ArrowDown, ArrowUp, ChevronDown, Clock3, FileCog } from '@lucide/vue'
+import { ArrowDown, ArrowUp, ChevronDown, Clock3, FileCog, PanelsTopLeft } from '@lucide/vue'
 import type { DocumentTarget } from '../documents/documentFormats'
 import type { DocumentComparison } from '../documents/useDocumentWindows'
 import EditorCommandBar from '../documents/EditorCommandBar.vue'
@@ -31,7 +31,14 @@ const emit = defineEmits<{ count: [value?: number]; openDocument: [target: Docum
 const Refresh = iconFor('refresh')
 const GitRecovery = defineAsyncComponent(() => import('./GitRecovery.vue'))
 const GitShelves = defineAsyncComponent(() => import('./GitShelves.vue'))
-const extra = ref<{ page: 'recovery' | 'shelves'; commit?: string; path?: string }>()
+const GitPortfolio = defineAsyncComponent(() => import('./GitPortfolio.vue'))
+const GitTasks = defineAsyncComponent(() => import('./GitTasks.vue'))
+const GitLargeFiles = defineAsyncComponent(() => import('./GitLargeFiles.vue'))
+const GitWorktrees = defineAsyncComponent(() => import('./GitWorktrees.vue'))
+const extra = ref<{
+  page: 'recovery' | 'shelves' | 'portfolio' | 'tasks' | 'large' | 'worktrees'
+  commit?: string; path?: string; task?: string; branch?: string
+}>()
 const Branch = iconFor('project-git')
 const Folder = iconFor('folder')
 const rootInput = ref<HTMLInputElement>()
@@ -54,6 +61,7 @@ const tabs = { changes: 'Alterações', history: 'Histórico', refs: 'Referênci
 type Tab = keyof typeof tabs
 const tab = ref<Tab>('changes')
 let stale = true
+let batchChanged = false
 let selectedRoot: string | undefined
 const storageKey = computed(() => 'madhive.git.root.' + props.projectId)
 const branch = computed(() => status.value?.branch ?? (status.value?.head ? 'HEAD · ' + status.value.head.slice(0, 8) : 'Sem branch'))
@@ -69,6 +77,11 @@ const repo = computed<GitPanelContext | undefined>(() => {
     dirty: new Set(dirty.map(path => path.slice(prefix.length))),
     busy: local.busy.value || loading.value,
     run: (action, data) => change(current, action, data),
+    runAt, switchRoot,
+    changes: () => choose('changes'),
+    tasks: () => showExtra({ page: 'tasks' }),
+    largeFiles: () => showExtra({ page: 'large' }),
+    worktrees: (task, branch) => showExtra({ page: 'worktrees', task, branch }),
     query: (action, data, signal) => gitLocal(props.projectId!, action, current.root, current.version, data, signal),
     manageFile: (file, action) => maintenance.value?.show(action, file.path),
     compare, copy, inspect, selectBase,
@@ -83,6 +96,19 @@ const repo = computed<GitPanelContext | undefined>(() => {
   }
 })
 
+// A lista do lote mantém a posição e o resultado por raiz. O cabeçalho é relido ao sair da lista.
+async function runAt<T>(root: string, version: string, action: string, data?: Record<string, unknown>) {
+  if (!props.projectId || extra.value?.page !== 'portfolio' || !props.active) {
+    throw new Error('Volte à lista de repositórios para retomar este lote.')
+  }
+  batchChanged = true
+  try {
+    return await local.execute<T>(props.projectId, root, version, action, data)
+  } finally {
+    if (extra.value?.page !== 'portfolio') void refresh()
+  }
+}
+
 async function change<T>(current: GitStatus, action: string, data?: Record<string, unknown>): Promise<T> {
   if (!props.projectId || loading.value || current !== status.value) {
     throw new Error('O repositório mudou. Confira a seleção novamente.')
@@ -96,6 +122,7 @@ async function change<T>(current: GitStatus, action: string, data?: Record<strin
 
 async function refresh(feedback = '', target?: FileHistory) {
   const project = props.projectId
+  batchChanged = false
   stale = true
   if (!project || !props.active) return
   stale = false
@@ -124,6 +151,10 @@ async function refresh(feedback = '', target?: FileHistory) {
 
 function switchRoot(root?: string) {
   if (local.busy.value) return
+  loadRoot(root)
+}
+
+function loadRoot(root?: string) {
   extra.value = undefined
   selectedRoot = root
   lastFetch.value = ''
@@ -145,6 +176,7 @@ function toggleRootInput() {
 function showExtra(view?: typeof extra.value) {
   cancelRead()
   extra.value = view
+  if (batchChanged && !local.busy.value) void refresh()
   void nextTick(() => panel.value?.querySelector<HTMLElement>(view ? '.git-extra' : '[data-tab="' + tab.value + '"]')?.focus({ preventScroll: true }))
 }
 
@@ -152,6 +184,7 @@ function choose(next: Tab) {
   cancelRead()
   extra.value = undefined
   tab.value = next
+  if (batchChanged && !local.busy.value) void refresh()
   panel.value?.querySelector<HTMLButtonElement>('[data-tab="' + next + '"]')?.focus({ preventScroll: true })
 }
 
@@ -241,7 +274,7 @@ watch(() => props.projectId, () => {
   cancelRead()
   selectedRoot = undefined
   try { selectedRoot = localStorage.getItem(storageKey.value) ?? undefined } catch { /* Sem preferência local. */ }
-  switchRoot(selectedRoot)
+  loadRoot(selectedRoot)
 }, { immediate: true })
 watch(() => props.active, active => {
   if (!active) {
@@ -293,9 +326,13 @@ defineExpose({ refresh, goBack, investigate })
       <template v-if="repo && status">
         <header v-show="!error && !loading" class="git-header">
           <div class="git-line project">
+            <button type="button" class="git-icon" aria-label="Repositórios do projeto"
+              :aria-pressed="extra?.page === 'portfolio'" @click="showExtra(extra?.page === 'portfolio' ? undefined : { page: 'portfolio' })">
+              <PanelsTopLeft :size="16" aria-hidden="true" />
+            </button>
             <button type="button" class="git-icon" aria-label="Informar caminho do repositório" :aria-expanded="enteringRoot"
-              @click="toggleRootInput"><Folder :size="16" aria-hidden="true" /></button>
-            <select v-if="status.roots.length > 1" :value="status.root" aria-label="Repositório"
+              :disabled="local.busy.value" @click="toggleRootInput"><Folder :size="16" aria-hidden="true" /></button>
+            <select v-if="status.roots.length > 1" :value="status.root" aria-label="Repositório" :disabled="local.busy.value"
               @change="switchRoot(($event.target as HTMLSelectElement).value)">
               <option v-for="root in status.roots" :key="root" :value="root">{{ root || projectName || 'Raiz do projeto' }}</option>
             </select>
@@ -328,8 +365,12 @@ defineExpose({ refresh, goBack, investigate })
           <div v-if="extra" class="git-extra" tabindex="-1">
             <GitRecovery v-if="extra.page === 'recovery'" :key="extra.commit" :commit="extra.commit"
               :repo="repo" :active="active && !loading && !error" @close="showExtra()" />
-            <GitShelves v-else :repo="repo" :active="active && !loading && !error" :path="extra.path"
+            <GitShelves v-else-if="extra.page === 'shelves'" :repo="repo" :active="active && !loading && !error" :path="extra.path"
               :revision="extra.commit" @close="showExtra()" />
+            <GitPortfolio v-else-if="extra.page === 'portfolio'" :repo="repo" :active="active && !loading && !error" @close="showExtra()" />
+            <GitTasks v-else-if="extra.page === 'tasks'" :repo="repo" :active="active && !loading && !error" @close="showExtra()" />
+            <GitLargeFiles v-else-if="extra.page === 'large'" :repo="repo" :active="active && !loading && !error" @close="showExtra()" />
+            <GitWorktrees v-else :repo="repo" :active="active && !loading && !error" :task="extra.task" :branch="extra.branch" @close="showExtra()" />
           </div>
           <div v-show="!extra && tab === 'changes'" class="git-working">
             <GitConflicts v-if="!status.bare" :repo="repo" :active="active && !extra && tab === 'changes' && !loading && !error" />
