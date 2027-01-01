@@ -73,6 +73,7 @@
           "Considere os canais definidos em {{card:interaction.channels}} e as integrações de {{card:technology.integrations}} quando contribuírem para identificar responsabilidades compartilhadas ou necessidades de independência.",
           "Identifique as partes do produto pelos nomes já estabelecidos ou pelas funções que exercem. Preserve essas identificações nas definições seguintes.",
           "Descreva o que cada parte pode decidir ou realizar diretamente, o que depende da participação de outra parte e o que precisa continuar funcionando de maneira independente.",
+          "Delimite primeiro onde a regra se aplica. Para cada exceção dentro desse alcance, registre em que situação ela vale, o que pode mudar e quais limites permanecem. Inclua a justificativa quando ela ajudar a interpretar a exceção.",
           "Aproveite as definições anteriores que estabeleçam essas necessidades de forma inequívoca. Quando houver diferentes possibilidades, apresente situações concretas que permitam compreender suas consequências.",
           "Evite pressupor que a existência de diferentes módulos, canais ou interfaces exige automaticamente sua separação em aplicações, bibliotecas, serviços ou bancos de dados distintos.",
           "Preserve a liberdade de escolha das soluções técnicas que ainda poderão ser determinadas durante o Planejamento.",

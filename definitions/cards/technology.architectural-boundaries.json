@@ -4,8 +4,8 @@
   "version": 1,
   "intent": "Identificar quais responsabilidades devem permanecer sob o controle de uma parte específica do produto e quais capacidades precisam funcionar, ser reutilizadas ou evoluir de forma independente das demais.",
   "sufficiency": {
-    "sufficient": "A resposta deve esclarecer se existem responsabilidades, separações ou necessidades de independência que devam ser preservadas na organização do produto.\n\nPara cada definição identificada, a resposta deve estabelecer os seguintes elementos.\n\n- **Parte responsável** — a parte do produto que detém determinada responsabilidade, identificada pelo nome ou pela função que exerce.\n- **Responsabilidade** — a informação, decisão, operação ou capacidade sob seu controle.\n- **Limite a preservar** — o que as demais partes podem realizar diretamente, o que devem solicitar à parte responsável ou qual independência precisa ser garantida.\n- **Justificativa** — a necessidade que fundamenta essa organização.\n- **Exceções** — as situações conhecidas em que o limite admite tratamento distinto, quando existirem.\n\nA definição deve permitir avaliar se uma futura proposta de arquitetura preserva as responsabilidades e independências estabelecidas.\n\nA resposta dispensa a definição de classes, pacotes, bibliotecas, protocolos, serviços, bancos de dados ou outros mecanismos de implementação ainda não determinados.\n\nQuando `hasBoundaries` for verdadeiro, a resposta deve apresentar pelo menos uma definição. A ausência confirmada de limites adicionais também constitui uma resposta suficiente. Nesse caso, `hasBoundaries` deve ser falso e a lista deve ser omitida.",
-    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a enumerar módulos ou funcionalidades.\n- Utilizar termos como modular, desacoplado, reutilizável ou independente sem esclarecer seu significado para o produto.\n- Deixar ambígua a responsabilidade sobre decisões ou informações compartilhadas.\n- Indicar que uma capacidade deverá ser independente sem esclarecer de que parte ou circunstância ela deverá ser independente.\n- Apresentar exclusivamente escolhas de implementação.\n- Estabelecer separações incompatíveis entre si.\n- Transformar uma possibilidade de evolução futura em uma exigência arquitetural ainda não estabelecida.",
+    "sufficient": "A resposta deve esclarecer se existem responsabilidades, separações ou necessidades de independência que devam ser preservadas na organização do produto.\n\nPara cada definição identificada, a resposta deve estabelecer os seguintes elementos.\n\n- **Parte responsável** — a parte do produto que detém determinada responsabilidade, identificada pelo nome ou pela função que exerce.\n- **Responsabilidade** — a informação, decisão, operação ou capacidade sob seu controle.\n- **Limite a preservar** — o que as demais partes podem realizar diretamente, o que devem solicitar à parte responsável ou qual independência precisa ser garantida.\n- **Justificativa** — a necessidade que fundamenta essa organização.\n- **Exceções** — os desvios admitidos dentro da abrangência de cada limite, quando existirem.\n\nPara cada exceção conhecida, a resposta deve esclarecer **quando ela se aplica, o que permite e quais limites permanecem válidos**. Deve incluir a justificativa quando ela for necessária para interpretar a exceção.\n\nA definição deve permitir avaliar se uma futura proposta de arquitetura preserva as responsabilidades e independências estabelecidas.\n\nA resposta dispensa a definição de classes, pacotes, bibliotecas, protocolos, serviços, bancos de dados ou outros mecanismos de implementação ainda não determinados.\n\nQuando `hasBoundaries` for verdadeiro, a resposta deve apresentar pelo menos uma definição. A ausência confirmada de limites adicionais também constitui uma resposta suficiente. Nesse caso, `hasBoundaries` deve ser falso e a lista deve ser omitida.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a enumerar módulos ou funcionalidades.\n- Utilizar termos como modular, desacoplado, reutilizável ou independente sem esclarecer seu significado para o produto.\n- Deixar ambígua a responsabilidade sobre decisões ou informações compartilhadas.\n- Omitir uma exceção conhecida, confundir um caso fora do alcance da regra com uma exceção ou deixar em aberto quando a exceção se aplica, o que permite ou quais limites permanecem válidos.\n- Indicar que uma capacidade deverá ser independente sem esclarecer de que parte ou circunstância ela deverá ser independente.\n- Apresentar exclusivamente escolhas de implementação.\n- Estabelecer separações incompatíveis entre si.\n- Transformar uma possibilidade de evolução futura em uma exigência arquitetural ainda não estabelecida.",
     "examples": [
       {
         "answer": {
@@ -44,14 +44,30 @@
             {
               "owner": "Pagamentos",
               "responsibility": "Registrar e confirmar a situação financeira das transações.",
-              "boundary": "A loja e o painel administrativo podem solicitar cobranças e consultar pagamentos. A confirmação deverá ocorrer exclusivamente pela área de pagamentos.",
+              "boundary": "Somente a área de Pagamentos pode registrar e confirmar pagamentos. A loja e o painel administrativo podem solicitar cobranças e consultar pagamentos.",
               "rationale": "Evitar divergências entre o estado financeiro e o estado comercial dos pedidos.",
-              "exceptions": "Pagamentos manuais autorizados poderão ser registrados pela administração, mantendo a confirmação sob responsabilidade da área de pagamentos."
+              "exceptions": "Pagamentos manuais autorizados podem ser registrados pela administração. A confirmação continua exclusiva da área de Pagamentos."
             }
           ]
         },
         "evaluation": "sufficient",
-        "reason": "Delimita a responsabilidade e esclarece uma exceção sem comprometer o controle financeiro."
+        "reason": "A exceção permite à administração registrar um pagamento manual autorizado. Mesmo nesse caso, só a área de Pagamentos pode confirmá-lo."
+      },
+      {
+        "answer": {
+          "hasBoundaries": true,
+          "boundaries": [
+            {
+              "owner": "Pagamentos",
+              "responsibility": "Registrar e confirmar a situação financeira das transações.",
+              "boundary": "Somente a área de Pagamentos pode registrar e confirmar pagamentos. A loja e o painel administrativo podem solicitar cobranças e consultar pagamentos.",
+              "rationale": "Evitar divergências entre o estado financeiro e o estado comercial dos pedidos.",
+              "exceptions": "A administração pode intervir em casos especiais."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta definir em quais situações a administração pode intervir e se a permissão abrange o registro, a confirmação ou ambos."
       },
       {
         "answer": {

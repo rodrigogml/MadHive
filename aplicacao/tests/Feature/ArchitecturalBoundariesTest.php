@@ -49,11 +49,33 @@ final class ArchitecturalBoundariesTest extends TestCase
             if ($example['evaluation'] === 'sufficient') {
                 self::assertSame($answer->hasBoundaries, isset($answer->boundaries), $example['reason']);
             }
-            $evaluations[$answer->boundaries[0]->owner ?? 'absence'] = $example['evaluation'];
+            $evaluations[$answer->boundaries[0]->owner ?? 'absence'][] = $example['evaluation'];
         }
-        self::assertSame('sufficient', $evaluations['Cálculo financeiro']);
-        self::assertSame('insufficient', $evaluations['Calculadora financeira']);
-        self::assertSame('sufficient', $evaluations['absence']);
+        self::assertSame(['sufficient'], $evaluations['Cálculo financeiro']);
+        self::assertSame(['insufficient'], $evaluations['Calculadora financeira']);
+        self::assertSame(['sufficient'], $evaluations['absence']);
+        self::assertEqualsCanonicalizing(['sufficient', 'insufficient'], $evaluations['Pagamentos']);
+    }
+
+    public function test_payment_examples_change_only_the_exception_and_keep_confirmation_with_payments(): void
+    {
+        $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];
+        $cases = [];
+        foreach ($card['sufficiency']['examples'] as $example) {
+            foreach ($example['answer']->boundaries ?? [] as $item) {
+                if ($item->owner === 'Pagamentos') {
+                    $cases[$example['evaluation']] = (array) $item;
+                }
+            }
+        }
+
+        $valid = $cases['sufficient'];
+        $vague = $cases['insufficient'];
+        self::assertStringContainsString('Pagamentos manuais autorizados podem ser registrados pela administração', $valid['exceptions']);
+        self::assertStringContainsString('confirmação continua exclusiva da área de Pagamentos', $valid['exceptions']);
+        self::assertStringContainsString('em casos especiais', $vague['exceptions']);
+        unset($valid['exceptions'], $vague['exceptions']);
+        self::assertSame($valid, $vague);
     }
 
     public function test_multiple_distinct_limits_are_accepted_with_optional_exceptions_and_non_blank_fields(): void

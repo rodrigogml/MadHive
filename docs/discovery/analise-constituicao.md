@@ -146,9 +146,10 @@ A seção de governança do Sapient (`SKILL.md`, §3.1) pede regras de alteraç�
 | --- | --- |
 | [11 — Restrições técnicas](../../definitions/cards/constraints.technical.json) | A abrangência e a aplicação delimitam onde vale a exigência ou proibição. A exceção identifica quando se admite um tratamento diferente dentro desse alcance. |
 | [27 — Princípios fundamentais](../../definitions/cards/vision.product-principles.json) | A força do princípio distingue obrigação de recomendação. A exceção descreve o caso particular e o tratamento admitido. A justificativa do princípio explica o compromisso geral. |
+| [28 — Responsabilidades e limites](../../definitions/cards/technology.architectural-boundaries.json) | Uma exceção pode transferir apenas parte de uma responsabilidade. A administração pode registrar pagamentos manuais autorizados, enquanto a confirmação continua exclusiva da área de Pagamentos. |
 | [34 — Garantias de segurança](../../definitions/cards/security.product-guarantees.json) | O risco e a garantia identificam o efeito a impedir. O critério de suficiência pede a circunstância da exceção, a justificativa e a proteção que precisa permanecer. |
 
-Nos três cartões, `exceptions` é um texto opcional por regra. O formato rejeita texto vazio, mas aceita “em casos especiais”. A resposta só é suficiente quando permite decidir **quando a exceção se aplica, o que permite e quais limites permanecem válidos**. Inclua a justificativa quando for necessária para interpretar a exceção. No cartão 34, toda exceção exige justificativa e deve preservar uma proteção explícita.
+Nos quatro cartões, `exceptions` é um texto opcional por regra. O formato rejeita texto vazio, mas aceita “em casos especiais”. A resposta só é suficiente quando permite decidir **quando a exceção se aplica, o que permite e quais limites permanecem válidos**. Inclua a justificativa quando for necessária para interpretar a exceção. No cartão 34, toda exceção exige justificativa e deve preservar uma proteção explícita.
 
 Se o campo estiver ausente, siga a regra com a força e o alcance definidos. Evite exigir uma negativa do cliente para cada item. Se uma ressalva conhecida ainda puder mudar a interpretação, mantenha a questão pendente.
 
@@ -164,4 +165,4 @@ O futuro fluxo de revisão deve tratar aprovação de emendas, histórico, vers�
 
 ## Resultado da auditoria
 
-A [auditoria de cobertura da Constituição](auditoria-cobertura-constituicao.md) mapeia os nove cartões da fase, os exemplos da skill e os campos do modelo de saída. Recomenda revisar as exceções do 28 e as interfaces sem entrada do usuário no 32 antes de fechar o contrato de respostas e síntese das duas fases.
+A [auditoria de cobertura da Constituição](auditoria-cobertura-constituicao.md) mapeia os nove cartões da fase, os exemplos da skill e os campos do modelo de saída. Com a revisão das exceções do 28 concluída, resta decidir como representar interfaces sem entrada do usuário no 32 antes de fechar o contrato de respostas e síntese das duas fases.

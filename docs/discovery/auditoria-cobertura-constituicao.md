@@ -1,7 +1,7 @@
 # Auditoria de cobertura da Constituição
 
 > [!IMPORTANT]
-> **Os nove cartões da Constituição, combinados com o Briefing, cobrem os assuntos de produto identificados na segunda skill.** Recomendo revisar dois pontos nos cartões 28 e 32. Não encontrei um assunto que justifique abrir um novo cartão nesta fase. A produção e a revisão do documento ainda precisam de um contrato próprio.
+> **Os nove cartões da Constituição, combinados com o Briefing, cobrem os assuntos de produto identificados na segunda skill.** A revisão das exceções do cartão 28 foi concluída. Resta analisar as interfaces sem entrada do usuário no 32. A produção e a revisão do documento ainda precisam de um contrato próprio.
 
 ## O que foi verificado
 
@@ -82,9 +82,11 @@ Os padrões corporativos de testes e de interface ainda precisam de definição 
 
 ## Achados e ordem sugerida de revisão
 
-### 1. Aplicar ao cartão 28 o mesmo critério de exceção
+### 1. Exceções no cartão 28 — concluído
 
-O campo `boundaries[].exceptions` também é opcional. O exemplo dos pagamentos manuais já permite à administração registrá-los e preserva a confirmação com Pagamentos. A suficiência ainda descreve genericamente as situações de tratamento distinto. No teste, “em casos especiais” passou pelo schema, como nos outros cartões. Recomendo explicitar os mesmos limites na suficiência e nas instruções do 28 e contrastar uma dispensa vaga com o caso aceito. O campo existente comporta a resposta.
+O [cartão 28](../../definitions/cards/technology.architectural-boundaries.json) e suas [instruções](../../definitions/navigation/technical-context.json) agora seguem os critérios dos cartões 11, 27 e 34. O campo `boundaries[].exceptions` continua opcional. O [teste dos exemplos](../../aplicacao/tests/Feature/ArchitecturalBoundariesTest.php) compara a mesma regra de pagamentos com duas exceções. A permissão para registrar pagamentos manuais autorizados preserva a confirmação com a área de Pagamentos. Permitir à administração intervir “em casos especiais” deixa as duas responsabilidades em aberto.
+
+Após a auditoria original, o novo exemplo insuficiente elevou o total para 70 exemplos na Constituição e 350 nas duas fases. A tabela acima preserva a contagem da revisão auditada.
 
 ### 2. Distinguir ausência de entrada de entrada desconhecida no cartão 32
 

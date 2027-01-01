@@ -5,7 +5,7 @@ Para retomar a definição do MadHive, comece pelo [Briefing em andamento](../mh
 O [roadmap do MadHive](roadmap.md) reúne a visão da software house e as etapas para levar uma demanda da entrevista à entrega, revisão e manutenção do produto. Os navegadores de [Cartões de definição](repertorios/navegador-corporativo.md) e de [Briefing do projeto](../aplicacao/docs/navegacao.md#decisões-e-cartões-de-definição) já permitem consultar os dois lados de uma definição. O [Chat corporativo](../aplicacao/docs/chat.md) funciona com a Hexa.
 
 > [!IMPORTANT]
-> A [auditoria da Constituição](discovery/auditoria-cobertura-constituicao.md) identifica dois pontos para revisão nos cartões 28 e 32. A definição das instâncias de resposta, da árvore do projeto e da síntese das duas fases vem em seguida. A adaptação da Flora e o [treinamento com Abel](curadoria/workflow-do-tutor.md) ficam para depois dessa definição.
+> Após a revisão das exceções do cartão 28, o próximo ponto da [auditoria da Constituição](discovery/auditoria-cobertura-constituicao.md) é o tratamento de interfaces sem entrada do usuário no 32. A definição das instâncias de resposta, da árvore do projeto e da síntese das duas fases vem em seguida. A adaptação da Flora e o [treinamento com Abel](curadoria/workflow-do-tutor.md) ficam para depois dessa definição.
 
 **Nomenclatura.** MadHive designa o software e seus serviços programáticos. Os [IDs dos especialistas](execucao-de-especialistas.md#identidade-dos-especialistas) combinam nome e função. Flora conduz a entrevista de Discovery Briefing. Hexa cuida da Base de Conhecimento. Melvin representa o cliente nas simulações. Abel é o Tutor de Especialistas. Favo será o Diretor de Operações, responsável por encaminhar solicitações.
 
