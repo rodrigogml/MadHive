@@ -10,7 +10,7 @@ use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
-/** Invoca o Git do servidor com argumentos estruturados. Toda leitura falha se o Git não puder bloquear a busca tardia de objetos. */
+/** Invoca o Git do servidor sem shell, busca tardia de objetos ou protocolos de rede. Os serviços locais definem os argumentos. */
 final class GitReader
 {
     private const LIMIT = 8388608;
@@ -21,10 +21,13 @@ final class GitReader
 
     private array $verified = [];
 
+    private bool $externalDriver = false;
+
     public function __construct(
         public readonly string $directory,
         public readonly string $metadata,
         public readonly bool $bare,
+        public readonly ?string $common = null,
     ) {
         $git = (new ExecutableFinder)->find(PHP_OS_FAMILY === 'Windows' ? 'git.exe' : 'git');
         if (! $git || ! preg_match('~\A(?:[a-zA-Z]:[\\\\/]|/)~', $git) || ! ($absolute = realpath($git))) {
@@ -43,6 +46,8 @@ final class GitReader
             'GIT_ATTR_NOSYSTEM' => '1',
             'GIT_ALLOW_PROTOCOL' => 'none',
             'GIT_TERMINAL_PROMPT' => '0',
+            'GIT_EDITOR' => 'false',
+            'GIT_MERGE_AUTOEDIT' => 'no',
             'GIT_CEILING_DIRECTORIES' => dirname($directory),
             'LC_ALL' => 'C',
         ] + $environment;
@@ -58,6 +63,10 @@ final class GitReader
         $keys = $this->read(['--git-dir='.$file.DIRECTORY_SEPARATOR.'.git', 'config',
             '--no-includes', '--file', $file, '--name-only', '-z', '--list']);
         foreach (explode("\0", $keys) as $key) {
+            if (preg_match('/^(merge\..*\.driver|gpg(\..*)?\.program)$/i', $key)
+                || (strtolower($key) === 'gpg.format' && trim($this->read(['config', '--no-includes', '--file', $file, '--get', 'gpg.format'])) !== 'openpgp')) {
+                $this->externalDriver = true;
+            }
             if (preg_match('/^(include(if)?\.|filter\.|diff\..*\.(command|textconv)$|core\.(worktree|attributesfile|excludesfile)$|extensions\.worktreeconfig$)/i', $key)) {
                 throw new GitReadException('A configuração local requer arquivos ou comandos externos. A consulta isolada não está disponível.');
             }
@@ -86,12 +95,36 @@ final class GitReader
     /** @throws GitReadException Se a saída for excessiva, ocorrer falha ou o tempo limite for excedido. */
     public function read(array $args, bool $optional = false): ?string
     {
+        if ($args[0] === 'verify-tag' && $this->externalDriver) {
+            throw new GitReadException('Não é possível verificar a assinatura com um programa externo configurado pelo projeto.');
+        }
+
+        return $this->execute($args, $optional);
+    }
+
+    /** @throws GitReadException Quando há configuração de execução não autorizada ou o Git recusa a alteração. */
+    public function write(array $args, ?string $input = null, array $env = [], bool $hooks = false): string
+    {
+        if ($this->externalDriver) {
+            throw new GitReadException('O repositório utiliza um programa externo na configuração. Apenas a consulta está disponível.');
+        }
+        if ($hooks && ! config('madhive.git.hooks')) {
+            throw new GitReadException('O servidor não autoriza a execução dos hooks deste projeto.');
+        }
+
+        return $this->execute($args, false, true, $input, $env, $hooks);
+    }
+
+    private function execute(array $args, bool $optional, bool $write = false, ?string $input = null, array $env = [], bool $hooks = false): ?string
+    {
         $command = [$this->executable, '--no-pager', '--no-optional-locks', '--no-lazy-fetch',
             '--no-replace-objects', '--literal-pathspecs', '-c', 'core.fsmonitor=false',
-            '-c', 'core.hooksPath=/dev/null', '-c', 'core.untrackedCache=false',
+            ...($hooks ? [] : ['-c', 'core.hooksPath=/dev/null']),
+            '-c', 'core.untrackedCache=false', '-c', 'submodule.recurse=false',
+            '-c', 'commit.gpgSign=false', '-c', 'tag.gpgSign=false', '-c', 'tag.forceSignAnnotated=false',
             '-c', 'color.ui=false', '-c', 'log.showSignature=false', '-c', 'maintenance.auto=false', ...$args];
         try {
-            $process = new Process($command, $this->directory, $this->environment, timeout: 12);
+            $process = new Process($command, $this->directory, $env + $this->environment, $input, $write ? 45 : 12);
             $size = 0;
             $process->start(static function (string $type, string $chunk) use (&$size): void {
                 $size += strlen($chunk);
@@ -121,6 +154,17 @@ final class GitReader
         }
         if ($optional) {
             return null;
+        }
+        if ($write) {
+            $failure = trim($process->getErrorOutput());
+            if ($hooks && $failure === '') {
+                $failure = trim($process->getOutput());
+            }
+            $failure = str_replace([$this->directory, $this->metadata], ['[projeto]', '[git]'], $failure);
+            $failure = preg_replace('~(https?://)[^/\s]+@~i', '$1[credencial]@', $failure);
+            $failure = preg_replace('/[\x00-\x08\x0b-\x1f]/', '', $failure);
+
+            throw new GitReadException('O Git recusou a operação. '.mb_strcut($failure, 0, 1200));
         }
 
         throw new GitReadException('O Git não conseguiu ler o repositório ou a revisão. Confira a configuração, os objetos disponíveis e as permissões.');

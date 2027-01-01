@@ -3,6 +3,7 @@ import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { ArrowDown, ArrowUp, Check, Columns2, Rows2, Undo2, X } from '@lucide/vue'
 import { restoreChange, reviewPage, type EditorDiff } from './editorDiff'
 import type { DocumentComparison } from './useDocumentWindows'
+import ReviewPreparation from './ReviewPreparation.vue'
 
 type DraftReview = { original: string; draft: string; disk?: string; formatted?: string }
 const props = defineProps<{ source: DraftReview | DocumentComparison; saving?: boolean }>()
@@ -16,6 +17,11 @@ const preview = computed(() => 'formatted' in props.source && props.source.forma
 const title = computed(() => snapshot.value ? 'Comparação de arquivos' : preview.value ? 'Prévia da formatação' : 'Revisão de alterações')
 const sides = computed(() => snapshot.value ? [snapshot.value.before, snapshot.value.after] : [])
 const blocked = computed(() => sides.value.some(side => side.notice))
+const preparation = computed(() => !!snapshot.value?.preparation && !blocked.value)
+const selectedLines = ref(new Set<number>())
+function toggleLine(key: number) {
+  if (!selectedLines.value.delete(key)) selectedLines.value.add(key)
+}
 const noChanges = computed(() => {
   if (!snapshot.value) return 'Nenhuma alteração.'
   const { before, after } = snapshot.value
@@ -122,7 +128,7 @@ function escape(event: KeyboardEvent) {
     <div class="controls">
       <div class="tools">
         <strong :class="{ conflict: disk !== undefined && !preview }">{{ title }}</strong>
-        <span v-if="snapshot" class="read-only">Somente leitura</span>
+        <span v-if="snapshot" class="read-only">{{ preparation ? 'Preparo Git' : 'Somente leitura' }}</span>
         <select v-if="disk !== undefined && !preview" v-model="comparison" aria-label="Versões comparadas">
           <option value="original">Original × Rascunho</option>
           <option value="disk">Disco × Rascunho</option>
@@ -170,6 +176,8 @@ function escape(event: KeyboardEvent) {
           <span v-if="current.pages > 1">(todas as páginas)</span>
         </button>
       </div>
+      <ReviewPreparation v-if="snapshot && preparation" v-model:selected="selectedLines"
+        :snapshot="snapshot" :diff="result" :chunk="index" :pages="current?.pages ?? 1" />
     </div>
     <div v-if="snapshot" class="labels">
       <div v-for="(side, i) in sides" :key="i">
@@ -198,6 +206,13 @@ function escape(event: KeyboardEvent) {
         <span v-if="row.gap">⋯</span>
         <template v-for="(line, side) in (unified ? [row.left ?? row.right] : [row.left, row.right])" :key="side">
           <div v-if="line" class="line" :class="line.kind">
+            <span v-if="preparation" class="gutter">
+              <button v-if="line.kind" type="button" :aria-label="'Selecionar linha ' + (line.kind === 'removed' ? 'removida ' : 'adicionada ') + line.number"
+                :aria-pressed="selectedLines.has(line.kind === 'removed' ? -line.number : line.number)"
+                title="Marcar ou desmarcar a linha para o Git" @click="toggleLine(line.kind === 'removed' ? -line.number : line.number)">
+                <Check :size="13" aria-hidden="true" />
+              </button>
+            </span>
             <span class="number">{{ unified ? row.left?.number : line.number }}</span>
             <span v-if="unified" class="number">{{ row.right?.number }}</span>
             <span class="sign">{{ line.kind === 'removed' ? '−' : line.kind ? '+' : '' }}</span>
@@ -247,6 +262,11 @@ button[aria-pressed="true"], .restore { color: var(--accent); background: var(--
 .active > :first-child { box-shadow: inset 3px 0 var(--accent) }
 .active > .line:first-child .number:first-child { box-shadow: inset 3px 0 var(--accent) }
 .line { display: flex; min-width: 0 }
+.gutter { width: 2rem; display: flex; flex: none; justify-content: center; background: var(--surface) }
+.gutter button { width: 100%; min-width: 0; min-height: 1.4rem; padding: 0; color: var(--muted); border-radius: 0 }
+.gutter button svg { border: 1px solid var(--field-edge); border-radius: 3px; stroke: transparent }
+.gutter [aria-pressed=true] svg { background: var(--primary); border-color: var(--primary); stroke: var(--on-primary) }
+@media (pointer: coarse) { .gutter button { min-height: 2rem } }
 .number, .sign { user-select: none; text-align: right; flex: none }
 .number { min-width: 5ch; padding-left: 1ch; color: var(--muted); background: var(--surface) }
 .sign { color: var(--ink); width: 2ch; font-weight: 700 }

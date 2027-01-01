@@ -7,6 +7,7 @@ import { gitQuery, type GitCommit, type GitFiles, type GitTreeEntry } from './gi
 import { empty, pair, revision, type GitPanelContext } from './gitPanel'
 import { useGitRequest } from './useGitRequest'
 import GitFileList from './GitFileList.vue'
+import GitLocalRefs from './GitLocalRefs.vue'
 
 const props = defineProps<{ commit: GitCommit; repo: GitPanelContext; active: boolean }>()
 const Copy = iconFor('copy')
@@ -19,6 +20,7 @@ const result = shallowRef<GitFiles>()
 const { run, loading, error, cancel } = useGitRequest()
 const versions = computed(() => pair(tree.value || !parent.value ? empty : revision(parent.value), revision(props.commit.hash)))
 const pathBar = ref<HTMLElement>()
+const local = ref<InstanceType<typeof GitLocalRefs>>()
 
 function load() {
   cancel()
@@ -46,6 +48,7 @@ function navigate(path: string) {
 }
 
 function goBack() {
+  if (local.value?.goBack()) return true
   if (!tree.value) return false
   if (folder.value) navigate(folder.value.split('/').slice(0, -1).join('/'))
   else {
@@ -69,6 +72,7 @@ defineExpose({ goBack })
         @click="repo.copy(commit.hash, 'Hash copiado')"><Copy :size="16" aria-hidden="true" /></button>
       <button type="button" class="git-action" @click="repo.selectBase(revision(commit.hash))">Comparar com…</button>
     </div>
+    <GitLocalRefs ref="local" :repo="repo" :active="active" :commit="commit.hash" />
     <div class="detail-tabs git-line">
       <button type="button" :aria-pressed="!tree" @click="tree = false; load()">Arquivos alterados</button>
       <button type="button" :aria-pressed="tree" @click="tree = true; load()">Árvore nesta revisão</button>

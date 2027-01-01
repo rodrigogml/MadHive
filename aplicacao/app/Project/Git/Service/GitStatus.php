@@ -113,7 +113,44 @@ final class GitStatus
         $ahead = $head && $push ? $this->count($git, '@{push}..HEAD') : null;
         $behind = $head && $upstream ? $this->count($git, 'HEAD..@{upstream}') : null;
 
-        return compact('branch', 'head', 'bare', 'shallow', 'remote', 'upstream', 'push', 'ahead', 'behind', 'operation', 'refs', 'changes', 'truncated');
+        // Inclui o objeto da tag anotada mesmo se ela for recriada sobre o mesmo commit.
+        $version = $this->version($git, [$branch, $head, $operation, $records], $changes);
+
+        return compact('branch', 'head', 'bare', 'shallow', 'remote', 'upstream', 'push', 'ahead', 'behind', 'operation', 'refs', 'changes', 'truncated', 'version');
+    }
+
+    /** O mesmo par de letras pode ocultar uma nova edição. Inclui os bytes dos textos e limita o custo das leituras de binários. */
+    private function version(GitReader $git, array $state, array $changes): string
+    {
+        clearstatcache(true);
+        $hash = hash_init('sha256');
+        hash_update($hash, serialize([$git->directory, $state]));
+        $common = $git->common ?? $git->metadata;
+        foreach ([$git->metadata.'/index', $common.'/config', $common.'/logs/refs/stash'] as $file) {
+            if (is_file($file) && ! is_link($file) && realpath($file) === str_replace('/', DIRECTORY_SEPARATOR, $file)) {
+                hash_update($hash, hash_file('sha256', $file) ?: '-');
+            }
+        }
+        $budget = 33554432;
+        foreach ($changes as $change) {
+            if ($change['x'] === '!') {
+                continue;
+            }
+            hash_update($hash, serialize($change));
+            $file = $git->directory.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $change['path']);
+            if (! is_file($file) || is_link($file) || realpath($file) !== $file) {
+                continue;
+            }
+            $size = @filesize($file);
+            if ($size !== false && $size <= min(2097152, $budget)) {
+                $budget -= $size;
+                hash_update($hash, @hash_file('sha256', $file) ?: '-');
+            } else {
+                hash_update($hash, serialize([$size, @filemtime($file)]));
+            }
+        }
+
+        return hash_final($hash);
     }
 
     /** Uma referência sem objetos locais ou com destino ambíguo não equivale a zero commits. */

@@ -6,7 +6,10 @@ import type { DocumentFormat, DocumentTarget } from './documentFormats'
 export type DocumentId = `document-${number}`
 /** Texto nulo sem aviso representa um arquivo ausente. Uma string vazia representa um arquivo vazio. */
 export type ComparisonSide = { name: string; label: string; text: string | null; notice?: string; size?: number }
-export type DocumentComparison = { projectId: string; key: string; before: ComparisonSide; after: ComparisonSide }
+export type DocumentComparison = {
+  projectId: string; key: string; before: ComparisonSide; after: ComparisonSide
+  preparation?: { source: 'staged' | 'disk'; apply(text: string | null, restore: boolean): Promise<string> }
+}
 export type OpenDocument = {
   projectId: string
   path: string

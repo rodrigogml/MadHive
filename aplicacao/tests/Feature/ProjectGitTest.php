@@ -4,78 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Access\Entity\User;
-use App\Project\Entity\Project;
-use Illuminate\Filesystem\FilesystemAdapter;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use Symfony\Component\Finder\Finder;
 use Symfony\Component\Process\Exception\ProcessFailedException;
-use Symfony\Component\Process\Process;
 
 final class ProjectGitTest extends PilotTestCase
 {
-    private const API = '/api/projects/leitura/git/';
-
-    private FilesystemAdapter $disk;
-
-    private string $directory;
-
-    protected function tearDown(): void
-    {
-        try {
-            if (isset($this->disk)) {
-                $root = realpath($this->disk->path(''));
-                $parent = realpath(storage_path('framework/testing/disks'));
-                if ($root && $parent && dirname($root) === $parent && str_starts_with(basename($root), 'project-git-'.getmypid().'-')) {
-                    // Os objetos gravados pelo Git no Windows são somente leitura.
-                    if (PHP_OS_FAMILY === 'Windows') {
-                        foreach (Finder::create()->in($root)->files()->ignoreVCS(false)->ignoreDotFiles(false) as $file) {
-                            if (! $file->isLink()) {
-                                chmod($file->getPathname(), 0600);
-                            }
-                        }
-                    }
-                    File::deleteDirectory($root);
-                    self::assertDirectoryDoesNotExist($root);
-                }
-            }
-        } finally {
-            parent::tearDown();
-        }
-    }
-
-    private function project(string $folder = ''): void
-    {
-        $this->actingAs(User::create(['name' => 'Teste', 'email' => 'git@example.test', 'password' => Str::random()]));
-        $this->disk = Storage::fake('project-git-'.getmypid().'-'.Str::random(6));
-        $this->disk->makeDirectory('projeto/'.$folder);
-        $this->directory = realpath($this->disk->path('projeto/'.$folder));
-        $project = new Project;
-        $project->id = 'leitura';
-        $project->name = 'Produto';
-        $project->assignDirectory(realpath($this->disk->path('projeto')));
-        $project->save();
-    }
-
-    /** Cria apenas fixtures no volume de teste sem usar credenciais, assinatura ou hooks do desenvolvedor. */
-    private function git(string ...$args): string
-    {
-        $process = new Process(['git', '-c', 'user.email=teste@example.test', '-c', 'user.name=Ana',
-            '-c', 'core.autocrlf=false', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgSign=false', ...$args],
-            $this->directory, [
-                'GIT_CONFIG_NOSYSTEM' => '1', 'GIT_CONFIG_GLOBAL' => PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null',
-                'GIT_DIR' => false, 'GIT_WORK_TREE' => false, 'GIT_INDEX_FILE' => false,
-            ]);
-
-        return trim($process->mustRun()->getOutput());
-    }
+    use UsesLocalGit;
 
     public function test_requer_sessao_e_impede_a_descoberta_do_repositorio_pai_e_acesso_fora_da_raiz(): void
     {
         $this->postJson(self::API.'status')->assertUnauthorized();
-        $this->project();
+        $this->gitProject();
         $this->post('/api/projects/leitura/git/status')->assertUnsupportedMediaType();
         $this->postJson(self::API.'status', [], ['Origin' => 'https://externo.invalid'])->assertForbidden();
         $this->postJson(self::API.'checkout')->assertNotFound();
@@ -91,7 +29,7 @@ final class ProjectGitTest extends PilotTestCase
 
     public function test_status_preparo_parcial_e_comparacao_de_bytes_sem_alterar_o_indice_ou_o_disco(): void
     {
-        $this->project();
+        $this->gitProject();
         $this->git('init', '-b', 'main');
         $this->postJson(self::API.'status')->assertOk()->assertJsonPath('root', '')->assertJsonPath('branch', 'main')
             ->assertJsonPath('head', null)->assertJsonPath('remote', false)->assertJsonPath('ahead', null);
@@ -140,7 +78,7 @@ final class ProjectGitTest extends PilotTestCase
 
     public function test_historico_diferencia_commits_a_enviar_e_receber_de_mudancas_liquidas_e_arvore(): void
     {
-        $this->project('produto');
+        $this->gitProject('produto');
         $this->git('init', '-b', 'main');
         $this->disk->put('projeto/produto/src/prazo.txt', '10');
         $this->git('add', '.');
@@ -203,7 +141,7 @@ final class ProjectGitTest extends PilotTestCase
 
     public function test_arquivos_sensiveis_binarios_grandes_revisoes_orfas_e_configuracoes_externas(): void
     {
-        $this->project();
+        $this->gitProject();
         $this->git('init', '-b', 'main');
         $this->disk->put('projeto/.env.local', 'NUNCA DEVOLVER');
         $this->disk->put('projeto/imagem.bin', "a\0b");
@@ -229,7 +167,7 @@ final class ProjectGitTest extends PilotTestCase
 
     public function test_conflito_mostra_base_e_os_dois_lados_do_indice_sem_resolver_o_merge(): void
     {
-        $this->project();
+        $this->gitProject();
         $this->git('init', '-b', 'main');
         $this->disk->put('projeto/valor.txt', "10\n");
         $this->git('add', '.');
@@ -259,7 +197,7 @@ final class ProjectGitTest extends PilotTestCase
 
     public function test_repositorio_bare_permite_consulta_de_historico_e_recusa_leitura_de_disco(): void
     {
-        $this->project();
+        $this->gitProject();
         $this->git('init', '--bare', '-b', 'main');
         $this->postJson(self::API.'status')->assertOk()->assertJsonPath('bare', true)
             ->assertJsonPath('branch', 'main')->assertJsonPath('changes', []);

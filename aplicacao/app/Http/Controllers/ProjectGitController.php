@@ -30,7 +30,7 @@ final class ProjectGitController
         $record = Project::query()->find($project, ['id', 'path']);
         abort_unless($record && $record->id === $project, 404, 'Projeto não encontrado.');
         $path = ['nullable', 'string', 'max:4096'];
-        $revision = ['required', 'string', 'max:64'];
+        $revision = ['required', 'string', 'max:90'];
         $search = ['nullable', 'string', 'max:256', 'not_regex:/\x00/'];
         $input = $request->validate(['root' => $path] + match ($operation) {
             'status' => ['ignored' => ['sometimes', 'boolean:strict']],

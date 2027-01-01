@@ -1,6 +1,8 @@
 <?php
 
 return [
+    // Somente o administrador pode habilitar a execução de hooks em repositórios confiáveis.
+    'git' => ['hooks' => (bool) env('MH_GIT_HOOKS', false)],
     'transport' => env('MH_TRANSPORT', 'simulated'),
     'workspace' => dirname(base_path()).DIRECTORY_SEPARATOR.'Work',
     // Executáveis compartilhados de confiança do servidor, na sintaxe do PATH.

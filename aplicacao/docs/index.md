@@ -33,7 +33,7 @@ Em **Arquivos do projeto**, abra [textos, código, PDF, imagens, mídia, fontes,
 
 Em **Sistema → Configurações → Geral**, abra as [janelas de Projetos e Executor](configuracoes.md). **Projetos** gerencia o catálogo no MySQL e permite escolher e verificar pastas do servidor. O seletor da barra superior acompanha as alterações salvas. **Executor** permite gerenciar pelo navegador as [configurações do Codex CLI](#codex-e-discovery) do servidor.
 
-Em [Git](git/index.md), consulte alterações, histórico, branches e tags. A comparação abre em uma aba de leitura do MadEditor. Também é possível [comparar dois textos salvos](documentos/mad-editor.md#comparar-dois-arquivos-ou-revisões) em Arquivos do projeto, inclusive sem Git.
+Em [Git](git/index.md), consulte o histórico, prepare alterações, faça commits locais e gerencie branches, tags e stash. A comparação no MadEditor permite preparar trechos ou linhas. Também é possível [comparar dois textos salvos](documentos/mad-editor.md#comparar-dois-arquivos-ou-revisões) em Arquivos do projeto, inclusive sem Git.
 
 ### Aparência
 

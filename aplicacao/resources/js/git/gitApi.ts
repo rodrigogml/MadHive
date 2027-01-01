@@ -6,6 +6,7 @@ export type GitChange = {
   mode?: 'chmod' | 'symlink' | 'submodule' | 'type'
 }
 export type GitStatus = {
+  version: string
   roots: string[]
   root: string
   branch: string | null
@@ -30,7 +31,19 @@ export type GitHistoryMode = 'local' | 'out' | 'in'
 export type GitContent = { text: string | null; notice?: string; size?: number }
 type GitPair = { root: string; path: string; oldPath?: string | null; from: string; to: string }
 /** Cada revisão é um hash completo ou disk, index, empty, base, ours, theirs. draft só existe no MadEditor. */
-export type GitComparison = GitPair & { fromLabel: string; toLabel: string }
+export type GitComparison = GitPair & {
+  fromLabel: string; toLabel: string
+  preparation?: { source: 'staged' | 'disk'; version: string }
+}
+export type GitResult = { message?: string }
+
+export async function gitLocal<T = GitResult>(projectId: string, action: string, root: string, version: string,
+  data: Record<string, unknown> = {}, signal?: AbortSignal): Promise<T> {
+  const response = await postProjectFiles('/api/projects/' + encodeURIComponent(projectId) + '/git/local/' + action,
+    { ...data, root, version }, signal, 'keepDraft')
+  if (!response.ok) throw await fileError(response)
+  return response.json()
+}
 
 type GitQueries = {
   status: [{ root?: string; ignored?: boolean }, GitStatus]

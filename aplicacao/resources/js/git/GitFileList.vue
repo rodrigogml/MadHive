@@ -1,12 +1,26 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ChevronDown, Ellipsis } from '@lucide/vue'
+import { ChevronDown, Ellipsis, Minus, Plus } from '@lucide/vue'
 import { documentFormat } from '../documents/documentFormats'
 import IconWithChanges from '../iconography/IconWithChanges.vue'
 import { fileIconFor, iconFor } from '../iconography/symbols'
 import { ancestor, disk, draft, ours, pair, theirs, type GitPanelContext, type Pair, type PanelFile } from './gitPanel'
+import GitIndexAction from './GitIndexAction.vue'
 
-const props = defineProps<{ repo: GitPanelContext; files: PanelFile[]; versions: Pair; folders?: boolean }>()
+type Operation = 'stage' | 'unstage'
+const props = defineProps<{
+  repo: GitPanelContext; files: PanelFile[]; versions: Pair; folders?: boolean
+  operation?: Operation; selected?: ReadonlySet<string>
+}>()
+const emit = defineEmits<{
+  apply: [operation: Operation, paths: string[]]
+  select: [operation: Operation, path: string]
+  dragFile: [operation: Operation, path: string]
+  finishDrag: []
+}>()
+const restore = ref<InstanceType<typeof GitIndexAction>>()
+const command = computed(() => props.operation === 'stage' ? 'Preparar' : 'Retirar do preparo')
+const historical = computed(() => !props.repo.status.bare && /^[0-9a-f]{40,64}$/.test(props.versions.to))
 const Folder = iconFor('folder')
 const Open = iconFor('open-document')
 const modes = { chmod: 'Permissão alterada', symlink: 'Link simbólico', submodule: 'Submódulo', type: 'Tipo alterado' }
@@ -20,6 +34,24 @@ const actions = ref('')
 watch(() => props.versions, (next, previous) => {
   if (next.from !== previous.from || next.to !== previous.to) actions.value = ''
 })
+watch(() => props.repo.status, () => { actions.value = '' })
+
+function change(path: string, folder = false) {
+  if (!props.operation || props.repo.busy) return
+  // Na árvore filtrada uma pasta representa só os filhos que atendem ao filtro atual.
+  const paths = folder ? props.files.filter(file => file.path.startsWith(path + '/')).map(file => file.path) : [path]
+  emit('apply', props.operation, paths)
+}
+
+function drag(event: DragEvent, path: string) {
+  if (!props.operation || props.repo.busy || !event.dataTransfer) {
+    event.preventDefault()
+    return
+  }
+  event.dataTransfer.setData('application/x-madhive-git', props.operation)
+  event.dataTransfer.effectAllowed = 'move'
+  emit('dragFile', props.operation, path)
+}
 
 type Row = { name: string; path: string; parent: string; depth: number; file?: PanelFile; canOpen?: boolean }
 const rows = computed(() => {
@@ -71,15 +103,26 @@ function description(file: PanelFile) {
 <template>
   <ul class="git-file-list">
     <li v-for="row in rows.slice(0, limit)" :key="(row.file ? 'f' : 'd') + row.path" :style="{ '--level': Math.min(row.depth, 5) }">
-      <button v-if="!row.file" type="button" class="folder" :aria-expanded="!closed.has(row.path)" @click="toggle(row.path)">
-        <ChevronDown :size="14" aria-hidden="true" /><Folder :size="16" aria-hidden="true" />{{ row.name }}
-      </button>
+      <div v-if="!row.file" class="file-row">
+        <button type="button" class="folder" :aria-expanded="!closed.has(row.path)" @click="toggle(row.path)">
+          <ChevronDown :size="14" aria-hidden="true" /><Folder :size="16" aria-hidden="true" />{{ row.name }}
+        </button>
+        <button v-if="operation" type="button" class="git-icon" :aria-disabled="repo.busy"
+          :aria-label="command + ' · pasta ' + row.path" @click="change(row.path, true)">
+          <component :is="operation === 'stage' ? Plus : Minus" :size="17" aria-hidden="true" />
+        </button>
+      </div>
       <div v-else-if="row.path.endsWith('/')" class="folder directory">
         <Folder :size="16" aria-hidden="true" />{{ row.path }}
       </div>
       <template v-else>
         <div class="file-row">
+          <label v-if="operation && selected" class="pick">
+            <input type="checkbox" :checked="selected.has(row.path)" :aria-label="'Selecionar para ' + command.toLowerCase() + ' · ' + row.path"
+              @change="emit('select', operation, row.path)" />
+          </label>
           <button type="button" class="file" :aria-label="'Comparar ' + description(row.file)"
+            :draggable="!!operation && !repo.busy" @dragstart="drag($event, row.path)" @dragend="emit('finishDrag')"
             @click="repo.compare(row.file, versions)">
             <IconWithChanges :dirty="repo.dirty.has(row.path)">
               <component :is="fileIconFor(row.name)" :size="17" />
@@ -95,6 +138,10 @@ function description(file: PanelFile) {
             @click="repo.open(row.path)">
             <Open :size="16" aria-hidden="true" />
           </button>
+          <button v-if="operation && !selected" type="button" class="git-icon" :aria-disabled="repo.busy"
+            :aria-label="command + ' · ' + row.path" @click="change(row.path)">
+            <component :is="operation === 'stage' ? Plus : Minus" :size="17" aria-hidden="true" />
+          </button>
           <button type="button" class="git-icon" :aria-expanded="actions === row.path" :aria-label="'Opções de ' + row.path"
             @click="actions = actions === row.path ? '' : row.path">
             <Ellipsis :size="17" aria-hidden="true" />
@@ -103,6 +150,20 @@ function description(file: PanelFile) {
         <div v-if="actions === row.path" class="actions">
           <small>{{ description(row.file) }}</small>
           <button v-if="row.canOpen" type="button" class="compact" @click="repo.open(row.path)">Abrir arquivo atual</button>
+          <button v-if="operation" type="button" :aria-disabled="repo.busy" @click="change(row.path)">{{ command }}</button>
+          <button v-if="operation && !row.file.mode" type="button" @click="repo.compare(row.file, versions)">
+            {{ operation === 'stage' ? 'Preparar trechos no MadEditor' : 'Rever preparo no MadEditor' }}
+          </button>
+          <button v-if="operation === 'stage' && ['M', 'D'].includes(row.file.status)" type="button" :aria-disabled="repo.busy"
+            @click="restore?.apply('restore', [row.path])">Restaurar no disco a partir do índice…</button>
+          <button v-if="historical && row.file.status !== 'D'" type="button" :aria-disabled="repo.busy"
+            @click="restore?.apply('restore', [row.path], versions.to)">Restaurar desta revisão…</button>
+          <template v-if="operation === 'stage' && row.file.status === '?'">
+            <button type="button" @click="repo.manageFile(row.file, 'ignore')">Ignorar arquivo…</button>
+            <button type="button" @click="repo.manageFile(row.file, 'clean')">Excluir do disco…</button>
+          </template>
+          <button v-else-if="operation && row.file.status !== 'D'" type="button"
+            @click="repo.manageFile(row.file, 'untrack')">Parar de rastrear…</button>
           <template v-if="row.file.status === 'U'">
             <button type="button" @click="repo.compare(row.file, pair(ancestor, ours))">Base comum → Nosso lado</button>
             <button type="button" @click="repo.compare(row.file, pair(ancestor, theirs))">Base comum → Outro lado</button>
@@ -117,6 +178,7 @@ function description(file: PanelFile) {
     </li>
     <li v-if="rows.length > limit"><button class="git-action" type="button" @click="limit += 100">Mostrar mais arquivos</button></li>
   </ul>
+  <GitIndexAction ref="restore" :repo="repo" />
 </template>
 
 <style scoped>
@@ -128,7 +190,11 @@ li { padding-left: min(calc(var(--level, 0) * var(--space-3)), 18cqi) }
   width: 100%; gap: var(--space-2); text-align: start; padding: var(--space-1) var(--space-2);
   min-height: var(--control-lg); font-weight: 500; overflow-wrap: anywhere;
 }
-.file { flex: 1 }
+.file, .file-row .folder { flex: 1 }
+.pick { display: flex; align-items: center; min-height: var(--git-control); padding-inline: var(--space-1); cursor: pointer }
+.pick input[type=checkbox] {
+  flex: none; width: 1rem; height: 1rem; min-height: 0; min-width: 0; padding: 0; margin: 0; accent-color: var(--primary);
+}
 .file:hover, button.folder:hover, .actions button:hover { background: var(--hover) }
 .folder.directory { color: var(--sub); font-weight: 400 }
 .file :deep(svg) { color: var(--sub) }
@@ -148,7 +214,11 @@ li { padding-left: min(calc(var(--level, 0) * var(--space-3)), 18cqi) }
 @container (max-width: 18rem) {
   .file { gap: var(--space-1); padding-inline: var(--space-1) }
   .name { font-size: var(--font-size-sm) }
-  .show-file { display: none }
+  .file-row .show-file { display: none }
   .compact { display: block }
+}
+@container (max-width: 15rem) {
+  li { padding-left: min(calc(var(--level, 0) * var(--space-1)), 8cqi) }
+  .name, .name small { white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
 }
 </style>

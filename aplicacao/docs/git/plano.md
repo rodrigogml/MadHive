@@ -5,7 +5,7 @@
 **Decisão aprovada para a primeira fase** — Uma única ferramenta **Git** logo abaixo de **Arquivos do projeto** acompanha o projeto ativo. Funciona com um repositório exclusivamente local no servidor e com remotos de qualquer provedor. Contas dos serviços de hospedagem serão necessárias apenas para os recursos específicos de cada plataforma.
 
 > [!IMPORTANT]
-> A inspeção real da fase 1 substitui o [estudo visual original](painel.html). A lista, o histórico e a escolha das revisões ficam no painel. Toda diferença entre dois arquivos ou versões abre em uma aba de leitura do MadEditor, tanto no desktop quanto no celular. Mudar o tamanho da janela preserva a mesma comparação, sem transferir conteúdo entre contêineres.
+> A inspeção real da fase 1 substitui o [estudo visual original](painel.html). A lista, o histórico e a escolha das revisões ficam no painel. Toda diferença entre dois arquivos ou versões abre em uma aba do MadEditor, tanto no desktop quanto no celular. Desde a fase 2, comparações locais compatíveis também permitem preparar alterações. Mudar o tamanho da janela preserva a mesma comparação, sem transferir conteúdo entre contêineres.
 
 O primeiro modo é unificado, com as linhas removidas acima das adicionadas. A composição de um resultado a partir de três versões está prevista para a fase 3. Os modos de comparação ampliada ficam na fase 4. A [revisão do rascunho](../documentos/mad-editor.md#revisar-alterações) mantém os controles próprios da edição.
 
@@ -18,7 +18,7 @@ Seguir o [contrato de navegação](../navegacao.md#painel-de-ferramentas) e as [
 | Barra direita | Fixar, Chat, MadEditor, divisor, Arquivos, **Git**. Usar o símbolo de ramificação. Badge numérico de caminhos distintos alterados na raiz selecionada. O ponto vermelho continua reservado a edições sem salvar. |
 | Cabeçalho | Repositório e pasta de trabalho ativos, seletor se houver mais de um, branch atual ou revisão destacada. Nomes longos em uma linha com reticências e nome completo ao acionar. |
 | Faixa de estado | **↑** abre os commits a enviar e **↓** os a receber. Exibir referência e idade da informação. A seta circular **Atualizar** relê o estado local. **Buscar do remoto** tem rótulo e ação próprios. |
-| Alterações | Grupos recolhíveis, busca, lista ou árvore. Ícone do tipo, nome, caminho secundário e letra de estado. Conflitos e operações em curso têm prioridade. Abrir a linha mostra a comparação. Ações de escrita terão botões separados. |
+| Alterações | Grupos recolhíveis, busca, lista ou árvore. Ícone do tipo, nome, caminho secundário e letra de estado. Conflitos e operações em curso têm prioridade. Abrir a linha mostra a comparação. Ações de escrita têm botões separados. |
 | Comparação | No MadEditor, identificar as duas versões e mostrar os trechos e totais com sinais + e −. A seleção no painel permanece disponível ao retornar. |
 | Histórico | Busca, filtros, trilhos, referências e assunto. Autor, tempo e hash curto na segunda linha. Expandir para arquivos, mudanças e pais. Diferenciar **Arquivos alterados** e **Árvore nesta revisão**. |
 | Referências | Branches locais e remotas, tags, favoritos e, quando disponíveis, stashes e worktrees. Mostrar a ativa por símbolo e texto, além da cor. Separar inspecionar, comparar e trocar. |
@@ -68,6 +68,8 @@ Essas separações seguem o [estado das duas camadas](https://git-scm.com/docs/g
 **Aceite** — Em um projeto local sem rede, identificar e comparar uma modificação parcial, uma exclusão e um arquivo novo. Em outro com divergência, encontrar os arquivos de dois commits a enviar e um a receber. Confirmar o caso de um caminho alterado e revertido entre commits. Inspecionar conflito, mudança externa, branch sem acompanhamento e destino diferente da origem. Nenhuma consulta modifica índice, arquivos, referências ou rascunhos.
 
 ### 2 · Trabalho local, branches e tags
+
+**Implementada.** O [guia de operações locais](index.md#preparar-e-revisar) descreve o preparo pela margem do MadEditor, os comandos do painel, as confirmações e os requisitos de assinatura e hooks. O diff permanece na mesma aba em todas as larguras. Comparações de histórico continuam em leitura.
 
 - Inicializar repositório na raiz selecionada, definir branch inicial e identidade por repositório. Criar e revisar regras de ignore a partir de modelos. Diferenciar parar de rastrear, excluir do disco e ignorar. Integrar criar, mover e renomear com Arquivos.
 - Preparar ou retirar do preparo um arquivo, pasta, grupo, seleção, trecho ou linha. Permitir montar uma versão intermediária no índice e agir pela margem do MadEditor. Arraste opcional com alternativa por botão e teclado. Restaurar trechos ou arquivos com origem e destino visíveis. A limpeza de arquivos não rastreados exige listar os alvos e oferecer cópia de segurança antes da exclusão.

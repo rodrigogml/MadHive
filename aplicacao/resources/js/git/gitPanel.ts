@@ -1,4 +1,4 @@
-import type { GitChange, GitComparison, GitFile, GitHistoryMode, GitStatus } from './gitApi'
+import type { GitChange, GitComparison, GitFile, GitHistoryMode, GitResult, GitStatus } from './gitApi'
 
 export type PanelFile = GitFile & Pick<GitChange, 'mode'>
 export type Revision = { id: string; label: string }
@@ -9,6 +9,10 @@ export type GitPanelContext = {
   status: GitStatus
   dirty: ReadonlySet<string>
   tree: boolean
+  busy: boolean
+  run<T = GitResult>(action: string, data?: Record<string, unknown>): Promise<T>
+  query<T>(action: string, data?: Record<string, unknown>, signal?: AbortSignal): Promise<T>
+  manageFile(file: GitFile, action: 'ignore' | 'untrack' | 'clean'): void
   compare(file: GitFile, versions: Pair): void
   open(path: string): void
   copy(value: string, confirmation: string): void

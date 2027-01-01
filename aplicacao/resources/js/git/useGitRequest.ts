@@ -1,4 +1,5 @@
 import { onBeforeUnmount, ref } from 'vue'
+import type { GitPanelContext } from './gitPanel'
 
 /** Cancela a leitura anterior e impede que uma resposta antiga altere o painel atual. */
 export function useGitRequest() {
@@ -35,4 +36,16 @@ export function useGitRequest() {
 
   onBeforeUnmount(cancel)
   return { loading, error, cancel, run }
+}
+
+/** Vincula a confirmação ao conteúdo do destino no momento de abrir o diálogo. */
+export function useDiskReview() {
+  const version = ref('')
+  const { loading, error, cancel, run } = useGitRequest()
+  function review(repo: GitPanelContext, paths: string[]) {
+    version.value = ''
+    void run(signal => repo.query<{ diskVersion: string }>('disk-review', { paths }, signal),
+      result => { version.value = result.diskVersion })
+  }
+  return { review, version, loading, error, cancel }
 }

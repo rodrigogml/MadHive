@@ -459,19 +459,28 @@ function retry() {
   void load(path, offset, filter, all, created)
 }
 
+let diskChanged = false
+function refreshAfterGit() {
+  diskChanged = true
+  if (props.active && props.projectId) {
+    diskChanged = false
+    void load(listing.value?.path, 0)
+  }
+}
 watch(() => props.active, active => {
   if (!active) {
     lastTap = undefined
     stopPress()
     contextMenu.value?.hidePopover()
   }
-  if (active && props.projectId && !listing.value && !failed.value && !pending.value) void load()
+  if (active && diskChanged) refreshAfterGit()
+  else if (active && props.projectId && !listing.value && !failed.value && !pending.value) void load()
 }, { immediate: true })
 onBeforeUnmount(() => {
   request.value?.controller.abort()
   stopPress()
 })
-defineExpose({ goBack, fileCreated })
+defineExpose({ goBack, fileCreated, refreshAfterGit })
 </script>
 
 <template>

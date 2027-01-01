@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
-import { ChevronDown, GitBranch, Tag } from '@lucide/vue'
+import { ChevronDown, Ellipsis, GitBranch, Tag } from '@lucide/vue'
 import { iconFor } from '../iconography/symbols'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import { gitQuery, type GitFiles } from './gitApi'
 import { disk, head, pair, revision, type GitPanelContext, type Revision } from './gitPanel'
 import { useGitRequest } from './useGitRequest'
 import GitFileList from './GitFileList.vue'
+import GitLocalRefs from './GitLocalRefs.vue'
 
 const props = defineProps<{ repo: GitPanelContext; active: boolean }>()
 const Copy = iconFor('copy')
@@ -14,6 +15,7 @@ const Compare = iconFor('compare-changes')
 const { loading, error, run, cancel } = useGitRequest()
 const result = shallowRef<GitFiles>()
 const chooser = ref<HTMLDetailsElement>()
+const local = ref<InstanceType<typeof GitLocalRefs>>()
 const query = ref('')
 const types = { local: 'Branches locais', remote: 'Branches remotas', tag: 'Tags' }
 const groups = computed(() => Object.entries(types).map(([type, title]) => ({
@@ -73,11 +75,12 @@ watch(() => props.repo.status, () => {
   custom.value = { from: '', to: '' }
 }, { immediate: true })
 watch(() => props.active, active => { if (!active && loading.value) clear() })
-defineExpose({ selectBase })
+defineExpose({ selectBase, goBack: () => local.value?.goBack() })
 </script>
 
 <template>
   <div class="git-refs">
+    <GitLocalRefs ref="local" :repo="repo" :active="active" />
     <details v-if="repo.status.head || repo.status.refs.length" ref="chooser" open class="git-group">
       <summary><ChevronDown :size="15" aria-hidden="true" />Comparar versões</summary>
       <form @submit.prevent="changes">
@@ -128,6 +131,8 @@ defineExpose({ selectBase })
             @click="selectBase({ id: item.hash, label: item.name })"><Compare :size="16" aria-hidden="true" /></button>
           <button type="button" class="git-icon" :aria-label="'Copiar nome · ' + item.name"
             @click="repo.copy(item.name, 'Nome copiado')"><Copy :size="16" aria-hidden="true" /></button>
+          <button v-if="!repo.status.bare" type="button" class="git-icon" :aria-label="'Ações de ' + item.name"
+            @click="local?.manage(item)"><Ellipsis :size="16" aria-hidden="true" /></button>
         </div>
       </details>
     </template>
@@ -135,7 +140,8 @@ defineExpose({ selectBase })
 </template>
 
 <style scoped>
-form { display: grid; gap: var(--space-2); margin-inline: var(--space-3); padding-bottom: var(--space-1) }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin-inline: var(--space-3); padding-bottom: var(--space-1) }
+form :is(input, select) { width: 100%; min-width: 0 }
 label { display: grid; align-items: center; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-1); color: var(--sub) }
 label input { grid-column: 1 / -1 }
 .find { margin: var(--space-3); width: calc(100% - 2 * var(--space-3)) }

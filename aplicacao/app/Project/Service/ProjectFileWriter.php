@@ -160,7 +160,7 @@ final class ProjectFileWriter
     }
 
     /** O próprio MadHive pode estar entre os projetos cadastrados no servidor. */
-    private static function protectedWebFile(string $parent, string $name): bool
+    public static function protectedWebFile(string $parent, string $name): bool
     {
         $public = realpath(public_path());
         if ($public === false) {

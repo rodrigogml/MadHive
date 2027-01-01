@@ -78,7 +78,7 @@ final class GitRepositories
             || file_exists($common.'/objects/info/alternates') || file_exists($common.'/objects/info/http-alternates')) {
             throw new GitReadException('Metadados Git incompletos ou vinculados a um armazenamento externo.');
         }
-        $git = new GitReader($path, $metadata, $bare);
+        $git = new GitReader($path, $metadata, $bare, $common);
         $git->checkConfig($common.DIRECTORY_SEPARATOR.'config');
 
         return $git;

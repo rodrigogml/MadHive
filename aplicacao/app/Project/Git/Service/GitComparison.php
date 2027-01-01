@@ -19,6 +19,7 @@ final class GitComparison
     public function __construct(
         private readonly ProjectFilePreview $preview,
         private readonly ProjectDirectory $directories,
+        private readonly GitLocalRefs $refs,
     ) {}
 
     public function pair(GitReader $git, array $input): array
@@ -64,7 +65,9 @@ final class GitComparison
                 return ['text' => null];
             }
         } else {
-            $commit = $git->commitId($version);
+            $commit = str_starts_with($version, 'stash:')
+                ? $this->refs->stashVersion($git, $version, $path)
+                : $git->commitId($version);
             $raw = $git->read(['ls-tree', '-z', '--full-tree', $commit, '--', $path]);
             if ($raw === '') {
                 return ['text' => null];

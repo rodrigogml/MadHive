@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
-import { ArrowDown, ArrowUp, ChevronDown, Clock3 } from '@lucide/vue'
+import { ArrowDown, ArrowUp, ChevronDown, Clock3, FileCog } from '@lucide/vue'
 import type { DocumentTarget } from '../documents/documentFormats'
 import EditorCommandBar from '../documents/EditorCommandBar.vue'
 import { iconFor } from '../iconography/symbols'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import FloatingNotice from '../workspace/FloatingNotice.vue'
-import { gitQuery, type GitComparison, type GitFile, type GitStatus } from './gitApi'
+import { gitLocal, gitQuery, type GitComparison, type GitFile, type GitStatus, type GitResult } from './gitApi'
+import { useGitWorkspace } from './gitWorkspace'
+import GitMaintenance from './GitMaintenance.vue'
+import GitCommit from './GitCommit.vue'
 import type { GitPanelContext, HistorySelection, Pair, Revision } from './gitPanel'
 import { useGitRequest } from './useGitRequest'
 import GitChanges from './GitChanges.vue'
@@ -29,6 +32,8 @@ const rootInput = ref<HTMLInputElement>()
 const enteringRoot = ref(false)
 const rootPath = ref('')
 const panel = ref<HTMLElement>()
+const maintenance = ref<InstanceType<typeof GitMaintenance>>()
+const local = useGitWorkspace()
 const history = ref<InstanceType<typeof GitHistory>>()
 const references = ref<InstanceType<typeof GitReferences>>()
 const status = shallowRef<GitStatus>()
@@ -54,6 +59,10 @@ const repo = computed<GitPanelContext | undefined>(() => {
   return {
     project: props.projectId, status: current, tree: tree.value,
     dirty: new Set(dirty.map(path => path.slice(prefix.length))),
+    busy: local.busy.value || loading.value,
+    run: (action, data) => change(current, action, data),
+    query: (action, data, signal) => gitLocal(props.projectId!, action, current.root, current.version, data, signal),
+    manageFile: (file, action) => maintenance.value?.show(action, file.path),
     compare, copy, inspect, selectBase,
     open(path) {
       const full = prefix + path
@@ -63,7 +72,16 @@ const repo = computed<GitPanelContext | undefined>(() => {
   }
 })
 
-function refresh() {
+async function change<T>(current: GitStatus, action: string, data?: Record<string, unknown>): Promise<T> {
+  if (!props.projectId || loading.value || current !== status.value) {
+    throw new Error('O repositório mudou. Confira a seleção novamente.')
+  }
+  const result = await local.execute<T>(props.projectId, current.root, current.version, action, data)
+  await refresh((result as GitResult).message)
+  return result
+}
+
+async function refresh(feedback = '') {
   const project = props.projectId
   stale = true
   if (!project || !props.active) return
@@ -71,10 +89,11 @@ function refresh() {
   if (panel.value?.contains(document.activeElement)) panel.value.focus({ preventScroll: true })
   cancelRead()
   notice.value = ''
-  void run(signal => gitQuery(project, 'status', { root: selectedRoot, ignored: ignored.value }, signal), result => {
+  await run(signal => gitQuery(project, 'status', { root: selectedRoot, ignored: ignored.value }, signal), result => {
     selectedRoot = result.root
     try { localStorage.setItem(storageKey.value, result.root) } catch { /* Seleção apenas nesta sessão. */ }
     status.value = result
+    notice.value = feedback
     const paths = new Set(result.changes.filter(file => file.x !== '!').map(file => file.path))
     emit('count', result.truncated ? undefined : paths.size)
     if (result.bare && tab.value === 'changes') tab.value = 'history'
@@ -82,6 +101,7 @@ function refresh() {
 }
 
 function switchRoot(root?: string) {
+  if (local.busy.value) return
   selectedRoot = root
   enteringRoot.value = false
   ignored.value = false
@@ -116,7 +136,15 @@ function selectBase(base: Revision, target?: Revision) {
 
 function compare(file: GitFile, versions: Pair) {
   if (!status.value || comparing.value) return
-  const request = { root: status.value.root, path: file.path, oldPath: file.oldPath, ...versions }
+  const request: GitComparison = { root: status.value.root, path: file.path, oldPath: file.oldPath, ...versions }
+  const item = status.value.changes.find(item => item.path === file.path)
+  if (item && status.value.version && !item.conflict && !item.mode && !file.oldPath) {
+    if (versions.to === 'index' && versions.from === (status.value.head ?? 'empty')) {
+      request.preparation = { source: 'staged', version: status.value.version }
+    } else if (versions.to === 'disk' && (versions.from === 'index' || (versions.from === 'empty' && item.x === '?'))) {
+      request.preparation = { source: 'disk', version: status.value.version }
+    }
+  }
   void read(signal => props.openComparison(request, signal), () => {})
 }
 
@@ -154,6 +182,7 @@ function goBack() {
     cancelRead()
     return true
   }
+  if (tab.value === 'refs' && references.value?.goBack()) return true
   if (tab.value === 'history' && history.value?.goBack()) return true
   if (tab.value === 'changes') return false
   choose('changes')
@@ -192,7 +221,9 @@ defineExpose({ refresh, goBack })
       <ContentLoading v-if="loading" label="Consultando o Git…" />
       <div v-else-if="error" class="git-note">
         <p role="alert">{{ error }}</p>
-        <button type="button" class="git-action" @click="refresh">Tentar novamente</button>
+        <button type="button" class="git-action" @click="refresh()">Tentar novamente</button>
+        <button v-if="error.includes('Não há repositório')" type="button" class="git-action"
+          @click="maintenance?.show('init', selectedRoot ?? '')">Inicializar repositório</button>
         <button v-if="selectedRoot !== undefined" type="button" class="git-action" @click="switchRoot()">Localizar repositórios</button>
         <button type="button" class="git-action" :aria-expanded="enteringRoot" @click="toggleRootInput">Informar caminho</button>
       </div>
@@ -215,7 +246,9 @@ defineExpose({ refresh, goBack })
               <option v-for="root in status.roots" :key="root" :value="root">{{ root || projectName || 'Raiz do projeto' }}</option>
             </select>
             <span v-else :title="status.root || projectName">{{ status.root || projectName || 'Raiz do projeto' }}</span>
-            <button type="button" class="git-icon" aria-label="Atualizar estado local" @click="refresh">
+            <button v-if="!status.bare" type="button" class="git-icon" aria-label="Regras do .gitignore"
+              @click="maintenance?.show('ignore', '')"><FileCog :size="16" aria-hidden="true" /></button>
+            <button type="button" class="git-icon" aria-label="Atualizar estado local" @click="refresh()">
               <Refresh :size="16" aria-hidden="true" />
             </button>
           </div>
@@ -238,8 +271,10 @@ defineExpose({ refresh, goBack })
           </nav>
         </header>
         <div v-show="!error && !loading" :key="status.root" class="git-views">
-          <GitChanges v-show="tab === 'changes'" v-model:tree="tree" :repo="repo" :ignored="ignored"
-            @ignored="ignored = $event; refresh()" />
+          <div v-show="tab === 'changes'" class="git-working">
+            <GitCommit v-if="!status.bare" :repo="repo" :active="active && tab === 'changes' && !loading && !error" />
+            <GitChanges v-model:tree="tree" :repo="repo" :ignored="ignored" @ignored="ignored = $event; refresh()" />
+          </div>
           <GitHistory v-show="tab === 'history'" ref="history" :repo="repo"
             :active="active && tab === 'history' && !loading && !error" />
           <GitReferences v-show="tab === 'refs'" ref="references" :repo="repo"
@@ -264,5 +299,6 @@ defineExpose({ refresh, goBack })
       <FloatingNotice v-if="active" :message="comparisonError || notice" :error="!!comparisonError"
         @dismiss="comparisonError ? cancelRead() : notice = ''" />
     </EditorCommandBar>
+    <GitMaintenance v-if="projectId" ref="maintenance" :repo="repo" :project-id="projectId" @created="switchRoot" />
   </div>
 </template>

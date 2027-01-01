@@ -21,7 +21,7 @@ export async function readGitComparison(projectId: string, request: GitCompariso
   }, signal)
   signal.throwIfAborted()
   return {
-    projectId, key: JSON.stringify(['git', root, oldPath || path, path, from, to]),
+    projectId, key: JSON.stringify(['git', root, oldPath || path, path, request.preparation?.source ?? from, to]),
     before: { ...(before ?? content.before), name: beforeName, label: fromLabel },
     after: { ...(after ?? content.after), name: afterName, label: toLabel },
   }

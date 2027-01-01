@@ -165,7 +165,9 @@ Cada vista mantém cursor, seleção, dobras e rolagem independentes. Os comando
 
 Em **Arquivos do projeto**, selecione primeiro a base e depois o segundo texto. Use Ctrl ou ⌘ com clique, ou **Selecionar itens** por toque. **Comparar** lê os dois arquivos salvos no disco. A comparação requer os textos completos e respeita as restrições de abertura. Não usa a prévia renderizada do Markdown nem inclui alterações em memória.
 
-Em [**Git**](../git/index.md), selecione um caminho em uma lista de mudanças. O cabeçalho da comparação identifica as duas versões e seus caminhos. A aba de comparação é independente da aba de edição e não oferece salvamento, restauração ou aplicação de trechos. A ausência de um arquivo é diferente de um arquivo vazio.
+Em [**Git**](../git/index.md), selecione um caminho em uma lista de mudanças. O cabeçalho identifica as duas versões e seus caminhos. A ausência de um arquivo é diferente de um arquivo vazio. A aba de comparação é independente da aba editável.
+
+Em comparações locais compatíveis, **Preparo Git** permite [marcar linhas ou preparar um trecho](../git/index.md#preparar-e-revisar), ajustar a versão do índice ou retirar alterações preparadas. **Restaurar** altera o disco após confirmação. Comparações históricas, rascunhos e pares selecionados em Arquivos continuam em leitura.
 
 As linhas removidas aparecem acima das adicionadas. Use as setas para percorrer as alterações. A mesma aba e o trecho selecionado permanecem ao redimensionar a janela ou girar o celular. Abrir o mesmo par novamente atualiza o conteúdo nessa aba. Fechar o MadEditor libera essas comparações.
 

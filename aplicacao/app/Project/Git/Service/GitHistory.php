@@ -79,7 +79,8 @@ final class GitHistory
         return $this->files($git, $args);
     }
 
-    private function files(GitReader $git, array $args): array
+    /** Interpreta o diff de revisões já resolvidas pelo histórico ou pela pilha local de stashes. */
+    public function files(GitReader $git, array $args): array
     {
         $raw = $git->read([...$args, '-z', '-M', '-C', '--no-ext-diff', '--no-textconv', '--ignore-submodules=dirty', '--name-status', '--']);
         $items = explode("\0", $raw);

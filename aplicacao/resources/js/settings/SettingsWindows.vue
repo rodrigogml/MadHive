@@ -10,7 +10,8 @@ import PendingEdits from '../documents/PendingEdits.vue'
 import { useDocumentWindows, protectEditsKey, type DocumentComparison, type ProtectEdits } from '../documents/useDocumentWindows'
 import { applyDocumentChanges } from '../documents/documentChanges'
 import { readGitComparison } from '../git/gitComparison'
-import type { GitComparison } from '../git/gitApi'
+import { createGitWorkspace, gitKey } from '../git/gitWorkspace'
+import { gitQuery, type GitComparison } from '../git/gitApi'
 import MadEditor from '../documents/MadEditor.vue'
 import IconographyBrowser from '../iconography/IconographyBrowser.vue'
 import ProjectsSettings from './ProjectsSettings.vue'
@@ -66,6 +67,8 @@ const hasDrafts = computed(() => tasks.value.some(task => task.changed))
 const editorDirty = editor.dirty
 const stage = ref<HTMLElement>()
 const tools = ref<InstanceType<typeof WorkspaceTools>>()
+const git = createGitWorkspace(editor, protect, () => projectKey.value, () => tools.value?.refreshAfterGit())
+provide(gitKey, git)
 const toolHandlesBack = computed(() => !!tools.value?.handlesBack)
 const knowledge = ref<InstanceType<typeof KnowledgeBrowser>[]>([])
 const iconography = ref<InstanceType<typeof IconographyBrowser>[]>([])
@@ -83,9 +86,49 @@ async function openComparison(request: GitComparison, signal: AbortSignal) {
   const project = props.currentProject
   const key = projectKey.value
   if (!project) return
-  const comparison = await readGitComparison(project, request, editor.readDraft, signal)
+  const comparison = await compareVersions(project, request, signal)
   if (key !== projectKey.value || signal.aborted) return
   showComparison(comparison)
+}
+
+async function compareVersions(project: string, request: GitComparison, signal: AbortSignal) {
+  const comparison = await readGitComparison(project, request, editor.readDraft, signal)
+  const target = request.preparation
+  if (target && !comparison.before.notice && !comparison.after.notice) {
+    const { root, path } = request
+    comparison.preparation = {
+      source: target.source,
+      async apply(text, restore) {
+        const key = projectKey.value
+        const action = restore ? 'restore-text' : 'index-text'
+        const result = await git.execute(project, root, target.version, action, {
+          source: target.source, path, base: comparison.before.text, current: comparison.after.text,
+          text, confirmed: restore,
+        })
+        tools.value?.refreshGit()
+        // Não reabrir uma aba fechada nem roubar o foco de outra durante a gravação.
+        const tab = editor.tabs.value.find(item => item.document.comparison === comparison)
+        if (tab) {
+          try {
+            const state = await gitQuery(project, 'status', { root })
+            const next = { ...request, preparation: { ...target, version: state.version } }
+            if (target.source === 'disk') {
+              next.from = 'index'
+              next.fromLabel = 'Preparado'
+            }
+            const updated = await compareVersions(project, next, new AbortController().signal)
+            if (projectKey.value === key && editor.documents.get(tab.id)?.comparison === comparison) {
+              editor.documents.set(tab.id, { ...tab.document, comparison: updated })
+            }
+          } catch {
+            return 'Alteração aplicada. Reabra a comparação para conferir a nova versão.'
+          }
+        }
+        return result.message ?? 'Alteração aplicada.'
+      },
+    }
+  }
+  return comparison
 }
 function showComparison(comparison: DocumentComparison) {
   if (comparison.projectId !== props.currentProject) return

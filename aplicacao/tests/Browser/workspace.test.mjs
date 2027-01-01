@@ -10,6 +10,9 @@ import { documentTests } from './documents.mjs'
 import { madEditorTests } from './madEditor.mjs'
 import { editorChangesTests } from './editorChanges.mjs'
 import { gitTests } from './git.mjs'
+import { gitCommitTests } from './gitCommit.mjs'
+import { gitRefsTests } from './gitRefs.mjs'
+import { gitIndexTests } from './gitIndex.mjs'
 import { editIndicatorTests } from './editIndicators.mjs'
 import { editDocumentTests } from './editDocuments.mjs'
 import { fileCreationTests } from './fileCreation.mjs'
@@ -1794,6 +1797,9 @@ documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
 madEditorTests({ workspace, openFileTool, systemBack, openWindow, click })
 editorChangesTests({ workspace, openFileTool, click })
 gitTests({ workspace, openFileTool, click })
+gitCommitTests({ workspace, click })
+gitRefsTests({ workspace, click })
+gitIndexTests({ workspace, click })
 editIndicatorTests({ workspace, openFileTool, click })
 editDocumentTests({ workspace, openFileTool, click })
 fileCreationTests({ workspace, openFileTool, click, systemBack })

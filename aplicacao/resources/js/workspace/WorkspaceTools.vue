@@ -162,11 +162,13 @@ function dismissOutside(event: Event) {
 }
 function dismissOnBlur() {
   // O diálogo central recebe o foco. Cancelar deve devolver o usuário à mesma lista.
-  if (!document.querySelector('#document-destination[open]')) dismissPreview()
+  if (!document.querySelector('#document-destination[open], dialog[open] #edits-title')) dismissPreview()
 }
 function onFocusOut(event: FocusEvent) {
   if (rail.value?.contains(event.relatedTarget as Node | null)) return
   railFocused.value = false
+  // Um comando do Git pode substituir a própria linha. O clique externo continua tratado por dismissOutside.
+  if (gitActive.value && !event.relatedTarget) return
   dismissOnBlur()
 }
 function handleBack() {
@@ -205,7 +207,8 @@ onUnmounted(() => {
   document.removeEventListener('pointerdown', dismissOutside, true)
 })
 
-defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPreview, refreshGit })
+defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPreview, refreshGit,
+  refreshAfterGit: () => files.value?.refreshAfterGit() })
 </script>
 
 <template>
