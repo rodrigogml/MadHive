@@ -64,7 +64,23 @@ final class ProductSecurityGuaranteesTest extends TestCase
         self::assertSame('insufficient', $evaluations['Apenas o gerente pode editar um pagamento.']);
         self::assertSame('insufficient', $evaluations['Registrar todas as alterações para conferência.']);
         self::assertSame('insufficient', $evaluations['Seguir OWASP.']);
-        self::assertSame('sufficient', $evaluations['Alterar o valor ou o favorecido invalida a aprovação anterior. O pagamento só pode ser efetivado após nova aprovação.']);
+    }
+
+    public function test_payment_examples_distinguish_a_limited_exception_from_an_undefined_waiver(): void
+    {
+        $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];
+        $cases = [];
+        foreach ($card['sufficiency']['examples'] as $example) {
+            foreach ($example['answer']->guarantees ?? [] as $item) {
+                if (str_contains($item->guarantee, 'Qualquer edição de um pagamento aprovado')) {
+                    self::assertStringContainsString('após nova aprovação', $item->guarantee);
+                    $cases[$example['evaluation']] = $item->exceptions;
+                }
+            }
+        }
+        self::assertStringContainsString('apenas o texto de uma observação interna', $cases['sufficient']);
+        self::assertStringContainsString('valor ou o favorecido exige nova aprovação', $cases['sufficient']);
+        self::assertStringContainsString('Correções administrativas', $cases['insufficient']);
     }
 
     public function test_a_security_guarantee_requires_scope_risk_and_rule_and_accepts_references_and_exceptions(): void

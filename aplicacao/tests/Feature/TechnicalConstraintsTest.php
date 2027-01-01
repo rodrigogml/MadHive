@@ -47,6 +47,23 @@ final class TechnicalConstraintsTest extends TestCase
         self::assertContains(false, $decisions);
     }
 
+    public function test_update_examples_distinguish_a_specific_exception_from_unspecified_special_cases(): void
+    {
+        $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];
+        $cases = [];
+        foreach ($card['sufficiency']['examples'] as $example) {
+            foreach ($example['answer']->restrictions ?? [] as $item) {
+                if ($item->scope === 'Atualizações do aplicativo desktop') {
+                    self::assertStringContainsString('sem privilégios de administrador', $item->restriction);
+                    $cases[$example['evaluation']] = $item->exceptions;
+                }
+            }
+        }
+        self::assertStringContainsString('substituição do driver da impressora', $cases['sufficient']);
+        self::assertStringContainsString('demais etapas devem funcionar com a conta comum', $cases['sufficient']);
+        self::assertStringContainsString('em casos especiais', $cases['insufficient']);
+    }
+
     public function test_decision_is_boolean_and_only_the_declared_fields_are_allowed(): void
     {
         $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];

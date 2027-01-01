@@ -4,8 +4,8 @@
   "version": 1,
   "intent": "Identificar as exigências, proibições e condições técnicas que o produto deve respeitar de forma duradoura, delimitando seu alcance e as exceções admitidas para orientar a especificação e o planejamento.",
   "sufficiency": {
-    "sufficient": "A resposta deve esclarecer **se existem restrições técnicas obrigatórias** para o produto. A ausência confirmada de restrições é suficiente por si só.\n\nQuando houver restrições, a resposta deve identificar, para cada uma, a parte do produto afetada, a natureza da regra e o limite a respeitar. A redação deve permitir verificar se uma solução proposta cumpre a regra.\n\nA resposta deve explicitar as condições de aplicação quando a regra depender do ambiente, canal ou forma de uso. Deve preservar o motivo conhecido e as exceções admitidas, quando existirem.",
-    "insufficient": "A resposta deve ser considerada insuficiente quando a existência de restrições permanecer desconhecida ou quando a indicação geral contradisser as regras descritas.\n\nTambém é insuficiente quando ocorrer uma das seguintes situações.\n\n- Uma tecnologia existente ou preferida é apresentada sem esclarecer se seu uso é obrigatório.\n- A exigência é vaga demais para verificar seu cumprimento ou identificar as partes do produto afetadas.\n- Uma condição ou exceção altera o alcance da regra e permanece indefinida.\n- Duas exigências são incompatíveis e falta esclarecer qual deve prevalecer ou em que situação cada uma se aplica.",
+    "sufficient": "A resposta deve esclarecer **se existem restrições técnicas obrigatórias** para o produto. A ausência confirmada de restrições é suficiente por si só.\n\nQuando houver restrições, a resposta deve identificar, para cada uma, a parte do produto afetada, a natureza da regra e o limite a respeitar. A redação deve permitir verificar se uma solução proposta cumpre a regra.\n\nA resposta deve explicitar as condições de aplicação quando a regra depender do ambiente, canal ou forma de uso. Deve preservar o motivo conhecido da restrição.\n\nPara cada exceção conhecida, a resposta deve esclarecer **quando ela se aplica, o que permite e quais limites permanecem válidos**. Deve incluir a justificativa quando ela for necessária para interpretar a exceção.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando a existência de restrições permanecer desconhecida ou quando a indicação geral contradisser as regras descritas.\n\nTambém é insuficiente quando ocorrer uma das seguintes situações.\n\n- Uma tecnologia existente ou preferida é apresentada sem esclarecer se seu uso é obrigatório.\n- A exigência é vaga demais para verificar seu cumprimento ou identificar as partes do produto afetadas.\n- Uma condição de aplicação permanece indefinida.\n- A resposta omite uma exceção conhecida, trata como exceção um caso fora do alcance da regra ou deixa dúvidas sobre o que pode mudar, quando e até onde.\n- Duas exigências são incompatíveis e falta esclarecer qual deve prevalecer ou em que situação cada uma se aplica.",
     "examples": [
       {
         "answer": {
@@ -35,12 +35,12 @@
               "nature": "conditional",
               "restriction": "A atualização deve poder ser concluída sem privilégios de administrador.",
               "application": "Estações de uso compartilhado nas filiais.",
-              "exceptions": "A instalação inicial pode exigir a presença de um administrador."
+              "exceptions": "Quando a atualização incluir a substituição do driver da impressora, apenas essa etapa pode exigir privilégios de administrador, pois modifica um componente protegido do sistema operacional. As demais etapas devem funcionar com a conta comum."
             }
           ]
         },
         "evaluation": "sufficient",
-        "reason": "O ambiente, a operação afetada e a exceção estão delimitados. O mecanismo de atualização permanece em aberto para o planejamento."
+        "reason": "A permissão especial vale apenas para substituir o driver. A instalação inicial do aplicativo fica fora da regra sobre atualizações."
       },
       {
         "answer": {
@@ -90,6 +90,22 @@
         },
         "evaluation": "insufficient",
         "reason": "Falta esclarecer quais cargas, dados ou ambientes podem utilizar a nuvem e quais devem permanecer na infraestrutura própria."
+      },
+      {
+        "answer": {
+          "hasRestrictions": true,
+          "restrictions": [
+            {
+              "scope": "Atualizações do aplicativo desktop",
+              "nature": "conditional",
+              "restriction": "A atualização deve poder ser concluída sem privilégios de administrador.",
+              "application": "Estações de uso compartilhado nas filiais.",
+              "exceptions": "Um administrador pode ser necessário em casos especiais."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta identificar em quais etapas da atualização se admite o uso de privilégios de administrador."
       }
     ]
   },

@@ -35,7 +35,8 @@
           "Considere as interações de {{card:technology.integrations}} para esclarecer se há exigências de compatibilidade ou comunicação. Preserve o caráter das previsões futuras.",
           "Verifique se as tecnologias, integrações, equipamentos e ambientes existentes precisam ser preservados, se podem ser substituídos ou se representam apenas preferências.",
           "Conforme o contexto, investigue compatibilidade, restrições de plataforma e infraestrutura, dependência de fornecedores, comunicação externa, localização do processamento, recursos de hardware ou outras imposições reveladas pelo cliente.",
-          "Registre apenas compromissos técnicos duradouros e verificáveis. Preserve o alcance, o motivo conhecido e as exceções de cada regra. Explicite quando uma condição se aplica.",
+          "Registre apenas compromissos técnicos duradouros e verificáveis. Preserve o motivo conhecido de cada restrição.",
+          "Delimite primeiro onde a regra se aplica. Para cada exceção dentro desse alcance, registre em que situação ela vale, o que pode mudar e quais limites permanecem. Inclua a justificativa quando ela ajudar a interpretar a exceção.",
           "Reserve o comportamento detalhado de cada funcionalidade para a Especificação e as escolhas de implementação ainda abertas para o Planejamento.",
           "Registre `hasRestrictions` como `false` somente quando a ausência de restrições estiver confirmada. Quando for `true`, detalhe cada regra na tabela."
         ]

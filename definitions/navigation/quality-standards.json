@@ -157,6 +157,7 @@
           "Diferencie as garantias preventivas das necessidades de comprovação de {{card:audit.operations}} e de diagnóstico de {{card:operation.diagnostic-guarantees}}.",
           "Aproveite as definições anteriores que permitam determinar uma garantia de forma inequívoca. Compare situações concretas e esclareça apenas dúvidas que possam alterar a regra. Evite solicitar ao cliente a escolha de padrões técnicos gerais de segurança.",
           "Quando uma referência de segurança for obrigatória, registre o que deve ser atendido, sua abrangência e a versão quando relevante. Preserve o compromisso adotado sem presumir exigências de certificação.",
+          "Delimite primeiro onde a regra se aplica. Para cada exceção dentro desse alcance, registre em que situação ela vale, o que pode mudar e quais limites permanecem. Justifique cada exceção de segurança e explicite a proteção que deve permanecer em vigor.",
           "Agrupe situações que compartilhem integralmente a mesma garantia. Separe as regras quando mudarem o risco ou a proteção exigida. Preserve o caráter condicional das definições associadas exclusivamente a previsões futuras.",
           "Use `true` em `hasSpecificGuarantees` quando houver garantias específicas e detalhe cada uma. Use `false` sem lista somente quando a análise confirmar a ausência de garantias adicionais. Mantenha em aberto as dúvidas relevantes.",
           "Reserve os comportamentos detalhados para a Especificação e a escolha dos mecanismos técnicos de proteção para o Planejamento.",

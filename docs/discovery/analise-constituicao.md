@@ -148,12 +148,15 @@ A seção de governança do Sapient (`SKILL.md`, §3.1) pede regras de alteraç�
 | [27 — Princípios fundamentais](../../definitions/cards/vision.product-principles.json) | A força do princípio distingue obrigação de recomendação. A exceção descreve o caso particular e o tratamento admitido. A justificativa do princípio explica o compromisso geral. |
 | [34 — Garantias de segurança](../../definitions/cards/security.product-guarantees.json) | O risco e a garantia identificam o efeito a impedir. O critério de suficiência pede a circunstância da exceção, a justificativa e a proteção que precisa permanecer. |
 
-Nos três cartões, `exceptions` é um texto opcional por regra. O formato rejeita texto vazio, mas aceita “em casos especiais”. Cabe ao especialista avaliar se a resposta permite decidir **quando a exceção se aplica, o que muda e quais limites permanecem**. Se o campo estiver ausente, siga a regra com a força e o alcance definidos. Evite exigir uma negativa do cliente para cada item. Se uma ressalva conhecida ainda puder mudar a interpretação, mantenha a questão pendente.
+Nos três cartões, `exceptions` é um texto opcional por regra. O formato rejeita texto vazio, mas aceita “em casos especiais”. A resposta só é suficiente quando permite decidir **quando a exceção se aplica, o que permite e quais limites permanecem válidos**. Inclua a justificativa quando for necessária para interpretar a exceção. No cartão 34, toda exceção exige justificativa e deve preservar uma proteção explícita.
+
+Se o campo estiver ausente, siga a regra com a força e o alcance definidos. Evite exigir uma negativa do cliente para cada item. Se uma ressalva conhecida ainda puder mudar a interpretação, mantenha a questão pendente.
 
 ### Aplicar uma regra ou propor uma mudança
 
 - **Caso previsto.** No exemplo do cartão 27, uma renegociação formalizada permite alterar o preço contratado, preservando o histórico. A situação já está contemplada na Constituição.
-- **Limite de aplicação.** No exemplo do cartão 11, a instalação inicial fica fora da regra sobre atualizações. No 34, corrigir uma observação interna não muda o valor nem o favorecido. Em futura revisão dos exemplos, diferenciar esses esclarecimentos de uma dispensa dentro do alcance da regra.
+- **Limite de aplicação.** A instalação inicial fica fora da regra sobre atualizações do cartão 11. Durante uma atualização, só a troca do driver da impressora pode exigir privilégios de administrador. Essa etapa é uma exceção.
+- **Alteração combinada.** No cartão 34, a edição de um pagamento aprovado exige nova aprovação. Corrigir apenas a observação interna preserva a aprovação. Mudar também o valor ou o favorecido faz valer a regra geral.
 - **Mudança proposta.** Permitir a troca do favorecido sem nova aprovação contraria a garantia do exemplo do cartão 34. Preserve a decisão vigente, exponha a divergência e o impacto, recomende uma alternativa e aguarde a decisão do usuário antes de alterar uma [resposta explícita](rascunhos-de-respostas.md#origem-única-da-resposta). A síntese deve apontar os artefatos afetados.
 - **Funcionalidade do produto.** Se o software permitir que um gerente solicite, aprove e acompanhe dispensas, o [escopo funcional](../../definitions/cards/scope.functional-scope.json) identifica essa capacidade. A Especificação detalha as operações, os acessos e as evidências necessárias.
 
