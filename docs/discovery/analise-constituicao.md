@@ -91,11 +91,15 @@ Por exemplo, uma cobrança pode aparecer como “Em análise” no portal e “A
 
 ## Cartão 32 — Interação adaptativa por interface
 
-O [cartão 32](../../definitions/cards/interaction.adaptive-interaction.json) pertence à Constituição em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json). Depende da identificação das interfaces (7), da cobertura (5) e do escopo funcional (8). É obrigatório quando houver uso direto por pessoas, inclusive em uma única configuração fixa. Interfaces exclusivas de automação e ambientes fora do escopo ficam de fora.
+O [cartão 32](../../definitions/cards/interaction.adaptive-interaction.json) pertence à Constituição em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json). Depende da identificação das interfaces (7), da cobertura (5) e do escopo funcional (8). É obrigatório quando houver uso direto por pessoas, inclusive em uma única configuração fixa ou apenas para exibir informações ao público. Interfaces exclusivas de automação e ambientes fora do escopo ficam de fora.
 
 Registre uma linha por contexto de uso com comportamento distinto. Um tablet pode ser usado por toque, com teclado ou em tela dividida. Esclareça quais atividades precisam ser possíveis em cada configuração e o que deve permanecer ao mudar de uma para outra. Uma tela fixa pode dispensar o campo de continuidade. A indisponibilidade de um recurso pertence ao cartão 30 e a equivalência de significado entre interfaces ao 31.
 
 A [enumeração de métodos de entrada](../../definitions/enumerations/interaction.input-methods.json) é extensível e compartilhada. Para reutilizá-la em uma lista, declare `"items": { "type": "string", "openEnum": "interaction.input-methods" }`. Uma bancada que combine leitor e pedal pode registrar `["scanner", {"other": "Pedal industrial"}]`. A descrição do comportamento deve esclarecer a função de cada método. O projeto deve continuar compreensível sem consultar o catálogo da empresa.
+
+**Sem entrada do usuário** (`inputs: ["none"]`) significa que aquela interface, naquele contexto, apenas apresenta informações. Por exemplo, o painel de chamadas mantém o canal `web` e preserva a senha e o histórico ao girar a tela. O atendente usa teclado e mouse no painel de atendimento. Os comandos ficam registrados na linha dessa segunda interface. No cartão 3, o valor `none` no eixo de canais tem outro significado, a ausência de interação externa do produto.
+
+O campo `inputs` exige uma lista preenchida. Quando falta saber se o público poderá usar a tela por toque, mantenha a definição pendente. O critério de suficiência exige que `none` apareça sozinho na linha, inclusive quando os demais métodos forem personalizados.
 
 ## Cartão 33 — Identidade visual da marca
 
@@ -165,4 +169,4 @@ O futuro fluxo de revisão deve tratar aprovação de emendas, histórico, vers�
 
 ## Resultado da auditoria
 
-A [auditoria de cobertura da Constituição](auditoria-cobertura-constituicao.md) mapeia os nove cartões da fase, os exemplos da skill e os campos do modelo de saída. Com a revisão das exceções do 28 concluída, resta decidir como representar interfaces sem entrada do usuário no 32 antes de fechar o contrato de respostas e síntese das duas fases.
+A [auditoria de cobertura da Constituição](auditoria-cobertura-constituicao.md) mapeia os nove cartões da fase, os exemplos da skill e os campos do modelo de saída. As revisões dos cartões 28 e 32 foram concluídas. O próximo passo é definir como as respostas e os caminhos de navegação do projeto sustentam a síntese das duas fases, inclusive quando uma nova informação reabre uma decisão.

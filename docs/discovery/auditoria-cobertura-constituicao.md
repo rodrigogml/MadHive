@@ -1,7 +1,7 @@
 # Auditoria de cobertura da Constituição
 
 > [!IMPORTANT]
-> **Os nove cartões da Constituição, combinados com o Briefing, cobrem os assuntos de produto identificados na segunda skill.** A revisão das exceções do cartão 28 foi concluída. Resta analisar as interfaces sem entrada do usuário no 32. A produção e a revisão do documento ainda precisam de um contrato próprio.
+> **Os nove cartões da Constituição, combinados com o Briefing, cobrem os assuntos de produto identificados na segunda skill.** As revisões dos cartões 28 e 32 foram concluídas. A reavaliação das condições e a síntese do documento ainda precisam ser demonstradas com as respostas do projeto.
 
 ## O que foi verificado
 
@@ -33,7 +33,7 @@ Os cartões 11 e 27 são obrigatórios para todo produto. Os demais sete têm `r
 | [29 · Garantias de diagnóstico](../../definitions/cards/operation.diagnostic-guarantees.json) | Quando um resultado incerto puder prejudicar a retomada ou for preciso distinguir ocorrências. Preservar evidências mínimas, relações, justificativa e limites de exposição. | 8, 15, 19 |
 | [30 · Funcionamento essencial](../../definitions/cards/interaction.essential-capabilities.json) | Quando a falta de um recurso de interação afetar a atividade. Determinar por interface o mínimo garantido, a interrupção admissível ou obrigatória e seu motivo. | 7, 8, 11, 21 |
 | [31 · Consistência entre interfaces](../../definitions/cards/interaction.cross-interface-consistency.json) | Quando interfaces compartilharem um conceito ou efeito. Preservar regra comum, condições de comparação, representações e variações autorizadas. | 7, 8, 27 |
-| [32 · Interação adaptativa](../../definitions/cards/interaction.adaptive-interaction.json) | Quando houver interface de uso humano, inclusive fixa. Descrever contexto, entradas, comportamento e continuidade nas transições relevantes. | 7, 5, 8 |
+| [32 · Interação adaptativa](../../definitions/cards/interaction.adaptive-interaction.json) | Quando houver interface de uso humano, inclusive fixa ou apenas de exibição. Descrever contexto, entradas ou ausência confirmada, comportamento e continuidade nas transições relevantes. | 7, 5, 8 |
 | [34 · Garantias de segurança](../../definitions/cards/security.product-guarantees.json) | Quando houver risco de validade, isolamento ou exigência específica. Delimitar risco, proteção verificável, referência adotada e exceções justificadas. | 8, 15, 16, 18 |
 | [35 · Política padrão de autorização](../../definitions/cards/access.default-policy.json) | Quando for preciso decidir o acesso sem regra aplicável ou houver exigência de conformidade. Resolver cada contexto com uma única política. | 16, 18 |
 
@@ -86,13 +86,13 @@ Os padrões corporativos de testes e de interface ainda precisam de definição 
 
 O [cartão 28](../../definitions/cards/technology.architectural-boundaries.json) e suas [instruções](../../definitions/navigation/technical-context.json) agora seguem os critérios dos cartões 11, 27 e 34. O campo `boundaries[].exceptions` continua opcional. O [teste dos exemplos](../../aplicacao/tests/Feature/ArchitecturalBoundariesTest.php) compara a mesma regra de pagamentos com duas exceções. A permissão para registrar pagamentos manuais autorizados preserva a confirmação com a área de Pagamentos. Permitir à administração intervir “em casos especiais” deixa as duas responsabilidades em aberto.
 
-Após a auditoria original, o novo exemplo insuficiente elevou o total para 70 exemplos na Constituição e 350 nas duas fases. A tabela acima preserva a contagem da revisão auditada.
+### 2. Ausência de entrada no cartão 32 — concluído
 
-### 2. Distinguir ausência de entrada de entrada desconhecida no cartão 32
+Na revisão auditada, era preciso recorrer a texto livre para descrever uma exibição sem comandos do público. A [enumeração compartilhada](../../definitions/enumerations/interaction.input-methods.json) agora oferece `none` para essa situação. O [cartão 32](../../definitions/cards/interaction.adaptive-interaction.json) cobre o painel de chamadas e distingue os métodos de entrada do painel de atendimento.
 
-Considere um painel web de chamada de senhas que gira entre retrato e paisagem, sem comandos do público. Se essa exibição for considerada uma interface de uso humano, a adaptação importa mesmo sem entrada. O teste com o schema atual rejeitou a omissão de `inputs`, a lista vazia e o código `none`. Aceitou `[{"other":"Sem entrada do público"}]`. A [enumeração](../../definitions/enumerations/interaction.input-methods.json) ainda deixa esse caso sem uma representação padronizada.
+Os [testes do cartão](../../aplicacao/tests/Feature/AdaptiveInteractionTest.php) distinguem três casos. A ausência confirmada aceita `["none"]`. A combinação com toque na mesma linha é contraditória. Uma decisão pendente sobre toque também torna a declaração de ausência insuficiente. O schema continua exigindo `inputs` com pelo menos um valor. A exclusividade é avaliada na suficiência.
 
-Recomendo decidir se esse painel entra no 32 e, em caso positivo, distinguir ausência confirmada de informação pendente. Uma opção é um valor exclusivo para “Sem entrada do usuário”, acompanhado de um exemplo que rejeite a combinação com toque ou teclado. Preservar os dispositivos de quem administra o painel na interface administrativa correspondente.
+Após as revisões dos cartões 28 e 32, a Constituição passou a ter 73 exemplos, 40 suficientes e 33 insuficientes. São 353 exemplos nas duas fases. A tabela acima preserva a contagem da revisão auditada.
 
 ### 3. Reavaliar condições antes de concluir a Constituição
 

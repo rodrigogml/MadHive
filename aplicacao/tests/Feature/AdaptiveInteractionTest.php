@@ -28,10 +28,12 @@ final class AdaptiveInteractionTest extends TestCase
         $condition = $position['conditions']['applicableWhen'][0];
         self::assertStringContainsString('uso direto por pessoas', $condition);
         self::assertStringContainsString('único formato', $condition);
+        self::assertStringContainsString('exibição de informações sem entrada do usuário', $condition);
         self::assertEqualsCanonicalizing([
             'interaction.channel-interfaces', 'interaction.channel-coverage', 'scope.functional-scope',
         ], $position['dependsOn']);
         $instructions = implode(' ', $position['instructions']);
+        self::assertStringContainsString('Exclua interfaces destinadas exclusivamente à comunicação entre sistemas', $instructions);
         foreach (['interaction.channel-actors', 'constraints.technical', 'interaction.accessibility',
             'interaction.internationalization', 'interaction.essential-capabilities', 'interaction.cross-interface-consistency'] as $id) {
             self::assertStringContainsString('{{card:'.$id.'}}', $instructions);
@@ -49,8 +51,9 @@ final class AdaptiveInteractionTest extends TestCase
         self::assertSame('interaction.input-methods', $origin['sourceAnswer']['items']['properties']['inputs']['items']['openEnum']);
         self::assertSame($methods['values'], $card['answer']['items']['properties']['inputs']['items']['openEnum']);
         self::assertEqualsCanonicalizing([
-            'keyboard', 'pointer', 'touch', 'pen', 'directional', 'gamepad', 'voice', 'physical', 'scanner',
+            'keyboard', 'pointer', 'touch', 'pen', 'directional', 'gamepad', 'voice', 'physical', 'scanner', 'none',
         ], array_keys($methods['values']));
+        self::assertSame('Sem entrada do usuário', $methods['values']['none']);
 
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         $validator = new Validator;
@@ -65,6 +68,28 @@ final class AdaptiveInteractionTest extends TestCase
         $hover = array_find($examples, static fn ($example) => str_contains($example['answer'][0]->behavior, 'passar o mouse'));
         self::assertSame(['touch'], $hover['answer'][0]->inputs);
         self::assertSame('insufficient', $hover['evaluation']);
+    }
+
+    public function test_examples_distinguish_a_passive_display_from_conflicting_or_unknown_input_methods(): void
+    {
+        $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];
+        $examples = $card['sufficiency']['examples'];
+        $display = array_find($examples, static fn ($example) => $example['answer'][0]->interface === 'Painel de chamadas'
+            && $example['answer'][0]->inputs === ['none']);
+        self::assertSame('sufficient', $display['evaluation']);
+        [$public, $operator] = $display['answer'];
+        self::assertSame('web', $public->channel);
+        self::assertSame($public->channel, $operator->channel);
+        self::assertNotSame($public->interface, $operator->interface);
+        self::assertSame(['keyboard', 'pointer'], $operator->inputs);
+        self::assertStringContainsString('chamada atual', $public->transition);
+
+        // A suficiência avalia a contradição. Os dois códigos pertencem à enumeração.
+        $mixed = array_find($examples, static fn ($example) => $example['answer'][0]->inputs === ['none', 'touch']);
+        self::assertSame('insufficient', $mixed['evaluation']);
+        $unknown = array_find($examples, static fn ($example) => $example['answer'][0]->interface === 'Agenda do evento');
+        self::assertSame(['none'], $unknown['answer'][0]->inputs);
+        self::assertSame('insufficient', $unknown['evaluation']);
     }
 
     public function test_custom_inputs_can_complement_known_methods_and_fixed_contexts_need_no_transition(): void

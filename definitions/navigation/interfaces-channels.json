@@ -202,7 +202,7 @@
         ],
         "conditions": {
           "applicableWhen": [
-            "Pelo menos uma interface de {{card:interaction.channel-interfaces}} estiver prevista em {{card:interaction.channel-coverage}} para uso direto por pessoas, inclusive em um único formato ou com um único método de entrada."
+            "Pelo menos uma interface de {{card:interaction.channel-interfaces}} estiver prevista em {{card:interaction.channel-coverage}} para uso direto por pessoas, inclusive em um único formato, com um único método de entrada ou apenas para exibição de informações sem entrada do usuário."
           ],
           "requiredWhen": true
         },
@@ -212,6 +212,8 @@
           "Utilize esses exemplos para contextualizar as possibilidades de interação. Selecione os aspectos pertinentes às interfaces identificadas.",
           "Considere os papéis e as atividades estabelecidos em {{card:interaction.channel-actors}}. Exclua interfaces destinadas exclusivamente à comunicação entre sistemas e combinações descartadas na cobertura do produto.",
           "Identifique os formatos de utilização e os métodos de entrada efetivamente suportados. Evite pressupor que todo computador utiliza exclusivamente mouse e teclado ou que todo dispositivo móvel utiliza exclusivamente toque.",
+          "Considere também as interfaces que apenas apresentam informações ao público. Use `none` como único valor de `inputs` quando estiver confirmada a ausência de entrada do usuário naquele contexto. Se os métodos ainda forem desconhecidos, mantenha a definição pendente.",
+          "Preserve o canal e o nome da interface de exibição. Descreva o conteúdo apresentado, as adaptações e a continuidade necessárias. Registre os comandos de configuração ou gestão na interface em que estão disponíveis.",
           "Determine quais atividades poderão ser realizadas individualmente por cada método de entrada e quais exigirão a utilização combinada de diferentes métodos.",
           "Identifique os comportamentos que deverão ser adaptados em função do espaço disponível, das condições de utilização e dos métodos de entrada.",
           "Considere situações em que o mesmo equipamento possa assumir diferentes formatos de utilização durante uma atividade.",

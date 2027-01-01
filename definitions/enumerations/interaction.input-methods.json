@@ -11,6 +11,7 @@
     "gamepad": "Controle de jogo",
     "voice": "Voz",
     "physical": "Botões físicos",
-    "scanner": "Leitor de códigos"
+    "scanner": "Leitor de códigos",
+    "none": "Sem entrada do usuário"
   }
 }

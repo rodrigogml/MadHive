@@ -2,10 +2,10 @@
   "id": "interaction.adaptive-interaction",
   "version": 1,
   "title": "Interação adaptativa por interface",
-  "intent": "Estabelecer como cada interface deve permitir a realização das atividades nos formatos de uso e métodos de entrada suportados, definindo as adaptações necessárias e o que deve ser preservado quando o contexto mudar.",
+  "intent": "Estabelecer como cada interface deve apresentar informações e permitir a realização das atividades nos contextos de uso previstos, com ou sem entrada do usuário, definindo as adaptações necessárias e o que deve ser preservado quando o contexto mudar.",
   "sufficiency": {
-    "sufficient": "A resposta deve identificar, para cada interface destinada à interação humana, os contextos de utilização relevantes e estabelecer os seguintes elementos.\n\n- **Canal e interface** — a identificação da interface à qual a definição se aplica.\n- **Contexto de uso** — o formato de utilização, espaço disponível, orientação, equipamento ou circunstância que influencie a interação.\n- **Métodos de entrada** — os meios pelos quais o usuário poderá interagir com o produto.\n- **Comportamento esperado** — como as atividades deverão permanecer acessíveis e utilizáveis naquele contexto.\n- **Continuidade durante a adaptação** — quais informações, operações e estados deverão ser preservados quando ocorrer uma mudança de contexto, quando pertinente.\n\nA resposta deve esclarecer se os métodos de entrada são alternativos, complementares ou necessários em conjunto, quando essa distinção afetar a utilização.\n\nQuando diferentes dispositivos ou contextos compartilharem integralmente o mesmo comportamento, uma definição comum será suficiente.\n\nUma interface destinada a um único formato de utilização, com comportamento fixo, também constitui uma definição válida.\n\nA resposta dispensa a determinação de medidas exatas, pontos de quebra responsivos, posicionamento individual de componentes, tecnologias de interface ou desenhos detalhados das telas.",
-    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a enumerar dispositivos ou plataformas.\n- Utilizar expressões como *responsivo*, *adaptativo* ou *compatível com dispositivos móveis* sem estabelecer o comportamento esperado.\n- Presumir os métodos de entrada exclusivamente pelo tipo de dispositivo.\n- Exigir uma operação incompatível com os métodos de entrada disponíveis.\n- Omitir diferenças de utilização que afetem significativamente a realização das atividades.\n- Deixar indefinido o comportamento durante mudanças relevantes de orientação, tamanho, dispositivo de entrada ou modo de utilização.\n- Permitir que uma adaptação provoque perda de informações ou interrupção indevida de uma atividade.\n- Estabelecer adaptações contraditórias com as funcionalidades, restrições ou necessidades de acessibilidade já definidas.",
+    "sufficient": "A resposta deve identificar, para cada interface destinada a pessoas, inclusive as de exibição automática, os contextos de utilização relevantes e estabelecer os seguintes elementos.\n\n- **Canal e interface** — a identificação da interface à qual a definição se aplica.\n- **Contexto de uso** — o formato de utilização, espaço disponível, orientação, equipamento ou circunstância que influencie a interação.\n- **Métodos de entrada** — os meios pelos quais o usuário poderá interagir com a interface ou a ausência confirmada de entrada naquele contexto.\n- **Comportamento esperado** — como as informações e as atividades deverão permanecer acessíveis naquele contexto.\n- **Continuidade durante a adaptação** — quais informações, operações e estados deverão ser preservados quando ocorrer uma mudança de contexto, quando pertinente.\n\nA resposta deve esclarecer se os métodos de entrada são alternativos, complementares ou necessários em conjunto, quando essa distinção afetar a utilização.\n\nQuando a interface apenas apresentar informações e não aceitar comandos do usuário naquele contexto, `none` deve ser o único valor de `inputs`. A resposta deve indicar o que será exibido e o que deve ser preservado durante as adaptações pertinentes.\n\nQuando diferentes dispositivos ou contextos compartilharem integralmente o mesmo comportamento, uma definição comum será suficiente.\n\nUma interface destinada a um único formato de utilização, com comportamento fixo, também constitui uma definição válida.\n\nA resposta dispensa a determinação de medidas exatas, pontos de quebra responsivos, posicionamento individual de componentes, tecnologias de interface ou desenhos detalhados das telas.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a enumerar dispositivos ou plataformas.\n- Utilizar expressões como *responsivo*, *adaptativo* ou *compatível com dispositivos móveis* sem estabelecer o comportamento esperado.\n- Presumir os métodos de entrada exclusivamente pelo tipo de dispositivo.\n- Usar `none` quando os métodos de entrada ainda forem desconhecidos ou combiná-lo com qualquer outro método no mesmo contexto.\n- Atribuir à interface de exibição comandos disponíveis apenas na interface administrativa.\n- Exigir uma operação incompatível com os métodos de entrada disponíveis.\n- Omitir diferenças de utilização que afetem significativamente a realização das atividades.\n- Deixar indefinido o comportamento durante mudanças relevantes de orientação, tamanho, dispositivo de entrada ou modo de utilização.\n- Permitir que uma adaptação provoque perda de informações ou interrupção indevida de uma atividade.\n- Estabelecer adaptações contraditórias com as funcionalidades, restrições ou necessidades de acessibilidade já definidas.",
     "examples": [
       {
         "answer": [
@@ -123,6 +123,64 @@
         ],
         "evaluation": "sufficient",
         "reason": "Estabelece um compromisso global de comportamento para a interface do MadHive, deixando o detalhamento visual de cada elemento para as fases seguintes."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Painel de chamadas",
+            "context": "Televisores em orientação horizontal ou vertical.",
+            "inputs": [
+              "none"
+            ],
+            "behavior": "Exibir automaticamente a senha chamada, o guichê e as últimas chamadas.",
+            "transition": "Preservar a chamada atual e o histórico ao mudar a orientação."
+          },
+          {
+            "channel": "web",
+            "interface": "Painel de atendimento",
+            "context": "Computador do atendente no guichê.",
+            "inputs": [
+              "keyboard",
+              "pointer"
+            ],
+            "behavior": "Permitir chamar a próxima senha e repetir a chamada pelo teclado ou pelo mouse."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "O público acompanha as chamadas sem enviar comandos. O atendente controla as chamadas em outra interface do mesmo canal."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Painel de chamadas",
+            "context": "Televisores em orientação horizontal ou vertical.",
+            "inputs": [
+              "none",
+              "touch"
+            ],
+            "behavior": "Exibir automaticamente a senha chamada, o guichê e as últimas chamadas.",
+            "transition": "Preservar a chamada atual e o histórico ao mudar a orientação."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A mesma linha declara ausência de entrada e suporte a toque. Se o toque estiver disponível apenas em outro contexto, cada contexto deve ter sua própria linha."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Agenda do evento",
+            "context": "Totem na entrada do auditório.",
+            "inputs": [
+              "none"
+            ],
+            "behavior": "Exibir a programação do dia e destacar a próxima palestra."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "O cliente ainda vai decidir se o público poderá consultar a programação por toque. A descrição da exibição automática, por si só, não confirma a ausência de entrada."
       },
       {
         "answer": [
