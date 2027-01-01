@@ -1,5 +1,5 @@
 import { invertedEffects } from '@codemirror/commands'
-import { Annotation, StateEffect, StateField, type EditorState } from '@codemirror/state'
+import { Annotation, StateEffect, StateField, type EditorState, type Transaction } from '@codemirror/state'
 
 // O CodeMirror conta uma posição por quebra. Guardamos um código por linha terminada,
 // inclusive no histórico, pois o texto normalizado de um trecho removido perde o tipo.
@@ -11,6 +11,7 @@ function codes(text: string, count: number) {
 }
 
 const separator = (code: string) => code === 'D' ? '\r\n' : code === 'R' ? '\r' : '\n'
+const localCode = (types: string, index: number) => types[index] ?? types[index - 1] ?? 'L'
 const restore = StateEffect.define<string>()
 export const pastedText = Annotation.define<string>()
 
@@ -23,6 +24,22 @@ function endings(types: string) {
   return { types, uniform, prefix }
 }
 
+/** Uma linha vazia entre CR e LF desapareceria na próxima leitura. Preserva o CR e separa o LF como CRLF. */
+function separateBreaks(types: string, tr: Transaction) {
+  if (!types.includes('RL')) return types
+  let start = 0, result = ''
+  tr.changes.iterChangedRanges((_from, _to, from, to) => {
+    const first = tr.newDoc.lineAt(from).number - 1
+    const last = tr.newDoc.lineAt(to).number - 1
+    for (let i = Math.max(first, start, 1); i <= last; i++) {
+      if (types[i - 1] !== 'R' || types[i] !== 'L' || tr.newDoc.line(i + 1).length) continue
+      result += types.slice(start, i) + 'D'
+      start = i + 1
+    }
+  })
+  return start ? result + types.slice(start) : types
+}
+
 const breaks = StateField.define<ReturnType<typeof endings>>({
   create: () => endings(''),
   update(previous, tr) {
@@ -30,7 +47,7 @@ const breaks = StateField.define<ReturnType<typeof endings>>({
     // Desfazer pode agrupar várias mudanças. O último efeito restaura o início do grupo.
     for (let i = tr.effects.length - 1; i >= 0; i--) {
       const effect = tr.effects[i]
-      if (effect.is(restore)) return endings(effect.value)
+      if (effect.is(restore)) return effect.value === previous.types ? previous : endings(effect.value)
     }
     const { doc } = tr.startState
     const pasted = tr.annotation(pastedText)
@@ -42,13 +59,13 @@ const breaks = StateField.define<ReturnType<typeof endings>>({
       if (!count && first === last) return
       next += previous.types.slice(start, first)
       // Enter segue a própria linha ou, no fim do arquivo, a última quebra disponível.
-      const local = previous.types[first] ?? previous.types[first - 1] ?? 'L'
+      const local = localCode(previous.types, first)
       next += pasted === undefined
         ? previous.types.slice(first, Math.min(first + count, last)).padEnd(count, local)
         : codes(pasted, count)
       start = last
     })
-    next += previous.types.slice(start)
+    next = separateBreaks(next + previous.types.slice(start), tr)
     return next === previous.types ? previous : endings(next)
   },
 })
@@ -58,7 +75,9 @@ export function editorLineEndings(text: string) {
     text ? breaks.init(state => endings(codes(text, state.doc.lines - 1))) : breaks,
     invertedEffects.of(tr => {
       const before = tr.startState.field(breaks)
-      return tr.docChanged && tr.state.field(breaks) !== before ? [restore.of(before.types)] : []
+      // Em um arquivo misto a inversão pode recriar uma quebra a partir de outra
+      // vizinha, mesmo se a edição original preservou a sequência de tipos.
+      return tr.docChanged && (!before.uniform || tr.state.field(breaks) !== before) ? [restore.of(before.types)] : []
     }),
   ]
 }
@@ -68,11 +87,21 @@ export function lineEnding(state: EditorState, line: number) {
   return code === 'D' ? 'CRLF' : code === 'R' ? 'CR' : code === 'L' ? 'LF' : undefined
 }
 
-export function editorText(state: EditorState) {
+export function editorLineEnding(state: EditorState) {
+  return state.field(breaks).uniform ? lineEnding(state, 1) ?? 'LF' : 'Misto'
+}
+
+/** Quebra usada ao inserir linhas, inclusive após a última linha sem terminador. */
+export function editorLineSeparator(state: EditorState, line: number) {
+  return separator(localCode(state.field(breaks).types, line - 1))
+}
+
+/** Recorta pelas posições do CodeMirror e devolve o trecho com os terminadores originais. */
+export function editorText(state: EditorState, from = 0, to = state.doc.length) {
   const { types, uniform } = state.field(breaks)
-  if (uniform) return state.doc.sliceString(0, state.doc.length, separator(types[0]))
-  let line = 0
-  return state.doc.toString().replace(/\n/g, () => separator(types[line++]))
+  if (uniform) return state.doc.sliceString(from, to, separator(types[0]))
+  let line = state.doc.lineAt(from).number - 1
+  return state.doc.sliceString(from, to).replace(/\n/g, () => separator(types[line++]))
 }
 
 function extra(state: EditorState, line: number) {

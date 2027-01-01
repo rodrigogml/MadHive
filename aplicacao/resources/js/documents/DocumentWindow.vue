@@ -9,6 +9,7 @@ import {
   type BinaryContent, type BinaryPage, type DocumentContent, type EditableContent,
 } from './documentsApi'
 import TextEditing from './TextEditing.vue'
+import type { Indentation } from './editorIndentation'
 import DocumentToolbar from './DocumentToolbar.vue'
 import TextReader from './TextReader.vue'
 import TextEncoding from './TextEncoding.vue'
@@ -33,6 +34,7 @@ const writer = ref<InstanceType<typeof TextEditing>>()
 const editing = shallowRef<EditableContent | undefined>(props.document.untitled
   ? { kind: 'text', editVersion: '', text: '' } : props.initial)
 const editOffset = ref(0)
+const indent = ref<Indentation>({ mode: 'auto', width: 4 })
 const manager = ref<InstanceType<typeof ProjectFileManager>>()
 const markdown = ref<InstanceType<typeof MarkdownViewer>>()
 const content = shallowRef<DocumentContent>()
@@ -281,7 +283,7 @@ onBeforeUnmount(() => request?.abort())
       :content="binary" :hex="hex" :pending="pending" :failure="failure" @download="download"
       @request="refresh('', undefined, $event)" @mode="switchBinaryMode" />
     <TextEditing v-else-if="editing" ref="writer" :initial="editing" :tab-id="tabId" :document="document"
-      :active="active" :offset="editOffset" :saving-all="savingAll"
+      :active="active" :offset="editOffset" :saving-all="savingAll" v-model:indent="indent"
       v-model:expanded="showTree" v-model:wrap="wrap" v-model:numbers="numbers" v-model:marks="marks"
       @ready="emit('editing', $event)" @finish="finishEdit" @cancel="emit('cancelEdit')" />
     <template v-else>

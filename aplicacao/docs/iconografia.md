@@ -51,6 +51,8 @@ Em **Janelas abertas**, o mesmo sinal identifica qualquer janela com alteraçõe
 
 Use `edit-document` para **Editar** e `cancel-edit` para **Cancelar edição**. **Desfazer** (`undo`) e **Refazer** (`redo`) percorrem o histórico da edição. **Salvar** (`save-document`) mantém a edição aberta.
 
+O teclado de [**Comandos de edição**](documentos/mad-editor.md#atalhos-de-edição-no-windows) (`editor-commands`) abre a lista de ações, atalhos e preferências de recuo. Fica junto de **Refazer** na barra esquerda durante a edição.
+
 [**Salvar e fechar**](../resources/js/iconography/SaveAndCloseIcon.vue) (`save-and-close`) reúne o disquete de **Salvar** e o X em círculo de **Cancelar edição**. O comando grava o conteúdo e volta à leitura na mesma aba. O espaço entre os dois desenhos é transparente para preservar o fundo do botão nos dois temas. Reserve `save`, a marca de verificação, para confirmar a gravação concluída.
 
 ### Plataforma e aparência

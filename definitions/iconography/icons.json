@@ -47,6 +47,16 @@
     "examples": ["Editar texto", "Editar documento"]
   },
   {
+    "id": "editor-commands",
+    "title": "Comandos de edição",
+    "scope": "general",
+    "category": "Ações",
+    "symbol": "Keyboard",
+    "use": "Consultar e executar comandos do editor ou ajustar os atalhos de teclado.",
+    "avoid": "Mostrar o teclado virtual ou iniciar a edição do arquivo.",
+    "examples": ["Selecionar um bloco", "Mover linhas", "Escolher perfil de atalhos"]
+  },
+  {
     "id": "undo",
     "title": "Desfazer",
     "scope": "general",

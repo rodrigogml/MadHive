@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { ArrowDown, ArrowUp, X } from '@lucide/vue'
 import { Compartment, EditorState, Prec, type Extension } from '@codemirror/state'
 import { drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers } from '@codemirror/view'
-import { defaultKeymap, history, historyKeymap, indentWithTab, redo, redoDepth, undo, undoDepth } from '@codemirror/commands'
+import { defaultKeymap, history, historyKeymap, redo, redoDepth, undo, undoDepth } from '@codemirror/commands'
 import {
   bracketMatching, foldAll, foldGutter, foldKeymap, indentOnInput, indentUnit, syntaxHighlighting, unfoldAll,
 } from '@codemirror/language'
@@ -11,6 +11,11 @@ import { highlightSelectionMatches } from '@codemirror/search'
 import { classHighlighter } from '@lezer/highlight'
 import { editorLineEndings, editorOffset, editorText, originalOffset, pastedText } from './editorLineEndings.ts'
 import { editorIndent, editorLanguage } from './editorLanguage.ts'
+import EditorCommands from './EditorCommands.vue'
+import { commandBindings, editorCommands, editorPosition, type EditorCommand } from './editorCommands'
+import { resolvedIndent, type Indentation } from './editorIndentation'
+import { keyProfile, palette } from './editorPreferences'
+import { editorScopes } from './editorScopes'
 import { editorMarks } from './editorMarks.ts'
 import { textMatches } from './textNavigation'
 
@@ -18,6 +23,13 @@ const props = defineProps<{
   text: string; name: string; active: boolean; wrap: boolean; numbers: boolean; marks: boolean; saving: boolean
 }>()
 const emit = defineEmits<{ change: [text: string]; save: []; locate: [offset: number] }>()
+const indent = defineModel<Indentation>('indent', { required: true })
+const detected = computed(() => editorIndent(props.name, props.text))
+const indentation = computed(() => resolvedIndent(indent.value, detected.value))
+const position = ref<ReturnType<typeof editorPosition>>()
+const menuState = shallowRef<EditorState>()
+const showSettings = ref(false)
+const commands = computed(() => editorCommands(keyProfile.value, /Mac|iPhone|iPad/.test(navigator.platform)))
 const host = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
 const canUndo = ref(false)
@@ -41,8 +53,14 @@ let view: EditorView | undefined
 let returnFocus = false
 
 function options() {
+  const { width, unit } = indentation.value
   return [
     EditorState.readOnly.of(props.saving), EditorView.editable.of(!props.saving),
+    EditorState.tabSize.of(width), indentUnit.of(unit),
+    keymap.of([
+      { key: palette.key, run: () => openCommands() },
+      ...commandBindings(commands.value), ...historyKeymap, ...foldKeymap, ...defaultKeymap,
+    ]),
     props.numbers ? lineNumbers() : [], props.wrap ? EditorView.lineWrapping : [], props.marks ? editorMarks : [],
   ]
 }
@@ -51,7 +69,7 @@ function stateFor(text: string) {
   return EditorState.create({
     doc: text,
     extensions: [
-      editorLineEndings(text), history(), settings.of(options()), grammar.of(language),
+      editorLineEndings(text), editorScopes, history(), settings.of(options()), grammar.of(language),
       EditorView.contentAttributes.of({
         'aria-label': 'Editar texto', 'aria-multiline': 'true', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off',
       }),
@@ -59,10 +77,9 @@ function stateFor(text: string) {
         'Fold line': 'Recolher linha', 'Unfold line': 'Expandir linha', 'folded code': 'Código recolhido',
         'unfold': 'Expandir', 'Folded lines': 'Linhas recolhidas', 'Unfolded lines': 'Linhas expandidas', 'to': 'a',
       }),
-      EditorState.tabSize.of(4), indentUnit.of(editorIndent(props.name, text)), indentOnInput(),
+      indentOnInput(),
       drawSelection(), highlightActiveLine(), highlightSelectionMatches(), bracketMatching(),
       syntaxHighlighting(classHighlighter),
-      keymap.of([...historyKeymap, ...foldKeymap, ...defaultKeymap, indentWithTab]),
       EditorView.clipboardOutputFilter.of((text, state) => {
         const { from, to } = state.selection.main
         return from === to ? text : source.value.slice(originalOffset(state, from), originalOffset(state, to))
@@ -71,7 +88,7 @@ function stateFor(text: string) {
         keydown(event, editor) {
           // Alguns teclados enviam "z" minúsculo com Shift, que o mapa padrão entende como desfazer.
           if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.altKey || event.key.toLowerCase() !== 'z') return false
-          redo(editor)
+          if (!editor.state.readOnly) redo(editor)
           return true
         },
         paste(event, editor) {
@@ -85,6 +102,10 @@ function stateFor(text: string) {
         },
       })),
       EditorView.updateListener.of(update => {
+        if (menuState.value) menuState.value = update.state
+        if (update.docChanged || update.selectionSet || update.state.tabSize !== update.startState.tabSize) {
+          position.value = editorPosition(update.state)
+        }
         if (!update.docChanged && !update.selectionSet) return
         const { state } = update
         if (update.docChanged) {
@@ -111,6 +132,25 @@ async function loadLanguage(name: string) {
 
 function focus() {
   if (props.active && !props.saving && !document.querySelector('dialog[open]')) view?.focus()
+}
+
+function openCommands(settings = false) {
+  if (!view || !props.active || props.saving || document.querySelector('dialog[open]')) return false
+  showSettings.value = settings
+  menuState.value = view.state
+  return true
+}
+
+function contextMenu(event: MouseEvent) {
+  // Shift e o toque longo mantêm o menu nativo para copiar e colar.
+  if (event.shiftKey || (event instanceof PointerEvent && event.pointerType === 'touch')) return
+  if (openCommands()) event.preventDefault()
+}
+
+function closeCommands(command?: EditorCommand) {
+  menuState.value = undefined
+  if (command && view && props.active && !props.saving) command.run(view)
+  focus()
 }
 
 function select(from: number, to = from) {
@@ -176,6 +216,7 @@ function changeHistory(command: typeof undo) {
 }
 
 defineExpose({
+  openCommands, position, indentation,
   goToOffset, focus, find: () => navigate('find'), jump: () => navigate('line'),
   foldAll: (close: boolean) => view && (close ? foldAll(view) : unfoldAll(view)),
   undo: () => changeHistory(undo), redo: () => changeHistory(redo), canUndo, canRedo, canFold,
@@ -191,16 +232,22 @@ watch(() => props.text, value => {
   navigation.value = null
   canUndo.value = canRedo.value = false
   view?.setState(stateFor(value))
+  if (view) position.value = editorPosition(view.state)
 })
 watch(() => props.name, loadLanguage)
-watch([() => props.saving, () => props.wrap, () => props.numbers, () => props.marks], ([saving], [wasSaving]) => {
+watch([() => props.saving, () => props.wrap, () => props.numbers, () => props.marks, indentation, commands], ([saving], [wasSaving]) => {
   if (saving && !wasSaving) returnFocus = !!view?.hasFocus
+  if (saving) menuState.value = undefined
   view?.dispatch({ effects: settings.reconfigure(options()) })
   if (!saving && wasSaving && returnFocus && document.activeElement === document.body) focus()
 })
-watch(() => props.active, active => { if (active) view?.requestMeasure() }, { flush: 'post' })
+watch(() => props.active, active => {
+  if (active) view?.requestMeasure()
+  else menuState.value = undefined
+}, { flush: 'post' })
 onMounted(() => {
   view = new EditorView({ state: stateFor(props.text), parent: host.value })
+  position.value = editorPosition(view.state)
   window.addEventListener('keydown', shortcut)
   void loadLanguage(props.name)
   focus()
@@ -234,7 +281,9 @@ onBeforeUnmount(() => {
       </button>
       <output v-if="result" aria-live="polite">{{ result }}</output>
     </form>
-    <div ref="host" class="code" :class="{ marks }"></div>
+    <div ref="host" class="code" :class="{ marks }" @contextmenu="contextMenu"></div>
+    <EditorCommands v-if="menuState" :state="menuState" :commands="commands" :detected="detected"
+      :settings="showSettings" v-model:indent="indent" @close="closeCommands()" @execute="closeCommands" />
   </div>
 </template>
 

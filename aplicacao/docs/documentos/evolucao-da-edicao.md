@@ -1,9 +1,9 @@
 # MadEditor · evolução da edição de texto
 
-**Recomendação** — priorizar o fluxo de selecionar um bloco, movê-lo ou duplicá-lo, ajustar o recuo e desfazer com segurança. O MadEditor já resolve boa parte desse fluxo pelo teclado. O maior ganho imediato é tornar esses comandos fáceis de descobrir e selecionar o bloco certo em um único gesto.
+A primeira fase está disponível no [guia de edição do MadEditor](mad-editor.md#atalhos-de-edição-no-windows). As fases 2 e 3 continuam planejadas.
 
 > [!NOTE]
-> Esta é uma proposta de produto. O [guia de atalhos atuais](mad-editor.md#atalhos-de-edição-no-windows) descreve o que já pode ser usado. A comparação considera o Windows, o Eclipse IDE com o editor Java do JDT, o VS Code e o Notepad++ sem extensões adicionais. O suporte a sintaxe depende da linguagem.
+> A comparação considera o Windows, o Eclipse IDE com o editor Java do JDT, o VS Code e o Notepad++ sem extensões adicionais. Os atalhos da última coluna usam o perfil Clássico. O suporte a sintaxe depende da linguagem.
 
 ## O que os três oferecem
 
@@ -33,7 +33,7 @@ Para navegação e operações em lote, consulte as referências de cada editor.
 
 ## Seleção direta de escopo
 
-O [Eclipse](https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/reference/ref-menu-edit.htm) amplia a seleção até o elemento sintático envolvente e permite restaurá-la. O [VS Code](https://code.visualstudio.com/docs/reference/default-keybindings) amplia e reduz com Alt+Shift+→/←. O [Notepad++](https://github.com/notepad-plus-plus/npp-usermanual/blob/master/content/docs/searching.md) permite selecionar um par de delimitadores a partir de uma extremidade. A seleção direta do ramo que contém o cursor é uma proposta específica do MadEditor.
+O [Eclipse](https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/reference/ref-menu-edit.htm) amplia a seleção até o elemento sintático envolvente e permite restaurá-la. O [VS Code](https://code.visualstudio.com/docs/reference/default-keybindings) amplia e reduz com Alt+Shift+→/←. O [Notepad++](https://github.com/notepad-plus-plus/npp-usermanual/blob/master/content/docs/searching.md) permite selecionar um par de delimitadores a partir de uma extremidade. O MadEditor seleciona diretamente o ramo que contém o cursor.
 
 ```java
 void enviar(Pedido pedido) {
@@ -45,44 +45,27 @@ void enviar(Pedido pedido) {
 }
 ```
 
-Partindo do argumento `pedido` em `fila.adicionar(pedido)`, o comando **Ampliar escopo** seguiria esta ordem.
+Partindo do argumento `pedido` em `fila.adicionar(pedido)`, o comando **Ampliar escopo** segue esta ordem.
 
 1. Selecionar o ramo de `if` desde o cabeçalho até a chave que antecede `else`. Ignorar o argumento, os parênteses e a chamada. Dentro do `else`, começar pelo próprio `else`.
 2. Selecionar o conjunto `if/else`. Se houver só um ramo, pular a seleção repetida.
 3. Subir ao método `enviar` e, se houver, à classe. No limite, manter a seleção.
 4. **Reduzir escopo** percorre a sequência inversa até a seleção ou o cursor original, sem desfazer texto nem marcar o arquivo como alterado.
 
-Usar a árvore sintática do rascunho atual no [editor](../../resources/js/documents/SourceEditor.vue). Reaproveitar os critérios de [delimitação de ramos](../../resources/js/documents/analysis/code.ts) sem aguardar a atualização do painel Estrutura. Em Java e PHP, ignorar chaves de comentários e literais. Em Python, seguir o corpo indentado de `if`, `elif`, `else`, laços, funções e classes. Linhas vazias e argumentos quebrados em várias linhas não criam escopos. Em seguida, estender a regra a elementos HTML/XML e seções de Markdown.
+O [comando de escopo](../../resources/js/documents/editorScopes.ts) usa a árvore sintática do rascunho e compartilha a [delimitação de ramos](../../resources/js/documents/analysis/codeBodies.ts) com o leitor. Assim a seleção funciona mesmo antes de o painel Estrutura atualizar. Em Java e PHP, chaves em comentários e literais não criam blocos. Em Python, a seleção segue o corpo indentado, inclusive em `elif`. O comando mantém a seleção quando a análise não identifica outro escopo confiável. Ctrl+I continua disponível para expressões menores.
 
-Manter o histórico de seleção por aba. Uma edição ou reposicionamento manual inicia outra sequência. Quando a análise local não identificar um bloco confiável, conservar a seleção. O comando atual **Ctrl+I** continua útil para selecionar expressões menores.
+## Ordem de entrega
 
-### Resolver o conflito de atalhos
+### 1. Linhas, recuo e escopo · implementada
 
-| Comando | Mapa atual | Perfil de blocos proposto |
-| --- | --- | --- |
-| Selecionar linha | Alt+L | Alt+L |
-| Mover linhas | Alt+↑/↓ | Alt+↑/↓ |
-| Duplicar linhas | Alt+Shift+↑/↓ | Ctrl+Alt+↑/↓ |
-| Ampliar e reduzir escopo direto | Pendente | Alt+Shift+↑/↓ |
-| Ampliar por expressão | Ctrl+I | Ctrl+I |
+O [cadastro de comandos](../../resources/js/documents/editorCommands.ts) alimenta o menu e os atalhos. Os perfis trocam as combinações de seleção e duplicação e têm precedência sobre o mapa do CodeMirror. Ao atingir o limite da seleção, o atalho é consumido para impedir que uma segunda ação duplique o código. O perfil é uma preferência do navegador. O [recuo](../../resources/js/documents/editorIndentation.ts) pertence à aba e pode ser aplicado explicitamente ao arquivo.
 
-Manter o mapa atual para quem já usa o editor e oferecer o perfil de blocos nas preferências. No novo perfil, reservar Ctrl+Alt+↑/↓ para duplicação e oferecer Alt+clique para adicionar cursores quando houver edição múltipla. O mapa da biblioteca já associa Ctrl+Alt+↑/↓ a cursores adicionais. Substituir esse vínculo explicitamente e testar conflitos com o sistema. Evitar Ctrl+D como padrão, pois no Eclipse ele apaga, no VS Code adiciona a próxima ocorrência e no Notepad++ duplica.
+Os [comandos de linha](../../resources/js/documents/editorLines.ts) mantêm os terminadores em suas posições ao mover blocos. Duplicar copia as quebras internas e cada operação pode ser desfeita em um passo. A [restauração das quebras](../../resources/js/documents/editorLineEndings.ts) conserva também a sequência anterior de um arquivo misto quando a operação inversa poderia inferir outro terminador.
 
-Em ambos os perfis, disponibilizar **Comandos de edição** por um único botão na barra esquerda e no menu de contexto. Permitir pesquisar por ação, ver o atalho ativo e executar pelo teclado ou toque. A dica do botão e a lista devem usar o mesmo cadastro de comandos. Manter os atalhos locais à área de edição, sem interferir na busca, no Chat, nos diálogos ou na navegação por Tab.
+> [!IMPORTANT]
+> Mover a primeira linha de `A\r\nB\nC` para baixo e desfazer deve retirar o indicador de alterações e restaurar os bytes originais. Se uma nova linha vazia aproximar CR isolado de LF isolado, o segundo passa a CRLF para que a reabertura preserve as duas quebras. Os [testes de linhas](../../tests/Unit/editorLines.test.mjs) e de [navegador](../../tests/Browser/editorCommands.mjs) cobrem esses limites.
 
-## Ordem de entrega proposta
-
-### 1. Linhas, recuo e escopo
-
-> [!WARNING]
-> **Corrigir primeiro a restauração das quebras de linha.** Na versão `0ae6ad4`, em Chromium com gravação simulada, abrir `A\r\nB\nC`, colocar o cursor no primeiro caractere, mover a linha para baixo e desfazer deixa o indicador vermelho. Ao salvar, o texto enviado é `A\nB\nC`. A aparência das três linhas é igual, mas uma quebra mudou. Incluir esse caso nos [testes de histórico](../../tests/Unit/editorLineEndings.test.mjs) e na [edição pelo navegador](../../tests/Browser/editDocuments.mjs).
-
-- Consolidar os comandos de linha já existentes. Incluir inserir linha acima, juntar linhas e duplicar só o trecho selecionado como ação distinta de duplicar linhas.
-- Entregar a lista de comandos, os dois mapas de teclado e a seleção de escopo primeiro em Java, PHP e Python. No rodapé, exibir linha, coluna, tamanho da seleção, recuo e tipo de quebra, inclusive **Misto**.
-- Oferecer **Automático**, **Espaços** e **Tabulações**, com largura ajustável por arquivo. Manter a [detecção existente](../../resources/js/documents/editorLanguage.ts) em Automático. No modo Espaços, Tab avança até a próxima parada e Shift+Tab remove um nível do recuo inicial sem apagar texto. Com várias linhas selecionadas, mudar o recuo do conjunto preservando a diferença entre linhas. Enter acompanha a linguagem. Converter recuos antigos somente por comando explícito.
-- Preservar Ctrl+M para sair do editor com Tab. No celular, disponibilizar recuo, seleção de bloco e movimentação pelo mesmo menu de comandos.
-
-**Aceite** — mover ou duplicar um bloco deve manter o trecho ativo e permitir desfazer em um passo. Conferir primeira e última linhas, seleção terminando na coluna inicial da linha seguinte, arquivos sem quebra final, LF, CRLF, CR e combinações. Desfazer deve restaurar os bytes originais e o estado de gravação. Testar escopos aninhados, comentários com chaves, código incompleto, Python com continuação de linha e troca de abas.
+Uma extensão possível é selecionar elementos HTML/XML e seções de Markdown pela hierarquia do documento.
 
 ### 2. Alterações em lote
 

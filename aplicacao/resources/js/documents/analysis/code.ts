@@ -5,6 +5,7 @@ import { parser as javascript } from '@lezer/javascript'
 import { parser as php } from '@lezer/php'
 import { parser as python } from '@lezer/python'
 import { parser as rust } from '@lezer/rust'
+import { bodyHeader, branches, declarationStart, readOnlyClass, suites } from './codeBodies.ts'
 import { createLayout } from './layout.ts'
 import type { Analysis, LayoutEdit, OutlineItem } from './types'
 
@@ -22,25 +23,13 @@ export function codeParser(language: string): Parser {
 
 const invalid = new Error('A sintaxe está incompleta ou não é reconhecida. Consulte o Raw.')
 const limit = new RangeError('O código excede o limite de estrutura ou formatação. Consulte o Raw.')
-const suites = new Set(('Block Body ColonBlock ClassBody ConstructorBody InterfaceBody RecordBody SwitchBlock SwitchBody '
-  + 'EnumBody DeclarationList ObjectType CompoundStatement FieldDeclarationList MatchBlock EnumVariantList').split(' '))
 const collections = new Set(('ArrayExpression ArrayInitializer DictionaryExpression ObjectExpression SetExpression '
   + 'InitializerList FieldInitializerList ValueList').split(' '))
 const conditions = new Set(['IfStatement', 'WhileStatement', 'DoStatement', 'ForStatement', 'ForeachStatement'])
-const branches = new Set(['if', 'else', 'elseif', 'elif', 'for', 'foreach', 'while', 'try', 'catch', 'except', 'finally'])
-const functions = new Set(('FunctionDeclaration FunctionDefinition FunctionExpression ArrowFunction FunctionItem '
-  + 'LambdaExpression ClosureExpression MethodDeclaration ConstructorDeclaration CompactConstructorDeclaration Property').split(' '))
 const comments = new Set(['Comment', 'BlockComment', 'LineComment'])
 const opaque = new Set(('String StringLiteral CharLiteral CharacterLiteral TemplateString TemplateType FormatString '
   + 'RawString HeredocString ShellExpression RegExp TextBlock JSXElement TextInterpolation PreprocDirective '
   + 'Macro MacroInvocation MacroDefinition Hashbang Shebang').split(' '))
-
-/** O Lezer PHP conhece readonly em propriedades, mas marca o modificador de classe do PHP 8.2 como erro. */
-function readOnlyClass(node: SyntaxNode) {
-  if (node.firstChild?.name !== 'readonly' || node.firstChild.to !== node.to || node.firstChild.from !== node.from) return false
-  return node.nextSibling?.name === 'ClassDeclaration' || node.parent?.name === 'ClassDeclaration'
-    && node.nextSibling?.name === 'class' && (node.prevSibling?.name === 'final' || node.prevSibling?.name === 'abstract')
-}
 
 function validate(tree: Tree, language: string) {
   let depth = 0
@@ -60,47 +49,13 @@ function title(text: string, from: number, to: number) {
   return header.length > 90 ? header.slice(0, 89) + '…' : header
 }
 
-function declarationStart(node: SyntaxNode) {
-  const owner = node.parent
-  if (owner && ['VariableDeclaration', 'AssignmentExpression', 'Property', 'LetDeclaration', 'VariableDeclarator'].includes(owner.name)
-    && !owner.getChild(',')) return owner.from
-  return node.from
-}
-
 /** Delimita cada ramo pelo próprio corpo. O intervalo de um if termina antes do else correspondente. */
 function bodyItem(text: string, body: SyntaxNode, owner: SyntaxNode): OutlineItem | undefined {
   const brace = body.firstChild?.name === '{' && body.lastChild?.name === '}'
   const colon = body.firstChild?.name === ':'
-  let from = owner.from
-  let kind = 'block'
-  if (functions.has(owner.name)) {
-    kind = /Method|Constructor|Property/.test(owner.name) ? 'method' : 'function'
-    from = declarationStart(owner)
-  } else if (/^(Class|Interface|Struct|Trait|Enum|Record|Impl|TypeAlias)/.test(owner.name)) {
-    kind = owner.name.startsWith('Class') ? 'class' : 'type'
-    if (owner.prevSibling?.type.isError && readOnlyClass(owner.prevSibling)) from = owner.prevSibling.from
-  } else if (owner.name.startsWith('Namespace')) {
-    kind = 'namespace'
-  } else if (/^(Switch|Match)/.test(owner.name)) {
-    kind = 'switch'
-  } else if (/^(If|While|Do|Loop|For|EnhancedFor|Try|With|Catch|Finally|Synchronized)/.test(owner.name)) {
-    for (let previous = body.prevSibling; previous; previous = previous.prevSibling) {
-      if (!branches.has(previous.name)) continue
-      from = previous.from
-      kind = previous.name
-      if (kind === 'if' && owner.prevSibling?.name === 'else') {
-        from = owner.prevSibling.from
-        kind = 'elseif'
-      }
-      break
-    }
-  } else if (body.name !== 'ObjectType') {
-    return
-  } else {
-    from = body.from
-    kind = 'type'
-  }
-
+  const header = bodyHeader(owner, body)
+  if (!header) return
+  const { from, kind } = header
   let to = body.to
   while (to > body.from && /\s/.test(text[to - 1])) to--
   const label = title(text, from, body.from) || 'Tipo'

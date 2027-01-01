@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import EditorCommandBar from './EditorCommandBar.vue'
+import { palette } from './editorPreferences'
 import { iconFor } from '../iconography/symbols'
 import { documentFormats, type DocumentFormat } from './documentFormats'
 import type { DocumentMode } from './analysis/types'
@@ -11,7 +12,7 @@ defineProps<{
 }>()
 defineEmits<{
   refresh: []; download: []; mode: [mode: DocumentMode]; edit: []; save: []; saveAs: []; saveClose: []; cancelEdit: []
-  undo: []; redo: []; find: []; jump: []
+  undo: []; redo: []; find: []; jump: []; commands: []
 }>()
 const navigation = defineModel<'find' | 'line' | null>('navigation', { required: true })
 const expanded = defineModel<boolean>('expanded', { required: true })
@@ -25,6 +26,7 @@ const SaveClose = iconFor('save-and-close')
 const Cancel = iconFor('cancel-edit')
 const Undo = iconFor('undo')
 const Redo = iconFor('redo')
+const Commands = iconFor('editor-commands')
 const Preview = iconFor('document-preview')
 const Formatted = iconFor('document-formatted')
 const Raw = iconFor('document-raw')
@@ -63,6 +65,10 @@ const Wrap = iconFor('wrap-lines')
       <button type="button" data-hint="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" aria-keyshortcuts="Control+Shift+z Meta+Shift+z"
         :disabled="!editing.canRedo || editing.saving" @click="$emit('redo')">
         <Redo :size="18" aria-hidden="true" />
+      </button>
+      <button type="button" :data-hint="palette.label + ' (' + palette.key + ')'" :aria-label="palette.label"
+        :aria-keyshortcuts="palette.key" aria-haspopup="dialog" :disabled="editing.saving" @click="$emit('commands')">
+        <Commands :size="19" aria-hidden="true" />
       </button>
     </div>
     <div v-else class="read-actions">

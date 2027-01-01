@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { editorCommandTests } from './editorCommands.mjs'
 
 const button = (root, name) => root.getByRole('button', { name, exact: true })
 const editor = page => page.locator('#window-mad-editor')
@@ -11,9 +12,9 @@ const initial = {
   'sem.txt': '', 'antigo.txt': 'Somente leitura', 'marca.txt': '\uFEFFum\r\ndois\ntrês\r',
 }
 
-async function mockFiles(page) {
+async function mockFiles(page, files = initial) {
   const writes = []
-  const stored = new Map(Object.entries(initial))
+  const stored = new Map(Object.entries(files))
   const errors = []
   const versions = new Map()
   const entries = Array.from(stored.keys(), name => ({ name, type: 'file', path: '' }))
@@ -55,6 +56,8 @@ async function capture(page, name) {
 }
 
 export function editDocumentTests({ workspace, openFileTool, click }) {
+  editorCommandTests({ workspace, openFileTool, click, mockFiles })
+
   async function setup(t) {
     const page = await workspace(t, 1440, 900)
     const files = await mockFiles(page)

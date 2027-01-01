@@ -88,24 +88,45 @@ O [ponto vermelho](../iconografia.md) no canto superior direito marca o arquivo 
 
 ### Atalhos de edição no Windows
 
-Com o cursor no texto, use os atalhos abaixo. Os comandos de linha também funcionam sobre as linhas selecionadas.
+Com o cursor no texto, pressione **F1**, clique no teclado da barra esquerda ou use o botão direito sobre o código. Em **Comandos de edição**, busque pelo nome ou atalho, use ↑ e ↓ para escolher e Enter para executar. Esc volta ao texto. Shift com o botão direito preserva o menu do navegador. [No celular](celular-comandos.png), toque no teclado da barra e depois na ação.
+
+![Comandos de edição no perfil Blocos](comandos.png)
+
+Em **Perfil de atalhos**, escolha **Blocos** para selecionar escopos como no Eclipse. O perfil vale para todas as abas e fica salvo no navegador quando o armazenamento local está disponível. **Clássico** é o padrão.
+
+| Ação | Clássico | Blocos |
+| --- | --- | --- |
+| Ampliar ou reduzir escopo | Ctrl+Alt+↑/↓ | Alt+Shift+↑/↓ |
+| Duplicar linhas acima ou abaixo | Alt+Shift+↑/↓ | Ctrl+Alt+↑/↓ |
+
+Em Java, PHP e Python, **Ampliar escopo** seleciona primeiro o ramo onde está o cursor, incluindo seu cabeçalho. Repetir amplia para o conjunto de ramos, o método e a classe, quando existirem. O comando ignora os parênteses de chamadas. **Reduzir escopo** volta até o cursor ou a seleção original. Cada aba guarda a sequência até uma edição ou mudança manual de seleção. Veja [um exemplo de seleção por escopo](evolucao-da-edicao.md#seleção-direta-de-escopo).
+
+Os demais atalhos funcionam nos dois perfis. Com um trecho marcado, os comandos de linha atuam nas linhas que ele ocupa. Terminar a seleção no início da linha seguinte a deixa de fora.
 
 | Ação | Atalho atual |
 | --- | --- |
 | Selecionar a linha inteira | Alt+L |
 | Mover linhas para cima ou para baixo | Alt+↑ / Alt+↓ |
-| Duplicar linhas acima ou abaixo | Alt+Shift+↑ / Alt+Shift+↓ |
+| Duplicar apenas a seleção | Alt+Shift+D |
 | Apagar linhas | Ctrl+Shift+K |
-| Inserir uma linha abaixo | Ctrl+Enter |
+| Inserir uma linha acima ou abaixo | Ctrl+Shift+Enter / Ctrl+Enter |
+| Juntar linhas com um espaço | Alt+J |
 | Aumentar ou diminuir o recuo | Tab / Shift+Tab |
 | Alternar entre recuar e navegar pelos controles com Tab | Ctrl+M |
 | Comentar ou descomentar, conforme a linguagem | Ctrl+/ |
 | Ampliar a seleção pela sintaxe, inclusive expressões e parênteses | Ctrl+I |
 | [Buscar ou ir para uma linha](../documentos.md#modos-e-estrutura) | Ctrl+F / Ctrl+G |
 
-O recuo segue a primeira indentação reconhecida no início do arquivo, inclusive se usar tabulações. Sem uma referência, o editor usa quatro espaços em Java, PHP, Python e Rust e dois nos demais casos.
+### Recuo e posição
 
-Consulte a [comparação com os editores de desktop e a proposta de evolução](evolucao-da-edicao.md) para conhecer os comandos avaliados e a proposta de seleção direta de blocos.
+O rodapé mostra a linha e a coluna do cursor, a quantidade de caracteres selecionados, o recuo, o tipo de quebra e a codificação. A coluna considera a largura das tabulações. Cada quebra conta uma posição na seleção. **Misto** indica que o arquivo combina tipos de quebra.
+
+Clique no recuo do rodapé para abrir as preferências da aba. **Automático** segue a primeira indentação reconhecida no início do arquivo. Sem referência, usa quatro espaços em Java, PHP, Python e Rust e dois nos demais casos. Para definir o recuo manualmente, escolha **Espaços** ou **Tabulações** e uma largura de 1 a 8. Essa escolha dura enquanto a aba estiver aberta.
+
+Sem seleção, Tab avança até a próxima parada e Shift+Tab retira um nível do início da linha. Com seleção, as teclas ajustam o recuo das linhas em conjunto. Ctrl+M libera Tab para navegar pelos controles e permite voltar ao comportamento de edição.
+
+> [!TIP]
+> Mudar o recuo nas preferências mantém o texto intacto. Para aplicar a escolha ao conteúdo existente, execute **Converter recuos do arquivo**. O comando mantém o alinhamento visual e pode ser desfeito antes de salvar.
 
 ### Salvar todos
 
@@ -144,3 +165,5 @@ As abas visitadas mantêm os leitores montados enquanto a janela existe. O consu
 Após `npm run build` em `aplicacao/`, rode `npm run test:workspace`. Os testes usam arquivos de exemplo e cobrem [dez abas e retomada](../../tests/Browser/madEditor.mjs), [mudanças no explorador](../../tests/Browser/editorChanges.mjs) e [leitores, vínculos e arquivos homônimos](../../tests/Browser/documents.mjs). Defina `MH_CAPTURE_EDITOR=1` para renovar as capturas desta página. A [cobertura das extensões](cobertura.md) continua vinculada ao registro dos leitores.
 
 Os cenários de [criação e Salvar como](../../tests/Browser/fileCreation.mjs), [edição e conflitos](../../tests/Browser/editDocuments.mjs), [indicadores](../../tests/Browser/editIndicators.mjs) e [gravação no servidor](../../tests/Feature/ProjectFileSaveTest.php) usam exemplos isolados. Defina `MH_CAPTURE_CREATE=1` ou `MH_CAPTURE_EDIT=1` ao executar os testes de navegador para renovar as capturas de criação ou edição.
+
+Os [testes dos comandos](../../tests/Browser/editorCommands.mjs) usam o editor real e uma gravação simulada. Verificam atalhos, perfis, seleção por escopo, recuos, quebras mistas e toque. Use `MH_CAPTURE_COMMANDS=1` para atualizar as capturas da lista de comandos.

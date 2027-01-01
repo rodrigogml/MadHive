@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EditorState } from '@codemirror/state'
-import { history, undo, redo, undoDepth, insertNewline } from '@codemirror/commands'
+import { history, undo, redo, undoDepth, insertNewline, moveLineDown } from '@codemirror/commands'
 import {
-  editorLineEndings, editorOffset, editorText, lineEnding, originalOffset, pastedText,
+  editorLineEnding, editorLineEndings, editorOffset, editorText, lineEnding, originalOffset, pastedText,
 } from '../../resources/js/documents/editorLineEndings.ts'
 
 function editor(text) {
@@ -79,4 +79,31 @@ test('Colar sobre uma seleção multilinha conserva as quebras do texto colado e
   assert.equal(editorText(target.state), 'a\r\nb\rc\nd')
   assert.ok(redo(target))
   assert.equal(editorText(target.state), 'a\r\n' + insert + '\nd')
+})
+
+test('Desfazer restaura as quebras mistas mesmo quando a troca de linhas manteve os tipos nas mesmas posições', () => {
+  const source = 'A\r\nB\nC'
+  const target = editor(source)
+  assert.ok(moveLineDown(target))
+  assert.equal(editorText(target.state), 'B\r\nA\nC')
+  assert.ok(undo(target))
+  assert.equal(editorText(target.state), source)
+  assert.ok(redo(target))
+  assert.equal(editorText(target.state), 'B\r\nA\nC')
+})
+
+test('O indicador de quebra acompanha a aba, a edição e o histórico', () => {
+  for (const [source, label] of [
+    ['', 'LF'], ['texto', 'LF'], ['a\nb', 'LF'], ['\r\n\r\n', 'CRLF'], ['a\rb\r', 'CR'], ['a\rb\nc', 'Misto'],
+  ]) {
+    assert.equal(editorLineEnding(editor(source).state), label)
+  }
+  const target = editor('linha\r\n')
+  const pasted = 'fim\n'
+  target.update({ changes: { from: 6, insert: pasted }, annotations: pastedText.of(pasted) })
+  assert.equal(editorLineEnding(target.state), 'Misto')
+  assert.ok(undo(target))
+  assert.equal(editorLineEnding(target.state), 'CRLF')
+  assert.ok(redo(target))
+  assert.equal(editorLineEnding(target.state), 'Misto')
 })

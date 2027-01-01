@@ -5,6 +5,7 @@ import DocumentStructure from './DocumentStructure.vue'
 import { nodeAt, outline, type StructureNode } from './analysis/layout'
 import { readAnalysis } from './analysis/readAnalysis'
 import { saveDocument, type EditableContent } from './documentsApi'
+import type { Indentation } from './editorIndentation'
 import { saveAsKey, type DocumentEdit, type DocumentId, type OpenDocument } from './useDocumentWindows'
 
 const SourceEditor = defineAsyncComponent(() => import('./SourceEditor.vue'))
@@ -18,8 +19,11 @@ const wrap = defineModel<boolean>('wrap', { required: true })
 const marks = defineModel<boolean>('marks', { required: true })
 const numbers = defineModel<boolean>('numbers', { required: true })
 const showTree = defineModel<boolean>('expanded', { required: true })
+const indent = defineModel<Indentation>('indent', { required: true })
 const saveAs = inject(saveAsKey)!
 const editor = ref<InstanceType<typeof SourceEditor>>()
+const position = computed(() => editor.value?.position)
+const indentation = computed(() => editor.value?.indentation)
 const body = ref<HTMLElement>()
 const saved = shallowRef(props.initial)
 // A marca de ordem de bytes pertence à codificação e fica fora da área editável.
@@ -119,19 +123,27 @@ onMounted(() => emit('ready', {
     :formatted="false" :structure="!!tree.length" :editing="tools" v-model:expanded="showTree"
     v-model:wrap="wrap" v-model:marks="marks" v-model:numbers="numbers" :navigation="null"
     @save="save()" @save-as="saveCopy" @save-close="saveClose" @cancel-edit="emit('cancel')"
-    @undo="editor?.undo()" @redo="editor?.redo()" @find="editor?.find()" @jump="editor?.jump()" />
+    @undo="editor?.undo()" @redo="editor?.redo()" @find="editor?.find()" @jump="editor?.jump()" @commands="editor?.openCommands()" />
   <div v-if="failure" role="alert" class="save-error">{{ failure }} O texto foi mantido no editor.</div>
   <div ref="body" class="editing-body">
     <button v-if="showTree && tree.length" class="backdrop" type="button" aria-label="Voltar ao documento"
       @click="showTree = false"></button>
     <DocumentStructure v-if="showTree && tree.length" :tree="tree" :source="draft" :position="offset => offset"
       :selected="selected" :can-fold="!!editor?.canFold" @close="showTree = false" @select="goTo" @fold-all="editor?.foldAll($event)" />
-    <SourceEditor ref="editor" :text="initialText" :name="document.name" :active="active" :wrap="wrap"
+    <SourceEditor ref="editor" :text="initialText" :name="document.name" :active="active" :wrap="wrap" v-model:indent="indent"
       :numbers="numbers" :marks="marks" :saving="tools.saving" @change="draft = $event" @save="save()" @locate="cursor = $event" />
   </div>
   <footer>
     <span role="status">{{ saving ? 'Salvando…' : dirty ? 'Alterações não salvas' : document.untitled ? 'Rascunho local' : message || 'Edição' }}</span>
-    <span>UTF-8{{ bom ? ' com BOM' : '' }}</span>
+    <span v-if="position">Ln {{ position.line }}, Col {{ position.column }}<template v-if="position.size"> · Sel {{ position.size }}</template></span>
+    <div class="format">
+      <button v-if="indentation" type="button" aria-haspopup="dialog" title="Configurar recuo e atalhos" :disabled="tools.saving"
+        @click="editor?.openCommands(true)">
+        {{ indentation.unit === '\t' ? 'Tab' : 'Espaços' }} {{ indentation.width }}
+      </button>
+      <span>{{ position?.ending }}</span>
+      <span>UTF-8{{ bom ? ' com BOM' : '' }}</span>
+    </div>
   </footer>
 </template>
 
@@ -144,7 +156,20 @@ onMounted(() => emit('ready', {
 }
 .save-error { padding: var(--space-2) var(--space-3); background: var(--wash); overflow-wrap: anywhere }
 footer {
-  display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: var(--font-size-sm);
-  background: var(--surface); border-top: 1px solid var(--line); padding: var(--space-2) var(--space-3);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); color: var(--muted);
+  font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; background: var(--surface);
+  border-top: 1px solid var(--line); padding: var(--space-1) var(--space-3);
+}
+footer [role="status"] { margin-right: auto }
+.format { display: flex; gap: inherit; align-items: center }
+footer button { padding-inline: var(--space-1); min-height: var(--control-sm) }
+footer button:enabled:hover { color: var(--accent); background: var(--wash) }
+@container (max-width: 39rem) {
+  footer { font-size: var(--font-size-xs); gap: 0 var(--space-2); padding-inline: var(--space-2) }
+  .format { margin-left: auto }
+}
+@container (max-width: 27rem) {
+  .format { flex-basis: 100%; justify-content: flex-end }
+  .format button { margin-right: auto; padding-inline: 0; color: var(--accent) }
 }
 </style>
