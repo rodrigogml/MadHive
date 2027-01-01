@@ -526,6 +526,27 @@ test('Funcionamento essencial preserva a identificação de cada interface e os 
   assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
 })
 
+test('Identidade visual explica o envio posterior e distingue a marca dos arquivos recebidos', async t => {
+  const { frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const name = 'Identidade visual da marca'
+  await item(frame, 'Interfaces e Canais').locator('.twisty').click()
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+  const instructions = await frame.locator('#knowledge-instructions').innerText()
+  assert.match(instructions, /enviar os arquivos depois/)
+  assert.match(instructions, /criação ou adaptação da identidade visual/)
+  assert.match(instructions, /solicitados novamente/)
+  assert.match(instructions, /validação visual do produto/)
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const later = examples.locator('.examples > li').filter({ hasText: 'O marketing enviará' })
+  assert.equal(await later.locator('dd').first().innerText(), 'Sim')
+  const rows = later.getByRole('table').locator('tbody tr')
+  assert.deepEqual(await rows.locator('td:first-child').allTextContents(), ['Logotipo', 'Manual de identidade visual'])
+  assert.deepEqual(await rows.locator('td:last-child').allTextContents(), ['—', '—'])
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+})
+
 test('Interação adaptativa apresenta os métodos por contexto e mantém a enumeração compartilhada na origem', async t => {
   const { frame } = await workspace(t, { width: 390, height: 844, current: true })
   const name = 'Interação adaptativa por interface'

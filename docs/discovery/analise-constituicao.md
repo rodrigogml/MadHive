@@ -97,6 +97,16 @@ Registre uma linha por contexto de uso com comportamento distinto. Um tablet pod
 
 A [enumeração de métodos de entrada](../../definitions/enumerations/interaction.input-methods.json) é extensível e compartilhada. Para reutilizá-la em uma lista, declare `"items": { "type": "string", "openEnum": "interaction.input-methods" }`. Uma bancada que combine leitor e pedal pode registrar `["scanner", {"other": "Pedal industrial"}]`. A descrição do comportamento deve esclarecer a função de cada método. O projeto deve continuar compreensível sem consultar o catálogo da empresa.
 
+## Cartão 33 — Identidade visual da marca
+
+O exemplo do Sapient sobre padrões de interface motivou o [cartão 33](../../definitions/cards/interaction.visual-identity.json) no **Briefing**, em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json). Ele depende dos canais (3) e do escopo funcional (8). Aplica-se a interfaces gráficas, a materiais visuais produzidos pelo sistema e a pedidos explícitos de uso da marca. Um serviço que só emite documentos com o logotipo da empresa também pode precisar desse levantamento.
+
+A sondagem é preliminar. Informe ao cliente que pode seguir sem enviar documentos ou definir a marca. Se o manual existir e estiver com o marketing, registre o manual e o envio posterior. Se ainda não houver identidade visual, registre a possibilidade de criação. Se o cliente preferir adiar a conversa inteira, preserve essa decisão nas observações. A falta de um arquivo, por si só, nada diz sobre a existência da marca.
+
+Na criação ou adaptação da identidade visual, retome o levantamento com o cliente e solicite apenas o material que ainda faltar. Na validação visual do produto, apresente a aplicação da marca para conferência e ajustes. O cartão orienta essa conversa. A retomada automática e o [recebimento dos originais](../artefatos.md#originais-fornecidos-pelo-cliente) ficam para a implementação dos artefatos e do fluxo de trabalho.
+
+Componentes, espaçamentos, dimensões, iconografia e navegação partem dos padrões da software house. A especificação visual tratará da aplicação da marca e das adaptações necessárias. As convenções de terminal também ficam para a especialização da interface correspondente.
+
 ## Próxima análise
 
-Seguir a sequência de exemplos do Sapient com padrões de referência da interface. Depois, examinar segurança e conformidade, e processo.
+Seguir a sequência de exemplos do Sapient com segurança e conformidade. Depois, examinar processo.

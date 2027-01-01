@@ -99,6 +99,35 @@
     },
     {
       "card": {
+        "id": "interaction.visual-identity",
+        "stage": "briefing",
+        "dependsOn": [
+          "interaction.channels",
+          "scope.functional-scope"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "O produto possuir uma interface gráfica entre os canais de {{card:interaction.channels}}.",
+            "O produto gerar documentos, relatórios, mensagens ou outros materiais visuais que possam incorporar a marca, conforme {{card:scope.functional-scope}}.",
+            "O cliente manifestar interesse em utilizar elementos de identidade visual no produto."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Apresente a pergunta como um **levantamento preliminar**. Explique desde o início que o cliente pode enviar os arquivos depois e que o Briefing pode prosseguir mesmo sem documentos ou identidade visual definida.",
+          "Informe que o assunto será retomado na criação ou adaptação da identidade visual. Nessa etapa, os materiais ainda necessários serão solicitados novamente. Na validação visual do produto, o cliente poderá conferir o resultado e indicar ajustes.",
+          "**Exemplo de abordagem**\n\n“Você já tem um logotipo, cores da marca ou um manual de identidade visual que gostaria de compartilhar? Por enquanto, queremos apenas conhecer o que você já tem. Se estiver sem os arquivos, pode enviá-los depois. Se a marca ainda não estiver definida, tudo bem. Podemos seguir com o Briefing. Quando formos criar ou adaptar a identidade visual, vamos retomar o assunto e pedir os materiais que ainda faltarem. Depois, você poderá conferir o resultado e sugerir ajustes.”",
+          "Aproveite o que o cliente já informou e os materiais recebidos. Use os exemplos a seguir para contextualizar a pergunta. Aprofunde apenas o que for pertinente e respeite a decisão de deixar o assunto para depois.\n\n| Elemento | Exemplos |\n| --- | --- |\n| Logotipo e símbolo | Marca principal, símbolo isolado, assinatura horizontal ou vertical. |\n| Variações | Versões simplificadas, monocromáticas, coloridas, bidimensionais ou tridimensionais. |\n| Cores institucionais | Paleta oficial, códigos HEX, RGB, CMYK ou Pantone. |\n| Manual de identidade visual | Regras de aplicação da marca e tipografia institucional. |\n| Fundos e restrições | Versões para fundos claros ou escuros, proibições de alterar cores ou proporções. |\n| Originais | SVG, PNG, PDF ou outros formatos disponíveis. |",
+          "Identifique os elementos disponíveis, as diferenças conhecidas entre as versões e as orientações de uso já estabelecidas. Solicite os originais que o cliente puder compartilhar agora. Associe a cada elemento apenas os anexos efetivamente recebidos, preservando os originais.",
+          "Se a marca ou o manual existir e o arquivo ficar para depois, registre o elemento e indique em `notes` o que deverá ser solicitado na retomada. Evite cobrar o envio durante o Briefing ou repetir pedidos já atendidos.",
+          "Se o cliente ainda não tiver identidade visual, registre essa informação e a possibilidade de criação posterior. Se preferir adiar todo o levantamento, registre expressamente essa decisão em `notes`, sem presumir que a marca inexiste.",
+          "Quando houver imagens disponíveis e as cores institucionais forem desconhecidas, ofereça a possibilidade de estimar as cores a partir delas. Diferencie as cores oficiais das informadas pelo cliente e das estimadas a partir dos arquivos.",
+          "Limite o levantamento à identidade visual da marca. Deixe a escolha das versões para cada tela e as demais decisões de interface para o trabalho visual posterior."
+        ]
+      }
+    },
+    {
+      "card": {
         "id": "interaction.essential-capabilities",
         "stage": "constitution",
         "dependsOn": [

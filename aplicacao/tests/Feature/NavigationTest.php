@@ -96,6 +96,7 @@ final class NavigationTest extends TestCase
                 'interaction.channel-actors' => ['users.primary-actors', 'interaction.channels', 'interaction.channel-interfaces'],
                 'interaction.channel-coverage' => ['interaction.channels', 'interaction.channel-actors'],
                 'interaction.channel-connectivity' => ['interaction.channels', 'interaction.channel-actors', 'interaction.channel-coverage'],
+                'interaction.visual-identity' => ['interaction.channels', 'scope.functional-scope'],
             ],
             'scope-priorities' => [
                 'scope.functional-scope' => ['vision.project-purpose', 'users.primary-actors', 'interaction.channel-interfaces'],
@@ -133,6 +134,46 @@ final class NavigationTest extends TestCase
                 self::assertArrayHasKey($id, $references);
                 self::assertSame($dependencies, $references[$id]['dependsOn'] ?? null, $id);
             }
+        }
+    }
+
+    public function test_briefing_accepts_a_known_brand_without_originals_and_an_explicit_deferral(): void
+    {
+        $catalog = new NavigationCatalog;
+        $id = 'interaction.visual-identity';
+        $briefing = $catalog->read(NavigationStage::Briefing);
+        self::assertNotContains($id, array_column($catalog->read(NavigationStage::Constitution)['cards'], 'id'));
+        $root = array_column($briefing['dimensions'], null, 'id')['interfaces-channels'];
+        $position = array_column(array_column($root['children'], 'card'), null, 'id')[$id];
+        self::assertTrue($position['conditions']['requiredWhen']);
+        self::assertCount(3, $position['conditions']['applicableWhen']);
+
+        $card = array_column($briefing['cards'], null, 'id')[$id];
+        $schema = CardAnswerSchema::forValue($card['answer'], null);
+        $validator = new Validator;
+        $examples = $card['sufficiency']['examples'];
+        foreach ($examples as $example) {
+            self::assertTrue($validator->validate($example['answer'], $schema)->isValid(), $example['reason']);
+        }
+        $later = array_find($examples, static fn ($item) => str_contains($item['answer']->notes ?? '', 'marketing'));
+        self::assertSame('sufficient', $later['evaluation']);
+        self::assertTrue($later['answer']->hasIdentity);
+        self::assertSame(['logo', 'manual'], array_column($later['answer']->elements, 'type'));
+        self::assertSame([], array_column($later['answer']->elements, 'attachments'));
+        $deferred = array_find($examples, static fn ($item) => str_contains($item['answer']->notes ?? '', 'preferiu deixar'));
+        self::assertSame('sufficient', $deferred['evaluation']);
+        $assumed = array_find($examples, static fn ($item) => str_contains($item['answer']->notes ?? '', 'sem os arquivos agora'));
+        self::assertSame('insufficient', $assumed['evaluation']);
+
+        $mascot = (object) ['type' => (object) ['other' => 'Mascote'], 'description' => 'Mascote institucional.'];
+        self::assertTrue($validator->validate((object) ['hasIdentity' => true, 'elements' => [$mascot]], $schema)->isValid());
+        $logo = ['type' => 'logo', 'description' => 'Versão principal.'];
+        foreach ([null, (object) [], (object) ['hasIdentity' => 'false'], (object) ['hasIdentity' => true, 'elements' => []]] as $invalid) {
+            self::assertFalse($validator->validate($invalid, $schema)->isValid());
+        }
+        foreach ([['description' => ' '], ['type' => 'unknown'], ['attachments' => [' ']], ['attachments' => ['a.svg', 'a.svg']]] as $invalid) {
+            $value = (object) ['hasIdentity' => true, 'elements' => [(object) ($invalid + $logo)]];
+            self::assertFalse($validator->validate($value, $schema)->isValid());
         }
     }
 

@@ -1,0 +1,230 @@
+{
+  "id": "interaction.visual-identity",
+  "version": 1,
+  "title": "Identidade visual da marca",
+  "intent": "Identificar os elementos de identidade visual que o cliente já possui e deseja disponibilizar para o produto, incluindo logotipos, variações da marca, cores institucionais, manuais e regras de utilização. Esclarecer a disponibilidade dos originais e o interesse em estimar cores a partir dos materiais fornecidos.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer quais referências de identidade visual o cliente já identifica para o produto. Quando houver, deve descrever os elementos, as diferenças conhecidas entre as versões, suas finalidades e as orientações ou restrições de uso disponíveis. As regras podem estar documentadas em um manual identificado.\n\nA resposta deve associar os arquivos recebidos aos respectivos elementos e indicar quais materiais poderão ser apresentados posteriormente. Quando pertinente, deve esclarecer se o cliente deseja estimar as cores a partir dos materiais fornecidos.\n\n**O envio imediato de arquivos é opcional.** A identificação dos materiais que ficarão para depois, a ausência confirmada de identidade visual ou a decisão expressa de adiar o levantamento são suficientes para prosseguir com o Briefing. A criação, adaptação e validação visual podem ocorrer posteriormente.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Afirmar que há identidade visual sem identificar os elementos conhecidos ou esclarecer o adiamento do levantamento.\n- Deixar sem explicação diferenças ou restrições de uso mencionadas, sem indicar o documento que as estabelece ou o que ficou para esclarecimento posterior.\n- Deixar arquivos recebidos sem correspondência com os elementos da marca.\n- Apresentar cores estimadas como cores institucionais oficiais.\n- Concluir que a marca inexiste apenas porque os arquivos estão indisponíveis ou o cliente ainda não respondeu.",
+    "examples": [
+      {
+        "answer": {
+          "hasIdentity": false
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente confirmou que ainda não tem identidade visual. A criação pode ser tratada posteriormente."
+      },
+      {
+        "answer": {
+          "hasIdentity": true,
+          "elements": [
+            {
+              "type": "logo",
+              "description": "Logotipo institucional da empresa."
+            },
+            {
+              "type": "manual",
+              "description": "Manual de aplicação da marca."
+            }
+          ],
+          "notes": "O marketing enviará os originais depois. Retomar o pedido do logotipo e do manual na adaptação da identidade visual."
+        },
+        "evaluation": "sufficient",
+        "reason": "A marca existe e os materiais a solicitar estão identificados. O Briefing pode prosseguir sem os arquivos."
+      },
+      {
+        "answer": {
+          "hasIdentity": false,
+          "notes": "O cliente preferiu deixar todo o levantamento para a etapa de criação ou adaptação da identidade visual. Ainda não informou se possui uma marca."
+        },
+        "evaluation": "sufficient",
+        "reason": "O adiamento foi confirmado. Nenhum elemento foi indicado neste levantamento e a existência de uma marca permanece em aberto."
+      },
+      {
+        "answer": {
+          "hasIdentity": true,
+          "elements": [
+            {
+              "type": "colors",
+              "description": "Azul #123456 e branco, informados pelo cliente como cores institucionais."
+            }
+          ],
+          "notes": "A empresa ainda não possui logotipo."
+        },
+        "evaluation": "sufficient",
+        "reason": "As cores já constituem uma referência de identidade visual, mesmo sem logotipo ou manual."
+      },
+      {
+        "answer": {
+          "hasIdentity": true,
+          "elements": [
+            {
+              "type": "manual",
+              "description": "Manual de identidade visual da empresa.",
+              "attachments": [
+                "attachments/briefing/visual-identity/manual.pdf"
+              ]
+            },
+            {
+              "type": "logo",
+              "description": "Assinatura principal colorida.",
+              "guidelines": "Aplicar sobre fundo claro, conforme o manual.",
+              "attachments": [
+                "attachments/briefing/visual-identity/marca.png"
+              ]
+            },
+            {
+              "type": "logo",
+              "description": "Versão simplificada monocromática.",
+              "guidelines": "Usar em fundos escuros. Preservar as proporções.",
+              "attachments": [
+                "attachments/briefing/visual-identity/marca-negativa.svg"
+              ]
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Os originais estão associados às versões da marca e o manual estabelece as regras de aplicação."
+      },
+      {
+        "answer": {
+          "hasIdentity": true,
+          "elements": [
+            {
+              "type": "logo",
+              "description": "Único logotipo disponível. Os códigos oficiais das cores são desconhecidos.",
+              "attachments": [
+                "attachments/briefing/visual-identity/logo.png"
+              ]
+            }
+          ],
+          "estimateColors": true
+        },
+        "evaluation": "sufficient",
+        "reason": "O cliente pediu uma estimativa a partir do PNG. As cores ainda precisarão de validação."
+      },
+      {
+        "answer": {
+          "hasIdentity": true,
+          "notes": "Temos identidade visual."
+        },
+        "evaluation": "insufficient",
+        "reason": "Falta identificar os elementos existentes ou esclarecer se o cliente prefere deixar esse levantamento para depois."
+      },
+      {
+        "answer": {
+          "hasIdentity": true,
+          "elements": [
+            {
+              "type": "logo",
+              "description": "Duas versões do logotipo para situações diferentes.",
+              "attachments": [
+                "attachments/briefing/visual-identity/a.png",
+                "attachments/briefing/visual-identity/b.png"
+              ]
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A resposta não identifica a finalidade de cada versão nem esclarece quando essa distinção será retomada."
+      },
+      {
+        "answer": {
+          "hasIdentity": true,
+          "elements": [
+            {
+              "type": "colors",
+              "description": "O amarelo #FFBE16 é oficial porque foi extraído do PNG."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O valor extraído da imagem é uma estimativa. Falta confirmar que se trata de uma cor oficial."
+      },
+      {
+        "answer": {
+          "hasIdentity": false,
+          "notes": "O cliente disse apenas que está sem os arquivos agora. Portanto, não tem marca."
+        },
+        "evaluation": "insufficient",
+        "reason": "A indisponibilidade dos arquivos não permite concluir que a identidade visual inexiste."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Identidade visual da marca",
+    "additionalProperties": false,
+    "required": [
+      "hasIdentity"
+    ],
+    "properties": {
+      "hasIdentity": {
+        "type": "boolean",
+        "title": "Há elementos da marca identificados neste levantamento?",
+        "description": "Use `true` quando houver ao menos um elemento identificado, mesmo sem o arquivo. Use `false` se o cliente confirmar a ausência de identidade visual ou adiar expressamente o levantamento inteiro. No adiamento, explique a decisão em `notes`."
+      },
+      "elements": {
+        "type": "array",
+        "title": "Elementos da identidade visual",
+        "description": "Identifique os elementos quando `hasIdentity` for verdadeiro.",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "description"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "title": "Tipo",
+              "openEnum": {
+                "logo": "Logotipo",
+                "symbol": "Símbolo",
+                "colors": "Cores institucionais",
+                "typography": "Tipografia institucional",
+                "manual": "Manual de identidade visual",
+                "guidelines": "Orientações e restrições"
+              }
+            },
+            "description": {
+              "type": "string",
+              "title": "Descrição e finalidade",
+              "pattern": "\\S"
+            },
+            "guidelines": {
+              "type": "string",
+              "title": "Orientações e restrições de uso",
+              "pattern": "\\S"
+            },
+            "attachments": {
+              "type": "array",
+              "title": "Originais recebidos",
+              "description": "Caminhos dos originais relativos a `mh-docs/`. Omita quando os materiais ainda não tiverem sido recebidos.",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      },
+      "estimateColors": {
+        "type": "boolean",
+        "title": "O cliente deseja estimar as cores a partir dos arquivos?",
+        "description": "Indique a preferência quando conhecida. Omita quando a estimativa não tiver sido discutida."
+      },
+      "notes": {
+        "type": "string",
+        "title": "Observações e retomada",
+        "pattern": "\\S",
+        "description": "Registre os materiais a solicitar posteriormente, a decisão de adiar o levantamento ou outras informações relevantes."
+      }
+    }
+  }
+}

@@ -14,6 +14,15 @@ O MadHive pode consultar os documentos do projeto e relacioná-los a seus cartõ
 
 O [ensaio interno da entrevista](repertorios/exemplos/calculadora.entrevista.json) mostra como as respostas foram interpretadas. O [trecho de documentação da calculadora](repertorios/exemplos/calculadora.briefing.md) pode ser lido isoladamente. Se a sugestão original mudar ou desaparecer, as escolhas da calculadora continuam documentadas.
 
+## Originais fornecidos pelo cliente
+
+> [!NOTE]
+> Proposta para a próxima definição das instâncias de resposta. O armazenamento de anexos e a solicitação posterior de arquivos ainda serão implementados.
+
+Reserve `mh-docs/attachments/<fase>/<assunto>/` para os originais enviados pelo cliente. Organize cada arquivo pela fase do recebimento. Uma marca mencionada no Briefing e enviada na Especificação, por exemplo, pode ficar em `mh-docs/attachments/specification/visual-identity/marca.svg`. Crie as pastas conforme a necessidade.
+
+O MadHive deverá preservar o conteúdo e o formato originais, manter os envios anteriores e guardar versões editadas ou convertidas separadamente. Vários cartões poderão apontar para o mesmo original por um caminho relativo a `mh-docs/`. Documentos prometidos ficam registrados nas observações até o recebimento, sem referências a arquivos inexistentes.
+
 ## O que o usuário poderá acompanhar
 
 O Briefing oferece leitura e busca. Cada cartão apresenta a definição documentada e a ação **Revisar**. O fundador pode consultar o que ficou decidido, o motivo e as pendências. As perguntas e opções de resposta ficam na conversa com o curador.
