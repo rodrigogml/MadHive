@@ -1,0 +1,210 @@
+{
+  "id": "security.product-guarantees",
+  "title": "Garantias de segurança do produto",
+  "version": 1,
+  "intent": "Estabelecer quais garantias específicas de segurança o produto deve preservar ao longo da sua evolução, identificando as situações protegidas, os efeitos que devem ser impedidos e as condições que precisam ser respeitadas, inclusive quando decorrerem de uma referência de segurança adotada para o produto.",
+  "sufficiency": {
+    "sufficient": "A resposta deve esclarecer se existem garantias específicas de segurança que o produto precisa preservar além dos padrões gerais de segurança adotados pela software house.\n\nPara cada garantia identificada, a resposta deve estabelecer os seguintes elementos.\n\n- **Abrangência** — as informações, operações, funcionalidades, ambientes ou situações protegidas.\n- **Risco** — a consequência indesejada que precisa ser impedida.\n- **Garantia** — a regra de proteção que o produto deve respeitar.\n- **Referência** — a norma, política, documento ou padrão de segurança que fundamenta a exigência, quando aplicável.\n- **Exceções** — as circunstâncias conhecidas em que a regra admite tratamento distinto, sua justificativa e os limites de proteção que permanecem válidos.\n\nA definição deve permitir avaliar objetivamente se uma funcionalidade, alteração ou decisão futura respeita a garantia estabelecida. Quando houver uma referência de segurança obrigatória, a resposta deve identificar sua abrangência e a versão aplicável, caso essa distinção influencie o atendimento da exigência.\n\nQuando `hasSpecificGuarantees` for verdadeiro, a resposta deve apresentar pelo menos uma garantia. A ausência confirmada de garantias específicas adicionais aos padrões gerais da software house também constitui uma resposta suficiente. Nesse caso, `hasSpecificGuarantees` deve ser falso e a lista deve ser omitida.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a afirmar que o sistema deve ser seguro, protegido ou confiável.\n- Identificar um risco sem estabelecer qual proteção precisa ser garantida.\n- Mencionar exclusivamente uma tecnologia ou mecanismo de segurança.\n- Determinar quem pode executar uma operação sem esclarecer os efeitos indevidos que precisam ser impedidos durante sua execução.\n- Mencionar uma norma ou referência de segurança sem esclarecer sua abrangência e obrigatoriedade.\n- Admitir exceções sem estabelecer suas condições e limites.\n- Contrariar definições de privacidade, acesso ou conformidade já estabelecidas.\n- Presumir a ausência de garantias específicas exclusivamente porque o cliente desconhece padrões técnicos de segurança.",
+    "examples": [
+      {
+        "answer": {
+          "hasSpecificGuarantees": true,
+          "guarantees": [
+            {
+              "scope": "Pagamentos aprovados, inclusive por importação e API.",
+              "risk": "Efetivar um pagamento com valor ou favorecido diferente do aprovado.",
+              "guarantee": "Alterar o valor ou o favorecido invalida a aprovação anterior. O pagamento só pode ser efetivado após nova aprovação.",
+              "exceptions": "A correção de uma observação interna preserva a aprovação porque não altera o valor nem o destinatário."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Distingue uma alteração que invalida a aprovação de uma correção que pode preservá-la."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": true,
+          "guarantees": [
+            {
+              "scope": "Propostas de alteração dos cartões da base de conhecimento.",
+              "risk": "Publicar conteúdo diferente do que foi revisado.",
+              "guarantee": "A aprovação vale exclusivamente para o conteúdo exibido na revisão. Qualquer alteração na proposta exige nova aprovação antes da publicação."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Delimita a validade da aprovação mesmo quando a pessoa que revisou também pode editar."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": true,
+          "guarantees": [
+            {
+              "scope": "Demonstrações e treinamentos do ERP.",
+              "risk": "Uma simulação gerar uma cobrança real ou enviar uma mensagem a um cliente.",
+              "guarantee": "As operações de demonstração e treinamento devem permanecer sem efeito sobre cobranças e comunicações reais, inclusive em processamentos agendados."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Explicita os efeitos proibidos em operações imediatas e posteriores."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": true,
+          "guarantees": [
+            {
+              "scope": "Distribuição de documentos aos parceiros pelo portal e pela API.",
+              "risk": "Entregar como vigente um documento cuja validade para distribuição foi suspensa.",
+              "guarantee": "Após a suspensão, nenhum novo pedido de download pode entregar o documento, inclusive por um link emitido anteriormente.",
+              "reference": "Manual de distribuição do parceiro, revisão 3, seção de suspensão de documentos."
+            }
+          ]
+        },
+        "evaluation": "sufficient",
+        "reason": "Delimita a obrigação de uma referência externa e seu efeito sobre links anteriores."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": false
+        },
+        "evaluation": "sufficient",
+        "reason": "Calculadora local sem histórico ou integrações. A análise do escopo confirmou que não há garantias adicionais específicas do produto."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": true,
+          "guarantees": [
+            {
+              "scope": "Produto inteiro.",
+              "risk": "Incidentes de segurança.",
+              "guarantee": "O sistema deve ser extremamente seguro."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A resposta não identifica um efeito concreto a impedir nem uma garantia verificável."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": true,
+          "guarantees": [
+            {
+              "scope": "Sistema inteiro.",
+              "risk": "Falhas de segurança.",
+              "guarantee": "Seguir OWASP."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A sigla isolada não identifica qual referência foi adotada nem o compromisso verificável."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": true,
+          "guarantees": [
+            {
+              "scope": "Dados dos clientes.",
+              "risk": "Divulgação indevida.",
+              "guarantee": "Todos os dados devem utilizar criptografia."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O mecanismo isolado deixa em aberto as situações de exposição que o produto precisa impedir."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": true,
+          "guarantees": [
+            {
+              "scope": "Pagamentos.",
+              "risk": "Alteração após aprovação.",
+              "guarantee": "Apenas o gerente pode editar um pagamento."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "O perfil autorizado está definido, mas falta esclarecer o efeito de uma edição sobre a aprovação anterior."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": true,
+          "guarantees": [
+            {
+              "scope": "Propostas de alteração.",
+              "risk": "Publicação de uma versão diferente da aprovada.",
+              "guarantee": "Registrar todas as alterações para conferência."
+            }
+          ]
+        },
+        "evaluation": "insufficient",
+        "reason": "A conferência posterior não resolve se o conteúdo alterado pode ser publicado sem nova aprovação."
+      },
+      {
+        "answer": {
+          "hasSpecificGuarantees": false
+        },
+        "evaluation": "insufficient",
+        "reason": "O cliente desconhece normas de segurança, mas há uma exigência de separação entre demonstração e produção ainda sem análise."
+      }
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "title": "Garantias de segurança do produto",
+    "additionalProperties": false,
+    "required": [
+      "hasSpecificGuarantees"
+    ],
+    "properties": {
+      "hasSpecificGuarantees": {
+        "type": "boolean",
+        "title": "Há garantias específicas de segurança?"
+      },
+      "guarantees": {
+        "type": "array",
+        "title": "Garantias de segurança",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "risk",
+            "guarantee"
+          ],
+          "properties": {
+            "scope": {
+              "type": "string",
+              "title": "Abrangência",
+              "pattern": "\\S"
+            },
+            "risk": {
+              "type": "string",
+              "title": "Efeito a impedir",
+              "pattern": "\\S"
+            },
+            "guarantee": {
+              "type": "string",
+              "title": "Garantia exigida",
+              "pattern": "\\S"
+            },
+            "reference": {
+              "type": "string",
+              "title": "Referência de segurança",
+              "pattern": "\\S"
+            },
+            "exceptions": {
+              "type": "string",
+              "title": "Exceções justificadas",
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -107,6 +107,20 @@ Na criação ou adaptação da identidade visual, retome o levantamento com o cl
 
 Componentes, espaçamentos, dimensões, iconografia e navegação partem dos padrões da software house. A especificação visual tratará da aplicação da marca e das adaptações necessárias. As convenções de terminal também ficam para a especialização da interface correspondente.
 
+## Cartão 34 — Garantias de segurança do produto
+
+O [cartão 34](../../definitions/cards/security.product-guarantees.json) pertence à Constituição em [Qualidade e Padrões](../../definitions/navigation/quality-standards.json). Depende do escopo funcional (8), da privacidade (15), do controle de acesso (16) e da conformidade (18), quando aplicáveis. Investigue a reutilização de decisões que podem ter perdido a validade, os efeitos indevidos entre contextos e as exigências específicas de segurança.
+
+Por exemplo, o gerente pode editar um pagamento pelo [cartão 16](../../definitions/cards/access.control.json). Se o produto exigir que a troca do favorecido invalide a aprovação, essa garantia cabe ao 34. O cartão 17 esclarece o que deve ser possível comprovar depois da edição. O 29 esclarece o que deve ser possível diagnosticar se a operação for interrompida.
+
+Registre o alcance, o efeito a impedir e a garantia verificável. Preserve as referências exigidas e as exceções justificadas. O Sapient usa o OWASP Top 10 como exemplo. Sua menção na fonte, por si só, não cria uma exigência do produto. A ausência confirmada de garantias adicionais mantém os padrões gerais de segurança. Uma dúvida em aberto continua pendente.
+
+## Em avaliação — Negação de acesso por padrão
+
+A recomendação para o segundo exemplo de segurança da skill é adotar a [negação por padrão](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#deny-by-default) como regra corporativa. O cartão 16 já identifica o ator, o contexto, as atividades, os limites e a exigência de autenticação. Uma permissão pública pode liberar a consulta do catálogo a visitantes sem login. Seu alcance não inclui automaticamente a exportação dos dados.
+
+Durante a entrevista, uma autorização ainda indefinida permanece pendente. Na execução, uma operação sem autorização aplicável deve ser negada. A Especificação detalha as permissões por ação e o Planejamento define como aplicá-las e testá-las. Essa proposta ainda depende de aprovação e não altera as permissões do MadHive.
+
 ## Próxima análise
 
-Seguir a sequência de exemplos do Sapient com segurança e conformidade. Depois, examinar processo.
+Examinar a minimização de dados, último exemplo de segurança e conformidade do Sapient. Depois, examinar processo.

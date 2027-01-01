@@ -133,6 +133,39 @@
     },
     {
       "card": {
+        "id": "security.product-guarantees",
+        "stage": "constitution",
+        "dependsOn": [
+          "scope.functional-scope",
+          "data.privacy",
+          "access.control",
+          "compliance.requirements"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Uma operação de {{card:scope.functional-scope}} puder produzir um efeito indevido se uma aprovação, um documento ou uma autorização forem reutilizados após mudança de conteúdo, validade ou contexto.",
+            "A utilização de dados ou operações em ambientes, organizações ou integrações diferentes puder causar divulgação, alteração ou execução indevida.",
+            "Uma exigência de {{card:compliance.requirements}}, uma restrição técnica ou outro compromisso do produto estabelecer uma referência ou garantia específica de segurança."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Investigue os seguintes aspectos conforme a natureza do produto, suas funcionalidades, informações, integrações e ambientes de utilização.\n\n| Aspecto | Exemplos para investigação |\n| --- | --- |\n| Integridade das operações | Alterações em pagamentos, pedidos, documentos ou contratos anteriormente aprovados. |\n| Validade das autorizações | Aprovações antigas, autorizações temporárias, documentos revogados ou decisões substituídas. |\n| Isolamento entre organizações | Operações, importações ou configurações de uma empresa que possam afetar outra. |\n| Separação de ambientes | Atividades de demonstração, treinamento ou homologação que possam produzir efeitos reais. |\n| Operações críticas | Transferências financeiras, cancelamentos, exclusões definitivas e publicação de documentos. |\n| Integridade das informações | Alteração de documentos emitidos, resultados publicados ou registros utilizados como comprovação. |\n| Integrações externas | Uso de autorizações fora de sua finalidade ou execução de operações referentes a outra organização. |\n| Processamentos automáticos | Execução posterior de uma atividade cuja autorização ou condição de validade tenha sido revogada. |\n| Referências de segurança | Políticas corporativas, padrões exigidos por parceiros, requisitos de homologação ou referências como o OWASP Top 10. |\n| Exceções operacionais | Procedimentos emergenciais, autorizações excepcionais e operações extraordinárias. |",
+          "Considere as funcionalidades identificadas em {{card:scope.functional-scope}} e as informações de {{card:data.categories}}. Respeite os limites de privacidade e acesso estabelecidos em {{card:data.privacy}} e {{card:access.control}}.",
+          "Considere as exigências de {{card:compliance.requirements}}, as restrições de {{card:constraints.technical}}, as integrações de {{card:technology.integrations}} e os princípios de {{card:vision.product-principles}}.",
+          "Identifique situações em que uma pessoa ou sistema, mesmo estando autorizado a realizar determinada atividade, possa produzir uma consequência indevida. Investigue quando uma decisão anterior pode perder a validade em consequência de alterações posteriores.",
+          "Diferencie as garantias preventivas das necessidades de comprovação de {{card:audit.operations}} e de diagnóstico de {{card:operation.diagnostic-guarantees}}.",
+          "Aproveite as definições anteriores que permitam determinar uma garantia de forma inequívoca. Compare situações concretas e esclareça apenas dúvidas que possam alterar a regra. Evite solicitar ao cliente a escolha de padrões técnicos gerais de segurança.",
+          "Quando uma referência de segurança for obrigatória, registre o que deve ser atendido, sua abrangência e a versão quando relevante. Preserve o compromisso adotado sem presumir exigências de certificação.",
+          "Agrupe situações que compartilhem integralmente a mesma garantia. Separe as regras quando mudarem o risco ou a proteção exigida. Preserve o caráter condicional das definições associadas exclusivamente a previsões futuras.",
+          "Use `true` em `hasSpecificGuarantees` quando houver garantias específicas e detalhe cada uma. Use `false` sem lista somente quando a análise confirmar a ausência de garantias adicionais. Mantenha em aberto as dúvidas relevantes.",
+          "Reserve os comportamentos detalhados para a Especificação e a escolha dos mecanismos técnicos de proteção para o Planejamento.",
+          "**Exemplos de abordagem com o cliente**\n\n- “Se um pagamento já aprovado tiver seu valor alterado, ele precisará passar novamente pela aprovação?”\n- “Se um funcionário estiver utilizando o ambiente de treinamento, alguma operação poderá produzir efeitos reais, como enviar um e-mail ou realizar uma cobrança?”\n- “Depois que um documento for cancelado, alguém que já recebeu um link para ele poderá continuar consultando-o?”\n- “Se uma autorização for revogada, o que deve acontecer com as operações que já estavam agendadas para execução?”\n- “Existe alguma política de segurança da sua empresa ou de algum parceiro que esse produto obrigatoriamente deverá atender?”"
+        ]
+      }
+    },
+    {
+      "card": {
         "id": "operation.observability",
         "dependsOn": [
           "scope.functional-scope"

@@ -964,6 +964,35 @@ test('Observabilidade distingue consulta sem aviso, alerta e dispensa de acompan
   await sheet(frame, 'Auditoria e rastreabilidade das operações').waitFor()
 })
 
+test('Garantias de segurança distinguem a permissão de editar da validade da aprovação', async t => {
+  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const name = 'Garantias de segurança do produto'
+  await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Constituição')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  const access = 'Controle de acesso e autenticação'
+  assert.deepEqual(await dependencies.locator('button').allTextContents(), [
+    'Escopo funcional do produto', 'Sensibilidade e privacidade dos dados', access, 'Exigências de conformidade do produto'
+  ])
+  const examples = (await selectCardTab(frame, 'Exemplos de avaliação')).locator('.examples > li')
+  const payment = examples.filter({ hasText: 'Pagamentos aprovados' })
+  assert.deepEqual(await payment.locator('th').allTextContents(),
+    ['Abrangência', 'Efeito a impedir', 'Garantia exigida', 'Referência de segurança', 'Exceções justificadas'])
+  assert.match(await payment.getByRole('table').innerText(), /invalida a aprovação anterior.*observação interna/s)
+  const permission = examples.filter({ hasText: 'Apenas o gerente pode editar' })
+  await permission.getByText('Insuficiente', { exact: true }).waitFor()
+  const none = examples.filter({ hasText: 'Calculadora local sem histórico' })
+  assert.equal(await none.locator('dd').first().innerText(), 'Não')
+  assert.equal(await none.getByRole('table').count(), 0)
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await selectCardTab(frame, 'Cartão')
+  await click(dependencies, access)
+  await sheet(frame, access).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+})
+
 test('Diagnóstico distingue evidências de um simples aviso e remete à observabilidade do Briefing', async t => {
   const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
   const name = 'Garantias de diagnóstico das operações críticas'
