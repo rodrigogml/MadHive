@@ -66,6 +66,21 @@ O [cartão 29](../../definitions/cards/operation.diagnostic-guarantees.json) per
 
 O registro estruturado citado pelo Sapient exemplifica um mecanismo possível. A [estratégia de testes](roteiro-flora.md#testes), incluindo desenvolvimento orientado por testes e integração com sistemas reais, continua sob responsabilidade da software house. Retomar os padrões mínimos e as adaptações por projeto ao fim da Constituição ou na etapa posterior apropriada.
 
+## Cartão 30 — Funcionamento essencial com recursos de interação indisponíveis
+
+Nos exemplos de experiência de uso do Sapient, a composição por componentes reutilizáveis orienta a produção da software house. Uma necessidade específica de independência pode ser registrada no [cartão 28](../../definitions/cards/technology.architectural-boundaries.json). O [cartão 21](../../definitions/cards/interaction.accessibility.json) já preserva as barreiras, resultados e padrões de acessibilidade conhecidos. O padrão mínimo corporativo ainda será definido separadamente.
+
+O [cartão 30](../../definitions/cards/interaction.essential-capabilities.json) aplica a ideia de melhoria progressiva à Constituição em [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json). É obrigatório quando uma limitação relevante puder comprometer uma atividade em ambiente contemplado pelo produto ou houver exigência específica de continuidade ou interrupção. A existência de uma interface web, por si só, deixa em aberto a necessidade de uso sem JavaScript.
+
+Reutilize o canal e o nome da interface do cartão 7. Considere o escopo (8), as restrições técnicas (11) e as necessidades de acessibilidade (21) quando aplicáveis. Cada linha descreve o resultado mínimo em uma condição de uso. O [cartão 6](../../definitions/cards/interaction.channel-connectivity.json) mantém a classificação de conectividade.
+
+| Condição | Compromisso do produto |
+| --- | --- |
+| Coletor sem câmera | Identificar o item e registrar a contagem. A leitura automática pode ficar indisponível. |
+| Expedição sem impressora de etiquetas | Preservar a conferência e indicar a pendência. A liberação dos volumes permanece bloqueada. |
+
+Uma parada obrigatória também resolve a definição quando estiver claro até onde se pode avançar e o que deve ser preservado. A Especificação detalha o fluxo e o Planejamento escolhe o mecanismo.
+
 ## Próxima análise
 
-Seguir a sequência de exemplos da skill com experiência de uso e acessibilidade. Conferir a cobertura de canais, interfaces e barreiras de uso antes de propor novos cartões. Depois, examinar segurança e conformidade, e processo.
+Seguir a sequência de exemplos do Sapient com consistência entre interfaces, interação adaptativa e padrões de referência da interface. Depois, examinar segurança e conformidade, e processo.

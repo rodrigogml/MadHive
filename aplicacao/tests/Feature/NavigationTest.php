@@ -10,6 +10,7 @@ use App\Knowledge\Service\CardReview;
 use App\Knowledge\Service\DefinitionFiles;
 use App\Knowledge\Service\KnowledgeCatalog;
 use App\Knowledge\Service\NavigationCatalog;
+use App\Knowledge\ValueObject\NavigationStage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Opis\JsonSchema\Validator;
@@ -82,7 +83,7 @@ final class NavigationTest extends TestCase
 
     public function test_briefing_cards_declare_their_direct_prerequisites_in_navigation(): void
     {
-        $dimensions = array_column((new NavigationCatalog)->read()['dimensions'], null, 'id');
+        $dimensions = array_column((new NavigationCatalog)->read(NavigationStage::Briefing)['dimensions'], null, 'id');
         $expected = [
             'vision-purpose' => [
                 'vision.project-purpose' => null,

@@ -499,6 +499,33 @@ test('a árvore abre em Visão e Propósito e mostra papéis e atividades em Usu
   await frame.getByText('Nenhum resultado para esta busca.').waitFor()
 })
 
+test('Funcionamento essencial preserva a identificação de cada interface e os limites da atividade', async t => {
+  const { frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const name = 'Funcionamento essencial com recursos de interação indisponíveis'
+  await item(frame, 'Interfaces e Canais').locator('.twisty').click()
+  await item(frame, name).click()
+  await sheet(frame, name).waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Constituição')
+  const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
+  assert.deepEqual(await dependencies.locator('button').allTextContents(),
+    ['Interfaces e diferenciação funcional', 'Escopo funcional do produto', 'Restrições técnicas', 'Acessibilidade do produto'])
+  const examples = await selectCardTab(frame, 'Exemplos de avaliação')
+  const stock = examples.getByRole('table').filter({ hasText: 'Coletor de estoque' })
+  assert.deepEqual(await stock.locator('th').allTextContents(),
+    ['Canal', 'Interface', 'Condição de uso', 'Resultado mínimo', 'Limitações admitidas', 'Justificativa'])
+  assert.equal(await stock.locator('td').first().innerText(), 'Aplicação móvel')
+  assert.match(await stock.innerText(), /Câmera indisponível.*registrar a contagem/s)
+  const shipping = examples.getByRole('table').filter({ hasText: 'Expedição' })
+  assert.match(await shipping.innerText(), /Preservar a conferência.*permanecer bloqueada/s)
+  const biometric = examples.locator('.examples > li').filter({ hasText: 'biometria' })
+  await biometric.getByText('Insuficiente', { exact: true }).waitFor()
+  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await selectCardTab(frame, 'Cartão')
+  await click(dependencies, 'Interfaces e diferenciação funcional')
+  await sheet(frame, 'Interfaces e diferenciação funcional').waitFor()
+  assert.equal(await frame.locator('article .meta .stage-title').innerText(), 'Fase · Briefing')
+})
+
 test('Interfaces e diferenciação funcional distingue a disponibilidade por dispositivo dentro do mesmo canal no celular', async t => {
   const { frame } = await workspace(t, { width: 390, height: 844, current: true })
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()

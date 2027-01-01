@@ -96,6 +96,39 @@
           "Registre **Não aplicável** nas combinações descartadas ou cujo funcionamento não envolva o conceito de conectividade. Preserve `null` para uma decisão pendente."
         ]
       }
+    },
+    {
+      "card": {
+        "id": "interaction.essential-capabilities",
+        "stage": "constitution",
+        "dependsOn": [
+          "interaction.channel-interfaces",
+          "scope.functional-scope",
+          "constraints.technical",
+          "interaction.accessibility"
+        ],
+        "conditions": {
+          "applicableWhen": [
+            "Em uma interface de {{card:interaction.channel-interfaces}}, uma limitação conhecida ou prevista de um recurso de interação puder comprometer uma atividade de {{card:scope.functional-scope}} em um contexto de uso contemplado pelo produto.",
+            "Uma exigência do produto determinar que uma atividade continue possível ou tenha um limite de execução definido na ausência de um recurso de interação."
+          ],
+          "requiredWhen": true
+        },
+        "instructions": [
+          "Considere as interfaces identificadas em {{card:interaction.channel-interfaces}}, as atividades de {{card:scope.functional-scope}}, as restrições de {{card:constraints.technical}} e as necessidades de {{card:interaction.accessibility}}.",
+          "Investigue os seguintes aspectos conforme a natureza do produto e os ambientes de utilização previstos.\n\n| Aspecto | Exemplos de recursos e limitações |\n| --- | --- |\n| Recursos do navegador | JavaScript, armazenamento local, cookies, recursos gráficos avançados. |\n| Recursos de apresentação | Cores, animações, caracteres especiais, fontes, aceleração gráfica. |\n| Métodos de entrada | Mouse, teclado, toque, caneta, comandos de voz. |\n| Recursos de captura | Câmera, microfone, leitores de códigos, scanners. |\n| Localização e sensores | GPS, bússola, acelerômetro, sensores de proximidade. |\n| Equipamentos externos | Impressoras, balanças, leitores biométricos, dispositivos especializados. |\n| Permissões do ambiente | Acesso a arquivos, câmera, notificações e localização. |\n| Capacidades do equipamento | Memória disponível, capacidade gráfica, processamento e armazenamento. |\n| Restrições institucionais | Navegadores corporativos, ambientes protegidos e recursos bloqueados por políticas administrativas. |",
+          "Utilize esses exemplos para identificar situações relevantes ao produto. Evite percorrer indiscriminadamente todos os recursos possíveis.",
+          "Reutilize a identificação do canal e o nome da interface estabelecidos em {{card:interaction.channel-interfaces}}. Considere as combinações de dispositivos e plataformas previstas em {{card:interaction.channel-coverage}}.",
+          "Identifique quais atividades precisam continuar possíveis, quais podem ser simplificadas e quais dependem obrigatoriamente do recurso indisponível.",
+          "Quando uma atividade precisar ser interrompida, esclareça quais informações devem ser preservadas, quais operações precisam permanecer bloqueadas e qual resultado deverá ser apresentado ao usuário.",
+          "Diferencie as limitações de recursos de interação das condições de conectividade estabelecidas em {{card:interaction.channel-connectivity}}.",
+          "Respeite as definições de {{card:access.control}} e os compromissos estabelecidos em {{card:vision.product-principles}}.",
+          "Aproveite as necessidades já esclarecidas nas respostas anteriores. Evite pressupor que toda aplicação web precisa funcionar sem JavaScript ou que todo aplicativo móvel precisa operar sem acesso aos equipamentos que constituem sua finalidade.",
+          "Registre uma linha para cada condição que produza diferenças relevantes no funcionamento esperado. Agrupe condições equivalentes quando compartilharem integralmente a mesma definição.",
+          "Preserve para a Especificação os procedimentos detalhados de interação e para o Planejamento as soluções técnicas necessárias.",
+          "**Exemplos de abordagem com o cliente**\n\n- “Se o usuário não permitir o acesso à câmera, ele ainda deverá conseguir realizar essa atividade?”\n- “Existem equipamentos ou ambientes em que algum desses recursos poderá estar bloqueado?”\n- “Quais funcionalidades precisam continuar disponíveis mesmo nessas condições?”\n- “Se essa operação não puder ser concluída, o que precisa acontecer com o trabalho que já foi realizado?”"
+        ]
+      }
     }
   ]
 }

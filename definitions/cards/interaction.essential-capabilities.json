@@ -1,0 +1,156 @@
+{
+  "id": "interaction.essential-capabilities",
+  "title": "Funcionamento essencial com recursos de interação indisponíveis",
+  "version": 1,
+  "intent": "Definir o que deve continuar possível em cada interface quando um recurso de interação estiver indisponível ou limitado, quais simplificações são admitidas e em que ponto uma atividade deve ser interrompida.",
+  "sufficiency": {
+    "sufficient": "A resposta deve identificar, para cada situação relevante, os seguintes elementos.\n\n- **Canal e interface** — a interface afetada pela condição identificada.\n- **Condição de uso** — o recurso indisponível, limitado, bloqueado ou incompatível e as circunstâncias em que isso ocorre.\n- **Resultado mínimo** — o que o usuário deverá continuar conseguindo realizar.\n- **Limitações admitidas** — quais funcionalidades poderão ser simplificadas, adiadas, restringidas ou permanecer indisponíveis.\n- **Justificativa** — a necessidade que fundamenta a garantia estabelecida.\n\nQuando a conclusão de uma atividade depender obrigatoriamente do recurso indisponível, a resposta deve esclarecer até onde será possível avançar, quais informações precisarão ser preservadas e quais operações deverão permanecer bloqueadas.\n\nA resposta deve permitir avaliar se uma solução futura atende ao funcionamento mínimo esperado nas condições estabelecidas.\n\nA definição dispensa a escolha dos mecanismos técnicos utilizados para oferecer esse funcionamento.",
+    "insufficient": "A resposta deve ser considerada insuficiente quando ocorrer uma das seguintes situações.\n\n- Limitar-se a determinar que o sistema deverá ser compatível com equipamentos antigos ou ambientes limitados.\n- Identificar um recurso indisponível sem esclarecer as consequências funcionais de sua ausência.\n- Utilizar expressões como *modo básico*, *versão simplificada* ou *funcionamento reduzido* sem definir as capacidades preservadas.\n- Garantir apenas o início de uma atividade cuja conclusão seja necessária.\n- Omitir limitações que possam provocar perda de informações ou execução indevida de operações.\n- Estabelecer alternativas incompatíveis com exigências de segurança, privacidade ou conformidade.\n- Presumir que toda funcionalidade precisa permanecer disponível em qualquer circunstância.",
+    "examples": [
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Portal de inscrições",
+            "condition": "Navegador institucional com JavaScript bloqueado e conexão ativa.",
+            "minimum": "Consultar o edital, preencher a inscrição, corrigir erros, enviar e obter o protocolo.",
+            "limitations": "A prévia dinâmica do formulário pode ficar indisponível.",
+            "rationale": "Permitir que candidatos em computadores institucionais concluam a inscrição."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Define as capacidades essenciais e distingue os recursos adicionais que podem ser dispensados."
+      },
+      {
+        "answer": [
+          {
+            "channel": "mobile",
+            "interface": "Coletor de estoque",
+            "condition": "Câmera indisponível ou sem permissão de utilização.",
+            "minimum": "Identificar o item pelo código, conferir sua descrição e registrar a contagem.",
+            "limitations": "A leitura automática do código pode ficar indisponível.",
+            "rationale": "Permitir a conclusão do inventário mesmo sem câmera."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "A ausência de um recurso de conveniência não impede a execução da atividade principal."
+      },
+      {
+        "answer": [
+          {
+            "channel": "desktop",
+            "interface": "Expedição",
+            "condition": "Impressora de etiquetas indisponível.",
+            "minimum": "Preservar a conferência concluída e indicar que a remessa ainda aguarda a etiqueta.",
+            "limitations": "A liberação da remessa deverá permanecer bloqueada até a identificação dos volumes.",
+            "rationale": "Evitar o envio de volumes sem identificação."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Estabelece o limite correto da operação e permite preservar o trabalho realizado."
+      },
+      {
+        "answer": [
+          {
+            "channel": "tui",
+            "interface": "Calculadora principal",
+            "condition": "Terminal sem suporte a cores e caracteres gráficos especiais.",
+            "minimum": "Permitir selecionar operações, informar parâmetros, compreender erros e consultar os resultados completos.",
+            "limitations": "Cabeçalhos decorativos, cores e elementos gráficos poderão ser omitidos.",
+            "rationale": "Garantir a utilização em terminais com recursos reduzidos."
+          }
+        ],
+        "evaluation": "sufficient",
+        "reason": "Determina quais propriedades funcionais precisam ser preservadas independentemente da apresentação."
+      },
+      {
+        "answer": [
+          {
+            "channel": "mobile",
+            "interface": "Aplicativo principal",
+            "condition": "Celulares mais antigos.",
+            "minimum": "O sistema deverá possuir um modo simplificado.",
+            "rationale": "Manter a compatibilidade com esses equipamentos."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "Falta identificar quais limitações estão sendo consideradas e quais capacidades deverão permanecer disponíveis."
+      },
+      {
+        "answer": [
+          {
+            "channel": "web",
+            "interface": "Portal de inscrições",
+            "condition": "JavaScript desabilitado.",
+            "minimum": "O portal deverá abrir.",
+            "rationale": "Permitir que o candidato conclua a inscrição."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A abertura do portal deixa em aberto a possibilidade de realizar as atividades essenciais."
+      },
+      {
+        "answer": [
+          {
+            "channel": "mobile",
+            "interface": "Aplicativo principal",
+            "condition": "Autenticação obrigatória por biometria indisponível.",
+            "minimum": "O usuário poderá acessar diretamente o sistema.",
+            "rationale": "Permitir a continuidade do acesso."
+          }
+        ],
+        "evaluation": "insufficient",
+        "reason": "A alternativa contraria a exigência de autenticação obrigatória. A definição precisa estabelecer uma alternativa autorizada ou impedir o acesso."
+      }
+    ]
+  },
+  "answer": {
+    "type": "array",
+    "title": "Garantias por interface e condição de uso",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "interface",
+        "condition",
+        "minimum",
+        "rationale"
+      ],
+      "properties": {
+        "channel": {
+          "title": "Canal",
+          "type": "string",
+          "openEnum": "interaction.channels"
+        },
+        "interface": {
+          "type": "string",
+          "title": "Interface",
+          "pattern": "\\S"
+        },
+        "condition": {
+          "type": "string",
+          "title": "Condição de uso",
+          "pattern": "\\S"
+        },
+        "minimum": {
+          "type": "string",
+          "title": "Resultado mínimo",
+          "pattern": "\\S"
+        },
+        "limitations": {
+          "type": "string",
+          "title": "Limitações admitidas",
+          "pattern": "\\S"
+        },
+        "rationale": {
+          "type": "string",
+          "title": "Justificativa",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}
