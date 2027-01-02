@@ -4,7 +4,7 @@
 > **Direção definida pelo fundador.** O BigHeads continua responsável pelo contrato dos trabalhos. Permanecem os quatro estados de execução. A mensagem de `needs_creator` evolui no próprio BigHeads para admitir blocos tipados, inclusive uma mensagem composta apenas de texto livre. O MadHive, o Onmyōji e o The Last Fool devem consumir esse contrato comum e podem restringir os blocos de saída por integração e por chamada.
 
 > [!NOTE]
-> O [ensaio com o pacote TLF](executor.md) usa texto livre. O [Discovery MH](../discovery/revisao.md) já usa os blocos `text` e `question` no executor PHP. Os demais blocos descritos nesta página permanecem propostas.
+> O [Chat da Hexa](../../aplicacao/docs/chat.md) usa os blocos `text` e `question` no executor PHP. Os demais blocos descritos nesta página são propostas.
 
 ## O que muda
 
@@ -77,13 +77,13 @@ Para isolar a mudança de saída, proponho inicialmente manter `creator_response
 
 ## Adoção no MadHive
 
-O piloto usa o pacote textual publicado e testa a conversão de `text` e `question` em memória. Quando o BigHeads publicar a mensagem estruturada, conferir os schemas de emissão e de retomada, adaptar a apresentação aos campos efetivos e repetir os testes antes de habilitar a versão. As execuções antigas conservam o contrato com que começaram. As equipes do Onmyōji e do TLF conduzem as integrações de seus próprios projetos.
+O [serviço de execução](../execucao-de-especialistas.md) valida as respostas e preserva a continuação de cada trabalho. As equipes do Onmyōji e do TLF conduzem as integrações de seus próprios projetos.
 
 ## Ensaio anterior à biblioteca
 
 Em memória, o ensaio substituiu exclusivamente o campo `message_to_creator` da variante `needs_creator` do Discovery pela definição Web de mensagem do Onmyōji. As duas mensagens acima passaram na validação experimental e na leitura dos blocos pelo Onmyōji. Os três outros estados mantiveram suas variantes. A retomada estruturada em nova sessão passou após adaptar também o campo de entrada. Os validadores instalados do trabalho ainda exigem texto.
 
-O ensaio de restrição usou o mesmo modelo em memória e os sete cenários da [tarefa para o fork](entrega-bigheads.md#5-critérios-de-aceite). A seleção de texto rejeitou uma resposta que misturava texto e HTML. A entrada preservou a pergunta com opções numa retomada limitada a texto. Cem seleções concorrentes conservaram a separação entre as chamadas e deixaram a definição original intacta. A [verificação com a biblioteca publicada](executor.md) repetiu esses cenários com o executor do BigHeads.
+O ensaio de restrição usou o mesmo modelo em memória e os sete cenários da [tarefa para o fork](entrega-bigheads.md#5-critérios-de-aceite). A seleção de texto rejeitou uma resposta que misturava texto e HTML. A entrada preservou a pergunta com opções numa retomada limitada a texto. Cem seleções concorrentes conservaram a separação entre as chamadas e deixaram a definição original intacta.
 
 ### Referências nos repositórios de origem
 

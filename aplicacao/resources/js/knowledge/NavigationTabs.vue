@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ChevronDown } from '@lucide/vue'
 import type { Entry } from './catalog'
-import { sourceOf, tabsFor, type NavigationTab } from './navigation'
+import { tabsFor, type NavigationTab } from './navigation'
 import EvaluationExamples from './EvaluationExamples.vue'
 
 const props = defineProps<{ entry: Entry; active: NavigationTab }>()
@@ -11,17 +11,15 @@ const tabs = computed(() => tabsFor(props.entry))
 const card = computed(() => props.entry.definition?.card)
 const examples = computed(() => card.value?.sufficiency.examples ?? [])
 const files = computed(() => {
-  const { definition, dimension, group } = props.entry
+  const { definition, dimension, source } = props.entry
   const original = definition?.sourceCard
   const cardFiles = original ? [{
     id: 'knowledge-source-card', title: 'Arquivo do cartão',
     path: `definitions/cards/${original.id}.json`, content: original,
   }] : []
-  const source = sourceOf(props.entry)
-  if (!source || !dimension) return cardFiles
   return [...cardFiles, {
     id: 'knowledge-source-tree',
-    title: definition ? 'Referência na árvore' : group ? 'Trecho do grupo' : 'Arquivo da dimensão',
+    title: definition ? 'Referência na árvore' : props.entry.parents.length ? 'Trecho do grupo' : 'Arquivo da dimensão',
     path: `definitions/navigation/${dimension.id}.json`,
     content: definition ? { card: source } : source,
   }]
@@ -78,7 +76,7 @@ function move(event: KeyboardEvent) {
 <template>
   <div class="tab-strip">
     <div ref="bar" class="tabs" :class="{ moreLeft, moreRight }" role="tablist"
-      :aria-label="card ? 'Conteúdo do cartão' : entry.group ? 'Conteúdo do grupo' : 'Conteúdo da dimensão'"
+      :aria-label="card ? 'Conteúdo do cartão' : entry.parents.length ? 'Conteúdo do grupo' : 'Conteúdo da dimensão'"
       @keydown="move" @scroll.passive="updateEdges">
       <button v-for="tab in tabs" :id="'knowledge-tab-' + tab.id" :key="tab.id" type="button" role="tab"
         :aria-controls="'knowledge-' + tab.id" :aria-selected="active === tab.id" :tabindex="active === tab.id ? 0 : -1"
@@ -94,7 +92,7 @@ function move(event: KeyboardEvent) {
     <template v-else-if="tab.id === 'examples'">
       <p v-if="!examples.length">Este cartão ainda não tem exemplos de avaliação.</p>
       <KeepAlive v-else>
-        <EvaluationExamples v-if="active === 'examples'" in-tab :examples="examples" :format="card?.answer" />
+        <EvaluationExamples v-if="active === 'examples'" :examples="examples" :format="card?.answer" />
       </KeepAlive>
     </template>
     <template v-else>

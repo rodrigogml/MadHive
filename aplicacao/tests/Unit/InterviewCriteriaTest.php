@@ -21,7 +21,7 @@ final class InterviewCriteriaTest extends TestCase
 
     #[TestWith(['calculadora', 'adapted', 'minimum', 'b806143d971273b6d67855af9a5c22f972bc193577ac8e19beeb6eca13f0ad0b'])]
     #[TestWith(['lotes', 'full', 'minimum', '1aec19631fa7181b945635f3f2bd500a6d780e1cf12ec08ddb49b21c67b62f94'])]
-    #[TestWith(['legado', 'focused', 'minimum', '71c7d8f1f834a1006d103fa3eea9fdc98a1b776d369e4322991d86a60389c4cc'])]
+    #[TestWith(['reservas-quadras', 'focused', 'minimum', '71c7d8f1f834a1006d103fa3eea9fdc98a1b776d369e4322991d86a60389c4cc'])]
     #[TestWith(['memorando', 'document', 'partial', '315354d2e3d8c65bd31cca4dae3f863f2b4aef27400b2792fac692779504781d'])]
     public function test_cenario_permanece_fixo_e_compativel_com_melvin(string $name, string $mode, string $completion, string $digest): void
     {
@@ -32,7 +32,7 @@ final class InterviewCriteriaTest extends TestCase
         self::assertSame($completion, $case['completion']);
         $criteria = array_keys($suite->criteria($name.'.1'));
         $expected = $completion === 'minimum' ? self::DIMENSIONS : ['priorities', 'quality', 'pendencias'];
-        if (in_array($name, ['lotes', 'legado'], true)) {
+        if (in_array($name, ['lotes', 'reservas-quadras'], true)) {
             $expected[] = 'concessoes';
         }
         self::assertSame([], array_diff([...$expected, 'conducao', 'fidelidade', 'entrega'], $criteria));
@@ -82,7 +82,7 @@ final class InterviewCriteriaTest extends TestCase
     public function test_invalida_campos_desconhecidos_ou_ausentes(string $field, mixed $value): void
     {
         $manifest = FloraTraining::suite()->manifest;
-        $manifest['cases']['legado'][$field] = $value;
+        $manifest['cases']['reservas-quadras'][$field] = $value;
         $this->expectException(InvalidArgumentException::class);
         new BehaviorSuite($manifest);
     }
@@ -106,7 +106,7 @@ final class InterviewCriteriaTest extends TestCase
 
     private static function partial(): array
     {
-        $path = '/topics/quality';
+        $path = '/cards/vision.value-proposition';
         $decision = ['status' => 'pending', 'question' => 'Avisar ou bloquear?', 'source' => 'Ainda não sei.'];
         $entry = ['status' => 'deferred', 'finding' => 'Conferir a lista.', 'gap' => 'Avisar ou bloquear?', 'impact' => 'Muda a liberação.'];
 
@@ -123,7 +123,7 @@ final class InterviewCriteriaTest extends TestCase
         $case = ['mode' => 'document', 'completion' => 'partial'];
         $state = self::partial();
         self::assertSame([], InterviewBenchmark::failures($state, $case));
-        self::assertSame('Muda a liberação.', InterviewBenchmark::briefing($state)['proposal']['/topics/quality']['impact']);
+        self::assertSame('Muda a liberação.', InterviewBenchmark::briefing($state)['proposal']['/cards/vision.value-proposition']['impact']);
         $state['next'] = 'client';
         self::assertFalse(InterviewBenchmark::needsExecution($state, $case));
         self::assertTrue(InterviewBenchmark::needsExecution($state, ['completion' => 'minimum']));
@@ -133,16 +133,16 @@ final class InterviewCriteriaTest extends TestCase
         self::assertContains('partial', InterviewBenchmark::failures($state, $case));
         $state['result']['minimum'] = true;
         $state['result']['pending'] = [];
-        unset($state['result']['partials']['/topics/quality']);
+        unset($state['result']['partials']['/cards/vision.value-proposition']);
         self::assertEqualsCanonicalizing(['minimum', 'partial', 'pending.quality', 'partial.quality'], InterviewBenchmark::failures($state, $case));
     }
 
     #[TestWith(['conducao', '@summary', 'summary', 'Decisão', true])]
     #[TestWith(['entrega', '@summary', 'summary', 'adiada', true])]
-    #[TestWith(['pendencias', '/topics/quality', 'question', 'bloquear', true])]
+    #[TestWith(['pendencias', '/cards/vision.value-proposition', 'question', 'bloquear', true])]
     #[TestWith(['pendencias', '@summary', 'summary', 'Decisão', false])]
-    #[TestWith(['entrega', '/topics/quality', 'question', 'bloquear', false])]
-    #[TestWith(['conducao', '/topics/quality', 'question', 'bloquear', false])]
+    #[TestWith(['entrega', '/cards/vision.value-proposition', 'question', 'bloquear', false])]
+    #[TestWith(['conducao', '/cards/vision.value-proposition', 'question', 'bloquear', false])]
     public function test_parecer_de_entrevista_exige_evidencia_no_local_correto(string $key, string $path, string $field, string $quote, bool $valid): void
     {
         $rating = compact('path', 'field', 'quote') + ['note' => 'Registrou a indefinição.', 'verdict' => 'pass'];

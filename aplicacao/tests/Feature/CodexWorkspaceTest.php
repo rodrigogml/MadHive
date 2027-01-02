@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 
-final class CodexWorkspaceTest extends AuthenticatedPilotTestCase
+final class CodexWorkspaceTest extends AuthenticatedWorkspaceTestCase
 {
     private const CONFIG = '/api/codex';
 
@@ -71,7 +71,7 @@ final class CodexWorkspaceTest extends AuthenticatedPilotTestCase
 
     #[TestWith(['192.0.2.20', 'https://madhive.example.test'])]
     #[TestWith(['2001:db8::20', 'http://[2001:db8::10]:8787'])]
-    public function test_usuario_autenticado_configura_executor_e_envia_ao_discovery(string $client, string $server): void
+    public function test_usuario_autenticado_configura_executor_e_envia_ao_chat(string $client, string $server): void
     {
         $this->withServerVariables(['REMOTE_ADDR' => $client]);
         $headers = ['Origin' => $server];
@@ -82,14 +82,11 @@ final class CodexWorkspaceTest extends AuthenticatedPilotTestCase
         $this->postJson($config.'/system', [], $headers)->assertOk();
         $this->postJson($config, self::CHOICES, $headers)->assertOk()->assertJsonPath('settings', self::DEFAULTS);
 
-        $this->getJson($server.'/api/workspace')->assertOk()->assertJsonMissingPath('executable');
-        $workspace = $this->getJson($server.'/api/discovery/workspace')->assertOk()->assertJsonPath('transport', 'codex');
         $id = (string) Str::uuid();
-        $conversation = $server.'/api/discovery/conversations/'.$id;
+        $conversation = $server.'/api/chat/conversations/'.$id;
         $this->postJson($conversation.'/messages', [
             'clientMessageId' => (string) Str::uuid(),
             'text' => 'Revisar idiomas.',
-            'revision' => $workspace->json('revision'),
         ], $headers)->assertAccepted();
         $this->getJson($conversation)->assertOk()->assertJsonPath('state', 'queued');
         $this->assertDatabaseHas('turns', ['conversation_id' => $id, 'transport' => 'codex']);
@@ -460,35 +457,25 @@ final class CodexWorkspaceTest extends AuthenticatedPilotTestCase
         ], JSON_THROW_ON_ERROR));
     }
 
-    public function test_retomada_preserva_preferencias_e_separa_o_historico_por_transporte(): void
+    public function test_retomada_preserva_preferencias_sem_expor_configuracao_do_executor(): void
     {
         $id = (string) Str::uuid();
-        $discovery = '/api/discovery/conversations/'.$id;
-        $pilot = '/api/conversations/'.$id;
+        $chat = '/api/chat/conversations/'.$id;
         $data = [
-            'clientMessageId' => (string) Str::uuid(), 'text' => 'Pergunta ao Discovery',
-            'revision' => $this->getJson('/api/discovery/workspace')->assertJsonPath('transport', 'codex')->json('revision'),
+            'clientMessageId' => (string) Str::uuid(), 'text' => 'Pergunta à Hexa',
         ];
 
         $this->postJson(self::CONFIG, self::CUSTOM)->assertOk();
-        $this->postJson($discovery.'/messages', $data)->assertAccepted();
-        $this->getJson('/api/workspace')->assertJsonPath('conversations', []);
-        $this->getJson($pilot)->assertNotFound();
-        $this->postJson($pilot.'/messages', $data)->assertNotFound();
-        $this->getJson($discovery)->assertOk()->assertDontSee('modelo-teste')->assertDontSee('executor_config');
+        $this->postJson($chat.'/messages', $data)->assertAccepted();
+        $this->getJson($chat)->assertOk()->assertDontSee('modelo-teste')->assertDontSee('executor_config');
         $this->postJson(self::CONFIG, ['model' => null, 'effort' => null, 'timeout' => 120] + self::DEFAULTS)->assertOk();
 
         $question = (string) Str::uuid();
-        DB::table('turns')->where('conversation_id', $id)->update(['state' => 'needs_creator', 'response_id' => $question]);
-        $this->postJson($discovery.'/messages', ['clientMessageId' => (string) Str::uuid(), 'replyTo' => $question] + $data)->assertAccepted();
+        DB::table('turns')->where('conversation_id', $id)->update(['state' => 'needs_creator', 'response_id' => $question, 'response_author' => 'mh-hexa-knowledge-curator']);
+        $this->postJson($chat.'/messages', ['clientMessageId' => (string) Str::uuid(), 'replyTo' => $question] + $data)->assertAccepted();
         $snapshots = DB::table('turns')->where('conversation_id', $id)->orderBy('id')->pluck('executor_config');
         self::assertCount(2, $snapshots);
         self::assertSame($snapshots[0], $snapshots[1]);
         self::assertSame(self::CUSTOM + ['managedVersion' => null, 'sharedExecutable' => null], json_decode($snapshots[1], true));
-
-        $simulated = (string) Str::uuid();
-        $this->postJson('/api/conversations/'.$simulated.'/messages', ['transport' => 'codex'] + $data)->assertAccepted();
-        $this->assertDatabaseHas('turns', ['conversation_id' => $simulated, 'transport' => 'simulated', 'executor_config' => null]);
-        $this->getJson('/api/discovery/conversations/'.$simulated)->assertNotFound();
     }
 }

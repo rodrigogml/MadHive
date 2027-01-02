@@ -107,7 +107,7 @@ Registre a origem separadamente do conteúdo de `answer` e do estado da resposta
 
 Depois da consolidação, todas as definições têm o mesmo peso para a produção. A origem explica como a decisão chegou ao projeto. A documentação do produto deve ser compreensível sem consultar o modelo ou o catálogo corporativo.
 
-Uma coleção [consultada pela Flora durante a entrevista](../repertorios/fatos-e-templates.md) continua servindo para sugerir respostas. Só a escolha do modelo de projeto pelo usuário inicia o preenchimento automático descrito aqui.
+A Flora poderá usar coleções de exemplos para sugerir respostas durante a entrevista. Só a escolha do modelo de projeto pelo usuário inicia o preenchimento automático descrito aqui.
 
 ## Origem única da resposta
 

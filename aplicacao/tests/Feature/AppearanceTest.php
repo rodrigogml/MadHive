@@ -6,7 +6,7 @@ namespace Tests\Feature;
 
 use Dom\HTMLDocument;
 
-final class AppearanceTest extends AuthenticatedPilotTestCase
+final class AppearanceTest extends AuthenticatedWorkspaceTestCase
 {
     public function test_cor_da_barra_e_a_mesma_no_manifesto_na_aplicacao_e_na_pagina_offline(): void
     {

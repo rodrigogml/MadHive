@@ -15,7 +15,6 @@ project: {{workflow.project}}
 revision: {{workflow.revision}}
 reference: {{workflow.reference}}
 cards: {{workflow.cards}}
-templates: {{workflow.templates}}
 scope: {{workflow.scope}}
 """
 
@@ -34,26 +33,6 @@ description = "Revisão de origem do Briefing recebida na entrada."
 [[works.outputs]]
 id = "changes"
 description = "Decisões que mudariam, cada uma com o caminho recebido e a substituição proposta."
-
-[[works]]
-id = "extract-briefing-evidence"
-category = "production"
-description = "Identificar o que a fala atual do cliente esclarece ou corrige em cada contexto do Briefing. Entregar somente as diferenças sustentadas pela fala, sem entrevistar ou propor uma revisão."
-startup_prompt = """
-Extraia apenas evidências da fala atual. A pergunta e as decisões anteriores servem para interpretar a resposta.
-statement: {{workflow.statement}}
-question: {{workflow.question}}
-branches: {{workflow.branches}}
-known: {{workflow.known}}
-"""
-
-[[works.outcomes]]
-id = "evidence_extracted"
-description = "Extração concluída, inclusive quando a fala não acrescenta nem altera evidências."
-
-[[works.outputs]]
-id = "contexts"
-description = "Contextos criados, alterados ou retirados pela fala atual, com evidência literal e apenas os fatos e respostas que mudaram."
 
 [[works]]
 id = "plan-briefing-round"

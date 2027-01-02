@@ -8,7 +8,6 @@ use App\Access\Entity\User;
 use App\Knowledge\Service\CardAnswerSchema;
 use App\Knowledge\Service\CardReview;
 use App\Knowledge\Service\DefinitionFiles;
-use App\Knowledge\Service\KnowledgeCatalog;
 use App\Knowledge\Service\NavigationCatalog;
 use App\Knowledge\ValueObject\NavigationStage;
 use Illuminate\Support\Facades\File;
@@ -27,7 +26,7 @@ final class NavigationTest extends TestCase
             ->assertJsonPath('warnings', [])
             ->assertJsonFragment(['card' => ['id' => 'vision.project-purpose', 'conditions' => ['requiredWhen' => true]]])
             ->assertJsonFragment(['title' => 'Função ou propósito do projeto'])
-            ->assertJsonMissingPath('modules');
+            ->assertJsonStructure(['dimensions', 'cards' => [['id', 'intent', 'answer', 'reviewRevision']]]);
     }
 
     public function test_the_briefing_requires_a_free_text_value_proposition_after_the_project_purpose(): void
@@ -230,7 +229,7 @@ final class NavigationTest extends TestCase
         self::assertSame($root, $files->parse('navigation/root.json', 'navigation', json_encode($root)));
     }
 
-    public function test_nested_references_share_a_card_and_keep_all_review_paths_without_the_old_catalog(): void
+    public function test_nested_references_share_a_card_and_keep_all_review_paths(): void
     {
         $disk = Storage::fake('navigation');
         File::copyDirectory(base_path('../definitions/schemas'), $disk->path('schemas'));
@@ -247,7 +246,7 @@ final class NavigationTest extends TestCase
         self::assertArrayNotHasKey('version', $catalog['cards'][0]);
         self::assertCount(1, $catalog['warnings']);
         self::assertStringContainsString('cards/missing.json', $catalog['warnings'][0]);
-        $review = new CardReview(new KnowledgeCatalog($disk->path('')));
+        $review = new CardReview(new NavigationCatalog($disk->path('')));
         $snapshot = $review->resolve('vision.project-purpose', $catalog['cards'][0]['reviewRevision']);
         $paths = json_decode($snapshot['resources'][1]['content'], true)['paths'];
         self::assertCount(2, $paths);
@@ -354,7 +353,7 @@ final class NavigationTest extends TestCase
         self::assertSame([], $data['warnings']);
         self::assertSame([$root], $data['dimensions']);
         $revision = array_column($data['cards'], 'reviewRevision', 'id')[$id];
-        $snapshot = (new CardReview(new KnowledgeCatalog($disk->path(''))))->resolve($id, $revision);
+        $snapshot = (new CardReview(new NavigationCatalog($disk->path(''))))->resolve($id, $revision);
         $resources = array_column($snapshot['resources'], 'content', 'kind');
         self::assertArrayNotHasKey('instructions', json_decode($resources['card'], true));
         $paths = json_decode($resources['dimension'], true)['paths'];

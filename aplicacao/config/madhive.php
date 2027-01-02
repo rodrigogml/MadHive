@@ -11,7 +11,6 @@ return [
         // Somente o caminho da pasta administrativa vai para o cache de configuração.
         'profiles' => env('MH_GIT_PROFILES'),
     ],
-    'transport' => env('MH_TRANSPORT', 'simulated'),
     'workspace' => dirname(base_path()).DIRECTORY_SEPARATOR.'Work',
     // Executáveis compartilhados de confiança do servidor, na sintaxe do PATH.
     'codex_executables' => explode(PATH_SEPARATOR, (string) env('MH_CODEX_EXECUTABLES', '')),
@@ -25,8 +24,4 @@ return [
         'font' => (int) env('MH_PREVIEW_FONT_BYTES', 5 * 1024 * 1024),
         'media' => (int) env('MH_PREVIEW_MEDIA_BYTES', 50 * 1024 * 1024),
     ],
-
-    // Arquivos exclusivos do piloto de conversas da calculadora.
-    'briefing' => base_path('../mh-docs/discovery/exemplo-calculadora.json'),
-    'calculator_workspace' => storage_path('app/private/calculadora'),
 ];

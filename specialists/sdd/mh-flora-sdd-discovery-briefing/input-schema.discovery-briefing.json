@@ -3,7 +3,7 @@
   "title": "Revisão de decisões do Briefing",
   "type": "object",
   "additionalProperties": false,
-  "required": ["request", "project", "revision", "reference", "cards", "templates", "scope"],
+  "required": ["request", "project", "revision", "reference", "cards", "scope"],
   "properties": {
     "request": {
       "type": "string",
@@ -27,31 +27,17 @@
     },
     "cards": {
       "type": "array",
-      "description": "Decisões disponíveis nesta revisão. Cada cartão pode incluir contexto, condição de aplicação, prioridade, fontes, opções e critérios de suficiência.",
+      "description": "Cartões distintos do recorte e suas respectivas posições no Briefing.",
       "items": {
         "type": "object",
-        "additionalProperties": true,
-        "required": ["id", "path", "title", "question", "current"],
+        "required": ["id", "path", "title", "intent", "sufficiency", "positions"],
         "properties": {
-          "id": { "type": "string", "pattern": "\\S", "description": "Identificador do cartão no repertório. Pode se repetir em contextos diferentes." },
-          "path": { "type": "string", "pattern": "^(/([^~/]|~[01])*)+$", "description": "JSON Pointer da decisão inteira neste contexto do Briefing." },
-          "title": { "type": "string", "pattern": "\\S", "description": "Nome da decisão para o leitor." },
-          "question": { "type": "string", "pattern": "\\S", "description": "Sugestão de pergunta para esclarecer a decisão." },
-          "current": { "type": "object", "description": "Registro atual da decisão, usado para identificar mudanças reais." }
-        }
-      }
-    },
-    "templates": {
-      "type": "array",
-      "description": "Sugestões de respostas que podem ser adaptadas à entrevista. Use uma lista vazia na ausência de sugestões.",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["title", "context", "answers"],
-        "properties": {
-          "title": { "type": "string", "pattern": "\\S", "description": "Nome da sugestão." },
-          "context": { "type": "string", "pattern": "\\S", "description": "Situação em que a sugestão pode ajudar." },
-          "answers": { "type": "object", "description": "Respostas sugeridas por identificador de cartão, sem valor de confirmação." }
+          "id": { "type": "string", "pattern": "\\S" },
+          "path": { "type": "string", "pattern": "^/cards/[a-z][a-z0-9]*([.-][a-z0-9]+)*$" },
+          "title": { "type": "string", "pattern": "\\S" },
+          "intent": { "type": "string", "pattern": "\\S" },
+          "sufficiency": { "type": "object" },
+          "positions": { "type": "array", "minItems": 1, "items": { "type": "object" } }
         }
       }
     },

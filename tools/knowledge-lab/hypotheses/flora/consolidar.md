@@ -1,4 +1,4 @@
-Para cada tópico global com finding em progress, inclua uma decisão em changes.
+Para cada cartão com finding em progress, inclua uma decisão em changes.
 Só resolved admite confirmed. Preserve no value todas as condições, limites e exclusões.
 Em open ou deferred use pending mesmo quando parte já está acordada. Formule em question
 a lacuna precisa com as alternativas ainda abertas ou a consulta de que depende.

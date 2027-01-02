@@ -61,7 +61,7 @@ test('um mesmo SVG pode representar conceitos distintos sem contaminar a pesquis
   assert.deepEqual(matches('madhive', 'terminal linux'), [])
   assert.deepEqual(matches('general', 'Monitor'), ['system', 'platform-desktop'])
   assert.deepEqual(matches('madhive', 'FolderTree'), ['project-files', 'dimension'])
-  assert.deepEqual(matches('madhive', 'DefinitionCardIcon'), ['definition-cards', 'definition-entry', 'view-definition'])
+  assert.deepEqual(matches('madhive', 'DefinitionCardIcon'), ['definition-cards', 'definition-entry'])
 })
 
 test('enviar mensagem e entrar na pasta têm símbolos próprios em vez de setas genéricas', () => {

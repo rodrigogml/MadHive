@@ -5,7 +5,7 @@ import type { AnswerFormat, EvaluationExample } from './catalog'
 import AnswerViewer from './AnswerViewer.vue'
 import FormattedText from './FormattedText.vue'
 
-const props = defineProps<{ examples?: EvaluationExample[]; format?: AnswerFormat; inTab?: boolean }>()
+const props = defineProps<{ examples: EvaluationExample[]; format?: AnswerFormat }>()
 
 // A legenda é a mesma para todas as respostas do cartão.
 const columns = computed(() => {
@@ -17,11 +17,7 @@ const columns = computed(() => {
 </script>
 
 <template>
-  <component v-if="examples?.length" :is="inTab ? 'div' : 'details'" :open="inTab ? undefined : true">
-    <summary v-if="!inTab">
-      Exemplos de avaliação <span class="count">{{ examples.length }}</span>
-      <ChevronDown :size="16" aria-hidden="true" />
-    </summary>
+  <div>
     <div v-if="format?.title || format?.description || columns.length" class="format">
       <details v-if="columns.length">
         <summary>{{ format?.title ?? 'Descrição das colunas' }}<ChevronDown :size="16" aria-hidden="true" /></summary>
@@ -49,7 +45,7 @@ const columns = computed(() => {
         </div>
       </li>
     </ul>
-  </component>
+  </div>
 </template>
 
 <style scoped>
@@ -59,7 +55,6 @@ summary::-webkit-details-marker { display: none }
 summary:hover { color: var(--accent) }
 summary svg { margin-inline-start: auto }
 details[open] > summary svg { transform: rotate(180deg) }
-.count { color: var(--sub); background: var(--surface); padding: var(--space-half) var(--space-2); border-radius: 2rem; font-size: var(--font-size-xs) }
 .examples { list-style: none; margin: 0; padding: 0; container-type: inline-size }
 .examples > li { display: grid; grid-template-columns: 9em minmax(0, 1fr); align-items: start; gap: var(--space-4); padding-block: var(--space-4); overflow-wrap: anywhere }
 .examples > li + li { border-top: 1px solid var(--line) }

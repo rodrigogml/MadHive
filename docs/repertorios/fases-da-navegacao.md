@@ -72,7 +72,7 @@ A rota autenticada `GET /api/knowledge/navigation` preserva a árvore completa. 
 
 - **Reutilização.** A seleção considera cada posição antes de retirar grupos vazios. Um grupo de outra fase pode conter uma exceção. Cada definição aparece uma vez, mesmo que tenha várias posições. A revisão do cartão considera todos os caminhos originais.
 - **Dependências.** O recorte preserva os IDs dos pré-requisitos de fases anteriores. O [validador](../curadoria/validacao-da-base.md) examina a base completa, aponta fases ausentes e rejeita pré-requisitos que só possam ser resolvidos depois. Uma posição anterior ou contemporânea realmente alcançável pode resolver a dependência. Condições textuais continuam em aberto até a avaliação do projeto.
-- **Separação de responsabilidades.** O filtro organiza a investigação. A autorização para alterar uma resposta depende do trabalho em curso. A [estrutura anterior de investigação](../../definitions/investigations/discovery-briefing.json) continua disponível para o laboratório. O [exemplo legado](../../tools/knowledge-lab/fixtures/investigation/route.json) diferencia observar, decidir e consumir.
+- **Separação de responsabilidades.** O filtro organiza a investigação. A autorização para alterar uma resposta depende do trabalho em curso.
 
 ## Critérios para o futuro fluxo de projetos
 

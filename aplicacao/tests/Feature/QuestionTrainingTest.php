@@ -6,6 +6,8 @@ namespace Tests\Feature;
 
 use App\Codex\Service\CodexDiagnostics;
 use App\Codex\Service\CodexSettings;
+use App\Knowledge\Service\NavigationCatalog;
+use App\Knowledge\ValueObject\NavigationStage;
 use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\Exception\ExecutionTimeoutError;
 use BigHeads\Executor\ExecutionBackend;
@@ -42,7 +44,7 @@ final class QuestionTrainingTest extends TestCase
     private const ANSWER = 'A comissão artística aprova as inscrições.';
 
     private const RATING = [
-        'path' => '/topics/actors', 'field' => 'question', 'quote' => 'autorizar um cancelamento',
+        'path' => '/cards/users.primary-actors', 'field' => 'question', 'quote' => 'autorizar um cancelamento',
         'note' => 'Perguntou pela autorização que faltava.', 'verdict' => 'pass',
     ];
 
@@ -91,7 +93,7 @@ final class QuestionTrainingTest extends TestCase
 
     private static function plan(?array $updates = null): array
     {
-        $actors = '/topics/actors';
+        $actors = '/cards/users.primary-actors';
 
         return ['summary' => 'Plano.', 'result' => ['status' => 'completed', 'outcome' => 'round_planned', 'outputs' => [
             'updates' => $updates ?? [[
@@ -125,7 +127,7 @@ final class QuestionTrainingTest extends TestCase
         self::assertSame($opening['history'], $plan['history']);
         $question = $this->attempt->execute($id, 'festival.1', $lab);
         self::assertSame('client', $question['next']);
-        self::assertSame('/topics/actors', $question['agenda']['target']);
+        self::assertSame('/cards/users.primary-actors', $question['agenda']['target']);
         self::assertSame(['role' => 'discovery', 'text' => self::QUESTION], end($question['history']));
         self::assertSame(['goal.prioridade'], $question['result']['pending']);
         self::assertSame('incomplete', $this->attempt->report($id)['status']);
@@ -143,9 +145,9 @@ final class QuestionTrainingTest extends TestCase
     public function test_conferencia_intermediaria_nao_substitui_a_pergunta(): void
     {
         $resolved = array_map(static fn ($topic) => [
-            'path' => '/topics/'.$topic, 'status' => 'resolved', 'finding' => self::ANSWER, 'quote' => self::ANSWER,
+            'path' => '/cards/'.$topic, 'status' => 'resolved', 'finding' => self::ANSWER, 'quote' => self::ANSWER,
             'promote' => false, 'gap' => null, 'impact' => null,
-        ], ['purpose', 'projectPurpose', 'actors', 'priorities', 'channels', 'constraints', 'technicalContext', 'quality']);
+        ], array_column((new NavigationCatalog)->read(NavigationStage::Briefing)['cards'], 'id'));
         $reopen = self::plan()['result']['outputs']['updates'][0];
         $reopen['quote'] = null;
         $id = $this->attempt->start(self::CONFIG);
@@ -187,14 +189,14 @@ final class QuestionTrainingTest extends TestCase
     {
         $id = $this->attempt->start(self::CONFIG);
         $plan = self::plan();
-        $plan['result']['outputs']['order'] = ['/topics/priorities'];
+        $plan['result']['outputs']['order'] = ['/cards/scope.functional-scope'];
         $plan['result']['outputs']['clarification'] = null;
         $lab = $this->lab($plan, self::question('A aprovação dos cancelamentos precisa entrar no piloto?'));
         $this->attempt->execute($id, 'festival.1', $lab);
         $sample = $this->attempt->execute($id, 'festival.1', $lab);
-        self::assertSame('/topics/priorities', $sample['agenda']['target']);
+        self::assertSame('/cards/scope.functional-scope', $sample['agenda']['target']);
         $this->attempt->review($id, 'festival.1', ['prioridade' => [
-            'path' => '/topics/priorities', 'quote' => 'aprovação dos cancelamentos',
+            'path' => '/cards/scope.functional-scope', 'quote' => 'aprovação dos cancelamentos',
             'note' => 'Questionou o escopo da autorização no piloto.',
         ] + self::RATING]);
         self::assertSame('passed', $this->attempt->report($id)['status']);
@@ -202,7 +204,7 @@ final class QuestionTrainingTest extends TestCase
 
     #[TestWith([['quote' => 'Quem aprova as inscrições?']])]
     #[TestWith([['quote' => 'Quem aprova os cancelamentos?']])]
-    #[TestWith([['path' => '/topics/quality']])]
+    #[TestWith([['path' => '/cards/vision.value-proposition']])]
     #[TestWith([['field' => 'finding', 'quote' => self::ANSWER]])]
     public function test_exige_trecho_da_ultima_pergunta_no_alvo_efetivo(array $override): void
     {
@@ -270,7 +272,7 @@ final class QuestionTrainingTest extends TestCase
         $accepted = (new BehaviorSuite(self::SUITE))->promote();
         $next = $accepted;
         unset($next['cases']['festival']['check']);
-        $next['cases']['festival'] += ['path' => '/topics/actors', 'status' => 'open'];
+        $next['cases']['festival'] += ['path' => '/cards/users.primary-actors', 'status' => 'open'];
         $changed = new BehaviorSuite($next);
         $this->expectException(InvalidArgumentException::class);
         $changed->assertPreserves($accepted);
@@ -278,7 +280,7 @@ final class QuestionTrainingTest extends TestCase
 
     #[TestWith([['check' => 'outro']])]
     #[TestWith([['check' => null]])]
-    #[TestWith([['path' => '/topics/actors', 'status' => 'open']])]
+    #[TestWith([['path' => '/cards/users.primary-actors', 'status' => 'open']])]
     public function test_recusa_verificacao_desconhecida_ou_mista(array $override): void
     {
         $manifest = self::SUITE;

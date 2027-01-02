@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
-final class ProjectGitShelvesTest extends PilotTestCase
+final class ProjectGitShelvesTest extends WorkspaceTestCase
 {
     use UsesLocalGit;
 

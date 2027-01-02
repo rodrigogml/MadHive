@@ -33,7 +33,7 @@ O [Favo](favo.md) participa quando há coordenação a decidir. O especialista r
 
 ## Ensaio com a calculadora
 
-O [Briefing fictício](repertorios/exemplos/calculadora.briefing-completo.md) prevê desconto percentual na janela e no terminal. O valor fixo ficou para uma avaliação futura. Os cenários abaixo partem dessa mesma definição em estágios diferentes.
+O exemplo da calculadora prevê desconto percentual na janela e no terminal. O valor fixo ficou para uma avaliação futura. Os cenários abaixo partem dessa mesma definição em estágios diferentes.
 
 Na leitura do Briefing, a responsável pela loja clica em **Revisar** no cartão *Regra de cálculo*. Escolhe a conversa da entrevista e envia a mensagem com a referência anexada.
 

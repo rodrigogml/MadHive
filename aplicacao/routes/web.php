@@ -4,7 +4,6 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ChatProposalController;
 use App\Http\Controllers\CodexAuthController;
 use App\Http\Controllers\CodexController;
-use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDirectoryController;
@@ -21,17 +20,9 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth')->name('logout');
 
-$conversationRoutes = function () {
-    Route::get('workspace', [ConversationController::class, 'workspace']);
-    Route::get('conversations/{conversation}', [ConversationController::class, 'show'])->whereUuid('conversation');
-    Route::post('conversations/{conversation}/messages', [ConversationController::class, 'submit'])->whereUuid('conversation');
-};
-
-Route::middleware(['auth', WorkspaceContext::class])->group(function () use ($conversationRoutes) {
+Route::middleware(['auth', WorkspaceContext::class])->group(function () {
     Route::view('/', 'workspace')->name('home');
-    Route::view('/piloto', 'workspace');
     Route::get('api/session', [SessionController::class, 'check']);
-    Route::get('api/knowledge', KnowledgeController::class);
     Route::get('api/knowledge/navigation', [KnowledgeController::class, 'navigation']);
     Route::controller(ProjectController::class)->prefix('api/projects')->group(function () {
         Route::get('/', 'index');
@@ -43,8 +34,6 @@ Route::middleware(['auth', WorkspaceContext::class])->group(function () use ($co
         Route::get('{project}/files', 'files');
         Route::post('{project}/files', 'fileOperation');
         Route::post('{project}/files/share-content', 'shareFileContent');
-        Route::get('{project}/briefing', 'briefing');
-        Route::get('{project}/briefing/knowledge', 'briefingKnowledge');
     });
     Route::post('api/projects/{project}/git/local/{action}', ProjectGitLocalController::class)
         ->whereIn('action', ProjectGitLocalController::ACTIONS);
@@ -65,12 +54,6 @@ Route::middleware(['auth', WorkspaceContext::class])->group(function () use ($co
         Route::post('browse', 'browse');
         Route::post('check', 'check');
     });
-    Route::prefix('api')->group($conversationRoutes);
-});
-
-Route::middleware(['auth', WorkspaceContext::class.':codex'])->group(function () use ($conversationRoutes) {
-    Route::view('/discovery', 'workspace');
-    Route::prefix('api/discovery')->group($conversationRoutes);
     Route::controller(ChatController::class)->prefix('api/chat/conversations')->group(function () {
         Route::get('/', 'index');
         Route::get('{conversation}', 'show')->whereUuid('conversation');
@@ -78,8 +61,6 @@ Route::middleware(['auth', WorkspaceContext::class.':codex'])->group(function ()
         Route::get('{conversation}/proposals/{response}', [ChatProposalController::class, 'show'])
             ->whereUuid(['conversation', 'response']);
         Route::post('{conversation}/proposals/{response}', [ChatProposalController::class, 'decide'])
-            ->whereUuid(['conversation', 'response']);
-        Route::post('{conversation}/proposals/{response}/publish', [ChatProposalController::class, 'publish'])
             ->whereUuid(['conversation', 'response']);
     });
     Route::controller(CodexController::class)->prefix('api/codex')->group(function () {

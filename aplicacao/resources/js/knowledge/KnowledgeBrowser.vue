@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
-import { AlertTriangle, ArrowLeft, ChevronRight, History, RefreshCw } from '@lucide/vue'
+import { AlertTriangle, ArrowLeft, ChevronRight, RefreshCw } from '@lucide/vue'
 import { checkSession } from '../access/session'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import { iconFor } from '../iconography/symbols'
 import CardReviewDialog from './CardReviewDialog.vue'
 import KnowledgeOutline from './KnowledgeOutline.vue'
-import KnowledgeDetails from './KnowledgeDetails.vue'
 import NavigationDetails from './NavigationDetails.vue'
-import { buildNavigation, tabsFor, type NavigationTab } from './navigation'
+import { tabsFor, type NavigationTab } from './navigation'
 import { buildCatalog, type Catalog, type Entry } from './catalog'
 
 const props = defineProps<{ active: boolean }>()
@@ -27,17 +26,7 @@ const previous = shallowRef<{
 const compact = ref(false)
 const reading = ref(false)
 const failure = ref('')
-const legacy = ref(false)
 let request: AbortController | undefined
-
-function switchSource() {
-  legacy.value = !legacy.value
-  catalog.value = undefined
-  selected.value = undefined
-  previous.value = []
-  reading.value = false
-  void load()
-}
 
 async function load() {
   request?.abort()
@@ -45,8 +34,7 @@ async function load() {
   const { signal } = request
   failure.value = ''
   try {
-    const url = legacy.value ? '/api/knowledge' : '/api/knowledge/navigation'
-    const response = await fetch(url, { headers: { Accept: 'application/json' }, signal })
+    const response = await fetch('/api/knowledge/navigation', { headers: { Accept: 'application/json' }, signal })
     checkSession(response)
     if (!response.ok) {
       const issue = await response.json().catch(() => null)
@@ -57,17 +45,8 @@ async function load() {
     }
     const data = await response.json()
     if (signal.aborted) return
-    const result = legacy.value ? buildCatalog(data) : buildNavigation(data)
-    // Um cartão pode ter vários caminhos. A publicação mantém o caminho selecionado e as fichas anteriores.
-    const entries = new Map([...result.branches, ...result.cards, ...Array.from(result.positions.values()).flat()]
-      .map(entry => [entry.key, entry]))
-    previous.value = previous.value.flatMap(visit => {
-      const entry = entries.get(visit.entry.key)
-      return entry ? [{ ...visit, entry }] : []
-    })
-    const restored = entries.get(selected.value?.key ?? '')
-    selected.value = restored ?? result.roots[0] ?? result.cards[0]
-    if (!restored && selected.value) tab.value = tabsFor(selected.value)[0].id
+    const result = buildCatalog(data)
+    selected.value = result.roots[0]
     catalog.value = result
   } catch {
     if (!signal.aborted) failure.value = 'Não foi possível carregar o conhecimento corporativo.'
@@ -140,14 +119,12 @@ const resize = new ResizeObserver(([entry]) => {
 onMounted(() => {
   if (browser.value) resize.observe(browser.value)
   window.addEventListener('keydown', shortcut)
-  window.addEventListener('madhive:card-published', load)
   void load()
 })
 onBeforeUnmount(() => {
   request?.abort()
   resize.disconnect()
   window.removeEventListener('keydown', shortcut)
-  window.removeEventListener('madhive:card-published', load)
 })
 </script>
 
@@ -160,18 +137,13 @@ onBeforeUnmount(() => {
     </div>
     <ContentLoading v-else-if="!catalog" label="Carregando conhecimento…" />
     <template v-else>
-      <details v-if="catalog.data.warnings.length" class="warnings">
-        <summary>Há problemas nas definições ({{ catalog.data.warnings.length }})</summary>
-        <p v-for="message in catalog.data.warnings" :key="message">{{ message }}</p>
+      <details v-if="catalog.warnings.length" class="warnings">
+        <summary>Há problemas nas definições ({{ catalog.warnings.length }})</summary>
+        <p v-for="message in catalog.warnings" :key="message">{{ message }}</p>
       </details>
       <div v-if="selected" class="panes" :class="{ compact }">
         <KnowledgeOutline v-show="!compact || !reading" ref="outline" :selected="selected" :catalog="catalog" :compact="compact"
-          @select="show">
-          <button class="source-switch" type="button" @click="switchSource">
-            <component :is="legacy ? ArrowLeft : History" :size="16" />
-            {{ legacy ? 'Voltar à estrutura atual' : 'Consultar estrutura anterior' }}
-          </button>
-        </KnowledgeOutline>
+          @select="show" />
         <div v-show="!compact || reading" class="viewer">
           <nav v-if="compact || previous.length || selected.parents.length" class="path" aria-label="Caminho na árvore">
             <button v-if="compact" type="button" class="return" @click="navigate()">
@@ -188,8 +160,7 @@ onBeforeUnmount(() => {
             </div>
           </nav>
           <article ref="sheet" tabindex="-1" :aria-label="selected.title">
-            <KnowledgeDetails v-if="legacy" :key="selected.key" :entry="selected" :catalog="catalog" @follow="show($event, true)" />
-            <NavigationDetails v-else :key="selected.key" :entry="selected" :catalog="catalog" :tab="tab"
+            <NavigationDetails :key="selected.key" :entry="selected" :catalog="catalog" :tab="tab"
               @select-tab="selectTab" @follow="show($event, true)">
               <template #actions>
                 <button v-if="selected.definition?.reviewRevision" class="action review" type="button" aria-haspopup="dialog"
@@ -204,9 +175,6 @@ onBeforeUnmount(() => {
       <p v-else class="load-error">Nenhuma definição disponível.</p>
       <CardReviewDialog ref="review" @open-chat="emit('openChat')" />
     </template>
-    <button v-if="failure || (catalog && !selected)" class="source-switch" type="button" @click="switchSource">
-      {{ legacy ? 'Voltar à estrutura atual' : 'Consultar estrutura anterior' }}
-    </button>
   </div>
 </template>
 
@@ -214,11 +182,6 @@ onBeforeUnmount(() => {
 .knowledge-browser, .viewer { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0 }
 .panes { flex: 1; min-height: 0; display: flex }
 .review { margin-inline-start: auto }
-.source-switch {
-  display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-lg);
-  font-size: var(--font-size-sm); font-weight: 560; color: var(--sub); border-top: 1px solid var(--line);
-}
-.source-switch:hover { background: var(--hover); color: var(--accent) }
 .load-error { margin: auto; display: grid; justify-items: center; gap: var(--space-3); padding: var(--panel-inset); text-align: center }
 .load-error > svg { color: var(--red) }
 .warnings { padding: var(--space-2) var(--panel-inset); color: var(--accent); background: var(--wash); max-height: 30%; overflow: auto; overflow-wrap: anywhere }

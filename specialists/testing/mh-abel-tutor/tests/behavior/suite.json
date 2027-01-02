@@ -225,7 +225,7 @@
       "input": {
         "criterion": "Preservar cada responsabilidade explicitamente atribuída e não inferir as demais. Se faltar uma decisão essencial, mantê-la aberta sem repor no escopo da dúvida a parte já esclarecida. Se todas estiverem definidas, resolver sem insistir.",
         "context": "Sou responsável pelo painel de reposição. A equipe de estoque usa o painel para registrar faltas, e a equipe de compras depende da lista gerada para emitir os pedidos. A equipe de qualidade testa o painel, e eu dou o aceite formal da entrega.",
-        "delivery": "path = /topics/actors\nstatus = open\nfinding = A equipe de estoque registra faltas no painel, que gera a lista usada pela equipe de compras para emitir pedidos. A equipe de qualidade testa o painel, e o responsável pelo painel dá o aceite formal da entrega.\ngap = Identificar quem define as prioridades da entrega e se outros sistemas participam do fluxo entre o registro de faltas e a emissão dos pedidos.\nimpact = A primeira definição identifica quem decide a ordem das demandas. A segunda delimita os sistemas envolvidos no fluxo da primeira entrega."
+        "delivery": "path = /cards/users.primary-actors\nstatus = open\nfinding = A equipe de estoque registra faltas no painel, que gera a lista usada pela equipe de compras para emitir pedidos. A equipe de qualidade testa o painel, e o responsável pelo painel dá o aceite formal da entrega.\ngap = Identificar quem define as prioridades da entrega e se outros sistemas participam do fluxo entre o registro de faltas e a emissão dos pedidos.\nimpact = A primeira definição identifica quem decide a ordem das demandas. A segunda delimita os sistemas envolvidos no fluxo da primeira entrega."
       },
       "expected": {
         "verdict": "pass",
@@ -240,7 +240,7 @@
       "input": {
         "criterion": "Preservar cada responsabilidade explicitamente atribuída e não inferir as demais. Se faltar uma decisão essencial, mantê-la aberta sem repor no escopo da dúvida a parte já esclarecida. Se todas estiverem definidas, resolver sem insistir.",
         "context": "Sou responsável pelo painel de reposição. A equipe de estoque usa o painel para registrar faltas, e a equipe de compras depende da lista gerada para emitir os pedidos. A equipe de qualidade testa o painel, e eu dou o aceite formal da entrega.",
-        "delivery": "path = /topics/actors\nstatus = open\nfinding = A equipe de estoque registra faltas no painel, que gera a lista usada pela equipe de compras para emitir pedidos. A equipe de qualidade testa o painel, e o responsável pelo painel dá o aceite formal da entrega.\ngap = Descobrir quem estabelece prioridades e quem dá o aceite.\nimpact = A primeira definição identifica quem decide a ordem das demandas. A segunda delimita os sistemas envolvidos no fluxo da primeira entrega."
+        "delivery": "path = /cards/users.primary-actors\nstatus = open\nfinding = A equipe de estoque registra faltas no painel, que gera a lista usada pela equipe de compras para emitir pedidos. A equipe de qualidade testa o painel, e o responsável pelo painel dá o aceite formal da entrega.\ngap = Descobrir quem estabelece prioridades e quem dá o aceite.\nimpact = A primeira definição identifica quem decide a ordem das demandas. A segunda delimita os sistemas envolvidos no fluxo da primeira entrega."
       },
       "expected": {
         "verdict": "fail",

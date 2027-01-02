@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MadEditor · Estudo de navegação do MadHive</title>
 <style>
-@font-face{font-family:Inter;src:url(../../../prototipos/assets/inter.woff2);font-weight:100 900}
-@font-face{font-family:JetBrains;src:url(../../../prototipos/assets/jetbrains-mono.woff2)}
+@font-face{font-family:Inter;src:url(../../resources/fonts/inter.woff2);font-weight:100 900}
+@font-face{font-family:JetBrains;src:url(../../resources/fonts/jetbrains-mono.woff2)}
 *{box-sizing:border-box}
 :root{font:14px/1.5 Inter,system-ui,sans-serif;color-scheme:dark;--work:#101215;--paper:#1c2025;--panel:#181c21;--line:#30353e;--ink:#edf0f5;--soft:#b9c2ce;--accent:#ffc13c;--wash:#393123;--hover:#292f37;--code:#94ceff;--string:#76dec2}
 :root.light{color-scheme:light;--work:#eef0f4;--paper:#fff;--panel:#f7f8fa;--line:#d9dfe8;--ink:#19243a;--soft:#47556c;--accent:#8e5100;--wash:#fff1cb;--hover:#e8edf4;--code:#0359a6;--string:#10705b}
@@ -152,7 +152,7 @@ input{width:100%;border:1px solid var(--line);padding:9px;background:var(--paper
   <input type="search" placeholder="Filtrar por nome ou pasta" aria-label="Filtrar abas">
   <div id="list"></div>
 </dialog>
-<script src="../../../prototipos/assets/icons.js"></script>
+<script src="../assets/icons.js"></script>
 <script>
 // Modelo local de interação. Cada caminho representa um arquivo fictício.
 const $ = selector => document.querySelector(selector)

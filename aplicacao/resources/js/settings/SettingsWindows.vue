@@ -29,7 +29,6 @@ const props = defineProps<{
   projects?: Project[]
   currentProject?: string
   projectRevision: number
-  pilot: boolean
   failed: boolean
 }>()
 const emit = defineEmits<{ retry: []; selectProject: []; catalog: [projects: Project[], moved?: string] }>()
@@ -156,7 +155,6 @@ function browseFiles() {
   else tools.value?.activateTool('files')
 }
 function open(id: WindowId, focusTitle = true) {
-  if (id === 'briefing' && !props.currentProject) return
   if (active.value && active.value !== id) {
     previous = [...previous.filter(item => item !== id), active.value]
   }
@@ -207,7 +205,6 @@ function goBack() {
   if (active.value === 'iconography' && iconography.value[0]?.goBack()) return true
   const last = previous.pop()
   if (last) activate(last)
-  else if (active.value === 'briefing') close('briefing')
   else minimize()
   return true
 }
@@ -230,9 +227,6 @@ async function close(id: WindowId) {
 watch([() => props.currentProject, () => props.projectRevision], (_, [previousProject]) => {
   editor.clear()
   if (previousProject && opened.value.includes('mad-editor')) close('mad-editor')
-})
-watch(() => props.currentProject, () => {
-  if (opened.value.includes('briefing')) close('briefing')
 })
 watch(() => props.layout, layout => {
   if (layout === 'phone') return
@@ -265,7 +259,6 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
         :project-id="currentProject" @open-document="openDocument" @browse="browseFiles" @select-project="emit('selectProject')" />
       <KnowledgeBrowser v-else-if="id === 'knowledge'" ref="knowledge" :active="visibleWindow === id" @open-chat="openReviewChat" />
       <IconographyBrowser v-else-if="id === 'iconography'" ref="iconography" :active="visibleWindow === id" />
-      <slot v-else-if="id === 'briefing'" name="briefing" />
       <template v-else-if="id === 'projects'">
         <ProjectsSettings v-if="projects" :projects="projects" :current-project="currentProject"
           @dirty="dirty.projects = $event" @busy="busy.projects = $event"
@@ -276,7 +269,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
         </div>
         <ContentLoading v-else label="Carregando projetos…" />
       </template>
-      <CodexSettings v-else :pilot="pilot" @dirty="dirty.executor = $event" @busy="busy.executor = $event" />
+      <CodexSettings v-else @dirty="dirty.executor = $event" @busy="busy.executor = $event" />
     </section>
     <template v-if="layout === 'phone'">
       <section v-for="item in toolWindows" v-show="mobileTool === item.id" :id="'window-tool-' + item.id"

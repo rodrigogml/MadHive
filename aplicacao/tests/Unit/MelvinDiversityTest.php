@@ -63,7 +63,7 @@ final class MelvinDiversityTest extends TestCase
 
     public function test_single_start_keeps_the_same_private_input_shape(): void
     {
-        $state = (new Exploration)->start([], 3);
+        $state = (new Exploration)->start([]);
         self::assertMatchesRegularExpression('/^[0-9a-f]{16}$/', $state['seed']);
         self::assertSame([], $state['memory']);
         self::assertSame([], $state['history']);
@@ -83,7 +83,7 @@ final class MelvinDiversityTest extends TestCase
         );
         $executor = new SpecialistExecutor(__DIR__.'/../../../specialists', $transport);
         $lab = new Exploration;
-        $state = $lab->advance($lab->start([], 3, $seed), $executor);
+        $state = $lab->advance($lab->start([], $seed), $executor);
         $state['history'][] = ['role' => 'discovery', 'text' => 'Em que contexto?'];
         $state['next'] = 'client';
         $lab->advance($state, $executor);

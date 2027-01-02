@@ -1,8 +1,0 @@
-{
-  "title": "Menu de terminal pelo teclado",
-  "context": "Quando a pessoa for operar menus em um terminal com texto em português.",
-  "answers": {
-    "tui.navigation": "Mover com as setas, confirmar com Enter e voltar com Esc. No menu principal, Esc sai. Em caso de erro, manter o foco no campo para correção.",
-    "terminal.characters": "Usar UTF-8 para os acentos e marcar a opção ativa com >. Identificar erros com a palavra ERRO, mesmo sem cores."
-  }
-}

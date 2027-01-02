@@ -5,10 +5,10 @@ Na tela inicial (`/`), a área central fica livre até a abertura de uma ferrame
 ## Menu
 
 - **Sistema → Conhecimento** abre o megamenu **Base de Conhecimento** no desktop e expande as mesmas opções na gaveta do celular e do tablet. Cada opção abre uma janela de consulta ao acervo da empresa, disponível mesmo sem projeto selecionado.
-  - **Especificação de software → [Cartões de definição](../../docs/repertorios/navegador-corporativo.md)** reúne a árvore e o catálogo de perguntas, condições e critérios usados pelos especialistas.
+  - **Especificação de software → [Cartões de definição](../../docs/repertorios/navegador-corporativo.md)** reúne a árvore de conhecimentos, condições e critérios usados pelos especialistas.
   - **Padrões de interface → [Iconografia](iconografia.md)** reúne os ícones do MadHive, seus significados e exemplos de uso.
 - **Configurações** fica por último na seção **Sistema**. Em **Geral**, oferece [Executor e Projetos](configuracoes.md), nessa ordem, mesmo sem projeto selecionado. **Executor** permite configurar pelo navegador o Codex CLI instalado no servidor. **Projetos** permite cadastrar, editar e remover projetos do catálogo do servidor.
-- **Projeto** assume o nome do projeto aberto. Em **Artefatos → Especificações → Discovery Briefing**, consulte as decisões registradas para esse produto. Use **Fechar projeto** para encerrar a leitura e desfazer a seleção.
+- **Projeto** assume o nome do projeto aberto. Use **Fechar projeto** para desfazer a seleção.
 
 ![Menu Conhecimento no celular, tablet e desktop](conhecimento/menu.png)
 
@@ -30,8 +30,6 @@ As setas verticais controlam as seções nas duas larguras. A seta para cima rec
 
 No celular, mantenha o dedo nos primeiros 40 px da margem esquerda por 300 ms. Quando a lateral do menu aparecer, arraste cerca de 72 px para a direita e solte. Soltar antes, rolar na vertical ou encostar um segundo dedo cancela o gesto. Se o Android capturar a borda extrema, comece um pouco mais para dentro da tela.
 
-![Abertura do menu sobre a ficha de Canais](conhecimento/gesto-menu.png)
-
 No celular e no tablet, a área livre da gaveta preserva o menu aberto. Para fechar a gaveta, toque fora dela, use **Voltar**, pressione Esc ou use o X. Arrastar a partir do logo continua acionando o [gesto de recarga](index.md#recarregar-pelo-toque).
 
 ## Voltar e retomar a aplicação
@@ -39,8 +37,8 @@ No celular e no tablet, a área livre da gaveta preserva o menu aberto. Para fec
 O botão e o gesto **Voltar** tratam uma etapa por vez em celulares, tablets, dispositivos de toque e na aplicação instalada.
 
 1. Um diálogo, a gaveta ou uma lista aberta recebem o pedido primeiro. As regras de cancelamento da operação continuam valendo.
-2. A ferramenta em uso recebe **Voltar**. Em **Arquivos do projeto**, o comando sobe um nível até a raiz. Uma ferramenta sem navegação interna consome o comando. Em **Cartões de definição**, seguir um vínculo permite retornar à ficha anterior. No celular, o próximo passo leva à árvore ou à busca. No [MadEditor](documentos/mad-editor.md), **Voltar** recupera a última aba visitada ainda aberta. No **Briefing**, Voltar recolhe o índice aberto, recupera a leitura anterior à busca e permite refazer o caminho entre cartões.
-3. A janela anterior reaparece quando disponível. No fim da sequência, **Voltar** fecha o Briefing e mantém o projeto selecionado. Nas demais janelas, minimiza a janela ativa e preserva as edições pendentes.
+2. A ferramenta em uso recebe **Voltar**. Em **Arquivos do projeto**, o comando sobe um nível até a raiz. Uma ferramenta sem navegação interna consome o comando. Em **Cartões de definição**, seguir um vínculo permite retornar à ficha anterior. No celular, o próximo passo leva à árvore ou à busca. No [MadEditor](documentos/mad-editor.md), **Voltar** recupera a última aba visitada ainda aberta.
+3. A janela anterior reaparece quando disponível. No fim da sequência, **Voltar** minimiza a janela ativa e preserva as edições pendentes.
 4. Na área de trabalho, o MadHive consome o pedido em silêncio. **Sair** na barra superior continua sendo o comando de logout.
 
 O [controle de navegação](../resources/js/workspace/useWorkspaceBack.ts) combina [pedidos nativos de fechamento](https://developer.mozilla.org/en-US/docs/Web/API/CloseWatcher) e o histórico da aba. Só o marcador de navegação é gravado no histórico. As janelas, buscas e edições ficam na memória do documento.
@@ -149,22 +147,7 @@ O diálogo acompanha o progresso do lote por item. Ao terminar, o explorador atu
 
 ## Seleção e leitura
 
-Escolha **MadHive** no círculo da barra superior. A seleção fica no endereço da aba. Abra **Artefatos → Especificações → Discovery Briefing** para ler o [documento real](../../mh-docs/discovery/madhive.json). Minimizar preserva a busca, o filtro e a posição de leitura. O X fecha só a janela. Trocar ou remover o projeto encerra inclusive a janela minimizada do Briefing anterior.
-
-![Briefing do MadHive no celular, tablet e desktop](conhecimento/briefing.png)
-
-### Decisões e cartões de definição
-
-Use **Conteúdo do Briefing** para ir a uma seção e **Ctrl+K** ou **⌘K** para buscar. O filtro mostra decisões definidas, pendentes ou dispensadas. A contagem considera cada decisão do documento. Por exemplo, **Web → Idiomas e escrita** agrupa três decisões em um só cartão visual. Em telas estreitas, escolha a situação na lista ao lado da busca.
-
-![Consulta de pendências](conhecimento/briefing-pendencias.png)
-
-Em **Produto → Canais**, use **Ver cartão** para abrir a pergunta do especialista, seus critérios e seus vínculos. No celular o botão exibe o símbolo do cartão. Nos grupos, cada linha tem um botão próprio. Em **Idiomas e escrita**, o botão ao lado de RTL abre [Direção de escrita](conhecimento/briefing-rtl.png). O diálogo reutiliza a ficha de **Cartões de definição**. É possível seguir outros vínculos e voltar dentro da ficha. Esc, o X e o gesto **Voltar** fecham o diálogo e preservam a consulta.
-
-![Cartão corporativo aberto sobre o Briefing](conhecimento/briefing-cartao.png)
-
-> [!IMPORTANT]
-> **Fonte** descreve a origem registrada da resposta. **Ver cartão** consulta o repertório vigente na primeira abertura do diálogo. O vínculo indica a pergunta que corresponde à decisão hoje. Para afirmar qual revisão da pergunta foi usada na entrevista, será necessário um registro interno de produção. O artefato do produto permanece autônomo.
+Use o seletor de projeto na barra superior. A seleção fica no endereço da aba. Em [Arquivos do projeto](#arquivos-do-projeto), abra uma pasta ou consulte um documento no [MadEditor](documentos/mad-editor.md).
 
 ### Consulta por projeto
 
@@ -186,17 +169,8 @@ Em **Produto → Canais**, use **Ver cartão** para abrir a pergunta do especial
 | `POST /api/projects/{project}/files/save` | [Salva o texto integral](documentos/mad-editor.md#contrato-de-gravação) com a versão de edição recebida na prévia. A resposta traz o conteúdo atualizado e o novo `X-Edit-Version`. |
 | `POST /api/projects/{project}/files/preview` | Recebe a pasta relativa em `path` e o nome em `name`. Para texto e Markdown, o leitor envia `paged: true`. **Abrir como texto** acrescenta `asText: true`. Veja o [contrato de leitura](documentos.md#contrato-de-leitura) para os detalhes de paginação e os demais modos de leitura. |
 | `POST /api/projects/{project}/files` | Executa `copy`, `move` ou `delete` com a mesma seleção usada no download. Copiar e mover aceitam `destination`, vazio na raiz. HTTP 409 com `conflicts` pede nova submissão com `conflict` igual a `rename`, `skip` ou `replace`. Com `progress: true`, o sucesso usa `application/x-ndjson`, uma linha por item com `path`, `name` e `status` igual a `done`, `skipped` ou `failed`. Em um movimento concluído com `conflict: "rename"`, `destinationName` informa o nome atribuído pelo servidor para a IDE atualizar as abas. A validação e os conflitos continuam em JSON antes da primeira alteração. |
-| `GET /api/projects/{project}/briefing` | Documento após validação do [schema de descoberta](../../docs/discovery/descoberta.schema.json). Retorna 404 para documento ausente, 403 para caminho inacessível e 422 para documento inválido. |
-| `GET /api/projects/{project}/briefing/knowledge` | Catálogo corporativo com as extensões aplicáveis ao projeto. Uma falha nesta consulta mantém a leitura do Briefing disponível. |
 
-A [migração do catálogo](../database/migrations/2026_12_26_000007_create_projects.php) preserva o identificador `madhive`. Projetos novos recebem um UUID. O [leitor](../app/Project/Entity/Project.php) procura `mh-docs/discovery/briefing.json` na pasta cadastrada. Na pasta do próprio MadHive, mantém o nome histórico `madhive.json`. Uma pasta sem Briefing pode ser cadastrada normalmente. Nesse caso, a consulta do documento retorna HTTP 404.
-
-Na primeira consulta de cartão, a janela carrega o [catálogo](../app/Knowledge/Service/KnowledgeCatalog.php) e conserva os dados até seu fechamento. A [resolução](../resources/js/briefing/definitionLinks.ts) compara o caminho exato da decisão aos destinos do [repertório do Discovery](../../definitions/repertoires/discovery-briefing.json), respeitando o contexto e as versões do esquema e do módulo. Assim, a autenticação de pessoas e a de sistemas podem usar o mesmo nome de campo e abrir cartões distintos. Na ausência de correspondência, o diálogo informa a lacuna. A consulta não altera o documento e não aciona especialistas.
-
-A pasta canônica do próprio MadHive habilita a [extensão de coordenação](../../definitions/extensions/madhive/discovery-briefing.json), que associa **Autonomia do Favo** a `operation.authority`. Uma extensão incompatível gera um aviso e preserva o catálogo base. O índice corporativo e projetos com o mesmo nome em outras pastas permanecem independentes.
-
-> [!IMPORTANT]
-> O Briefing real é somente para leitura. A revisão por conversa, o painel redimensionável e a troca de lado continuam disponíveis no [piloto separado da calculadora](index.md#experimentar). O [protótipo](../../prototipos/docs/index.md#área-de-trabalho) apresenta o estudo de outras janelas.
+A [migração do catálogo](../database/migrations/2026_12_26_000007_create_projects.php) preserva o identificador `madhive`. Projetos novos recebem um UUID.
 
 ## Capturas do navegador
 
@@ -216,5 +190,3 @@ As imagens usam o tema claro na escala padrão. Os tamanhos representam a área 
 | Inicial | [Logo](navegacao/celular.png) · [Menu aberto](navegacao/celular-menu.png) | [Menu lateral](navegacao/tablet.png) | [Menu lateral](navegacao/desktop.png) |
 | Configurações | [Celular](navegacao/celular-configuracoes.png) | [Tablet](navegacao/tablet-configuracoes.png) | [Desktop](navegacao/desktop-configuracoes.png) |
 | Seletor | [Celular](navegacao/celular-seletor.png) | [Tablet](navegacao/tablet-seletor.png) | [Desktop](navegacao/desktop-seletor.png) |
-| MadHive selecionado | [Menu do projeto](navegacao/celular-projeto.png) | [Menu compacto](navegacao/tablet-compacto.png) · [Artefatos](navegacao/tablet-projeto.png) | [Projeto](navegacao/desktop-selecionado.png) · [Artefatos](navegacao/desktop-projeto.png) |
-| Briefing aberto | [Celular](navegacao/celular-leitura.png) | [Tablet](navegacao/tablet-leitura.png) | [Desktop](navegacao/desktop-leitura.png) |

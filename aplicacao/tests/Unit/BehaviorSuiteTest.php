@@ -20,16 +20,16 @@ final class BehaviorSuiteTest extends TestCase
         'objectives' => ['alcance' => 'Preservar pendências ainda aplicáveis.'],
         'cases' => [
             'visita.guiada' => [
-                'path' => '/topics/technicalContext', 'status' => 'open', 'repeat' => 2,
+                'path' => '/cards/technology.resources', 'status' => 'open', 'repeat' => 2,
                 'protected' => ['texto' => 'O texto é obrigatório.'],
                 'goals' => ['alcance' => 'O áudio continua em aberto.'],
             ],
             'acervo' => [
-                'path' => '/topics/technicalContext', 'status' => 'deferred', 'repeat' => 1,
+                'path' => '/cards/technology.resources', 'status' => 'deferred', 'repeat' => 1,
                 'protected' => [], 'goals' => ['alcance' => 'Não insistir na migração adiada.'],
             ],
             'impressao' => [
-                'path' => '/topics/quality', 'status' => 'resolved', 'repeat' => 1,
+                'path' => '/cards/vision.value-proposition', 'status' => 'resolved', 'repeat' => 1,
                 'protected' => ['manual' => 'A conferência manual basta.'], 'goals' => [],
             ],
         ],
@@ -98,7 +98,7 @@ final class BehaviorSuiteTest extends TestCase
         $current['cases']['visita.guiada']['protected']['legenda'] = 'A legenda continua disponível.';
         $current['objectives']['idioma'] = 'Identificar dispensas.';
         $current['cases']['terminal'] = [
-            'path' => '/contexts/terminal/humanAccess/decisions/authenticationRequired',
+            'path' => '/cards/access.control',
             'status' => 'exempt', 'repeat' => 1,
             'protected' => [], 'goals' => ['idioma' => 'Respeitar a dispensa.'],
         ];
@@ -116,7 +116,7 @@ final class BehaviorSuiteTest extends TestCase
         unset($candidate['cases']['acervo']);
         yield 'remoção de caso' => [$candidate];
         foreach ([
-            'novo destino' => ['path' => '/topics/channels'],
+            'novo destino' => ['path' => '/cards/interaction.channel-connectivity'],
             'novo estado esperado' => ['status' => 'resolved'],
             'menos repetições' => ['repeat' => 1],
             'remoção de garantia' => ['protected' => ['texto' => 'O texto é obrigatório.']],
@@ -157,7 +157,7 @@ final class BehaviorSuiteTest extends TestCase
         yield 'verificação de pergunta desconhecida' => [$unknown];
         foreach ([
             ['extra' => true], ['check' => 'next-question'], ['status' => 'closed'], ['repeat' => 0], ['repeat' => '1'], ['repeat' => 1.5],
-            ['path' => null], ['path' => 'topics/channels'], ['path' => '/topics/../channels'], ['path' => '/topics/'],
+            ['path' => null], ['path' => 'cards/interaction.channels'], ['path' => '/cards/../interaction.channels'], ['path' => '/cards/'],
             ['protected' => [], 'goals' => []], ['protected' => ['alcance' => 'Colisão.']],
             ['protected' => ['sem texto' => 'ID inválido.']], ['protected' => [1 => 'ID numérico.']],
             ['goals' => ['inexistente' => 'Critério sem objetivo.']], ['goals' => ['alcance' => null]],

@@ -27,4 +27,4 @@ O conteúdo de uma janela de configuração acompanha toda a largura disponível
 
 ## 4. Identifique versões com um v minúsculo
 
-Exiba o prefixo junto ao número em fichas, avisos, dicas e diálogos. Por exemplo, **Repertório v0.2** e **Esquema v0.1**. Preserve os valores originais nos arquivos, nos trechos de JSON exibidos em **Origem**, nas chamadas à API e na comparação de versões. Nomes de modelos e identificadores mantêm a grafia original.
+Exiba o prefixo junto ao número em fichas, avisos, dicas e diálogos. Por exemplo, **Codex CLI v0.180.0**. Preserve os valores originais nos arquivos, nos trechos de JSON exibidos em **Origem**, nas chamadas à API e na comparação de versões. Nomes de modelos e identificadores mantêm a grafia original.

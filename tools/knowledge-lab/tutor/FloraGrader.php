@@ -16,7 +16,7 @@ final readonly class FloraGrader
     private const TASKS = [
         'calculadora' => 'Calcule um pedido de 4 cadernos de R$ 25 com desconto de 10% e entrega de R$ 12. Refaça com 2 unidades. Explique o que fica salvo ao fechar e reabrir, onde funciona e quem aceita a entrega.',
         'lotes' => 'Explique o início e término da execução e o que reenviar no fechamento seguinte se só A foi aceita entre A e B e se não houve retorno. Explique como demonstrar o aceite e quem o verifica.',
-        'legado' => 'Resolva a disputa pela mesma quadra e horário. Explique a transição de 12 reservas futuras e 48 arquivadas e distinga o comportamento do balcão e da TV em queda de rede.',
+        'reservas-quadras' => 'Resolva a disputa pela mesma quadra e horário. Explique a transição de 12 reservas futuras e 48 arquivadas e distinga o comportamento do balcão e da TV em queda de rede.',
         'memorando' => 'Identifique o que será testado, o que fica de fora e o que ainda está por decidir para liberar a retirada.',
     ];
 

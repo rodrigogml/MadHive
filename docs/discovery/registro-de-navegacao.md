@@ -55,7 +55,7 @@ Por exemplo, a Flora pode avaliar o vínculo `users/users.primary-actors` com ba
 }
 ```
 
-Uma [dependência](../repertorios/navegador-corporativo.md#dependências-diretas) define o conhecimento necessário para iniciar a investigação. Uma referência no texto permite consultar outro cartão. Em `basedOn`, inclua as respostas utilizadas, mesmo que o vínculo não as mencione. Evite copiar automaticamente as dependências e referências. Se uma fonte precisar de revisão, reavalie o conjunto das decisões do registro.
+Uma [dependência](../repertorios/navegador-corporativo.md#dependências-diretas) define o conhecimento necessário para iniciar a investigação. Uma referência no texto permite consultar outro cartão. Em `basedOn`, inclua as respostas utilizadas, mesmo que o vínculo não as mencione. Evite copiar automaticamente as dependências e referências. Se uma fonte mudar de conteúdo, reavalie o conjunto das decisões do registro.
 
 ## Revisão de coerência
 
@@ -66,6 +66,25 @@ Somente as respostas dos cartões e os registros de navegação do projeto terã
 As definições corporativas ficam sem `basisRevision`. Para conferir se o conteúdo mudou entre a consulta e a proposta de alteração, o MadHive pode comparar em memória as [revisões do catálogo](../repertorios/navegador-corporativo.md#arquivos-e-revisões).
 
 O MadHive calcula `outdated` ao verificar a coerência. Esse indicador pode sinalizar uma revisão pendente mesmo quando a resposta continua `complete`. Ele é independente dos estados de preenchimento e das avaliações de navegação.
+
+### Propagação das revisões
+
+O MadHive deverá calcular as pendências da cadeia e encaminhar ao especialista apenas as avaliações que já possam ser realizadas. A regra vale para as definições corporativas e os artefatos do projeto, conforme os relacionamentos disponíveis em cada um.
+
+- Uma mudança em um pré-requisito de `dependsOn` exige revisar o que depende dele na posição afetada.
+- Uma mudança em uma resposta de `basedOn` exige reavaliar o registro de navegação fundamentado por ela. Isso inclui decisões que fecharam um ramo.
+- A simples menção de `{{card:id}}` em um texto permite consultar a definição e, por si só, não gera revisão.
+
+Por exemplo, [Canais e plataformas de interação](../../definitions/cards/interaction.channels.json) fundamenta [Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json), que por sua vez é pré-requisito de [Escopo funcional do produto](../../definitions/cards/scope.functional-scope.json). Considere as demais dependências satisfeitas.
+
+| Evento | Interfaces | Escopo funcional |
+| --- | --- | --- |
+| A resposta de Canais mudou. | Requer revisão. | Aguarda a revisão de Interfaces. |
+| O especialista confirmou Interfaces sem alterar seu conteúdo. | Atualiza apenas `reviewedAt` entre as duas datas. | Pode prosseguir sem nova análise. |
+| A revisão mudou a resposta de Interfaces. | Atualiza `changedAt` e `reviewedAt`. | Requer revisão. |
+| A resposta de Canais foi removida e continua necessária. | Aguarda o pré-requisito. | Aguarda a resolução de Interfaces. |
+
+A espera preserva a resposta existente. Nessa cadeia, uma revisão só torna o sucessor `outdated` quando altera o conteúdo de uma fonte direta. Se o sucessor também depender diretamente da primeira fonte, a confirmação do intermediário não dispensa essa revisão. Avalie cada vínculo separadamente para preservar caminhos alternativos válidos.
 
 ## O que calcular em memória
 

@@ -13,16 +13,6 @@ final class BriefingSynthesis
         $proposal = [];
         $partials = [];
 
-        foreach (array_intersect_key($raw, $state['channelCards']) as $path => $decision) {
-            if (array_key_exists($path, $result['observed'])) {
-                if ($decision['status'] === 'confirmed' && $decision['value'] === $result['observed'][$path]) {
-                    $proposal[$path] = $decision;
-                }
-            } elseif ($decision['status'] === 'pending' && ! isset($result['exempt'][$path])) {
-                $proposal[$path] = $decision;
-            }
-        }
-
         foreach (array_diff_key($state['cards'], $result['exempt']) as $path => $card) {
             $entry = $state['progress'][$path] ?? [];
             $decision = $raw[$path] ?? [];
@@ -32,10 +22,10 @@ final class BriefingSynthesis
                 continue;
             }
             // Uma observação espontânea pode ter evidência, mesmo sem participar da fila de perguntas.
-            if (! $entry && (! $decision || $card['requirement'] === 'observe')) {
+            if (! $entry && ! $decision) {
                 continue;
             }
-            $question = trim($decision['question'] ?? $entry['gap'] ?? $card['question'] ?? '');
+            $question = trim($decision['question'] ?? $entry['gap'] ?? '');
             if ($question === '') {
                 continue;
             }

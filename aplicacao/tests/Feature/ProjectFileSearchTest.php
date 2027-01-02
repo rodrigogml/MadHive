@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 use UnexpectedValueException;
 
-final class ProjectFileSearchTest extends PilotTestCase
+final class ProjectFileSearchTest extends WorkspaceTestCase
 {
     private FilesystemAdapter $disk;
 

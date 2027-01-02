@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-final class ProjectGitReviewTest extends PilotTestCase
+final class ProjectGitReviewTest extends WorkspaceTestCase
 {
     use UsesLocalGit;
 

@@ -10,7 +10,7 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-final class ProjectFilePreviewTest extends PilotTestCase
+final class ProjectFilePreviewTest extends WorkspaceTestCase
 {
     private const URL = '/api/projects/leitura/files/preview';
 
@@ -109,7 +109,7 @@ final class ProjectFilePreviewTest extends PilotTestCase
             'arte.model' => ['image/png', file_get_contents(base_path('docs/conhecimento/menu.png'))],
             'som.body' => ['audio/wav', 'RIFF'.pack('V', 36).'WAVEfmt '.str_repeat("\0", 28)],
             'video.cache' => ['video/mp4', pack('N', 20).'ftypisom'.pack('N', 0).'mp42'],
-            'fonte.pth' => ['font/woff2', file_get_contents(base_path('../prototipos/assets/inter.woff2'))],
+            'fonte.pth' => ['font/woff2', file_get_contents(base_path('resources/fonts/inter.woff2'))],
         ] as $name => [$mime, $bytes]) {
             $disk->put('produto/docs/'.$name, $bytes);
             $response = $this->postJson(self::URL, ['path' => 'docs', 'name' => $name, 'paged' => true])

@@ -6,7 +6,7 @@ namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Cache;
 
-final class ProjectGitFilesTest extends PilotTestCase
+final class ProjectGitFilesTest extends WorkspaceTestCase
 {
     use UsesLocalGit;
 

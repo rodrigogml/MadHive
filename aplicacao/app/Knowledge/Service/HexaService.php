@@ -123,22 +123,10 @@ class HexaService
             if (array_diff($change->evidence, array_keys($resources))) {
                 throw new OutputValidationError('A proposta cita evidências ausentes da revisão.');
             }
-            $item = (array) $change;
-            if ($change->proposal instanceof stdClass) {
-                if (count($outputs->changes) !== 1) {
-                    throw new OutputValidationError('A substituição da pergunta deve ser a única mudança proposta.');
-                }
-                $original = json_decode($resources[$review['focus']], true)['question'] ?? null;
-                if (! is_string($original) || mb_trim($original) === '') {
-                    throw new OutputValidationError('O recorte não contém a pergunta original do cartão.');
-                }
-                $question = $change->proposal->question;
-                if (str_contains($question, "\0") || mb_trim($question) === '' || mb_trim($question) === mb_trim($original)) {
-                    throw new OutputValidationError('A nova pergunta deve ser válida e diferente da original.');
-                }
-                $item['proposal'] = ['question' => $question];
+            if (! is_string($change->proposal) || mb_trim($change->proposal) === '' || str_contains($change->proposal, "\0")) {
+                throw new OutputValidationError('A recomendação precisa conter texto válido.');
             }
-            $changes[] = $item;
+            $changes[] = (array) $change;
         }
 
         return ['revision' => $outputs->revision, 'changes' => $changes];

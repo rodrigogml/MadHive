@@ -18,7 +18,7 @@ Um pacote próprio do MadHive usa `mh-<nome>-<função>`. O nome permite reconhe
 Flora conduz a descoberta inicial e propõe revisões do Briefing. O nome remete às flores que as abelhas visitam para coletar recursos. Os IDs de trabalhos, como `discovery-briefing` e `assess-interview`, são independentes do nome de quem os executa. Pacotes externos mantêm a identidade de origem.
 
 > [!IMPORTANT]
-> Uma mudança de ID exige atualizar diretório, manifesto, instruções, referências no MadHive e registros persistidos. Concluir chamadas e pausas em aberto com o pacote original antes da troca, inclusive no laboratório. O BigHeads vincula a retomada à identidade e ao diretório que iniciaram a chamada. As migrações de [Hexa e Melvin](../aplicacao/database/migrations/2026_12_27_000006_name_specialists_by_role.php) e de [Flora](../aplicacao/database/migrations/2026_12_27_000007_name_discovery_flora.php) preservam o texto e a autoria dos turnos. Recompilar o cliente e reiniciar os trabalhadores da fila para carregar os novos IDs.
+> Uma mudança de ID exige atualizar diretório, manifesto, instruções, referências no MadHive e registros persistidos. Concluir chamadas e pausas em aberto com o pacote original antes da troca, inclusive no laboratório. O BigHeads vincula a retomada à identidade e ao diretório que iniciaram a chamada. Recompilar o cliente e reiniciar os trabalhadores da fila para carregar os novos IDs.
 
 ## O que existe hoje
 
@@ -26,13 +26,9 @@ O [Melvin](../specialists/testing/mh-melvin-client-simulator/specialist.md) inte
 
 O [Chat corporativo](conversas.md#chat-no-painel-de-ferramentas) atende consultas à [Hexa](hexa.md) sem exigir um projeto aberto. O [trabalho da fila](../aplicacao/app/Conversation/Jobs/ExecuteChatTurn.php) recupera o turno pelo recibo. O [serviço da Hexa](../aplicacao/app/Knowledge/Service/HexaService.php) fornece a referência de curadoria como instrução confiável. Uma nova consulta pode incluir o contexto público dos últimos oito turnos da mesma conversa, até 12 mil caracteres de texto anterior. Esse limite preserva o histórico completo no banco.
 
-Mesmo com um projeto aberto, a Hexa trabalha em `Work/`, em leitura, sem receber pastas adicionais ou arquivos do projeto. Ao [revisar um cartão](../aplicacao/docs/chat.md#revisar-um-cartão), o MadHive acrescenta à entrada do trabalho `focus`, `revision` e `resources` resolvidos no servidor. O recorte inclui o cartão, os dados do módulo, caminhos e condições na árvore, consumidores e exemplos pertinentes. Ele segue como evidência em JSON. O transporte continua sem anexos de arquivo. Pausas e retomadas conservam a mesma seleção e evidências.
+Mesmo com um projeto aberto, a Hexa trabalha em `Work/`, em leitura. O MadHive entrega os [arquivos selecionados pelo usuário](../aplicacao/docs/chat.md#anexar-arquivos-do-projeto) sem abrir acesso ao diretório do projeto. Ao [revisar um cartão](../aplicacao/docs/chat.md#revisar-um-cartão), a aplicação acrescenta à entrada do trabalho `focus`, `revision` e `resources` resolvidos no servidor. O recorte inclui o cartão e suas posições na árvore com as condições e os vínculos. Pausas e retomadas conservam a mesma seleção de evidências.
 
-Somente uma revisão com essas evidências admite `change_proposed`. O serviço confere a revisão de origem, o alvo único, a ação `revise`, o tipo `card`, o alcance `corporate` e os identificadores citados em cada item. A [redação exata de uma pergunta](hexa.md#redação-exata-de-uma-pergunta) vem em `completed / change_proposed`, no campo `outputs.changes[0].proposal.question`. O MadHive compara, registra a decisão e [publica a pergunta](../aplicacao/docs/chat.md#publicar-a-pergunta-aprovada) sem nova chamada ao executor. O contrato de blocos de `needs_creator` permanece o mesmo.
-
-No piloto, o [serviço de conversas](../aplicacao/app/Conversation/Service/ConversationService.php) registra o turno e envia o recibo à fila. O [trabalho de execução](../aplicacao/app/Conversation/Jobs/ExecuteDiscovery.php) recupera a configuração e a eventual pausa da conversa.
-
-A [fábrica do Discovery](../aplicacao/app/Discovery/Service/DiscoveryFactory.php) seleciona o [curador do Briefing](../aplicacao/app/Discovery/Service/BriefingReviewService.php) ou o [Discovery textual](../aplicacao/app/Discovery/Service/DiscoveryService.php). Ambos usam o mesmo serviço de execução da Hexa. O piloto textual conserva seu catálogo BigHeads e o [transporte simulado](../aplicacao/app/Discovery/Component/SimulatedDiscoveryBackend.php) para os ensaios da calculadora.
+Somente uma revisão com essas evidências admite `change_proposed`. O serviço confere a revisão de origem, o alvo único, a ação `revise`, o tipo `card`, o alcance `corporate` e os identificadores citados em cada item. O [Chat](../aplicacao/docs/chat.md#comparar-e-decidir) permite comparar o objetivo do cartão com a orientação recebida, pedir ajustes ou registrar uma recusa.
 
 ### Configuração de cada conversa
 
@@ -40,7 +36,7 @@ No Chat, o primeiro turno registra os [padrões de conversa com especialistas](.
 
 A pasta de trabalho explícita do projeto tem precedência. Para chamadas sem uma pasta definida, use `config('madhive.workspace')`, que aponta para [Work](../Work/) na raiz do MadHive. Essa pasta contém apenas arquivos de trabalho descartáveis. Os artefatos do projeto permanecem em `mh-docs/`.
 
-O [adaptador de conversas Codex](../aplicacao/app/Codex/Service/CodexConversationBackend.php) atende a Hexa e os dois fluxos de Discovery. Ele usa `CodexCli` do BigHeads por padrão. Para os parâmetros [`service_tier` e `model_reasoning_summary`](https://developers.openai.com/codex/config-reference/), ainda ausentes em `ExecutorConfig`, ou para restringir a saída de uma consulta à Hexa, implementa `ExecutionBackend` e reutiliza o comando e os eventos da biblioteca.
+O [adaptador de conversas Codex](../aplicacao/app/Codex/Service/CodexConversationBackend.php) atende os especialistas do MadHive. Ele usa `CodexCli` do BigHeads por padrão. Para os parâmetros [`service_tier` e `model_reasoning_summary`](https://developers.openai.com/codex/config-reference/), ainda ausentes em `ExecutorConfig`, ou para restringir a saída de uma consulta à Hexa, implementa `ExecutionBackend` e reutiliza o comando e os eventos da biblioteca.
 
 Em `mh-hexa-knowledge-curator / curate-knowledge`, sem o conjunto `focus`, `revision` e `resources` na entrada atual, o adaptador remove somente a conclusão `change_proposed` da cópia temporária do esquema enviada ao CLI. Uma revisão mencionada no histórico pode estar obsoleta. A consulta admite recomendações em `summary`, esclarecimentos e os demais estados do contrato. A seleção de blocos feita pelo BigHeads e a validação da resposta continuam em vigor. Uma revisão com o recorte completo conserva a possibilidade de proposta.
 
@@ -49,7 +45,7 @@ Ao atualizar o BigHeads ou o contrato da Hexa, execute os [testes do adaptador](
 O adaptador separa o resultado validado da atividade pública opcional. O histórico pode incluir comentários, tipos de operação e resumos explicitamente públicos fornecidos pelo CLI. Os comandos, resultados das ferramentas e raciocínio privado ficam fora do histórico exibido.
 
 > [!IMPORTANT]
-> Ao acrescentar opções no Windows, o [transporte do MadHive](../aplicacao/app/Codex/Service/WindowsCodexProcess.php) entrega o vetor de argumentos diretamente ao processo. O caminho via Symfony Process passa pelo `cmd.exe` e perdeu o valor de `-c developer_instructions` na revisão de Canais. A falha ocorre antes da resposta da especialista. Manter o vetor preserva as instruções de curadoria, o esquema e as opções seguintes.
+> Ao acrescentar opções no Windows, o [transporte do MadHive](../aplicacao/app/Codex/Service/WindowsCodexProcess.php) entrega o vetor de argumentos diretamente ao processo. O caminho via Symfony Process passa pelo `cmd.exe` e pode perder o valor de `-c developer_instructions` em uma revisão de cartão. A falha ocorre antes da resposta da especialista. Manter o vetor preserva as instruções de curadoria, o esquema e as opções seguintes.
 
 A entrada, os eventos JSON por linha e a saída de erro usam arquivos distintos no diretório temporário da chamada. O consumidor recompõe linhas partidas, inclusive no meio de um caractere UTF-8. O adaptador remove esses três arquivos ao terminar, também em caso de falha, cancelamento ou tempo esgotado. O [teste de regressão](../aplicacao/tests/Unit/CodexConversationBackendTest.php) reproduz a chamada longa com um executável de teste, sem rede ou consumo do Codex.
 
@@ -67,11 +63,9 @@ Para integrar outra IA, concentre suas opções e particularidades de chamada no
 
 ## Pausas e retomadas
 
-Na [entrevista iterativa do laboratório](curadoria/laboratorio.md#entrevista-iterativa), o adaptador restringe o esquema enviado ao Codex conforme o trabalho da Flora. Duas execuções internas independentes preservam a pausa da conversa. `extract-briefing-evidence` devolve `completed / evidence_extracted` para o MadHive recalcular os ramos por canal. `plan-briefing-round` devolve `completed / round_planned` com achados, lacunas, evidências e a ordem sugerida. A partir da versão 3 de Flora, esse resultado inclui `scenario`, que aceita um [episódio de uso](curadoria/cenarios-de-uso.md) ou `null`. O MadHive seleciona o alvo considerando a rodada e o repertório. A pergunta continua usando os blocos existentes de `needs_creator` do BigHeads.
+Na [entrevista iterativa do laboratório](curadoria/laboratorio.md#entrevista-iterativa), o trabalho `plan-briefing-round` devolve `completed / round_planned` com os achados, lacunas e a ordem sugerida. O MadHive avalia o resultado do planejamento para selecionar a próxima ação. Uma prioridade indicada no plano não cria uma resposta nem altera a exigência de um cartão.
 
-Na versão 4, o plano também exige `urgency`. O campo aceita `null` ou uma [justificativa de antecipação](discovery/abertura.md#prioridade-por-impacto) com caminho, posição da fala do cliente, trecho literal e impacto. O MadHive recusa uma fonte inválida e descarta uma antecipação fora da fila elegível. A prioridade não cria uma resposta e não muda a exigência do cartão.
-
-O trabalho `discovery-briefing` retoma a sessão original com `creatorResponse` em JSON textual. A fala fica em `statement` e a orientação de perguntar, oferecer aprofundamento ou sintetizar em `mode`. As perguntas usam os blocos de `needs_creator` do BigHeads. A síntese entrega `revision_proposed`. O modo progressivo anterior continua recebendo apenas as mudanças de cartões e as condições, sem o planejamento de rodadas.
+O trabalho `discovery-briefing` retoma a sessão original com `creatorResponse`. As perguntas usam os blocos de `needs_creator` do BigHeads. A síntese entrega `revision_proposed`.
 
 Quando a Hexa pede esclarecimentos com `needs_creator`, o Chat exibe os [blocos de texto e pergunta](../aplicacao/app/Execution/Service/CreatorQuestion.php). A fila registra a continuação privada cifrada no servidor. A resposta do criador retoma a mesma execução. Se a pausa vier sem identificador de sessão, a Hexa pode recuperar a pergunta original e a resposta pelo contrato de reconstrução do BigHeads. O serviço confere o trabalho, as instruções e as permissões originais antes de retomar.
 

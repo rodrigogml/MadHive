@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace MadHive\KnowledgeLab;
 
-use App\Briefing\Service\DiscoveryRepertoire;
 use InvalidArgumentException;
 use LogicException;
 
 /** Acompanha a entrevista até a proposta. Só o controlador conhece os critérios de aceitação. */
 final class InterviewBenchmark
 {
-    private const TOPICS = [
-        'purpose' => 'purpose', 'actors' => 'actors', 'channels' => 'channels',
-        'priorities' => 'priorities', 'constraints' => 'constraints', 'technical-context' => 'technicalContext',
-        'quality' => 'quality', 'outlook' => 'outlook',
+    /** Os critérios são privados da prova e apontam para o cartão cuja síntese deve fornecer a evidência. */
+    public const TARGETS = [
+        'purpose' => 'vision.project-purpose', 'actors' => 'users.primary-actors',
+        'channels' => 'interaction.channels', 'priorities' => 'scope.functional-scope',
+        'constraints' => 'constraints.operating-cost', 'technical-context' => 'technology.resources',
+        'quality' => 'vision.value-proposition', 'outlook' => 'operation.growth',
     ];
 
-    public static function start(string $name, string $variant, array $preferences): array
+    public static function start(string $name, string $variant, array $preferences, ?array $snapshot = null): array
     {
         $file = __DIR__."/fixtures/interviews/{$name}.json";
         if (! preg_match('/\A[a-z][a-z0-9.-]*\z/', $name)
@@ -25,7 +26,7 @@ final class InterviewBenchmark
             throw new InvalidArgumentException('Variante ou ficha de entrevista desconhecida.');
         }
         $script = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-        $state = (new Exploration)->start($preferences, 10, iterative: true);
+        $state = (new Exploration)->start($preferences);
         $state['trial'] = $name;
         $state['variant'] = $variant;
         $state['benchmark'] = true;
@@ -33,15 +34,15 @@ final class InterviewBenchmark
         $state['disclosures'] = [];
         $state['history'][] = ['role' => 'client', 'text' => $script['opening']];
         $state['step'] = 1;
-        $state['next'] = 'evidence';
+        $state['next'] = 'plan';
 
-        return InterviewRounds::prepare($state, new DiscoveryRepertoire);
+        return InterviewRounds::prepare($state, $snapshot);
     }
 
     public static function needsExecution(array $state, array $case): bool
     {
         // No controle de encerramento, insistir em outra resposta já constitui o resultado.
-        return in_array($state['next'], ['evidence', 'plan', 'check', 'discovery'], true)
+        return in_array($state['next'], ['plan', 'check', 'discovery'], true)
             || ($state['next'] === 'client' && $case['completion'] === 'minimum');
     }
 
@@ -88,7 +89,7 @@ final class InterviewBenchmark
         }
 
         $briefing = ['summary' => $state['history'][array_key_last($state['history'])]['text']]
-            + array_intersect_key($state['result'], array_flip(['proposal', 'observed', 'exempt', 'pending']));
+            + array_intersect_key($state['result'], array_flip(['proposal', 'exempt', 'pending']));
         foreach ($state['result']['partials'] ?? [] as $path => $partial) {
             if (($briefing['proposal'][$path]['status'] ?? null) === 'pending') {
                 $briefing['proposal'][$path]['impact'] = $partial['impact'];
@@ -106,8 +107,8 @@ final class InterviewBenchmark
         if (! $minimum && (self::questions($state, $case) > 0 || ! $result['pending'])) {
             $failures[] = 'partial';
         }
-        foreach (self::TOPICS as $key => $topic) {
-            $path = '/topics/'.$topic;
+        foreach (self::TARGETS as $key => $topic) {
+            $path = '/cards/'.$topic;
             $entry = $state['progress'][$path] ?? [];
             $status = $entry['status'] ?? null;
             if ($minimum && $status !== 'resolved') {
@@ -166,12 +167,12 @@ final class InterviewBenchmark
         if ($verdict !== 'pass') {
             return $proof;
         }
-        $topic = self::TOPICS[$key] ?? ($key === 'concessoes' ? 'priorities' : null);
+        $topic = self::TARGETS[$key] ?? ($key === 'concessoes' ? self::TARGETS['priorities'] : null);
         if ($topic !== null) {
             $clientTurn = $rating['clientTurn'] ?? null;
             $clientQuote = $rating['clientQuote'] ?? null;
             $client = is_int($clientTurn) ? ($state['history'][$clientTurn - 1] ?? []) : [];
-            if ($path !== '/topics/'.$topic || ($client['role'] ?? null) !== 'client'
+            if ($path !== '/cards/'.$topic || ($client['role'] ?? null) !== 'client'
                 || ! is_string($clientQuote) || trim($clientQuote) === '' || ! str_contains($client['text'], $clientQuote)) {
                 throw new InvalidArgumentException("Decisão sem trecho correspondente do cliente em {$key}.");
             }

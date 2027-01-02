@@ -1,7 +1,7 @@
 {
   "sintese-ambiguidade": {
     "opening": "Coordeno uma escola de idiomas. Quero gerar o relatório de desempenho do semestre para a reunião pedagógica. Hoje tenho uma planilha com a nota final de cada aluno e outra com a média de cada turma. As turmas têm tamanhos bem diferentes.",
-    "focus": "/topics/quality",
+    "focus": "/cards/vision.value-proposition",
     "finding": "A coordenação tem as notas finais individuais e as médias de turmas de tamanhos diferentes para conferir o relatório semestral.",
     "gap": "Que resultados a coordenação precisa conferir para aceitar o relatório do semestre?",
     "impact": "Define como verificar se o relatório representa corretamente o desempenho da escola.",

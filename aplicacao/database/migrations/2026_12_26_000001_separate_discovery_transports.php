@@ -10,14 +10,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('conversations', function (Blueprint $table) {
-            $table->string('transport', 16)->default('simulated');
+            $table->string('transport', 16)->default('codex');
             $table->index(['project', 'transport', 'updated_at']);
         });
-        // Uma conversa antiga com qualquer turno real permanece inteira na área privada.
-        DB::table('conversations')->whereIn('id',
-            DB::table('turns')->select('conversation_id')->where('transport', 'codex')
-        )->update(['transport' => 'codex']);
-
         Schema::table('turns', function (Blueprint $table) {
             $table->json('executor_config')->nullable();
         });

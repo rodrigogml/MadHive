@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\Process\Process;
 
-final class ProjectGitLargeFilesTest extends PilotTestCase
+final class ProjectGitLargeFilesTest extends WorkspaceTestCase
 {
     use UsesLocalGit;
 

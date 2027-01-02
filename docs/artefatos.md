@@ -1,20 +1,18 @@
 # Da pergunta à revisão do Briefing
 
 > [!NOTE]
-> Proposta de piloto para ligar o navegador de repertórios ao navegador de artefatos. A simulação parte do [rascunho do MadHive](../mh-docs/discovery/madhive.json), em que o próprio MadHive é o produto em desenvolvimento.
+> As definições a seguir orientam a implementação dos artefatos e o [fluxo de revisão pelo Chat](ide-de-projeto.md#revisar-um-cartão).
 
 ## Autonomia da documentação do produto
 
-A pasta `docs/` reúne a documentação geral do sistema. Os artefatos padrão do MadHive e os documentos produzidos pelos especialistas ficam exclusivamente em subpastas de `mh-docs/`, na raiz de cada projeto. Os Briefings deste piloto ficam em [mh-docs/discovery/](../mh-docs/discovery/).
+A pasta `docs/` reúne a documentação geral do sistema. Os artefatos padrão do MadHive e os documentos produzidos pelos especialistas ficam exclusivamente em subpastas de `mh-docs/`, na raiz de cada projeto.
 
 Cada projeto reúne as respostas em `mh-docs/cards/`. O [identificador do cartão](discovery/rascunhos-de-respostas.md#identificação-da-resposta) aparece no nome do arquivo e dentro do JSON para identificar a resposta mesmo quando ela circula isoladamente.
 
 > [!IMPORTANT]
 > A documentação pertence ao projeto consumidor. Quem receber somente o projeto deve conseguir entender o que foi decidido, por quê e o que ainda está em aberto, sem conhecer o MadHive ou consultar seus recursos internos.
 
-O MadHive usa o ID do cartão para localizar a definição corporativa durante a produção. Na síntese do Briefing, da Constituição e dos demais documentos do produto, registrar as definições por extenso, com o contexto, os motivos conhecidos e as pendências. Usar referências entre documentos do próprio projeto quando úteis. Manter os IDs dos cartões fora dessas sínteses, assim como os templates, repertórios, instruções de especialistas e caminhos internos da empresa.
-
-O [ensaio interno da entrevista](repertorios/exemplos/calculadora.entrevista.json) mostra como as respostas foram interpretadas. O [trecho de documentação da calculadora](repertorios/exemplos/calculadora.briefing.md) pode ser lido isoladamente. Se a sugestão original mudar ou desaparecer, as escolhas da calculadora continuam documentadas.
+O MadHive usa o ID do cartão para localizar a definição corporativa durante a produção. Na síntese do Briefing, da Constituição e dos demais documentos do produto, registrar as definições por extenso, com o contexto, os motivos conhecidos e as pendências. Usar referências entre documentos do próprio projeto quando úteis. Manter os IDs dos cartões fora dessas sínteses, assim como os templates, as instruções de especialistas e os caminhos internos da empresa.
 
 ## Originais fornecidos pelo cliente
 
@@ -31,11 +29,9 @@ O Briefing oferece leitura e busca. Cada cartão apresenta a definição documen
 
 | Etapa | Responsabilidade |
 | --- | --- |
-| Cartão | O [repertório piloto](discovery/repertorio-piloto.json) associa um identificador estável (`id`) ao destino da decisão (`target`). O especialista pode adaptar a pergunta à conversa. |
-| Registro | O especialista de descoberta registra a situação da decisão, o valor e a fonte ou o motivo da pendência ou dispensa, conforme o [contrato de descoberta](discovery/descoberta.schema.json). |
-| Apresentação | O navegador interno usa o destino declarado no repertório para voltar da decisão ao cartão. O documento do projeto pode ser lido sem o navegador. |
-
-No contexto `web`, o cartão `access.multiple-users` aponta para `/contexts/web/humanAccess/decisions/multipleUsers`. O valor `false` é uma resposta confirmada. Uma pergunta ainda sem resposta aparece como pendente.
+| Cartão | A [definição](repertorios/cartao-individual.md) identifica o conhecimento esperado. O especialista adapta a pergunta à conversa. |
+| Registro | Cada resposta preserva o valor consolidado, seu estado e sua origem. As avaliações que afetam um caminho ficam no [registro de navegação](discovery/registro-de-navegacao.md). |
+| Apresentação | O navegador interno usa o ID da resposta para abrir a ficha de definição. O documento do projeto pode ser lido sem o navegador. |
 
 ## Simulação de mudança de público
 
@@ -45,23 +41,23 @@ Com a referência anexada, o fundador escreve e envia ao Discovery uma mensagem 
 
 > Quero que outras pessoas da equipe também possam conversar com o Favo.
 
-O Discovery identifica a decisão no contexto `web` e conversa diretamente com o fundador. Se a mudança de público for confirmada, o especialista prepara uma proposta em que `multipleUsers` passa de `false` para `true` e esclarece as consequências.
+A Flora identifica a decisão e conversa diretamente com o fundador. Se a mudança de público for confirmada, a especialista prepara uma proposta de revisão de [Atores principais](../definitions/cards/users.primary-actors.json) e esclarece as consequências.
 
 | Decisão | Efeito esperado |
 | --- | --- |
-| Atores (`actors`) | Reabrir para identificar quem terá acesso e o que poderá solicitar. |
-| Restrições (`constraints`) | Rever as permissões da equipe e preservar os limites de atuação do Favo. |
+| Atores | Identificar quem terá acesso e o que poderá solicitar. |
+| Restrições | Rever as permissões da equipe e preservar os limites de atuação do Favo. |
 | Autenticação humana | Perguntar como a equipe acessará a interface. A mudança de público não determina se haverá login. |
 | Autenticação entre sistemas | Manter a pendência técnica existente. O pedido não altera as integrações. |
 
 ## Revisões e continuidade
 
-O MadHive associa internamente a revisão do documento às versões do repertório e do contrato utilizadas. Rejeita vínculos com destinos inexistentes e valida o documento com JSON Schema. Pendências impedem marcar a cobertura como completa. A validação estrutural, a cobertura dos tópicos e o aceite do fundador são verificações independentes.
+O MadHive deverá validar os arquivos com JSON Schema e conferir os vínculos e as [revisões de coerência](discovery/registro-de-navegacao.md#revisão-de-coerência). Uma pendência obrigatória impede marcar a cobertura como completa. Validação estrutural, cobertura da fase e aceite do fundador são verificações independentes.
 
-Ao usar o Briefing, o especialista de Constituição registra a revisão consultada e as decisões que fundamentam cada princípio. Se uma delas mudar, o navegador sinaliza o vínculo para revisão. Cabe ao especialista verificar se é necessária uma emenda. A Constituição permanece intacta até essa decisão e as aprovações aplicáveis.
+Na Constituição, a Flora deverá registrar a revisão consultada e as decisões que fundamentam cada princípio. Se uma delas mudar, o navegador sinalizará o vínculo para revisão. A Constituição permanecerá intacta até a decisão de emenda e as aprovações aplicáveis.
 
 ## Sequência e critérios de aceite
 
 1. **Ligar os dois navegadores.** Abrir o registro pelo cartão e voltar à mesma pergunta. Identificar o contexto, a fonte e a situação da decisão.
 2. **Simular a revisão.** Testar uma conversa nova e uma existente. Remover a referência sem enviar, depois anexá-la de novo e enviar uma pergunta. Conferir se o curador identifica o cartão e o contexto corretos e se a consulta preserva a definição vigente.
-3. **Conferir a passagem para Constituição.** Localizar a revisão consultada e sinalizar apenas os vínculos afetados. Antes da integração real, compatibilizar a saída do Briefing e a leitura pela Constituição, que hoje usam Markdown em `docs-tlf/discovery/`.
+3. **Conferir a passagem para Constituição.** Localizar a revisão consultada e sinalizar apenas os vínculos afetados.

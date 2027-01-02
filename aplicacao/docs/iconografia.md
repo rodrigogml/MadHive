@@ -16,13 +16,13 @@ O significado determina a seção. A biblioteca que forneceu o desenho e o lugar
 | SVG | Significados distintos | Como escolher |
 | --- | --- | --- |
 | `Terminal` | `platform-terminal` e `executor` | O primeiro indica a plataforma de uso da aplicação. O segundo identifica o módulo que configura a execução dos especialistas. |
-| `Monitor` | `platform-desktop` e `system` | Desktop no Briefing ou preferência automática de tema. |
+| `Monitor` | `platform-desktop` e `system` | Plataforma desktop ou preferência automática de tema. |
 
 ### Identidades e ações
 
 ![Cartão com célula de colmeia, avião de papel e pasta com seta](conhecimento/icones-aplicados.png)
 
-- **[Cartões de definição](conhecimento/inicio.png)** usa o cartão com uma célula de colmeia ([opção 06](conhecimento/opcoes-cartoes.svg)). O menu, o título e os seletores de janelas usam `definition-cards`. Cada cartão na árvore, na lista e nos resultados de busca usa `definition-entry` com o mesmo desenho. As dimensões mantêm o ícone `FolderTree` e os grupos usam pastas.
+- **[Cartões de definição](../../docs/repertorios/navegador-corporativo.md)** usa o cartão com uma célula de colmeia ([opção 06](conhecimento/opcoes-cartoes.svg)). O menu, o título e os seletores de janelas usam `definition-cards`. Cada cartão na árvore, na lista e nos resultados de busca usa `definition-entry` com o mesmo desenho. As dimensões mantêm o ícone `FolderTree` e os grupos usam pastas.
 - **[Entrar na pasta](conhecimento/entrar-pasta.png)** usa `enter-folder`, uma pasta com seta interna. O ícone à esquerda do nome indica que a linha abre a subpasta. A confirmação do destino continua no botão **Escolher esta pasta**.
 - **[Enviar mensagem](conhecimento/enviar-mensagem.png)** usa o avião de papel `send` no botão de envio da conversa. O atalho **Enter** mantém a mesma ação.
 - **[MadEditor](documentos/mad-editor.svg)** usa o caderno com a abelha `mad-editor` no atalho lateral, na barra inferior, no cabeçalho e em **Janelas abertas**. O símbolo acompanha a janela ao alternar arquivos. Cada aba mantém o ícone de seu próprio tipo.
@@ -59,7 +59,7 @@ O teclado de [**Comandos de edição**](documentos/mad-editor.md#atalhos-de-edi�
 
 ![Web e Ícones e controles no catálogo](conhecimento/icones-web-escala.png)
 
-- **[Web](conhecimento/briefing-web.png)** usa o globo ([W1](conhecimento/opcoes-web.svg)) para identificar a plataforma de acesso pelo navegador. A árvore do Briefing utiliza `platform-web`.
+- **Web** usa o globo ([W1](conhecimento/opcoes-web.svg)) para identificar a plataforma de acesso pelo navegador.
 - **[Ícones e controles](conhecimento/aparencia-escala.png)** usa os quadrados em duas escalas ([C1](conhecimento/opcoes-controles.svg)). Em Aparência, `interface` representa o ajuste conjunto do tamanho dos controles e dos ícones que os acompanham.
 
 ## Tipos de arquivo

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Preserva o único projeto do catálogo anterior, inclusive os links já salvos.
+        // O próprio MadHive é o primeiro projeto disponível.
         $path = realpath(dirname(base_path())) ?: dirname(base_path());
         DB::table('projects')->insert([
             'id' => 'madhive',

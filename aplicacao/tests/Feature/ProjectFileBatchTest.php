@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-final class ProjectFileBatchTest extends PilotTestCase
+final class ProjectFileBatchTest extends WorkspaceTestCase
 {
     private FilesystemAdapter $disk;
 

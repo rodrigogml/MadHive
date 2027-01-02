@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 
-final class CodexRemovalTest extends AuthenticatedPilotTestCase
+final class CodexRemovalTest extends AuthenticatedWorkspaceTestCase
 {
     private const REMOVE = '/api/codex/managed/remove';
 
@@ -99,7 +99,7 @@ final class CodexRemovalTest extends AuthenticatedPilotTestCase
         $conversation = (string) Str::uuid();
         $receipt = $this->submit($conversation);
         $question = (string) Str::uuid();
-        DB::table('turns')->where('receipt_id', $receipt)->update(['state' => 'needs_creator', 'response_id' => $question]);
+        DB::table('turns')->where('receipt_id', $receipt)->update(['state' => 'needs_creator', 'response_id' => $question, 'response_author' => 'mh-hexa-knowledge-curator']);
         $this->postJson('/api/codex/system')->assertOk();
         $reply = $this->submit($conversation, $question);
         $this->postJson(self::REMOVE, self::COPY)->assertConflict();
@@ -129,9 +129,8 @@ final class CodexRemovalTest extends AuthenticatedPilotTestCase
 
     private function submit(string $conversation, ?string $reply = null): string
     {
-        return $this->postJson('/api/discovery/conversations/'.$conversation.'/messages', [
+        return $this->postJson('/api/chat/conversations/'.$conversation.'/messages', [
             'clientMessageId' => (string) Str::uuid(), 'text' => 'Revisar idiomas.', 'replyTo' => $reply,
-            'revision' => $this->getJson('/api/discovery/workspace')->assertOk()->json('revision'),
         ])->assertAccepted()->json('receiptId');
     }
 }

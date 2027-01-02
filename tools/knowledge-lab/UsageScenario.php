@@ -31,8 +31,8 @@ final class UsageScenario
         if ($probe !== null) {
             $path = $probe['path'];
             if (! isset($state['cards'][$path]) || ($cards[$path]['requirement'] ?? null) !== 'required'
-                || ! str_starts_with($path, '/topics/')) {
-                throw new UnexpectedValueException('A sondagem do cenário exige um tópico global obrigatório do Briefing.');
+                || ! str_starts_with($path, '/cards/')) {
+                throw new UnexpectedValueException('A sondagem do cenário exige um cartão obrigatório do Briefing.');
             }
             // A decisão da fala atual e os adiamentos prevalecem sobre uma sugestão já ultrapassada.
             if (($state['progress'][$path]['status'] ?? 'open') !== 'open'

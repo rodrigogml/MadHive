@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 
-final class ChatTest extends AuthenticatedPilotTestCase
+final class ChatTest extends AuthenticatedWorkspaceTestCase
 {
     private const INDEX = '/api/chat/conversations';
 
@@ -37,8 +37,8 @@ final class ChatTest extends AuthenticatedPilotTestCase
 
     private function reference(): array
     {
-        $modules = $this->getJson('/api/knowledge')->assertOk()->json('modules');
-        $card = collect($modules)->pluck('cards')->flatten(1)->firstWhere('id', 'operation.channels');
+        $cards = $this->getJson('/api/knowledge/navigation')->assertOk()->json('cards');
+        $card = collect($cards)->firstWhere('id', 'interaction.channels');
 
         return ['id' => $card['id'], 'revision' => $card['reviewRevision']];
     }
@@ -138,12 +138,12 @@ final class ChatTest extends AuthenticatedPilotTestCase
     }
 
     #[TestWith(['id', null])]
-    #[TestWith(['id', 'operation.authority'])]
+    #[TestWith(['id', 'fora.do.catalogo'])]
     #[TestWith(['revision', null])]
     #[TestWith(['revision', '0.1'])]
     #[TestWith(['title', 'Título forjado'])]
     #[TestWith(['resources', []])]
-    #[TestWith(['path', '../definitions/cards/operation.json'])]
+    #[TestWith(['path', '../definitions/cards/interaction.channels.json'])]
     public function test_referencia_aceita_apenas_id_corporativo_e_revisao(string $key, mixed $value): void
     {
         $reference = [...$this->reference(), $key => $value];
@@ -178,7 +178,7 @@ final class ChatTest extends AuthenticatedPilotTestCase
         $this->assertDatabaseCount('jobs', 1);
         $this->assertDatabaseCount('turns', 1);
         $this->assertDatabaseHas('turns', [
-            'receipt_id' => $receipt, 'reference' => $reference['id'], 'reference_title' => 'Canais', 'revision' => $reference['revision'],
+            'receipt_id' => $receipt, 'reference' => $reference['id'], 'reference_title' => 'Canais e plataformas de interação', 'revision' => $reference['revision'],
         ]);
         $encrypted = DB::table('turns')->value('review_snapshot');
         self::assertSame(app(CardReview::class)->resolve($reference['id'], $reference['revision']),
@@ -187,7 +187,7 @@ final class ChatTest extends AuthenticatedPilotTestCase
         self::assertStringNotContainsString($encrypted, $payload);
         self::assertStringNotContainsString($reference['id'], $payload);
         $this->getJson(self::HISTORY)->assertOk()->assertJsonCount(1, 'messages')
-            ->assertJsonPath('messages.0.reference', ['id' => $reference['id'], 'title' => 'Canais', 'revision' => $reference['revision']])
+            ->assertJsonPath('messages.0.reference', ['id' => $reference['id'], 'title' => 'Canais e plataformas de interação', 'revision' => $reference['revision']])
             ->assertDontSee([$encrypted, 'review_snapshot', 'resources']);
     }
 
@@ -278,10 +278,9 @@ final class ChatTest extends AuthenticatedPilotTestCase
     public function test_contextos_transporte_e_usuario_nao_compartilham_conversas_mesmo_com_o_mesmo_id(): void
     {
         $this->postJson(self::SEND, $this->message())->assertAccepted();
-        $this->getJson('/api/discovery/workspace')->assertJsonPath('conversations', []);
-        $this->getJson('/api/discovery/conversations/'.self::ID)->assertNotFound();
-        $this->postJson('/api/discovery/conversations/'.self::ID.'/messages',
-            [...$this->message(), 'revision' => hash_file('sha256', config('madhive.briefing'))])->assertNotFound();
+        DB::table('conversations')->where('id', self::ID)->update(['transport' => 'outro']);
+        $this->getJson(self::HISTORY)->assertNotFound();
+        DB::table('conversations')->where('id', self::ID)->update(['transport' => 'codex']);
 
         $owner = auth()->id();
         $chat = app(ChatService::class);

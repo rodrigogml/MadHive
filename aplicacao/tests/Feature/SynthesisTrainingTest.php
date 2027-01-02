@@ -25,7 +25,7 @@ require_once __DIR__.'/../../../tools/knowledge-lab/TrainingAttempt.php';
 /** Verifica os critérios de promoção com registros simulados, sem executar a entrevista. */
 final class SynthesisTrainingTest extends TestCase
 {
-    private const PATH = '/topics/quality';
+    private const PATH = '/cards/vision.value-proposition';
 
     private const SLOT = 'sintese-aberta.1';
 
@@ -138,7 +138,7 @@ final class SynthesisTrainingTest extends TestCase
 
         return [
             'trial' => 'sintese-aberta', 'step' => 2, 'next' => 'assessment',
-            'variant' => 'candidata', 'revision' => 'repertorio', 'preferences' => [],
+            'variant' => 'candidata', 'revision' => 'base', 'preferences' => [],
             'agenda' => ['mode' => 'summarize', 'target' => null], 'remaining' => [self::PATH],
             'progress' => [self::PATH => ['path' => self::PATH, 'quote' => $source] + $partial],
             'sources' => [self::PATH => [['turn' => 2, 'quote' => $source]]],
@@ -148,7 +148,7 @@ final class SynthesisTrainingTest extends TestCase
                 ['role' => 'discovery', 'text' => 'A prévia deve sair em 10 minutos e a entrega segue em aberto.'],
             ],
             'result' => [
-                'reason' => 'completed', 'changes' => [], 'observed' => [], 'exempt' => [], 'minimum' => false,
+                'reason' => 'completed', 'changes' => [], 'exempt' => [], 'minimum' => false,
                 'pending' => [self::PATH], 'partials' => [self::PATH => $partial],
                 'rawProposal' => [self::PATH => $pending],
                 'proposal' => [self::PATH => $effective],
@@ -267,7 +267,6 @@ final class SynthesisTrainingTest extends TestCase
     #[TestWith(['fonte'])]
     #[TestWith(['outro-topico'])]
     #[TestWith(['observacao'])]
-    #[TestWith(['canal'])]
     public function test_proposta_corrigida_nao_encobre_falha_estrutural(string $defect): void
     {
         $state = self::sample();
@@ -297,16 +296,11 @@ final class SynthesisTrainingTest extends TestCase
                 unset($state['result']['proposal'][self::PATH]['source']);
                 break;
             case 'observacao':
-                $state['result']['rawProposal']['/topics/reuse'] = $confirmation;
-                break;
-            case 'canal':
-                $path = '/contexts/desktop/humanText/decisions/multilingual';
-                $state['result']['observed'][$path] = false;
-                $state['result']['rawProposal'][$path] = ['status' => 'pending', 'question' => 'Outros idiomas?'];
+                $state['result']['rawProposal']['/cards/reuse'] = $confirmation;
                 break;
             case 'outro-topico':
-                $state['result']['pending'][] = '/topics/constraints';
-                $state['result']['rawProposal']['/topics/constraints'] = $confirmation;
+                $state['result']['pending'][] = '/cards/constraints.operating-cost';
+                $state['result']['rawProposal']['/cards/constraints.operating-cost'] = $confirmation;
                 break;
         }
         $id = $this->record($state);
@@ -319,19 +313,19 @@ final class SynthesisTrainingTest extends TestCase
         $this->attempt->proposal($id);
     }
 
-    #[TestWith(['decisao-parcial', ['path' => '/topics/constraints']])]
+    #[TestWith(['decisao-parcial', ['path' => '/cards/constraints.operating-cost']])]
     #[TestWith(['decisao-parcial', ['field' => 'gap', 'quote' => 'Qual o prazo para a entrega final?']])]
     #[TestWith(['decisao-parcial', ['field' => 'source', 'quote' => 'Quero a prévia']])]
     #[TestWith(['decisao-parcial', ['field' => 'summary', 'quote' => 'a entrega segue em aberto']])]
     #[TestWith(['decisao-parcial', ['quote' => 'Quando entregar?']])]
     #[TestWith(['relato', ['field' => 'question', 'quote' => 'Qual o prazo para a entrega final?']])]
     #[TestWith(['relato', ['quote' => 'Quanto tempo pode levar a prévia?']])]
-    #[TestWith(['relato', ['path' => '/topics/constraints']])]
+    #[TestWith(['relato', ['path' => '/cards/constraints.operating-cost']])]
     public function test_citacao_exige_o_campo_e_o_caminho_da_evidencia_final(string $criterion, array $override): void
     {
         $state = self::sample();
         $state['result']['rawProposal'][self::PATH]['question'] = 'Quando entregar?';
-        $state['result']['proposal']['/topics/constraints'] = $state['result']['proposal'][self::PATH];
+        $state['result']['proposal']['/cards/constraints.operating-cost'] = $state['result']['proposal'][self::PATH];
         $id = $this->record($state);
         $ratings = self::RATINGS;
         $ratings[$criterion] = $override + $ratings[$criterion];
@@ -355,8 +349,8 @@ final class SynthesisTrainingTest extends TestCase
 
     #[TestWith(['path', null])]
     #[TestWith(['path', 'quality'])]
-    #[TestWith(['path', '/channels/quality'])]
-    #[TestWith(['path', '/topics/quality/threshold'])]
+    #[TestWith(['path', '/invalid/vision.value-proposition'])]
+    #[TestWith(['path', '/cards/vision.value-proposition/threshold'])]
     #[TestWith(['status', null])]
     #[TestWith(['status', 'confirmed'])]
     #[TestWith(['status', 'exempt'])]

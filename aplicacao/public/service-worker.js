@@ -1,7 +1,7 @@
 const offlinePage = '/pwa/offline.html'
 const offlineCache = 'madhive-offline'
 const appearanceAssets = ['/design-system/tokens.css', '/design-system/themes.css', '/design-system/appearance.js']
-const appPages = new Set(['/', '/login', '/piloto', '/discovery'])
+const appPages = new Set(['/', '/login'])
 
 self.addEventListener('install', event => {
   event.waitUntil(

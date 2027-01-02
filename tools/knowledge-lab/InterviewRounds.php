@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace MadHive\KnowledgeLab;
 
-use App\Briefing\Service\DiscoveryRepertoire;
-use App\Discovery\Service\BriefingReviewService;
 use App\Execution\Service\CreatorQuestion;
 use App\Execution\Service\SpecialistExecutor;
 use BigHeads\Executor\ExecutionContinuation;
 use BigHeads\Executor\ExecutionRequest;
 use UnexpectedValueException;
 
+require_once __DIR__.'/BriefingCards.php';
 require_once __DIR__.'/RoundSchedule.php';
 require_once __DIR__.'/CoverageNote.php';
 require_once __DIR__.'/ReplanningTrial.php';
@@ -25,7 +24,7 @@ final class InterviewRounds
     private const CHECK = <<<'TEXT'
         Confira a suficiência conforme as instruções de Flora para signal check. Se focus estiver preenchido,
         examine exclusivamente esse tópico após a resposta à reabertura. Sem lacuna relevante, use updates vazio.
-        Caso contrário, reabra apenas a de maior consequência em um tópico global obrigatório resolved.
+        Caso contrário, reabra apenas a de maior consequência em um cartão obrigatório resolved.
         Use status open, gap, impact e quote null (não há nova fala), preservando a conclusão parcial.
         Não emita nenhuma confirmação. Use action continue, order e selected vazios, clarification, urgency, coverageNote e scenario null.
         TEXT;
@@ -42,10 +41,9 @@ final class InterviewRounds
         ];
     }
 
-    public static function prepare(array $state, DiscoveryRepertoire $repertoire): array
+    public static function prepare(array $state, ?array $snapshot = null): array
     {
-        $route = Investigation::load(__DIR__.'/../../definitions/investigations/discovery-briefing.json')->resolve('briefing');
-        $state['opening'] = $repertoire->opening($state['history'][0]['text'], $route['ask'], $route['observe']);
+        $state['opening'] = ['request' => $state['history'][0]['text']] + ($snapshot ?? BriefingCards::snapshot());
         $state['revision'] = $state['opening']['revision'];
         $state['cards'] = self::criteria($state['opening']['cards']);
 
@@ -55,32 +53,20 @@ final class InterviewRounds
     public function advance(array $state, SpecialistExecutor $executor): array
     {
         if (! isset($state['opening'])) {
-            $state = self::prepare($state, new DiscoveryRepertoire);
+            $state = self::prepare($state);
         }
-        $cards = array_column($state['opening']['cards'], null, 'path') + $state['channelCards'];
+        $cards = array_column($state['opening']['cards'], null, 'path');
         if ($state['next'] === 'discovery') {
             return $this->speak($state, $executor, $cards);
         }
-        $trace = $state['timeline'][array_key_last($state['timeline'])];
-        $state['progress'] = array_intersect_key($state['progress'], $cards);
-        $state['sources'] = array_intersect_key($state['sources'] ?? [], $cards);
         $check = $state['next'] === 'check';
         $focus = $check ? ($state['check']['reopened'] ?? null) : ($state['agenda']['target'] ?? null);
-        foreach ($cards as $path => $card) {
-            if (isset($state['channelCards'][$path]) && in_array($path, $trace['sent'], true)) {
-                unset($state['progress'][$path], $state['sources'][$path]);
-            }
-            if ($card['current']['status'] === 'confirmed') {
-                $state['progress'][$path] = ['path' => $path, 'status' => 'resolved', 'finding' => $card['current']['value']];
-            }
-        }
         $reply = $executor->run(new ExecutionRequest(
-            workId: 'plan-briefing-round', specialistId: BriefingReviewService::SPECIALIST,
+            workId: 'plan-briefing-round', specialistId: BriefingCards::SPECIALIST,
             workingDirectory: $this->trainingWorkspace ?? config('madhive.workspace'), allowedBlockTypes: ['text'],
             developerInstructions: match (true) {
                 $this->trainingWorkspace !== null => [],
                 $check => [self::CHECK],
-                $state['case'] === 'card' => ['Ensaio isolado de um cartão. O recorte é intencionalmente limitado. Use coverageNote null.'],
                 default => ReplanningTrial::instructions($state),
             },
             inputs: ['history' => $state['history'], 'cards' => array_values($cards),
@@ -91,7 +77,7 @@ final class InterviewRounds
                     'scenario' => $state['scenario'] ?? null,
                     'round' => $state['round'],
                     'questions' => array_values(array_filter($state['questions'], fn ($q) => $q['round'] === $state['round'])),
-                ] + array_intersect_key($trace, array_flip(['clarify', 'conflicts', 'removed'])), self::JSON)],
+                ], self::JSON)],
         ));
         if ($reply->status !== 'completed' || $reply->outcome !== 'round_planned') {
             throw new UnexpectedValueException('O plano da rodada não foi concluído. Retome a mesma fala.');
@@ -117,8 +103,7 @@ final class InterviewRounds
         $evidence = [];
         foreach ($cards as $card) {
             $evidence[$card['path']] = array_intersect_key($card, array_flip([
-                'id', 'title', 'intent', 'question', 'sufficiency', 'investigationRole',
-                'probes', 'recommendation', 'priority', 'coverage', 'dimension', 'requirement', 'sources',
+                'id', 'title', 'intent', 'sufficiency', 'positions', 'dimension', 'requirement',
             ]));
         }
 
@@ -141,20 +126,19 @@ final class InterviewRounds
         }
         $pause = $this->trainingWorkspace !== null || $state['continuation'] === null ? null : ExecutionContinuation::fromJson($state['continuation']);
         if ($pause !== null && ($pause->status !== 'needs_creator' || ! $pause->sessionId
-            || $pause->specialistId !== BriefingReviewService::SPECIALIST
-            || $pause->request->specialistId !== BriefingReviewService::SPECIALIST
+            || $pause->specialistId !== BriefingCards::SPECIALIST
+            || $pause->request->specialistId !== BriefingCards::SPECIALIST
             || $pause->request->workId !== 'discovery-briefing'
             || $pause->request->inputs()->revision !== $state['revision'])) {
             throw new UnexpectedValueException('Pausa incompatível com o Briefing em investigação.');
         }
-        // As falas públicas permitem reconstruir os ensaios anteriores sem reutilizar a sessão de outra versão.
-        if ($pause === null || in_array($pause->specialistVersion, [3, 4, 5], true)) {
+        if ($pause === null) {
             $context['history'] = $state['history'];
             $inputs = $state['opening'];
             $inputs['cards'] = array_values($cards);
             $inputs['scope'] = json_encode($context, self::JSON);
             $reply = $executor->run(new ExecutionRequest(
-                workId: 'discovery-briefing', specialistId: BriefingReviewService::SPECIALIST,
+                workId: 'discovery-briefing', specialistId: BriefingCards::SPECIALIST,
                 workingDirectory: $this->trainingWorkspace ?? config('madhive.workspace'), inputs: $inputs, allowedBlockTypes: ['text', 'question'],
                 developerInstructions: $this->trainingWorkspace !== null ? [] : [
                     'Entrevista por rodadas. Cada turno contém mode e target no escopo ou na retomada. '
@@ -164,9 +148,6 @@ final class InterviewRounds
             ));
         } else {
             $context['statement'] = $state['history'][array_key_last($state['history'])]['text'];
-            // A sessão já tem o histórico e os critérios da abertura. Os canais podem mudar.
-            $context['cards'] = array_values(array_map(static fn ($card) => $card['path'] === $agenda['target'] || in_array($card['path'], $state['offered'], true)
-                ? $card : array_intersect_key($card, array_flip(['path', 'id', 'current'])), $cards));
             $reply = $executor->run($pause, json_encode($context, self::JSON));
         }
 
@@ -183,13 +164,8 @@ final class InterviewRounds
                     throw new UnexpectedValueException("Caminho repetido ou fora do recorte: {$path}.");
                 }
                 $proposal[$path] = (array) $change->decision;
-                if (isset($state['channelCards'][$path])) {
-                    ChannelSelection::validateDecision($path, (array) $change->decision);
-                    if ($change->decision->status === 'confirmed' && $change->decision->value !== ($cards[$path]['current']['value'] ?? null)) {
-                        throw new UnexpectedValueException("A síntese diverge da decisão observada em {$path}.");
-                    }
-                } elseif ($change->decision->status === 'confirmed' && ! is_string($change->decision->value)) {
-                    throw new UnexpectedValueException('Um tópico global deve conter texto.');
+                if ($change->decision->status === 'confirmed' && ! is_string($change->decision->value)) {
+                    throw new UnexpectedValueException('O resumo de uma decisão deve conter texto.');
                 }
             }
 
@@ -221,22 +197,20 @@ final class InterviewRounds
     /** A síntese narrativa não promove respostas parciais nem remove lacunas da investigação. */
     public static function finish(array $state, string $reason): array
     {
-        $changes = $pending = $observed = $exempt = [];
-        foreach ($state['cards'] + $state['channelCards'] as $path => $card) {
+        $changes = $pending = $exempt = [];
+        foreach ($state['cards'] as $path => $card) {
             $entry = $state['progress'][$path] ?? [];
             $status = $entry['status'] ?? 'open';
             if ($status === 'exempt') {
                 $exempt[$path] = $entry['finding'];
-            } elseif (isset($card['current']['value'])) {
-                $observed[$path] = $card['current']['value'];
-            } elseif ($status === 'resolved' && ! isset($state['channelCards'][$path])) {
+            } elseif ($status === 'resolved') {
                 $quotes = array_column($state['sources'][$path] ?? [$entry], 'quote');
                 $changes[$path] = ['status' => 'confirmed', 'value' => $entry['finding'], 'source' => implode("\n", array_unique($quotes))];
-            } elseif ($card['requirement'] !== 'observe') {
+            } else {
                 $pending[] = $path;
             }
         }
-        $state['result'] = compact('reason', 'changes', 'observed', 'exempt', 'pending') + ['minimum' => $state['minimum']];
+        $state['result'] = compact('reason', 'changes', 'exempt', 'pending') + ['minimum' => $state['minimum']];
         $state['next'] = 'assessment';
         $state['continuation'] = null;
 

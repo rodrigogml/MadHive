@@ -3,7 +3,7 @@
 O histórico pertence ao contexto em que a conversa foi aberta. Quem conduz uma entrevista, quem recebe o próximo envio e quem assina uma resposta podem ser pessoas diferentes. Mostrar o destinatário antes do envio permite falar diretamente com o especialista certo. O [Favo](favo.md) coordena quando necessário.
 
 > [!NOTE]
-> O [protótipo](../prototipos/index.html#conversas) simula os participantes. Cada conversa conserva seu histórico, destinatário e rascunho ao trocar de janela ou projeto. Os dados ficam em memória até recarregar a página. O envio de uma mensagem preserva o documento vigente. O [roteiro de teste](../prototipos/docs/index.md#conversar-com-vários-especialistas) permite reproduzir as trocas.
+> O [Chat corporativo](../aplicacao/docs/chat.md) atende à Hexa. A troca de participantes e as conversas de projeto são propostas de evolução. A seleção de destinatário deve preservar os rascunhos, a autoria e as pausas de cada conversa.
 
 ## Chat no painel de ferramentas
 
@@ -30,7 +30,7 @@ O Chat funciona sem projeto aberto. O estado da conversa fica fora do componente
 
 A troca de projeto na barra superior preserva o contexto de cada conversa e das perguntas que aguardam resposta. Abrir uma conversa corporativa com um projeto selecionado não inclui automaticamente arquivos desse projeto. Os dois contextos compartilham o mesmo mecanismo de histórico, envio e retomada.
 
-A primeira integração é direta com a Hexa. A ação [Revisar](../aplicacao/docs/chat.md#revisar-um-cartão) em uma definição corporativa prepara o anexo para a curadora. No Briefing do projeto, **Ver cartão** permanece uma consulta. A futura ação **Revisar** sobre uma resposta terá como destinatário o curador do documento.
+A primeira integração é direta com a Hexa. A ação [Revisar](../aplicacao/docs/chat.md#revisar-um-cartão) em uma definição corporativa prepara o anexo para a curadora. A futura ação **Revisar** sobre uma resposta terá como destinatário o curador do documento.
 
 ## O que aproveitar do Onmyōji
 
@@ -41,13 +41,13 @@ A primeira integração é direta com a Hexa. A ação [Revisar](../aplicacao/do
 | O histórico identifica quem solicitou um trabalho e quem devolveu o resultado. | Distinguir uma consulta pontual de uma transferência. Só a transferência passa a condução ao colega. |
 | A conversa pública continua disponível ao trocar de participante. | **Revisar** leva a referência do cartão ao curador na conversa escolhida. Assim, o usuário pode discutir uma decisão no contexto em que surgiu. |
 
-## Como funciona o destinatário no protótipo
+## Como escolher o destinatário
 
 Uma transferência explícita muda o destino das próximas mensagens livres. Uma consulta mostra o pedido e o parecer atribuído ao convidado. O responsável original segue conduzindo a conversa. Apenas o destinatário escolhido recebe o próximo envio.
 
 **Responder** cria um rascunho vinculado ao autor e à mensagem de origem. Ao pausar a resposta, as opções e o comentário ficam com a pergunta. O usuário pode falar com outro especialista e retomar a resposta pelo indicador de pendências. Ao enviá-la, volta ao rascunho livre anterior.
 
-**Revisar** vincula a mensagem ao curador. Retirar o anexo restaura o destino anterior. Na simulação, enviar a revisão torna o curador o interlocutor das próximas mensagens livres. Essa escolha permite continuar a discussão do cartão.
+**Revisar** vincula a mensagem ao curador. Retirar o anexo restaura o destino anterior. Ao enviar a revisão, o curador passa a ser o destinatário das próximas mensagens livres.
 
 ### Exemplo da calculadora
 
@@ -55,7 +55,7 @@ O Favo transfere o Briefing ao Discovery. Enquanto a pergunta sobre espaçamento
 
 ## Anatomia em avaliação
 
-O [ensaio visual](../prototipos/docs/index.md#anatomia-das-mensagens) organiza a mensagem em autoria e horário, contexto, conteúdo e ações. No corpo, uma referência pode abrir o cartão de origem e uma consulta pode revelar a solicitação feita ao colega. O rodapé e o menu atuam sobre a mensagem inteira.
+A proposta organiza a mensagem em autoria e horário, contexto, conteúdo e ações. No corpo, uma referência pode abrir o cartão de origem e uma consulta pode revelar a solicitação feita ao colega. O rodapé e o menu atuam sobre a mensagem inteira.
 
 A proposta híbrida agrupa as escolhas de uma entrevista e o comentário em um único envio. Uma decisão sobre uma proposta específica tem seus próprios botões. Pedir ajustes volta à conversa com o autor e aguarda a mensagem do usuário. A validação visual precede a escolha do contrato definitivo dos blocos.
 
@@ -65,7 +65,7 @@ O [contrato experimental de mensagens](conversas/contrato.md) usa grupos para se
 
 ## Próxima integração
 
-No [piloto funcional](piloto-briefing.md), vale testar a retomada desse exemplo após reiniciar o serviço. O histórico precisa preservar autoria, destinatário e vínculos com perguntas e revisões. Uma consulta deve entregar ao colega apenas a questão e os dados pertinentes. A conversa pública pode registrar o pedido e o resultado resumido. Tabelas editáveis, gráficos e diagramas do Onmyōji podem esperar até que um artefato exija essas formas de interação.
+Verificar a retomada desse exemplo após reiniciar o serviço. O histórico precisa preservar autoria, destinatário e vínculos com perguntas e revisões. Uma consulta deve entregar ao colega apenas a questão e os dados pertinentes. A conversa pública pode registrar o pedido e o resultado resumido. Tabelas editáveis, gráficos e diagramas do Onmyōji podem esperar até que um artefato exija essas formas de interação.
 
 ## Referências no repositório Onmyōji
 

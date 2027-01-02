@@ -44,14 +44,10 @@ final class ChatService
             ->leftJoin('chat_proposal_decisions as d', function ($join) use ($userId) {
                 $join->on('d.turn_id', '=', 'turns.id')->on('d.revision', '=', 'turns.revision')->where('d.user_id', $userId);
             })
-            ->leftJoin('chat_proposal_publications as p', function ($join) {
-                $join->on('p.turn_id', '=', 'd.turn_id')->on('p.user_id', '=', 'd.user_id')
-                    ->on('p.comparison_id', '=', 'd.comparison_id')->where('d.state', 'approved');
-            })
             ->get(['client_message_id', 'message', 'reply_to', 'response_id', 'response_author',
                 'turns.state', 'response', 'presentation', 'created_at', 'updated_at', 'reference', 'reference_title', 'turns.revision',
                 'file_attachments',
-                'd.state as decision', 'd.decided_at', 'd.proposal as decided_proposal', 'p.published_at', 'p.revision as published_revision']);
+                'd.state as decision', 'd.decided_at', 'd.proposal as decided_proposal']);
         $messages = [];
         foreach ($turns as $turn) {
             $messages[] = [
@@ -71,7 +67,7 @@ final class ChatService
                 if ($turn->decision !== null && $turn->response_author === HexaService::SPECIALIST && $turn->state === 'completed') {
                     // Mostra a redação efetivamente avaliada, sem atribuir a decisão a um conteúdo diferente.
                     $presentation['proposal'] = json_decode($turn->decided_proposal, true, flags: JSON_THROW_ON_ERROR);
-                    $decision = ChatProposalService::summary($turn->decision, $turn->decided_at, $turn->published_at, $turn->published_revision);
+                    $decision = ChatProposalService::summary($turn->decision, $turn->decided_at);
                 }
                 $messages[] = [
                     'id' => $turn->response_id, 'author' => $turn->response_author, 'text' => $turn->response,
@@ -93,6 +89,7 @@ final class ChatService
             'project' => $file['project'], 'path' => $file['path'] ?? '', 'name' => $file['name'],
         ], $attachments);
         $fileSelection = $attachments === [] ? null : json_encode($attachments, JSON_THROW_ON_ERROR);
+
         return DB::transaction(function () use ($userId, $id, $clientId, $text, $replyTo, $reference, $attachments, $fileSelection) {
             $now = now()->format('Y-m-d H:i:s.u');
             DB::table('conversations')->insertOrIgnore([

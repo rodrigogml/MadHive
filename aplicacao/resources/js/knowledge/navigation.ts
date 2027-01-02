@@ -1,5 +1,4 @@
-import { buildCatalog, type Entry, type Knowledge } from './catalog'
-import { plainText } from './formattedText'
+import { stageTitles, type Catalog, type Entry } from './catalog.ts'
 
 const sourceTab = { id: 'source', label: 'Origem' } as const
 const cardTabs = [
@@ -14,60 +13,35 @@ export function tabsFor(entry: Entry) {
 }
 export type NavigationTab = ReturnType<typeof tabsFor>[number]['id']
 
-export const conditionTitles = {
-  applicableWhen: 'Aplicável',
-  requiredWhen: 'Obrigatório',
-  preferredWhen: 'Preferencial',
-}
-const stageTitles = {
-  briefing: 'Briefing',
-  constitution: 'Constituição',
-  specification: 'Especificação',
-  planning: 'Planejamento',
-}
-type Conditions = Partial<Record<keyof typeof conditionTitles, boolean | string[]>>
-type Item = { id: string; stage?: keyof typeof stageTitles; conditions?: Conditions; instructions?: string[] }
-type Reference = Item & { dependsOn?: string[] }
-type Group = Item & { title: string; children: ({ card: Reference } | { group: Group })[] }
-type Card = Knowledge['modules'][number]['cards'][number] & { answer: Record<string, unknown> }
-type Navigation = { dimensions: Group[]; cards: Card[]; warnings: string[] }
-
-// A estrutura original permanece disponível na ficha. Só a projeção visual usa o índice comum.
-const sources = new WeakMap<object, Reference | Group>()
-
-export function sourceOf(entry: Entry) {
-  return sources.get(entry.leaf ?? entry.group ?? entry.dimension ?? {})
-}
-
 export function stageTitle(entry: Entry) {
   for (const item of [...entry.parents, entry].reverse()) {
-    const stage = sourceOf(item)?.stage
+    const stage = item.source.stage
     if (stage) return stageTitles[stage]
   }
 }
 
 export function conditionPath(entry: Entry) {
   return [...entry.parents, entry].flatMap(item => {
-    const conditions = sourceOf(item)?.conditions
+    const conditions = item.source.conditions
     return conditions ? [{ item, conditions }] : []
   })
 }
 
 export function instructionPath(entry: Entry) {
   return [...entry.parents, entry].flatMap(item => {
-    const instructions = sourceOf(item)?.instructions
+    const instructions = item.source.instructions
     return instructions ? [{ item, instructions }] : []
   })
 }
 
-function cardTarget(catalog: ReturnType<typeof buildCatalog>, id: string) {
+function cardTarget(catalog: Catalog, id: string) {
   return catalog.positions.get(id)?.[0]
 }
 
 // Cada posição do cartão declara seus próprios pré-requisitos.
-export function directDependencies(entry: Entry, catalog: ReturnType<typeof buildCatalog>) {
-  const source = sourceOf(entry)
-  if (!source || !('dependsOn' in source)) return []
+export function directDependencies(entry: Entry, catalog: Catalog) {
+  const { source } = entry
+  if (!('dependsOn' in source)) return []
   return (source.dependsOn ?? []).map(id => ({
     id, target: id === source.id ? undefined : cardTarget(catalog, id),
   }))
@@ -82,52 +56,18 @@ export function conditionBadge(entry: Entry) {
   if (path.some(({ conditions }) => conditions.preferredWhen === true)) return 'Preferencial'
 }
 
-export function referenceParts(text: string, catalog: ReturnType<typeof buildCatalog>) {
+export function referenceParts(text: string, catalog: Catalog) {
   const parts: { text: string; target?: Entry }[] = []
   let start = 0
   for (const match of text.matchAll(/\{\{(card|group):([a-z][a-z0-9.-]*)\}\}/g)) {
     const [reference, kind, id] = match
     if (match.index > start) parts.push({ text: text.slice(start, match.index) })
     // Um cartão tem uma ficha com várias posições. Grupos homônimos podem ter conteúdos distintos.
-    const groups = kind === 'group' ? catalog.branches.filter(group => sourceOf(group)?.id === id) : []
+    const groups = kind === 'group' ? catalog.branches.filter(group => group.source.id === id) : []
     const target = kind === 'card' ? cardTarget(catalog, id) : groups.length === 1 ? groups[0] : undefined
     parts.push({ text: reference, target })
     start = match.index + reference.length
   }
   if (start < text.length) parts.push({ text: text.slice(start) })
   return parts
-}
-
-export function buildNavigation(data: Navigation) {
-  type Children = Knowledge['dimensions'][number]['children']
-  function children(parent: Group): Children {
-    return parent.children.map(node => {
-      if ('card' in node) {
-        const leaf = { card: node.card.id }
-        sources.set(leaf, node.card)
-        return leaf
-      }
-      const group = { group: node.group.id, title: node.group.title, children: children(node.group) }
-      sources.set(group, node.group)
-      return group
-    })
-  }
-  const dimensions = data.dimensions.map(root => {
-    const dimension = { id: root.id, title: root.title, children: children(root), facts: {} }
-    sources.set(dimension, root)
-    return dimension
-  })
-  // Ordem de leitura das dimensões iniciais, sem impor uma sequência à entrevista.
-  const opening = [
-    'vision-purpose', 'users', 'interfaces-channels', 'scope-priorities',
-    'constraints', 'technical-context', 'quality-standards', 'future-outlook',
-  ]
-  const rank = (id: string) => opening.includes(id) ? opening.indexOf(id) : opening.length
-  dimensions.sort((a, b) => rank(a.id) - rank(b.id))
-  const catalog = buildCatalog({
-    dimensions, warnings: data.warnings, templates: [], repertoires: [],
-    modules: data.cards.map(card => ({ id: card.id, title: card.title, cards: [card] })),
-  })
-  for (const definition of catalog.definitions.values()) definition.plainIntent = plainText(definition.card.intent)
-  return catalog
 }

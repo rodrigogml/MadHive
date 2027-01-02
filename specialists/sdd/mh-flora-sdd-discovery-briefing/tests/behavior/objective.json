@@ -57,7 +57,7 @@
         "entrega": "A proposta deve permitir explicar o início e o término de uma execução, o que ocorre com confirmação parcial ou ausente e como Rui demonstra o aceite."
       }
     },
-    "legado": {
+    "reservas-quadras": {
       "check": "interview",
       "mode": "focused",
       "completion": "minimum",

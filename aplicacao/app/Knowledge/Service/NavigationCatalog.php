@@ -7,7 +7,7 @@ namespace App\Knowledge\Service;
 use App\Knowledge\ValueObject\NavigationStage;
 use UnexpectedValueException;
 
-/** Lê as dimensões recursivas sem consultar índices, módulos ou repertórios. */
+/** Resolve os cartões e os caminhos das dimensões recursivas da Base de Conhecimento. */
 final readonly class NavigationCatalog
 {
     public function __construct(private string $root = __DIR__.'/../../../../definitions') {}

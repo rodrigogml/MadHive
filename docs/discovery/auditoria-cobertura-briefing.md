@@ -152,9 +152,9 @@ A etapa 4 de `SKILL.md`, linhas 134–157, estabelece cinco regras. O exemplo ab
 
 ### O que já funciona e o que falta demonstrar
 
-O filtro `?stage=briefing` e a validação da nova árvore permitem selecionar as definições. O [piloto de revisão](../../aplicacao/app/Discovery/Service/BriefingReviewService.php) usa um exemplo de calculadora e o [repertório anterior](../../aplicacao/app/Briefing/Service/DiscoveryRepertoire.php). A [Flora](../../specialists/sdd/mh-flora-sdd-discovery-briefing/specialist.md) já separa decisões sustentadas e lacunas ao propor uma revisão. O [laboratório de síntese](../../tools/knowledge-lab/BriefingSynthesis.php) trata achados parciais por caminho.
+O filtro `?stage=briefing` e a validação da árvore permitem selecionar as definições. A [Flora](../../specialists/sdd/mh-flora-sdd-discovery-briefing/specialist.md) deve distinguir decisões sustentadas e lacunas.
 
-Há uma diferença prática entre o piloto e uma entrevista completa. Na revisão, silêncio sobre uma decisão existente preserva seu valor. Na criação, uma obrigação que ainda não foi investigada precisa aparecer na conferência de cobertura. A lista de alterações do piloto, sozinha, não identifica essas omissões. Ainda falta demonstrar o percurso da nova navegação às respostas por cartão, à síntese autônoma, à aprovação e ao histórico.
+Na revisão, silêncio sobre uma decisão existente preserva seu valor. Na criação, uma obrigação que ainda não foi investigada precisa aparecer na conferência de cobertura. Ainda falta demonstrar o percurso da navegação às respostas por cartão, à síntese autônoma, à aprovação e ao histórico.
 
 ## Ordem sugerida de revisão
 

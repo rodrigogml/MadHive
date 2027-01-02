@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace MadHive\KnowledgeLab;
 
-use App\Discovery\Service\BriefingReviewService;
-
 /** Registra uma suspeita por fala junto ao plano, sem alterar o andamento da entrevista. */
 final class CoverageNote
 {
@@ -24,13 +22,17 @@ final class CoverageNote
             $state['coverageWarnings'][$turn] = 'Cartão repetido ou ausente do recorte da entrevista.';
         } else {
             $criteria = InterviewRounds::criteria($cards);
+            $candidates = [];
+            foreach ($paths as $path) {
+                $candidates[$path] = $criteria[$path];
+            }
             $state['coverageNotes'][$turn] = [
-                'origin' => 'simulation', 'specialist' => BriefingReviewService::SPECIALIST,
+                'origin' => 'simulation', 'specialist' => BriefingCards::SPECIALIST,
                 'work' => 'plan-briefing-round', 'turn' => $turn, 'step' => $state['step'],
                 'revision' => $state['revision'],
                 'selection' => hash('sha256', json_encode($criteria, JSON_THROW_ON_ERROR)),
                 'active' => array_column($criteria, 'id'),
-                'candidates' => array_intersect_key($criteria, array_flip($paths)),
+                'candidates' => $candidates,
                 'quote' => $note['quote'], 'decision' => $note['decision'],
                 'reason' => $note['reason'], 'impact' => $note['impact'],
             ];

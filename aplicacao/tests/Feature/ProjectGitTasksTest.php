@@ -8,7 +8,7 @@ use App\Access\Entity\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-final class ProjectGitTasksTest extends PilotTestCase
+final class ProjectGitTasksTest extends WorkspaceTestCase
 {
     use UsesLocalGit;
 

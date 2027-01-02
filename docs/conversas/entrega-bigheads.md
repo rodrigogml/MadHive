@@ -1,7 +1,7 @@
 # Tarefa para o BigHeads · Mensagens ao criador por blocos
 
 > [!NOTE]
-> Este documento registra o pedido original para o fork. A [verificação da biblioteca no MadHive](executor.md) descreve a API entregue em `bd849b0` e distingue os testes do executor da publicação de blocos nos pacotes.
+> Este documento registra o pedido original para o fork. Para conhecer a integração no MadHive, consulte o [serviço de execução](../execucao-de-especialistas.md).
 
 ## Objetivo
 

@@ -40,7 +40,7 @@ watch([() => props.active, () => chat.history.id, () => chat.history.messages.at
       <img :src="portrait" width="88" height="88" alt="">
       <h3>Hexa</h3>
       <strong>Curadora de Conhecimento</strong>
-      <p>Converse sobre os cartões de definição, as condições de uso e os repertórios da empresa.</p>
+      <p>Converse sobre os cartões de definição, suas condições de uso e suas dependências.</p>
     </div>
     <article v-for="message in chat.history.messages" :key="message.id" :class="message.author">
       <header>
@@ -82,14 +82,11 @@ watch([() => props.active, () => chat.history.id, () => chat.history.messages.at
       <p v-else>{{ message.text }}</p>
       <section v-if="message.proposal" class="review-proposal" aria-label="Proposta de revisão">
         <h4><ProposalIcon :size="17" aria-hidden="true" />Proposta de revisão</h4>
-        <small v-if="message.decision?.publication">Publicada.</small>
-        <small v-else-if="message.decision?.pending">Aprovada. Confirmação da publicação pendente.</small>
-        <small v-else-if="message.decision?.state === 'approved'">Aprovada. Publicação pendente.</small>
-        <small v-else-if="message.decision?.state === 'declined'">Recusada.</small>
+        <small v-if="message.decision?.state === 'declined'">Recusada.</small>
         <small v-else>Nenhuma alteração aplicada.</small>
         <div v-for="(change, index) in message.proposal.changes" :key="index" class="change">
           <code>{{ change.target }}</code>
-          <p>{{ typeof change.proposal === 'string' ? change.proposal : change.proposal.question }}</p>
+          <p>{{ change.proposal }}</p>
           <details>
             <summary>Justificativa e impacto</summary>
             <p>{{ change.rationale }}</p>

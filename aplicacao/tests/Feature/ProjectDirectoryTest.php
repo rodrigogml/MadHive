@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 
-final class ProjectDirectoryTest extends PilotTestCase
+final class ProjectDirectoryTest extends WorkspaceTestCase
 {
     private const BROWSE = '/api/project-folders/browse';
 

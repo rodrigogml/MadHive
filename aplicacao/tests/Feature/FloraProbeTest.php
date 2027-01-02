@@ -6,12 +6,12 @@ namespace Tests\Feature;
 
 use App\Codex\Service\CodexDiagnostics;
 use App\Codex\Service\CodexSettings;
-use App\Discovery\Service\BriefingReviewService;
 use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\ExecutionBackend;
 use BigHeads\Executor\PreparedCall;
 use Illuminate\Filesystem\Filesystem;
 use LogicException;
+use MadHive\KnowledgeLab\BriefingCards;
 use MadHive\KnowledgeLab\FloraProbe;
 use MadHive\KnowledgeLab\RunStore;
 use MadHive\KnowledgeLab\TutorCalls;
@@ -64,14 +64,14 @@ final class FloraProbeTest extends TestCase
             static function (PreparedCall $call) use ($mode) {
                 $input = $call->request->inputs();
                 $student = $call->workId === 'plan-briefing-round';
-                self::assertSame($student ? BriefingReviewService::SPECIALIST : TutorCalls::ID, $call->specialistId);
+                self::assertSame($student ? BriefingCards::SPECIALIST : TutorCalls::ID, $call->specialistId);
                 self::assertNull($call->sessionId);
                 self::assertDirectoryDoesNotExist($call->specialistDirectory.'/tests');
                 if ($student) {
                     self::assertStringNotContainsString('juízo privado', $call->prompt);
                     self::assertCount(1, $input->cards);
                     if ($mode === 'restricoes') {
-                        self::assertSame('operation.constraints', $input->cards[0]->id);
+                        self::assertSame('constraints.operating-cost', $input->cards[0]->id);
                     }
                     self::assertStringStartsWith('Fala ', $input->history[0]->text);
                     if ($mode === 'student') {

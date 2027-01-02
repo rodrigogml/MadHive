@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('conversations', function (Blueprint $table) {
-            // O piloto não tem proprietário. No Chat, projeto nulo identifica o contexto corporativo.
+            // No Chat, projeto nulo identifica o contexto corporativo.
             $table->foreignId('user_id')->nullable()->constrained()->restrictOnDelete();
             $table->string('project')->nullable()->change();
             $table->index(['user_id', 'project', 'updated_at']);

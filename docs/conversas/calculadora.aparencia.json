@@ -11,10 +11,10 @@
         "id": "origem",
         "type": "reference",
         "version": 1,
-        "artifactType": "discovery.briefing",
+        "artifactType": "constitution",
         "artifactRevision": 4,
         "contextId": "desktop",
-        "cardId": "appearance.spacing"
+        "cardId": "interaction.adaptive-interaction"
       },
       {
         "id": "intro",
@@ -69,7 +69,7 @@
     "input": {
       "replyTo": { "conversationId": "c14", "messageId": "m50", "revision": 1, "groupId": "aparencia" },
       "references": [
-        { "artifactType": "discovery.briefing", "artifactRevision": 4, "contextId": "desktop", "cardId": "appearance.spacing" }
+        { "artifactType": "constitution", "artifactRevision": 4, "contextId": "desktop", "cardId": "interaction.adaptive-interaction" }
       ],
       "questions": [
         {

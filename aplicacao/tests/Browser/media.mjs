@@ -91,7 +91,7 @@ export function mediaTests({ workspace, openFileTool }) {
   })
 
   test('Mídia permite experimentar uma fonte sem alterar o arquivo e remove a fonte da janela', async t => {
-    const page = await open(t, 'fonte.woff2', { path: '../prototipos/assets/inter.woff2', contentType: 'font/woff2' })
+    const page = await open(t, 'fonte.woff2', { path: 'resources/fonts/inter.woff2', contentType: 'font/woff2' })
     const sample = page.getByRole('textbox', { name: 'Amostra da fonte' })
     await sample.fill('Ação e revisão')
     const family = await sample.evaluate(el => el.style.fontFamily)

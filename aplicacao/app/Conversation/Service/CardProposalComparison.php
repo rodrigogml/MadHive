@@ -45,7 +45,6 @@ final readonly class CardProposalComparison
     {
         $id = $review['focus'];
         $evidence = [];
-        $consumers = [];
         $card = null;
         foreach ($review['resources'] as $resource) {
             $key = $resource['id'] ?? null;
@@ -54,34 +53,20 @@ final readonly class CardProposalComparison
             $evidence[$key] = true;
             if ($key === $id) {
                 $source = json_decode($resource['content'], true, flags: JSON_THROW_ON_ERROR);
-                $field = isset($source['answer']) ? 'intent' : 'question';
                 abort_unless($resource['kind'] === 'card' && ($source['id'] ?? null) === $id
-                    && $this->text($source['title'] ?? null) && $this->text($source[$field] ?? null), 409, self::INVALID);
+                    && $this->text($source['title'] ?? null) && $this->text($source['intent'] ?? null)
+                    && is_array($source['answer'] ?? null), 409, self::INVALID);
                 $card = [
-                    'id' => $id, 'title' => $source['title'], $field => $source[$field], 'revision' => $review['revision'],
+                    'id' => $id, 'title' => $source['title'], 'intent' => $source['intent'], 'revision' => $review['revision'],
                 ];
-            } elseif ($resource['kind'] === 'repertoire') {
-                $work = json_decode($resource['content'], true, flags: JSON_THROW_ON_ERROR);
-                abort_unless($this->text($work['work'] ?? null) && is_array($work['bindings'] ?? null), 409, self::INVALID);
-                foreach ($work['bindings'] as $binding) {
-                    $path = $binding['targets'][$id]['path'] ?? null;
-                    if ($this->text($path)) {
-                        $consumers[] = [
-                            'work' => $work['work'],
-                            'title' => $work['work'] === 'discovery-briefing' ? 'Discovery Briefing' : $work['work'],
-                            'path' => $path,
-                        ];
-                    }
-                }
             }
         }
         abort_unless($card !== null, 409, self::INVALID);
         $this->validateProposal($proposal, $card, $evidence);
 
-        return ['card' => $card, 'consumers' => $consumers, 'proposal' => $proposal];
+        return ['card' => $card, 'proposal' => $proposal];
     }
 
-    /** Recomendações textuais antigas podem coexistir. Uma redação final deve ser a única mudança. */
     private function validateProposal(mixed $proposal, array $card, array $evidence): void
     {
         abort_unless(is_array($proposal) && count($proposal) === 2
@@ -97,13 +82,7 @@ final readonly class CardProposalComparison
             foreach ($change['evidence'] as $key) {
                 abort_unless(is_string($key) && isset($evidence[$key]), 409, self::INVALID);
             }
-            $value = $change['proposal'] ?? null;
-            if ($this->text($value)) {
-                continue;
-            }
-            abort_unless(isset($card['question']) && count($proposal['changes']) === 1 && is_array($value) && array_keys($value) === ['question']
-                && $this->text($value['question']) && mb_trim($value['question']) !== mb_trim($card['question']),
-                409, self::INVALID);
+            abort_unless($this->text($change['proposal'] ?? null), 409, self::INVALID);
         }
     }
 

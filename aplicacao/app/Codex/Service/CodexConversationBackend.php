@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Codex\Service;
 
-use App\Discovery\Service\BriefingReviewService;
 use App\Knowledge\Service\HexaService;
 use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\CodexCli;
@@ -85,9 +84,8 @@ final class CodexConversationBackend implements ExecutionBackend
                 return null;
             }
             $allowed = static fn ($branch) => ($branch->properties->outcome->const ?? null) !== 'change_proposed';
-        } elseif ($call->specialistId === BriefingReviewService::SPECIALIST) {
+        } elseif ($call->specialistId === 'mh-flora-sdd-discovery-briefing') {
             $internal = [
-                'extract-briefing-evidence' => 'evidence_extracted',
                 'plan-briefing-round' => 'round_planned',
             ];
             $allowed = match (true) {

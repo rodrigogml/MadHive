@@ -110,7 +110,7 @@ final readonly class FloraLesson
 
         return $sample + [
             'expected' => $attempt['suite']['cases'][$state['trial']],
-            'cards' => InterviewRounds::criteria(array_column($state['opening']['cards'], null, 'path') + $state['channelCards']),
+            'cards' => InterviewRounds::criteria(array_column($state['opening']['cards'], null, 'path')),
             'coverageNotes' => $state['coverageNotes'] ?? [],
         ];
     }

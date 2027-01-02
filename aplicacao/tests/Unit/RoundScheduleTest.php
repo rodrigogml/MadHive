@@ -19,19 +19,18 @@ final class RoundScheduleTest extends TestCase
     private const PLAN = ['order' => [], 'updates' => [], 'action' => 'continue', 'selected' => [], 'clarification' => null];
 
     private const CARDS = [
-        '/actors' => ['requirement' => 'required', 'dimension' => 'actors', 'current' => ['status' => 'pending']],
-        '/login' => ['requirement' => 'required', 'dimension' => 'actors', 'current' => ['status' => 'pending']],
-        '/channels' => ['requirement' => 'required', 'dimension' => 'channels', 'current' => ['status' => 'pending']],
-        '/future' => ['requirement' => 'preferred', 'dimension' => 'future', 'current' => ['status' => 'pending']],
-        '/future2' => ['requirement' => 'preferred', 'dimension' => 'future', 'current' => ['status' => 'pending']],
-        '/reuse' => ['requirement' => 'observe', 'dimension' => 'engineering', 'current' => ['status' => 'pending']],
+        '/cards/users.primary-actors' => ['requirement' => 'required', 'dimension' => 'actors', 'current' => ['status' => 'pending']],
+        '/cards/access.control' => ['requirement' => 'required', 'dimension' => 'actors', 'current' => ['status' => 'pending']],
+        '/cards/interaction.channels' => ['requirement' => 'required', 'dimension' => 'channels', 'current' => ['status' => 'pending']],
+        '/cards/operation.growth' => ['requirement' => 'preferred', 'dimension' => 'future', 'current' => ['status' => 'pending']],
+        '/cards/product.offering-evolution' => ['requirement' => 'preferred', 'dimension' => 'future', 'current' => ['status' => 'pending']],
     ];
 
     private static function opening(): array
     {
         return InterviewRounds::initial() + [
             'case' => 'iterativo', 'step' => 3, 'next' => 'plan', 'history' => [['role' => 'client', 'text' => self::PHRASE]],
-            'cards' => self::CARDS, 'channelCards' => [], 'timeline' => [['delta' => []]],
+            'cards' => self::CARDS,
         ];
     }
 
@@ -54,83 +53,83 @@ final class RoundScheduleTest extends TestCase
     public function test_resposta_parcial_preserva_achado_e_lacuna_mesmo_quando_o_plano_omite_o_cartao(): void
     {
         $state = RoundSchedule::apply(self::opening(), self::CARDS, ['updates' => [
-            self::change('/actors', 'open'), self::change('/login'), self::change('/channels', 'exempt'),
-        ], 'order' => ['/reuse', '/future']] + self::PLAN);
+            self::change('/cards/users.primary-actors', 'open'), self::change('/cards/access.control'), self::change('/cards/interaction.channels', 'exempt'),
+        ], 'order' => ['/cards/operation.growth']] + self::PLAN);
 
         self::assertFalse($state['minimum']);
-        self::assertSame('/actors', $state['agenda']['target']);
-        self::assertSame(self::PHRASE, $state['progress']['/actors']['finding']);
-        self::assertSame('Quem aprova?', $state['progress']['/actors']['gap']);
+        self::assertSame('/cards/users.primary-actors', $state['agenda']['target']);
+        self::assertSame(self::PHRASE, $state['progress']['/cards/users.primary-actors']['finding']);
+        self::assertSame('Quem aprova?', $state['progress']['/cards/users.primary-actors']['gap']);
         $result = InterviewRounds::finish($state, 'stopped')['result'];
-        self::assertArrayHasKey('/channels', $result['exempt']);
-        self::assertSame(['/actors', '/future', '/future2'], $result['pending']);
-        self::assertSame(['/login'], array_keys($result['changes']));
+        self::assertArrayHasKey('/cards/interaction.channels', $result['exempt']);
+        self::assertSame(['/cards/users.primary-actors', '/cards/operation.growth', '/cards/product.offering-evolution'], $result['pending']);
+        self::assertSame(['/cards/access.control'], array_keys($result['changes']));
     }
 
     public function test_distribui_antes_de_repetir_e_limita_a_duas_inclusive_quando_os_cartoes_sao_distintos(): void
     {
-        $state = self::ask(self::opening(), '/actors');
-        $plan = ['order' => ['/login', '/actors', '/channels']] + self::PLAN;
+        $state = self::ask(self::opening(), '/cards/users.primary-actors');
+        $plan = ['order' => ['/cards/access.control', '/cards/users.primary-actors', '/cards/interaction.channels']] + self::PLAN;
         $state = RoundSchedule::apply($state, self::CARDS, $plan);
-        self::assertSame('/channels', $state['agenda']['target']);
-        $state = self::ask($state, '/channels');
-        $state = RoundSchedule::apply($state, self::CARDS, ['updates' => [self::change('/channels')]] + $plan);
-        self::assertSame('/login', $state['agenda']['target']);
-        $state = self::ask($state, '/login');
-        $state = RoundSchedule::apply($state, self::CARDS, ['updates' => [self::change('/login')], 'clarification' => '/actors'] + $plan);
+        self::assertSame('/cards/interaction.channels', $state['agenda']['target']);
+        $state = self::ask($state, '/cards/interaction.channels');
+        $state = RoundSchedule::apply($state, self::CARDS, ['updates' => [self::change('/cards/interaction.channels')]] + $plan);
+        self::assertSame('/cards/access.control', $state['agenda']['target']);
+        $state = self::ask($state, '/cards/access.control');
+        $state = RoundSchedule::apply($state, self::CARDS, ['updates' => [self::change('/cards/access.control')], 'clarification' => '/cards/users.primary-actors'] + $plan);
         self::assertSame(2, $state['round']);
-        self::assertSame('/actors', $state['agenda']['target']);
+        self::assertSame('/cards/users.primary-actors', $state['agenda']['target']);
         self::assertSame('discovery', $state['next']);
     }
 
     public function test_esclarecimento_que_desbloqueia_outros_assuntos_pode_antecipar_a_segunda_pergunta(): void
     {
-        $state = RoundSchedule::apply(self::ask(self::opening(), '/actors'), self::CARDS, ['clarification' => '/login'] + self::PLAN);
-        self::assertSame('/login', $state['agenda']['target']);
+        $state = RoundSchedule::apply(self::ask(self::opening(), '/cards/users.primary-actors'), self::CARDS, ['clarification' => '/cards/access.control'] + self::PLAN);
+        self::assertSame('/cards/access.control', $state['agenda']['target']);
         self::assertSame(1, $state['round']);
     }
 
     public function test_minimo_oferece_escolha_e_respeita_apenas_os_topicos_escolhidos(): void
     {
         $state = RoundSchedule::apply(self::opening(), self::CARDS, ['updates' => [
-            self::change('/actors'), self::change('/channels'), self::change('/login'),
+            self::change('/cards/users.primary-actors'), self::change('/cards/interaction.channels'), self::change('/cards/access.control'),
         ]] + self::PLAN);
         self::assertTrue($state['minimum']);
         self::assertSame('offer', $state['agenda']['mode']);
-        self::assertSame(['/future', '/future2'], $state['offered']);
+        self::assertSame(['/cards/operation.growth', '/cards/product.offering-evolution'], $state['offered']);
 
         $all = RoundSchedule::apply($state, self::CARDS, ['action' => 'all'] + self::PLAN);
-        self::assertSame('/future', $all['agenda']['target']);
+        self::assertSame('/cards/operation.growth', $all['agenda']['target']);
         $stop = RoundSchedule::apply($state, self::CARDS, ['action' => 'finish'] + self::PLAN);
         self::assertSame('summarize', $stop['agenda']['mode']);
         $unclear = RoundSchedule::apply($state, self::CARDS, self::PLAN);
         self::assertSame('unclear_choice', $unclear['pauseReason']);
 
-        $state = RoundSchedule::apply($state, self::CARDS, ['action' => 'select', 'selected' => ['/future2']] + self::PLAN);
-        self::assertSame('/future2', $state['agenda']['target']);
-        $state = RoundSchedule::apply(self::ask($state, '/future2'), self::CARDS, ['updates' => [self::change('/future2')]] + self::PLAN);
+        $state = RoundSchedule::apply($state, self::CARDS, ['action' => 'select', 'selected' => ['/cards/product.offering-evolution']] + self::PLAN);
+        self::assertSame('/cards/product.offering-evolution', $state['agenda']['target']);
+        $state = RoundSchedule::apply(self::ask($state, '/cards/product.offering-evolution'), self::CARDS, ['updates' => [self::change('/cards/product.offering-evolution')]] + self::PLAN);
         self::assertSame('summarize', $state['agenda']['mode']);
-        self::assertSame(['/future'], InterviewRounds::finish($state, 'completed')['result']['pending']);
+        self::assertSame(['/cards/operation.growth'], InterviewRounds::finish($state, 'completed')['result']['pending']);
     }
 
     public function test_adiamento_obrigatorio_fica_pendente_sem_insistencia_ou_oferta_de_extras(): void
     {
         $state = RoundSchedule::apply(self::opening(), self::CARDS, ['updates' => [
-            self::change('/actors', 'deferred'), self::change('/channels'), self::change('/login'),
+            self::change('/cards/users.primary-actors', 'deferred'), self::change('/cards/interaction.channels'), self::change('/cards/access.control'),
         ]] + self::PLAN);
         self::assertFalse($state['minimum']);
         self::assertSame('summarize', $state['agenda']['mode']);
-        self::assertSame('deferred', $state['progress']['/actors']['status']);
+        self::assertSame('deferred', $state['progress']['/cards/users.primary-actors']['status']);
     }
 
     public function test_promocao_de_preferencial_exige_evidencia_e_passagem_pelo_minimo(): void
     {
         $state = RoundSchedule::apply(self::opening(), self::CARDS, ['updates' => [
-            self::change('/actors'), self::change('/channels'), self::change('/login'),
-            ['promote' => true] + self::change('/future2', 'open'),
+            self::change('/cards/users.primary-actors'), self::change('/cards/interaction.channels'), self::change('/cards/access.control'),
+            ['promote' => true] + self::change('/cards/product.offering-evolution', 'open'),
         ]] + self::PLAN);
         self::assertFalse($state['minimum']);
-        self::assertSame('/future2', $state['agenda']['target']);
+        self::assertSame('/cards/product.offering-evolution', $state['agenda']['target']);
     }
 
     public function test_pausa_por_pedido_ou_falta_de_progresso_e_retomada_da_agenda(): void
@@ -138,8 +137,8 @@ final class RoundScheduleTest extends TestCase
         $paused = RoundSchedule::apply(self::opening(), self::CARDS, ['action' => 'pause'] + self::PLAN);
         self::assertSame('client', $paused['pauseReason']);
         self::assertSame('pause', $paused['next']);
-        $state = self::ask(self::ask(self::opening(), '/actors'), '/actors');
-        $state = RoundSchedule::apply($state, ['/actors' => self::CARDS['/actors']], self::PLAN);
+        $state = self::ask(self::ask(self::opening(), '/cards/users.primary-actors'), '/cards/users.primary-actors');
+        $state = RoundSchedule::apply($state, ['/cards/users.primary-actors' => self::CARDS['/cards/users.primary-actors']], self::PLAN);
         self::assertSame('no_progress', $state['pauseReason']);
         $resumed = RoundSchedule::resume($state);
         self::assertSame('discovery', $resumed['next']);
@@ -157,19 +156,7 @@ final class RoundScheduleTest extends TestCase
     public function test_rejeita_conclusoes_sem_base_ou_fora_do_recorte(string $field, mixed $value): void
     {
         $this->expectException(UnexpectedValueException::class);
-        RoundSchedule::apply(self::opening(), self::CARDS, ['updates' => [[$field => $value] + self::change('/actors')]] + self::PLAN);
-    }
-
-    public function test_resposta_tipificada_nao_pode_ser_substituida_pelo_plano(): void
-    {
-        $card = self::CARDS['/login'];
-        $card['current'] = ['status' => 'confirmed', 'value' => false];
-        $input = self::opening();
-        unset($input['cards']['/login']);
-        $input['channelCards']['/login'] = $card;
-        $input['progress']['/login'] = ['status' => 'resolved', 'finding' => false];
-        $state = RoundSchedule::apply($input, ['/login' => $card] + self::CARDS, ['updates' => [self::change('/login', 'open')]] + self::PLAN);
-        self::assertFalse(InterviewRounds::finish($state, 'completed')['result']['observed']['/login']);
+        RoundSchedule::apply(self::opening(), self::CARDS, ['updates' => [[$field => $value] + self::change('/cards/users.primary-actors')]] + self::PLAN);
     }
 
     public function test_nao_encerra_na_decima_pergunta_e_mantem_o_limite_por_dimensao_e_rodada(): void
@@ -177,7 +164,7 @@ final class RoundScheduleTest extends TestCase
         $state = self::opening();
         $cards = [];
         foreach (range(1, 12) as $number) {
-            $cards['/context'.$number] = self::CARDS[$number % 2 === 0 ? '/channels' : '/actors'];
+            $cards['/cards/example.scenario-'.$number] = self::CARDS[$number % 2 === 0 ? '/cards/interaction.channels' : '/cards/users.primary-actors'];
         }
         $state = RoundSchedule::apply($state, $cards, self::PLAN);
         foreach (range(1, 12) as $count) {
@@ -196,18 +183,18 @@ final class RoundScheduleTest extends TestCase
     public function test_correcao_reabre_a_decisao_e_preserva_as_duas_fontes(): void
     {
         $state = RoundSchedule::apply(self::opening(), self::CARDS, ['updates' => [
-            self::change('/actors'), self::change('/channels', 'exempt'),
+            self::change('/cards/users.primary-actors'), self::change('/cards/interaction.channels', 'exempt'),
         ]] + self::PLAN);
         self::assertSame('exempt', $state['coverage']['channels']['status']);
         self::assertSame('minimum', $state['coverage']['future']['status']);
-        $state = self::ask($state, '/login');
+        $state = self::ask($state, '/cards/access.control');
         $state['history'][] = ['role' => 'discovery', 'text' => 'Quem entra?'];
         $state['history'][] = ['role' => 'client', 'text' => 'Vamos precisar de uma janela para o supervisor.'];
-        $changed = ['quote' => 'uma janela', 'finding' => 'Janela para o supervisor.'] + self::change('/channels', 'open');
-        $state = RoundSchedule::apply($state, self::CARDS, ['updates' => [$changed, ['quote' => 'supervisor'] + self::change('/login')]] + self::PLAN);
+        $changed = ['quote' => 'uma janela', 'finding' => 'Janela para o supervisor.'] + self::change('/cards/interaction.channels', 'open');
+        $state = RoundSchedule::apply($state, self::CARDS, ['updates' => [$changed, ['quote' => 'supervisor'] + self::change('/cards/access.control')]] + self::PLAN);
         self::assertSame('insufficient', $state['coverage']['channels']['status']);
-        self::assertSame('/channels', $state['agenda']['target']);
-        self::assertSame([1, 3], array_column($state['sources']['/channels'], 'turn'));
+        self::assertSame('/cards/interaction.channels', $state['agenda']['target']);
+        self::assertSame([1, 3], array_column($state['sources']['/cards/interaction.channels'], 'turn'));
     }
 
     #[TestWith(['order', ['/outside']])]
@@ -222,28 +209,28 @@ final class RoundScheduleTest extends TestCase
     {
         $state = self::opening();
         $state['agenda'] = ['mode' => 'offer', 'target' => '@offer'];
-        $state['offered'] = ['/future'];
+        $state['offered'] = ['/cards/operation.growth'];
         $this->expectException(UnexpectedValueException::class);
-        RoundSchedule::apply($state, self::CARDS, ['action' => 'select', 'selected' => ['/future2']] + self::PLAN);
+        RoundSchedule::apply($state, self::CARDS, ['action' => 'select', 'selected' => ['/cards/product.offering-evolution']] + self::PLAN);
     }
 
     public function test_conferencia_reabre_lacuna_sem_apagar_decisao_ou_inventar_fonte(): void
     {
         $state = RoundSchedule::apply(self::opening(), self::CARDS, ['updates' => [
-            self::change('/actors'), self::change('/login'), self::change('/channels'),
+            self::change('/cards/users.primary-actors'), self::change('/cards/access.control'), self::change('/cards/interaction.channels'),
         ]] + self::PLAN);
         self::assertTrue($state['minimum']);
         self::assertSame('offer', $state['agenda']['mode']);
-        $check = ['quote' => null, 'finding' => null] + self::change('/actors', 'open');
+        $check = ['quote' => null, 'finding' => null] + self::change('/cards/users.primary-actors', 'open');
         $state = RoundSchedule::check($state, self::CARDS, [$check]);
         self::assertFalse($state['minimum']);
         self::assertSame([], $state['offered']);
-        self::assertSame('/actors', $state['check']['reopened']);
-        self::assertSame(['mode' => 'ask', 'target' => '/actors'], $state['agenda']);
-        self::assertSame('Quem aprova?', $state['progress']['/actors']['gap']);
-        self::assertSame(self::PHRASE, $state['progress']['/actors']['finding']);
-        self::assertSame(self::PHRASE, $state['progress']['/actors']['quote']);
-        self::assertCount(1, $state['sources']['/actors']);
+        self::assertSame('/cards/users.primary-actors', $state['check']['reopened']);
+        self::assertSame(['mode' => 'ask', 'target' => '/cards/users.primary-actors'], $state['agenda']);
+        self::assertSame('Quem aprova?', $state['progress']['/cards/users.primary-actors']['gap']);
+        self::assertSame(self::PHRASE, $state['progress']['/cards/users.primary-actors']['finding']);
+        self::assertSame(self::PHRASE, $state['progress']['/cards/users.primary-actors']['quote']);
+        self::assertCount(1, $state['sources']['/cards/users.primary-actors']);
     }
 
     #[TestWith(['continue', 'discovery', 'summarize', true])]
@@ -258,34 +245,34 @@ final class RoundScheduleTest extends TestCase
         $state = self::opening();
         $state['agenda'] = ['mode' => $mode];
         $state['next'] = $next;
-        $state['remaining'] = ['/actors'];
+        $state['remaining'] = ['/cards/users.primary-actors'];
         self::assertSame($expected, RoundSchedule::needsCheck($state, $action));
-        $state['check'] = ['turn' => 1, 'reopened' => '/actors'];
-        $state['progress']['/actors'] = ['status' => 'resolved', 'turn' => 3];
+        $state['check'] = ['turn' => 1, 'reopened' => '/cards/users.primary-actors'];
+        $state['progress']['/cards/users.primary-actors'] = ['status' => 'resolved', 'turn' => 3];
         self::assertSame($expected, RoundSchedule::needsCheck($state, $action));
     }
 
     #[TestWith([null, 'resolved', 3, false])]
-    #[TestWith(['/actors', 'resolved', 1, false])]
-    #[TestWith(['/actors', 'resolved', 3, true])]
-    #[TestWith(['/actors', 'open', 3, false])]
-    #[TestWith(['/actors', 'deferred', 3, false])]
-    #[TestWith(['/actors', 'exempt', 3, false])]
+    #[TestWith(['/cards/users.primary-actors', 'resolved', 1, false])]
+    #[TestWith(['/cards/users.primary-actors', 'resolved', 3, true])]
+    #[TestWith(['/cards/users.primary-actors', 'open', 3, false])]
+    #[TestWith(['/cards/users.primary-actors', 'deferred', 3, false])]
+    #[TestWith(['/cards/users.primary-actors', 'exempt', 3, false])]
     public function test_segunda_conferencia_exige_nova_evidencia_e_so_ocorre_uma_vez(?string $path, string $status, int $turn, bool $expected): void
     {
         $state = self::opening();
         $state['history'][] = ['role' => 'discovery', 'text' => 'Quem aprova?'];
         $state['history'][] = ['role' => 'client', 'text' => 'A gerência.'];
         $state['check'] = ['turn' => 1, 'reopened' => $path];
-        $state['progress']['/actors'] = compact('status', 'turn');
+        $state['progress']['/cards/users.primary-actors'] = compact('status', 'turn');
         $state['next'] = 'discovery';
-        $state['agenda'] = ['mode' => 'ask', 'target' => '/channels/app/login'];
-        $state['remaining'] = ['/channels/app/login'];
+        $state['agenda'] = ['mode' => 'summarize'];
+        $state['remaining'] = [];
         self::assertSame($expected, RoundSchedule::needsCheck($state, 'continue'));
         if ($expected) {
             $state = RoundSchedule::check($state, self::CARDS, []);
             self::assertSame(['turn' => 3, 'reopened' => null], $state['check']['followUp']);
-            self::assertSame('/channels/app/login', $state['agenda']['target']);
+            self::assertSame('summarize', $state['agenda']['mode']);
             self::assertFalse(RoundSchedule::needsCheck($state, 'continue'));
         }
         $this->expectException(UnexpectedValueException::class);
@@ -295,10 +282,10 @@ final class RoundScheduleTest extends TestCase
     public function test_conferencia_focada_recusa_reabrir_outra_decisao_resolvida(): void
     {
         $state = self::opening();
-        $state['check'] = ['turn' => 1, 'reopened' => '/actors'];
-        $state['progress']['/actors'] = ['status' => 'resolved', 'turn' => 3];
-        $state['progress']['/login'] = ['status' => 'resolved', 'turn' => 3];
-        $change = ['quote' => null, 'finding' => null] + self::change('/login', 'open');
+        $state['check'] = ['turn' => 1, 'reopened' => '/cards/users.primary-actors'];
+        $state['progress']['/cards/users.primary-actors'] = ['status' => 'resolved', 'turn' => 3];
+        $state['progress']['/cards/access.control'] = ['status' => 'resolved', 'turn' => 3];
+        $change = ['quote' => null, 'finding' => null] + self::change('/cards/access.control', 'open');
         $this->expectException(UnexpectedValueException::class);
         RoundSchedule::check($state, self::CARDS, [$change]);
     }
@@ -309,16 +296,16 @@ final class RoundScheduleTest extends TestCase
     public function test_conferencia_exige_lacuna_e_impacto_sem_nova_fala(string $field, ?string $value): void
     {
         $state = self::opening();
-        $state['progress']['/actors'] = self::change('/actors');
-        $change = ['quote' => null, 'finding' => null] + self::change('/actors', 'open');
+        $state['progress']['/cards/users.primary-actors'] = self::change('/cards/users.primary-actors');
+        $change = ['quote' => null, 'finding' => null] + self::change('/cards/users.primary-actors', 'open');
         $change[$field] = $value;
         $this->expectException(UnexpectedValueException::class);
         RoundSchedule::check($state, self::CARDS, [$change]);
     }
 
-    #[TestWith(['/future', 'resolved', 'open'])]
-    #[TestWith(['/actors', 'deferred', 'open'])]
-    #[TestWith(['/actors', 'resolved', 'resolved'])]
+    #[TestWith(['/cards/operation.growth', 'resolved', 'open'])]
+    #[TestWith(['/cards/users.primary-actors', 'deferred', 'open'])]
+    #[TestWith(['/cards/users.primary-actors', 'resolved', 'resolved'])]
     public function test_conferencia_nao_promove_confirma_ou_reabre_adiamento(string $path, string $previous, string $new): void
     {
         $state = self::opening();

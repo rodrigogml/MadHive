@@ -8,7 +8,7 @@
 - **Sapient** na revisão `a0fe9c4fde09a7283f84a62d618bf4cae503e180`, diretório `skills/dev-pipeline/2-discovery-constitution/`. A comparação abrange o fluxo, os 17 exemplos de princípios e as advertências de `SKILL.md`, além dos 19 campos de `templates/constitution.md`. As linhas citadas abaixo correspondem a essa revisão.
 - **MadHive** na revisão `2a0f842af07da26953eb89e95f4cbe87f356f595`. Examinei a [navegação](../../definitions/navigation/), os [cartões](../../definitions/cards/), as enumerações e as [decisões de escopo](analise-constituicao.md). A numeração identifica os assuntos na discussão. A ordem da investigação continua livre entre os cartões liberados.
 - **Método.** Para cada assunto declarado ou inferido, conferi em que circunstâncias a árvore chega ao cartão, o que a suficiência exige e o que cabe na resposta. Em seguida, parti de cada campo do documento e procurei a fonte da informação. A existência de um campo de texto livre, por si só, não demonstra cobertura.
-- **Limite.** A auditoria verificou definições, exemplos e o comportamento do catálogo e dos schemas. A Flora ainda utiliza o repertório anterior. O percurso da entrevista até a emissão e a revisão de uma Constituição pelo novo modelo continua por demonstrar.
+- **Limite.** A auditoria verificou definições, exemplos e o comportamento do catálogo e dos schemas. O percurso da entrevista até a emissão e a revisão de uma Constituição continua por demonstrar.
 
 ### Resultado das verificações
 

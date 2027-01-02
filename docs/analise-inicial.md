@@ -1,7 +1,7 @@
 # MadHive e a operação da software house
 
 > [!NOTE]
-> Estudo inicial para discussão. Os exemplos de serviços, papéis e critérios de aceite são propostas. A seção [Base verificada](#base-verificada) descreve o que já existe nos dois projetos. Para a proposta mais recente sobre a localização dos especialistas adaptados e suas definições, consulte [Cartões e navegador de repertórios](repertorios/cartoes.md).
+> Estudo inicial para discussão. Os exemplos de serviços, papéis e critérios de aceite são propostas. A seção [Base verificada](#base-verificada) descreve o que já existe nos dois projetos. Para a proposta mais recente sobre a localização dos especialistas adaptados e suas definições, consulte [Base de Conhecimento](repertorios/README.md).
 
 Uma empresa nos pede uma consulta de pedidos pelo número. Podemos criar o produto, assumir um sistema que já oferece a consulta ou corrigir uma falha em um projeto que acompanhamos. O que muda entre os três casos é o conhecimento disponível, o trabalho autorizado e a evidência necessária para entregar.
 

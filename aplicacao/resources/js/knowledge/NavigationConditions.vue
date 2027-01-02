@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Catalog, Entry } from './catalog'
-import { conditionPath, conditionTitles } from './navigation'
+import { conditionTitles, type Catalog, type Entry } from './catalog'
+import { conditionPath } from './navigation'
 import FormattedText from './FormattedText.vue'
 
 const props = defineProps<{ entry: Entry; catalog: Catalog }>()

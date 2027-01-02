@@ -1,7 +1,7 @@
 {
   "sintese-transferencia": {
     "opening": "Produzo audiolivros. Quero um programa que apare os silêncios no começo e no fim de cada capítulo. Já tivemos capítulos recusados por cortar a fala e outros por deixar silêncio demais.",
-    "focus": "/topics/quality",
+    "focus": "/cards/vision.value-proposition",
     "finding": "A produtora precisa avaliar a preservação da fala e a duração do silêncio nas extremidades dos capítulos.",
     "gap": "Como a produtora verifica se a fala foi preservada e quanto silêncio pode restar em cada extremidade?",
     "impact": "Define quando um capítulo processado pode ser aceito para distribuição.",

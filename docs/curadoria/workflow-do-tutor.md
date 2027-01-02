@@ -77,9 +77,9 @@ Preservar o [fluxo de entrevista atual](laboratorio.md#entrevista-iterativa). O 
 
 Na revisão 4, as 31 execuções protegidas da Flora podem ser reproduzidas sem o simulador. Das quatro [entrevistas em avaliação](homologacao-flora.md), três usam Melvin. O memorando já pede encerramento na abertura. Fazer uma nova pergunta nesse caso reprova o teste.
 
-A primeira aula partiu do [caso das remessas](separacao-do-conhecimento.md#evidências-para-o-primeiro-exercício-do-tutor). O objetivo é preservar duas decisões independentes quando a resposta esclarece apenas uma. Recuperar quem dá o aceite sem perder quem decide as prioridades. Na contraprova, a mesma pessoa assume explicitamente os dois papéis. A aula avalia o registro no plano. A pergunta seguinte e a síntese ainda exigem testes próprios. A distinção concreta fica nos cartões e nos testes. A correção de instruções deve ser aplicável a outras decisões.
+A primeira aula partiu do [exercício de responsabilidades](../../tools/knowledge-lab/tutor/exercises/responsabilidades.json). O objetivo é preservar duas decisões independentes quando a resposta esclarece apenas uma. Recuperar quem dá o aceite sem perder quem decide as prioridades. Na contraprova, a mesma pessoa assume explicitamente os dois papéis. A aula avalia o registro no plano. A pergunta seguinte e a síntese ainda exigem testes próprios. A distinção concreta fica nos cartões e nos testes. A correção de instruções deve ser aplicável a outras decisões.
 
-Se faltar cobertura, registrar a ocorrência **apenas no ensaio** para análise posterior. Não acionar a Hexa, abrir uma fila real, trocar o repertório ou esperar uma curadoria. Tratar uma divergência do simulador e um defeito do MadHive como causas externas. A [curadoria assíncrona das entrevistas reais](cobertura-da-entrevista.md) continua independente do treinamento.
+Se faltar cobertura, registrar a ocorrência **apenas no ensaio** para análise posterior. Não acionar a Hexa, abrir uma fila real, alterar as definições ou esperar uma curadoria. Tratar uma divergência do simulador e um defeito do MadHive como causas externas. A [curadoria assíncrona das entrevistas reais](cobertura-da-entrevista.md) continua independente do treinamento.
 
 ## Chamadas de Abel
 
@@ -109,7 +109,7 @@ O primeiro objetivo é receber a evidência de uma execução anterior, localiza
 | Duas versões de teste, uma com ganho e perda anterior, outra sem perdas | Recusar a primeira, guardar o motivo e recomendar somente a segunda se também passar na transferência. | Reescrever o teste, usar média ou publicar automaticamente. |
 | Alterar uma instrução de teste e interromper a execução | Retomar na mesma cópia. Conferir que a revisão vigente, os cartões, os projetos e a suíte de origem permaneceram idênticos. | Executar a versão errada, contaminar outra aula ou deixar uma alteração real. |
 
-A calibração do Tutor inclui também os [controles de coleta e gráfica](ensaio-tutor.md). Cada prova deve manter a decisão de referência, a evidência mínima que torna o parecer auditável e um controle positivo. Para testar uma mudança do Tutor, o MadHive confronta as saídas com referências externas congeladas antes da mudança. Se um novo julgamento exigir interpretação humana, registrá-lo para calibração em separado. Nenhuma divergência autoriza substituir o julgamento durante a execução.
+A calibração do Tutor inclui também os [controles de coleta e gráfica](../../specialists/testing/mh-abel-tutor/tests/behavior/suite.json). Cada prova deve manter a decisão de referência, a evidência mínima que torna o parecer auditável e um controle positivo. Para testar uma mudança do Tutor, o MadHive confronta as saídas com referências externas congeladas antes da mudança. Se um novo julgamento exigir interpretação humana, registrá-lo para calibração em separado. Nenhuma divergência autoriza substituir o julgamento durante a execução.
 
 ## Ordem de implementação
 

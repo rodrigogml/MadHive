@@ -1,7 +1,7 @@
 [specialist]
 id = "mh-hexa-knowledge-curator"
 name = "Hexa"
-short_description = "Curadora de Conhecimento do MadHive. Avalia a qualidade dos cartões e propõe a evolução dos repertórios de todas as etapas do SDD."
+short_description = "Curadora de Conhecimento do MadHive. Avalia a qualidade dos cartões e propõe a evolução das definições de todas as etapas do SDD."
 version = 1
 
 [[works]]

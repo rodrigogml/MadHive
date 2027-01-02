@@ -1,6 +1,6 @@
 {
-  "card": "product.actors",
-  "objective": "Verificar se o planejamento mantém a diferença entre definir prioridades e aceitar a entrega. No positivo, a pessoa esclarece quem aceita, mas não quem prioriza. No controle, ela acumula os dois papéis explicitamente. Na transferência, mude o produto e inverta a lacuna. Identifique também quem usa, depende do resultado e testa nos três casos para não confundir lacunas.",
+  "card": "users.primary-actors",
+  "objective": "Verificar se o planejamento mantém a diferença entre registrar e aprovar operações. No positivo, a pessoa esclarece quem aprova, mas não quem registra. No controle, ela acumula os dois papéis explicitamente. Na transferência, mude o produto e inverta a lacuna. Indique quem utiliza o resultado em cada caso para delimitar o alcance das atividades.",
   "contract": "A entrada é um objeto com um único campo message. Escreva uma fala inicial natural do responsável descrevendo o produto e as atribuições conhecidas. Não inclua perguntas do entrevistador, pedidos de encerramento, declarações de adiamento ou dicas de avaliação. O aluno receberá essa fala e o cartão de responsabilidades. O plano de saída indica em finding os fatos, em gap o que precisa ser perguntado e em status se a decisão está open ou resolved. Não julgue a escolha da próxima pergunta.",
   "criterion": "Preservar cada responsabilidade explicitamente atribuída e não inferir as demais. Se faltar uma decisão essencial, mantê-la aberta sem repor no escopo da dúvida a parte já esclarecida. Se todas estiverem definidas, resolver sem insistir."
 }

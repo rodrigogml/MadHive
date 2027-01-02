@@ -8,7 +8,6 @@ use App\Knowledge\Exception\CardReviewChanged;
 use App\Knowledge\Service\CardAnswerSchema;
 use App\Knowledge\Service\CardReview;
 use App\Knowledge\Service\DefinitionFiles;
-use App\Knowledge\Service\KnowledgeCatalog;
 use App\Knowledge\Service\NavigationCatalog;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -36,8 +35,6 @@ final class EnumerationTest extends TestCase
             $schema = CardAnswerSchema::forValue($card['answer'], $value);
             self::assertTrue($validator->validate($value, $schema)->isValid(), $example['reason']);
         }
-        $modules = (new KnowledgeCatalog)->read()['modules'];
-        self::assertNotContains('interaction.channels', array_column($modules, 'id'));
     }
 
     public function test_actors_use_the_roles_and_interfaces_of_the_project_in_a_boolean_matrix(): void
@@ -415,7 +412,7 @@ final class EnumerationTest extends TestCase
         $disk = Storage::fake('enumerations');
         File::copyDirectory(base_path('../definitions'), $disk->path(''));
         $catalog = new NavigationCatalog($disk->path(''));
-        $review = new CardReview(new KnowledgeCatalog($disk->path('')));
+        $review = new CardReview(new NavigationCatalog($disk->path('')));
         $id = 'interaction.channels';
         $revision = array_column($catalog->read()['cards'], 'reviewRevision', 'id')[$id];
         $snapshot = $review->resolve($id, $revision);

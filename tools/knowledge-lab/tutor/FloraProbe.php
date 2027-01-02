@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace MadHive\KnowledgeLab;
 
-use App\Briefing\Service\DiscoveryRepertoire;
-use App\Discovery\Service\BriefingReviewService;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+require_once __DIR__.'/../BriefingCards.php';
 require_once __DIR__.'/TutorCalls.php';
 require_once __DIR__.'/../RunStore.php';
 
@@ -25,9 +24,9 @@ final readonly class FloraProbe
             throw new InvalidArgumentException('Exercício de entrevista desconhecido.');
         }
         $exercise = json_decode(file_get_contents(__DIR__."/exercises/{$name}.json"), true, flags: JSON_THROW_ON_ERROR);
-        $opening = (new DiscoveryRepertoire)->opening('', [$exercise['card']]);
+        $opening = BriefingCards::opening('Exercício individual.', [$exercise['card']]);
 
-        $student = $this->calls->snapshot(BriefingReviewService::SPECIALIST);
+        $student = $this->calls->snapshot(BriefingCards::SPECIALIST);
         if ($exercise['planningContract'] ?? false) {
             $text = $this->calls->restore($student)->instructions();
             $start = strpos($text, '**Atualização.**');
@@ -101,7 +100,7 @@ final readonly class FloraProbe
     public function replay(string $source, array $student): string
     {
         $previous = $this->store->read($source);
-        if (($student['specialist'] ?? null) !== BriefingReviewService::SPECIALIST || count($previous['cases']) !== 3) {
+        if (($student['specialist'] ?? null) !== BriefingCards::SPECIALIST || count($previous['cases']) !== 3) {
             throw new UnexpectedValueException('Reprodução exige três provas da Flora já desenhadas.');
         }
         $this->calls->restore($student);

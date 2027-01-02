@@ -1,21 +1,21 @@
 # IDE de projeto — leitura dos artefatos e conversa
 
 > [!IMPORTANT]
-> Cada tipo de artefato pode ter sua própria tela. No Briefing, uma árvore de assuntos e a busca conduzem aos cartões de leitura. Cada cartão oferece **Revisar**. A conversa e as perguntas interativas permanecem no chat compartilhado do projeto.
+> Proposta para a integração com os projetos. Cada artefato pode ter sua própria tela. No Briefing, uma árvore de assuntos e a busca conduzem aos cartões de leitura. Cada cartão oferece **Revisar**. As perguntas interativas permanecem no Chat.
 
-O MadHive associa o tipo do artefato à apresentação e ao especialista curador. Uma especificação poderá organizar requisitos por funcionalidade, por exemplo. A referência enviada, a conversa e a autoria das respostas seguem a mesma lógica. O [piloto](piloto-briefing.md) começa pelo Briefing.
+O MadHive associa o tipo do artefato à apresentação e ao especialista curador. Uma especificação poderá organizar requisitos por funcionalidade, por exemplo. A referência enviada, a conversa e a autoria das respostas seguem a mesma lógica.
 
 ## Ordem de construção
 
-Cada etapa do desenvolvimento acrescenta o especialista necessário, a forma de conversar com ele e a leitura do artefato que produz. A primeira é o Discovery Briefing. As configurações do Codex atendem à execução desse trabalho. A próxima etapa parte das decisões registradas e das lacunas encontradas no próprio piloto.
+Cada etapa do desenvolvimento acrescenta o especialista necessário, a forma de conversar com ele e a leitura do artefato que produz. A primeira é o Discovery Briefing. As configurações do Codex atendem à execução desse trabalho. A próxima etapa parte das decisões registradas e das lacunas do projeto.
 
-Quando o fluxo chegar aos especialistas de layout, UI e acessibilidade, eles revisarão a própria plataforma com exemplos em uso. A revisão inclui a barra superior, os diálogos de configuração, a árvore do Briefing e o painel de conversa em diferentes larguras. A [base visual do piloto](../aplicacao/docs/aparencia.md) já separa os tokens de marca, as cores de cada tema e as escalas de tamanho seguindo o modelo do RinosOne. A revisão orientará a evolução dessa base e dos componentes reutilizáveis.
+Quando o fluxo chegar aos especialistas de layout, UI e acessibilidade, eles revisarão a própria plataforma com exemplos em uso. A revisão inclui a barra superior, os diálogos de configuração, a árvore do Briefing e o painel de conversa em diferentes larguras. A [base visual do sistema](../aplicacao/docs/aparencia.md) já separa os tokens de marca, as cores de cada tema e as escalas de tamanho seguindo o modelo do RinosOne. A revisão orientará a evolução dessa base e dos componentes reutilizáveis.
 
 ## Área de trabalho por projeto
 
 O projeto ocupa o lugar da instância no modelo de navegação do RinosOne. A [área inicial](../aplicacao/docs/navegacao.md) fica vazia até a abertura de uma ferramenta. A barra superior contém o logo, a aparência, a saída e o seletor circular de projetos. O menu à esquerda reúne duas seções recolhíveis, uma de sistema e outra do projeto escolhido. A árvore do Briefing pertence à janela do documento e acompanha seu conteúdo.
 
-O [protótipo da área de trabalho](../prototipos/docs/index.md#área-de-trabalho) adapta o comportamento de `WorkspaceShell` e `WorkspaceStage` do RinosOne. Uma janela ocupa o centro por vez. A barra de tarefas permite retomar as demais. Um diálogo local, como a escolha de conversa ao revisar um cartão, acompanha sua janela mesmo quando o usuário consulta outra. Um diálogo global, como a troca de projeto, abrange a aplicação.
+O MadHive adapta o comportamento de `WorkspaceShell` e `WorkspaceStage` do RinosOne. Uma janela ocupa o centro por vez. A barra de tarefas permite retomar as demais. Um diálogo local, como a escolha de conversa ao revisar um cartão, acompanha sua janela mesmo quando o usuário consulta outra. Um diálogo global, como a troca de projeto, abrange a aplicação.
 
 O [Chat](conversas.md#chat-no-painel-de-ferramentas) é a primeira ferramenta na barra direita do desktop e do tablet. No celular, tem acesso direto pelo centro da barra inferior. A área de ferramentas controla a posição, a fixação e a largura. A lista e as mensagens das conversas corporativas e de projeto compartilham o mesmo painel e devem preservar seus respectivos contextos ao alternar janelas.
 
@@ -24,9 +24,9 @@ O [Chat](conversas.md#chat-no-painel-de-ferramentas) é a primeira ferramenta na
 
 ## Ler e localizar uma definição
 
-A árvore reflete a estrutura do documento do projeto. Ao escolher **Desktop → Idiomas e escrita**, a leitura abre o grupo Desktop e destaca o cartão. A busca por “idiomas” filtra a árvore e os cartões, distinguindo a janela do terminal. Um item pendente mostra o que falta decidir. Uma dispensa indica o motivo. Em espaços estreitos, o índice pode ser recolhido.
+A árvore apresenta as definições do projeto. Ao escolher **Internacionalização do produto**, o usuário poderá consultar idiomas previstos, cobertura e diferenças entre interfaces. Itens pendentes mostram o que falta decidir. Uma dispensa indica o motivo. Em espaços estreitos, o índice poderá ser recolhido.
 
-O leitor mostra as respostas do projeto. O [navegador de repertórios](repertorios/cartoes.md) apresenta as perguntas e orientações da empresa. Os dois permitem consulta sem chamar especialistas. O protótipo usa o [Briefing da calculadora](../prototipos/index.html) durante a entrevista, com a decisão de espaçamento ainda em aberto.
+O leitor deverá mostrar as [respostas do projeto](discovery/rascunhos-de-respostas.md). O [navegador corporativo](repertorios/navegador-corporativo.md) apresenta as definições da empresa. Ambas as consultas dispensam chamadas aos especialistas.
 
 ## Revisar um cartão
 
@@ -57,11 +57,11 @@ O MadHive encaminha diretamente os pedidos com destino conhecido. O Favo partici
 
 Uma resposta pode combinar uma explicação, uma referência navegável e perguntas de seleção única ou múltipla. O especialista escolhe o conteúdo e a ordem dos blocos. A interface apresenta os controles conforme o espaço do chat. O texto livre continua disponível.
 
-O [protótipo de conversa](../prototipos/docs/index.md#conversar-com-vários-especialistas) reúne as escolhas de vários blocos e o comentário em um envio. Cada escolha aponta para a mensagem e a pergunta correspondentes. No piloto, o especialista interpretará o conjunto. Registrar o resultado no artefato segue o processo de revisão do curador.
+O [contrato de conversa](conversas/contrato.md) permite reunir as escolhas de vários blocos e o comentário em um envio. Cada escolha aponta para a mensagem e a pergunta correspondentes. O especialista interpretará o conjunto. A gravação no artefato seguirá o processo de revisão do curador.
 
 ### Exemplo com o desktop da calculadora
 
-**Referência anexada** — Briefing · Desktop · Idiomas e escrita
+**Referência anexada** — Briefing · Internacionalização do produto
 
 **Usuário** — Quero preparar a janela para traduções e RTL. O terminal continua como está.
 
@@ -70,7 +70,3 @@ O [protótipo de conversa](../prototipos/docs/index.md#conversar-com-vários-esp
 A pessoa marca um ou mais idiomas, escolhe um formato numérico e acrescenta “Quero incluir árabe depois”. O comentário contextualiza as opções. O leitor continua mostrando a versão vigente.
 
 Durante o Discovery, o curador registra o que foi esclarecido e retoma o próximo assunto pertinente. A pessoa pode reler outras definições sem perder a pergunta pendente. Se já houver especificações, o curador verifica os documentos afetados. Se a janela estiver implementada, pode consultar Design, Engenharia e Testes sobre leitura, foco, ícones, valores numéricos e regressões. Cada responsável cuida das revisões de sua competência.
-
-## O que experimentar no protótipo
-
-Buscar “idiomas”, escolher **Revisar** no desktop e abrir uma conversa existente. Conferir a referência e o destinatário antes de enviar. Retirar o anexo e verificar se o texto continua disponível. Repetir em nova conversa com o cartão do terminal. Testar resposta por texto e por opção em uma janela estreita. Voltar à leitura e conferir que os dois cartões mantêm suas definições.

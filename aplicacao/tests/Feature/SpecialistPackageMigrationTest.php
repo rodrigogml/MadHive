@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 
-final class SpecialistPackageMigrationTest extends PilotTestCase
+final class SpecialistPackageMigrationTest extends WorkspaceTestCase
 {
     private const MIGRATION = 'database/migrations/2026_12_27_000006_name_specialists_by_role.php';
 

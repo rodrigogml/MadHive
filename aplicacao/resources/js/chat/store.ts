@@ -41,22 +41,19 @@ export interface Proposal {
     scope: 'corporate'
     kind: 'card'
     target: string
-    proposal: string | { question: string }
+    proposal: string
     rationale: string
     evidence: string[]
     impact: string
   }[]
 }
 export interface ProposalDecision {
-  state: 'approved' | 'declined'
+  state: 'declined'
   at: string
-  pending?: true
-  publication?: { at: string; revision: string }
 }
 export interface ProposalComparison {
   comparisonId: string
-  card: CardReference & ({ question: string; intent?: never } | { question?: never; intent: string })
-  consumers: { work: string; title: string; path: string }[]
+  card: CardReference & { intent: string }
   current: boolean
   proposal: Proposal
   decision: ProposalDecision | null
@@ -289,21 +286,17 @@ export const useChat = defineStore('corporate-chat', () => {
   }
 
   async function proposalRequest(
-    responseId: string, command?: { comparisonId: string; action: ProposalDecision['state'] | 'publish' }, signal?: AbortSignal,
+    responseId: string, decision?: { comparisonId: string; decision: ProposalDecision['state'] }, signal?: AbortSignal,
   ) {
     const id = history.value.id
-    const publishing = command?.action === 'publish'
-    const path = `/${id}/proposals/${responseId}` + (publishing ? '/publish' : '')
-    const body = command && (publishing
-      ? { comparisonId: command.comparisonId }
-      : { comparisonId: command.comparisonId, decision: command.action })
-    const fallback = !command ? 'Não foi possível comparar a proposta. Tente novamente.'
-      : publishing ? 'Não foi possível confirmar a publicação. Consulte a proposta novamente.'
-        : 'Não foi possível confirmar a decisão. Consulte a proposta novamente.'
+    const path = '/' + id + '/proposals/' + responseId
+    const fallback = decision
+      ? 'Não foi possível confirmar a decisão. Consulte a proposta novamente.'
+      : 'Não foi possível comparar a proposta. Tente novamente.'
     try {
-      const comparison = await request<ProposalComparison>(path, body, signal, fallback)
+      const comparison = await request<ProposalComparison>(path, decision, signal, fallback)
       signal?.throwIfAborted()
-      if (publishing && !comparison.decision?.publication) throw new Error(fallback)
+      if (decision && !comparison.decision) throw new Error(fallback)
       if (id === history.value.id && comparison.decision) {
         const message = history.value.messages.find(item => item.id === responseId && item.proposal)
         if (message) message.decision = comparison.decision
@@ -318,12 +311,8 @@ export const useChat = defineStore('corporate-chat', () => {
     return proposalRequest(responseId, undefined, signal)
   }
 
-  function decideProposal(responseId: string, comparisonId: string, decision: ProposalDecision['state']) {
-    return proposalRequest(responseId, { comparisonId, action: decision })
-  }
-
-  function publishProposal(responseId: string, comparisonId: string) {
-    return proposalRequest(responseId, { comparisonId, action: 'publish' })
+  function declineProposal(responseId: string, comparisonId: string) {
+    return proposalRequest(responseId, { comparisonId, decision: 'declined' })
   }
 
   /** Um ajuste inicia outra revisão pelo prompt. A proposta anterior continua no histórico. */
@@ -339,12 +328,11 @@ export const useChat = defineStore('corporate-chat', () => {
       throw new Error('O cartão mudou. Abra a definição atual e inicie outra revisão.')
     }
     checkReviewTarget(history.value, comparison.card)
-    const previous = comparison.proposal.changes.map(({ proposal }) =>
-      '“' + (typeof proposal === 'string' ? proposal : proposal.question) + '”').join('\n')
+    const previous = comparison.proposal.changes.map(change => '“' + change.proposal + '”').join('\n')
     const quote = 'Proposta anterior da Hexa\n' + previous
     const form = draft.value
     if (!form.text.includes(quote)) {
-      const adjustment = 'Ajuste a proposta e apresente a redação final da pergunta para aprovação.'
+      const adjustment = 'Revise a proposta para este cartão considerando as observações a seguir.'
       form.text = [quote, adjustment, form.text].filter(Boolean).join('\n\n')
     }
     form.reference = { id, title, revision }
@@ -465,6 +453,6 @@ export const useChat = defineStore('corporate-chat', () => {
   return {
     history, conversations, draft, hasDrafts, answer, pending, loading, waiting, sending, error, retry,
     activate, reload, open, choose, send, reviewConversations, attachReview, attachFiles, focusReview, removeReference, removeAttachment,
-    compareProposal, decideProposal, publishProposal, prepareAdjustment,
+    compareProposal, declineProposal, prepareAdjustment,
   }
 })

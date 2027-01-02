@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Codex\Service\CodexConversationBackend;
-use App\Discovery\Service\BriefingReviewService;
-use App\Knowledge\Service\CardReview;
-use App\Knowledge\Service\KnowledgeCatalog;
+use App\Knowledge\Service\NavigationCatalog;
 use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\BigHeadsExecutor;
 use BigHeads\Executor\Exception\ConfigurationError;
@@ -109,10 +107,7 @@ final class CodexConversationBackendTest extends TestCase
     #[DataProvider('transports')]
     public function test_cli_da_hexa_so_oferece_proposta_quando_o_recorte_esta_na_entrada_atual(array $options, array $blocks): void
     {
-        $reviews = new CardReview(new KnowledgeCatalog);
-        $modules = $reviews->catalog()['modules'];
-        $cards = array_column(array_merge(...array_column($modules, 'cards')), null, 'id');
-        $review = $reviews->resolve('operation.channels', $cards['operation.channels']['reviewRevision']);
+        $review = (new NavigationCatalog)->review('interaction.channels');
         $history = json_encode([['author' => 'creator', 'text' => json_encode($review, JSON_THROW_ON_ERROR)]], JSON_THROW_ON_ERROR);
         $request = "Histórico recente da conversa\n".$history."\n\nPedido atual\nAvalie a ideia.";
         $config = new ExecutorConfig(
@@ -151,7 +146,7 @@ final class CodexConversationBackendTest extends TestCase
     }
 
     #[DataProvider('transports')]
-    public function test_cli_da_flora_separa_extracao_planejamento_e_entrevista_inclusive_na_retomada(array $options, array $blocks): void
+    public function test_cli_da_flora_separa_planejamento_e_entrevista_inclusive_na_retomada(array $options, array $blocks): void
     {
         $config = new ExecutorConfig(
             catalogPaths: [__DIR__.'/../../../specialists'], supportedBlockTypes: ['text', 'question'],
@@ -166,16 +161,12 @@ final class CodexConversationBackendTest extends TestCase
         ], JSON_THROW_ON_ERROR), '66a4ea47-5e50-4aec-b8f8-91f59678f233'));
         $executor = new BigHeadsExecutor($config, $pause);
         $backend = new CodexConversationBackend($options);
-        $extract = $executor->prepare(new ExecutionRequest(
-            specialistId: BriefingReviewService::SPECIALIST, workId: 'extract-briefing-evidence',
-            workingDirectory: $this->root, prompt: 'Identificar os canais.', allowedBlockTypes: $blocks,
-        ));
         $plan = $executor->prepare(new ExecutionRequest(
-            specialistId: BriefingReviewService::SPECIALIST, workId: 'plan-briefing-round',
+            specialistId: 'mh-flora-sdd-discovery-briefing', workId: 'plan-briefing-round',
             workingDirectory: $this->root, prompt: 'Ordenar as lacunas.', allowedBlockTypes: $blocks,
         ));
         $interview = $executor->prepare(new ExecutionRequest(
-            specialistId: BriefingReviewService::SPECIALIST, workId: 'discovery-briefing',
+            specialistId: 'mh-flora-sdd-discovery-briefing', workId: 'discovery-briefing',
             workingDirectory: $this->root, prompt: 'Quero uma calculadora.', allowedBlockTypes: $blocks,
         ));
         $answer = 'Somente os vendedores.';
@@ -183,14 +174,13 @@ final class CodexConversationBackendTest extends TestCase
         self::assertSame($answer, $continued->prompt);
         self::assertNotNull($continued->sessionId);
 
-        foreach ([$extract, $plan, $interview, $continued] as $call) {
+        foreach ([$plan, $interview, $continued] as $call) {
             $original = $call->outputSchema();
             $cli = json_decode($backend->run($call, $config)->rawResponse, flags: JSON_THROW_ON_ERROR);
             self::assertEquals($original, $call->outputSchema());
             $branches = $cli->properties->result->anyOf;
             $labels = array_map(static fn ($branch) => $branch->properties->outcome->const ?? $branch->properties->status->const, $branches);
             self::assertEqualsCanonicalizing(match ($call) {
-                $extract => ['evidence_extracted', 'failed'],
                 $plan => ['round_planned', 'failed'],
                 default => ['revision_proposed', 'no_change', 'needs_creator', 'continue', 'failed'],
             }, $labels);

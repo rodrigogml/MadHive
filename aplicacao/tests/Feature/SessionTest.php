@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-final class SessionTest extends PilotTestCase
+final class SessionTest extends WorkspaceTestCase
 {
     private User $user;
 
@@ -40,7 +40,6 @@ final class SessionTest extends PilotTestCase
     public function test_entrada_exige_apenas_email_e_senha_sem_cadastro_ou_administracao(): void
     {
         $this->get('/')->assertRedirect('/login');
-        $this->get('/discovery')->assertRedirect('/login');
         $this->get('/login')->assertOk()->assertSee('Acesse sua conta')
             ->assertSee('name="email"', false)->assertSee('name="password"', false)
             ->assertSee('name="_token"', false)->assertDontSee('name="name"', false)
@@ -155,12 +154,10 @@ final class SessionTest extends PilotTestCase
 
     public function test_visitantes_nao_podem_ler_dados_ou_disparar_trabalhos(): void
     {
-        foreach (['/api', '/api/discovery'] as $root) {
-            $conversation = $root.'/conversations/'.Str::uuid();
-            $this->get($root.'/workspace')->assertUnauthorized();
-            $this->getJson($conversation)->assertUnauthorized();
-            $this->postJson($conversation.'/messages', [])->assertUnauthorized();
-        }
+        $conversation = '/api/chat/conversations/'.Str::uuid();
+        $this->getJson('/api/knowledge/navigation')->assertUnauthorized();
+        $this->getJson($conversation)->assertUnauthorized();
+        $this->postJson($conversation.'/messages', [])->assertUnauthorized();
         $this->getJson('/api/codex')->assertUnauthorized();
         $this->getJson('/api/codex/release')->assertUnauthorized();
         $this->getJson('/api/codex/installations')->assertUnauthorized();
@@ -173,24 +170,24 @@ final class SessionTest extends PilotTestCase
 
     public function test_login_retorna_ao_destino_e_logout_invalida_a_sessao(): void
     {
-        $this->get('/discovery')->assertRedirect('/login');
+        $this->get('/?project=madhive')->assertRedirect('/login');
         $id = session()->getId();
         $this->post('/login', ['email' => ' DONO@example.test '] + $this->credentials)
-            ->assertRedirect('/discovery')->assertSessionMissing('password');
+            ->assertRedirect(url('/').'/?project=madhive')->assertSessionMissing('password');
         $this->assertAuthenticatedAs($this->user);
         self::assertNotSame($id, session()->getId());
-        $this->get('/discovery')->assertOk()->assertDontSee('data-user-name=', false)
+        $this->get('/?project=madhive')->assertOk()->assertDontSee('data-user-name=', false)
             ->assertDontSee($this->user->name)
             ->assertDontSee($this->user->password);
         $this->get('/login')->assertRedirect('/');
-        $this->getJson('/api/workspace')->assertOk();
+        $this->getJson('/api/chat/conversations')->assertOk();
         $this->get('/logout')->assertMethodNotAllowed();
         $token = session()->token();
         $this->withSession(['sample' => true])->post('/logout')->assertRedirect('/login')->assertSessionMissing('sample');
         self::assertNotSame($token, session()->token());
         $this->assertGuest();
         $this->get('/')->assertRedirect('/login');
-        $this->getJson('/api/discovery/workspace')->assertUnauthorized();
+        $this->getJson('/api/chat/conversations')->assertUnauthorized();
     }
 
     public static function invalid(): iterable

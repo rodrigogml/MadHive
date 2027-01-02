@@ -25,7 +25,7 @@ final class DefinitionFiles
         $this->validator = new Validator;
     }
 
-    /** @return list<string> Arquivos de um diretório conhecido pelo serviço, sem descer em extensões de projetos. */
+    /** @return list<string> Arquivos JSON diretamente contidos no diretório solicitado. */
     public function entries(string $folder): array
     {
         $dir = $this->root.DIRECTORY_SEPARATOR.$folder;
@@ -56,47 +56,24 @@ final class DefinitionFiles
         }
 
         $name = pathinfo($file, PATHINFO_FILENAME);
-        if ($kind === 'template') {
-            if (! is_string($document->title ?? null) || trim($document->title) === ''
-                || ! is_string($document->context ?? null) || trim($document->context) === ''
-                || ! is_object($document->answers ?? null) || ! (array) $document->answers) {
-                throw new UnexpectedValueException("$file · Verifique o título, o contexto e as respostas do template.");
-            }
-
-            return ['id' => $name, 'title' => $document->title, 'context' => $document->context, 'answers' => (array) $document->answers];
-        }
-
-        // O índice antigo ainda exige a versão do módulo virtual.
-        if ($kind === 'module' && ! property_exists($document, 'kind')) {
-            $card = $this->parse($file, 'card', $raw);
-
-            return [
-                'kind' => 'module', 'id' => $card['id'], 'version' => '0.1',
-                'title' => $card['title'], 'cards' => [$card],
-            ];
-        }
         $schema = match ($kind) {
-            'knowledge', 'dimension' => 'knowledge',
             'card', 'navigation', 'enumeration' => $kind,
-            default => 'repertoire',
+            default => throw new UnexpectedValueException('Tipo de definição inválido.'),
         };
         $path = "schemas/$schema.schema.json";
         $this->schemas[$schema] ??= json_decode($this->contents($path));
         if (! is_object($this->schemas[$schema])) {
             throw new UnexpectedValueException("$path · Schema inválido.");
         }
-        $validHeader = in_array($kind, ['card', 'navigation', 'enumeration'], true)
-            || ($document->kind ?? null) === $kind;
         try {
-            if (! $validHeader || ! $this->validator->validate($document, $this->schemas[$schema])->isValid()) {
+            if (! $this->validator->validate($document, $this->schemas[$schema])->isValid()) {
                 throw new UnexpectedValueException("$file · A estrutura não corresponde ao contrato em $path.");
             }
         } catch (SchemaException $exception) {
             throw new UnexpectedValueException("$path · Não foi possível interpretar o schema.", previous: $exception);
         }
 
-        // A extensão fica na pasta do produto e recebe o nome do trabalho que ela complementa.
-        $id = $kind === 'extension' ? $document->work : ($document->id ?? $document->work ?? $name);
+        $id = $document->id;
         if ($id !== $name) {
             throw new UnexpectedValueException("$file · O identificador $id diverge do nome do arquivo.");
         }

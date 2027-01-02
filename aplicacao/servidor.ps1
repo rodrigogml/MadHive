@@ -10,7 +10,7 @@ $router = Join-Path $PSScriptRoot 'vendor\laravel\framework\src\Illuminate\Found
 $artisan = Join-Path $PSScriptRoot 'artisan'
 $services = @(
     @{ Name = 'Web'; Path = $public; Arguments = "-d display_errors=0 -S $endereco `"$router`"" },
-    @{ Name = 'Discovery'; Path = $PSScriptRoot; Arguments = "`"$artisan`" queue:work database --sleep=1 --tries=1 --timeout=150" },
+    @{ Name = 'Chat'; Path = $PSScriptRoot; Arguments = "`"$artisan`" queue:work database --sleep=1 --tries=1 --timeout=150" },
     @{ Name = 'CodexAuth'; Path = $PSScriptRoot; Arguments = "`"$artisan`" queue:work codex-auth --queue=codex-auth --sleep=1 --tries=1 --timeout=960" }
 )
 $processes = Get-CimInstance Win32_Process -Filter "Name = 'php.exe'"

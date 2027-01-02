@@ -58,12 +58,12 @@ final class BehaviorSuite
 
         if (($case['check'] ?? null) === 'synthesis') {
             return self::fields($case, ['check', ...self::FIELDS]) && is_string($case['path'])
-                && preg_match('~\A/topics/[a-zA-Z][a-zA-Z0-9_-]*\z~', $case['path'])
+                && preg_match('~\A/cards/[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*\z~', $case['path'])
                 && in_array($case['status'], ['open', 'resolved', 'deferred'], true);
         }
 
         return self::fields($case, self::FIELDS) && is_string($case['path'])
-            && preg_match('~\A(?:/[a-zA-Z][a-zA-Z0-9_-]*)+\z~', $case['path'])
+            && preg_match('~\A/cards/[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*\z~', $case['path'])
             && in_array($case['status'], ['open', 'resolved', 'deferred', 'exempt'], true);
     }
 

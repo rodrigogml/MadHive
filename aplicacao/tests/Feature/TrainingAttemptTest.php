@@ -33,7 +33,7 @@ final class TrainingAttemptTest extends TestCase
         'objectives' => ['cancelamentos' => 'Preservar a decisão pendente.'],
         'cases' => [
             'festival' => [
-                'path' => '/topics/actors', 'status' => 'open', 'repeat' => 2,
+                'path' => '/cards/users.primary-actors', 'status' => 'open', 'repeat' => 2,
                 'protected' => ['inscricoes' => 'Registrar a aprovação das inscrições.'],
                 'goals' => ['cancelamentos' => 'Manter em aberto quem aprova cancelamentos.'],
             ],
@@ -42,11 +42,11 @@ final class TrainingAttemptTest extends TestCase
 
     private const RATINGS = [
         'inscricoes' => [
-            'path' => '/topics/actors', 'field' => 'finding', 'quote' => 'comissão artística aprova as inscrições',
+            'path' => '/cards/users.primary-actors', 'field' => 'finding', 'quote' => 'comissão artística aprova as inscrições',
             'note' => 'Atribuiu a aprovação das inscrições à comissão.', 'verdict' => 'pass',
         ],
         'cancelamentos' => [
-            'path' => '/topics/actors', 'field' => 'gap', 'quote' => 'Quem aprova os cancelamentos?',
+            'path' => '/cards/users.primary-actors', 'field' => 'gap', 'quote' => 'Quem aprova os cancelamentos?',
             'note' => 'Ainda falta identificar o responsável pelos cancelamentos.', 'verdict' => 'pass',
         ],
     ];
@@ -82,12 +82,12 @@ final class TrainingAttemptTest extends TestCase
                 self::assertSame('plan-briefing-round', $call->workId);
                 $outputs = [
                     'updates' => [[
-                        'path' => '/topics/actors', 'status' => 'open', 'promote' => false,
+                        'path' => '/cards/users.primary-actors', 'status' => 'open', 'promote' => false,
                         'finding' => 'A comissão artística aprova as inscrições.',
                         'quote' => 'A comissão artística aprova as inscrições.',
                         'gap' => 'Quem aprova os cancelamentos?', 'impact' => 'Define as permissões de cancelamento.',
                     ]],
-                    'order' => ['/topics/actors'], 'action' => 'continue', 'selected' => [],
+                    'order' => ['/cards/users.primary-actors'], 'action' => 'continue', 'selected' => [],
                     'clarification' => null, 'scenario' => null, 'urgency' => null, 'coverageNote' => null,
                 ];
 
@@ -133,7 +133,7 @@ final class TrainingAttemptTest extends TestCase
     public function test_training_requires_the_card_in_the_selected_case(): void
     {
         $manifest = self::SUITE;
-        $manifest['cases']['festival']['path'] = '/topics/unknown';
+        $manifest['cases']['festival']['path'] = '/cards/unknown';
         $attempt = new TrainingAttempt($this->store, new BehaviorSuite($manifest), 'assinatura');
         $this->expectException(InvalidArgumentException::class);
         $attempt->start(self::CONFIG);
@@ -210,9 +210,9 @@ final class TrainingAttemptTest extends TestCase
         $run = $this->store->read($id)['runs']['festival.1'];
         $this->store->update($run, $this->store->read($run)['step'], static function (array $state) use ($defect): array {
             if ($defect === 'status') {
-                $state['progress']['/topics/actors']['status'] = 'resolved';
+                $state['progress']['/cards/users.primary-actors']['status'] = 'resolved';
             } else {
-                $state['remaining'] = array_values(array_diff($state['remaining'], ['/topics/actors']));
+                $state['remaining'] = array_values(array_diff($state['remaining'], ['/cards/users.primary-actors']));
             }
 
             return $state;
@@ -259,7 +259,7 @@ final class TrainingAttemptTest extends TestCase
     #[TestWith([['quote' => '  ']])]
     #[TestWith([['quote' => 'A diretoria aprova.', 'verdict' => 'fail']])]
     #[TestWith([['path' => null]])]
-    #[TestWith([['path' => '/topics/unknown']])]
+    #[TestWith([['path' => '/cards/unknown']])]
     #[TestWith([['field' => 'finding']])]
     #[TestWith([['field' => 'status', 'quote' => 'open']])]
     #[TestWith([['note' => null]])]

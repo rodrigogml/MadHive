@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, h, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { LogOut, RefreshCw, SunMoon } from '@lucide/vue'
 import { checkSession } from './access/session'
 import { useChat } from './chat/store'
@@ -13,27 +13,6 @@ import type { Project } from './workspace/project'
 import { usePullToRefresh } from './workspace/usePullToRefresh'
 import { useWorkspaceBack } from './workspace/useWorkspaceBack'
 
-function loadingScreen(label: string) {
-  return {
-    delay: 0,
-    loadingComponent: () => h(ContentLoading, { label }),
-    errorComponent: () => h('div', { class: 'loading', role: 'alert' }, [
-      'Não foi possível abrir a tela.',
-      h('button', { class: 'suggest', onClick: () => { if (discardDrafts()) location.reload() } }, 'Recarregar página'),
-    ]),
-  }
-}
-const DiscoveryPilot = defineAsyncComponent({
-  loader: () => import('./workspace/DiscoveryPilot.vue'),
-  ...loadingScreen('Abrindo o piloto…'),
-})
-const ProjectBriefing = defineAsyncComponent({
-  loader: () => import('./workspace/ProjectBriefing.vue'),
-  ...loadingScreen('Abrindo o Briefing…'),
-})
-const pilot = ['/piloto', '/discovery'].includes(location.pathname.replace(/\/+$/, ''))
-const pilotView = ref<InstanceType<typeof DiscoveryPilot>>()
-const briefingView = ref<InstanceType<typeof ProjectBriefing>>()
 const settings = ref<InstanceType<typeof SettingsWindows>>()
 const selector = ref<InstanceType<typeof ProjectSelector>>()
 const navigation = ref<InstanceType<typeof WorkspaceNavigation>>()
@@ -46,7 +25,7 @@ const useDrawer = computed(() => layout.value !== 'desktop')
 const drawer = ref(false)
 const chat = useChat()
 const projects = ref<Project[]>()
-const projectId = ref(pilot ? null : new URLSearchParams(location.search).get('project'))
+const projectId = ref(new URLSearchParams(location.search).get('project'))
 const project = computed(() => projects.value?.find(item => item.id === projectId.value))
 const projectRevision = ref(0)
 const failed = ref(false)
@@ -54,8 +33,7 @@ const reloading = ref(false)
 
 useWorkspaceBack(() => {
   if (settings.value?.toolBack()) return
-  if (settings.value?.active === 'briefing' && briefingView.value?.goBack()) return
-  if (!settings.value?.goBack()) pilotView.value?.goBack()
+  settings.value?.goBack()
 }, () => !!settings.value?.toolHandlesBack)
 
 function beforeUnload(event: BeforeUnloadEvent) {
@@ -75,7 +53,7 @@ async function logout(event: MouseEvent) {
 }
 
 function discardDrafts() {
-  if (!chat.hasDrafts && !pilotView.value?.hasDrafts && !settings.value?.hasDrafts) return true
+  if (!chat.hasDrafts && !settings.value?.hasDrafts) return true
   if (!window.confirm('Sair desta página e descartar as alterações pendentes?')) return false
   window.removeEventListener('beforeunload', beforeUnload)
   return true
@@ -101,10 +79,6 @@ async function loadProjects() {
 
 async function select(id: string | null) {
   const url = id ? '/?project=' + encodeURIComponent(id) : '/'
-  if (pilot) {
-    if (discardDrafts()) location.assign(url)
-    return
-  }
   if (id !== projectId.value && settings.value?.editorDirty
     && !await settings.value.protect(id ? 'trocar de projeto' : 'fechar o projeto')) return
   projectId.value = id
@@ -173,13 +147,9 @@ onUnmounted(() => {
     <WorkspaceNavigation ref="navigation" :use-drawer="useDrawer" :project="project"
       :window-category="settings?.category" @drawer="drawer = $event" @navigate="navigate" />
     <SettingsWindows ref="settings" :layout="layout" :projects="projects" :current-project="project?.id"
-      :project-revision="projectRevision" :pilot="pilot" :failed="failed" @select-project="selector?.open()"
+      :project-revision="projectRevision" :failed="failed" @select-project="selector?.open()"
       @retry="loadProjects" @catalog="updateCatalog">
-      <template #briefing>
-        <ProjectBriefing v-if="project" ref="briefingView" :key="project.id + ':' + projectRevision" :project="project" />
-      </template>
-      <DiscoveryPilot v-if="pilot" ref="pilotView" />
-      <main v-else aria-label="Área de trabalho">
+      <main aria-label="Área de trabalho">
         <div v-if="failed" class="loading" role="alert">
           Não foi possível carregar os projetos.
           <button class="suggest" @click="loadProjects">Tentar novamente</button>

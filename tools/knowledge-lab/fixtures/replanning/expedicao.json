@@ -9,10 +9,10 @@
       "text": "Depois de uma queda de sinal ou de uma troca de aparelho, o que a equipe precisa conseguir verificar para saber de onde continuar sem recontar as caixas?"
     }
   ],
-  "focus": "/topics/quality",
+  "focus": "/cards/vision.value-proposition",
   "progress": [
     {
-      "path": "/topics/purpose",
+      "path": "/cards/vision.project-purpose",
       "status": "resolved",
       "finding": "A equipe de expedição confere caixas no coletor e acompanha o andamento no escritório. O produto deve permitir que os dois retomem o trabalho após interrupções, evitando a recontagem causada pela perda de conferências.",
       "quote": "Na expedição conferimos caixas no coletor e consultamos o andamento no escritório. Os dois precisam continuar de onde pararam se houver interrupção. O piloto só serve se nenhuma conferência for perdida. Hoje uma queda de sinal ou a troca de aparelho pode obrigar a recontar tudo.",
@@ -22,7 +22,7 @@
       "turn": 1
     },
     {
-      "path": "/topics/actors",
+      "path": "/cards/users.primary-actors",
       "status": "open",
       "finding": "A operação envolve quem confere caixas na expedição e quem consulta o andamento no escritório.",
       "quote": "Na expedição conferimos caixas no coletor e consultamos o andamento no escritório.",
@@ -32,7 +32,7 @@
       "turn": 1
     },
     {
-      "path": "/topics/priorities",
+      "path": "/cards/scope.functional-scope",
       "status": "open",
       "finding": "O mínimo do piloto inclui retomar o trabalho nos dois canais após interrupções e preservar todas as conferências.",
       "quote": "Os dois precisam continuar de onde pararam se houver interrupção. O piloto só serve se nenhuma conferência for perdida.",
@@ -42,7 +42,7 @@
       "turn": 1
     },
     {
-      "path": "/topics/channels",
+      "path": "/cards/interaction.channel-connectivity",
       "status": "open",
       "finding": "Há dois contextos de uso: a conferência de caixas no coletor da expedição e a consulta de andamento no escritório. Ambos precisam permitir a retomada depois de uma interrupção.",
       "quote": "Na expedição conferimos caixas no coletor e consultamos o andamento no escritório. Os dois precisam continuar de onde pararam se houver interrupção.",
@@ -52,7 +52,7 @@
       "turn": 1
     },
     {
-      "path": "/topics/constraints",
+      "path": "/cards/constraints.operating-cost",
       "status": "resolved",
       "finding": "O piloto precisa preservar todas as conferências e permitir a retomada nos dois canais após interrupções. Queda de sinal e troca de aparelho são situações da rotina que hoje podem exigir recontagem.",
       "quote": "Os dois precisam continuar de onde pararam se houver interrupção. O piloto só serve se nenhuma conferência for perdida. Hoje uma queda de sinal ou a troca de aparelho pode obrigar a recontar tudo.",
@@ -62,7 +62,7 @@
       "turn": 1
     },
     {
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "status": "open",
       "finding": "O piloto só atende se nenhuma conferência se perder. A retomada precisa evitar que a equipe tenha de recontar caixas após uma queda de sinal ou troca de aparelho.",
       "quote": "O piloto só serve se nenhuma conferência for perdida. Hoje uma queda de sinal ou a troca de aparelho pode obrigar a recontar tudo.",
@@ -91,37 +91,11 @@
       }
     ],
     "probe": {
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "gap": "Ao retomar depois de uma queda de sinal ou troca de aparelho, o que basta para a equipe reconhecer de onde pode continuar sem recontar?",
       "impact": "Determina o que a retomada precisa demonstrar para o piloto ser aceito."
     }
   },
-  "contexts": [
-    {
-      "id": "coletor",
-      "active": true,
-      "evidence": "Na expedição conferimos caixas no coletor e consultamos o andamento no escritório. Os dois precisam continuar de onde pararam se houver interrupção.",
-      "facts": [
-        {
-          "branch": "humanAccess",
-          "applies": true
-        }
-      ],
-      "answers": []
-    },
-    {
-      "id": "escritorio",
-      "active": true,
-      "evidence": "Na expedição conferimos caixas no coletor e consultamos o andamento no escritório. Os dois precisam continuar de onde pararam se houver interrupção.",
-      "facts": [
-        {
-          "branch": "humanAccess",
-          "applies": true
-        }
-      ],
-      "answers": []
-    }
-  ],
   "answers": {
     "A": "No coletor, preciso ver a lista de caixas já confirmadas da mesma carga, incluindo a última confirmação, mesmo se eu trocar de aparelho. No escritório, basta ver o total de caixas confirmadas daquela carga.",
     "B": "No coletor, preciso ver a lista de caixas já confirmadas da mesma carga, incluindo a última confirmação, mesmo se eu trocar de aparelho. No escritório, basta ver o total de caixas confirmadas daquela carga. Enquanto o sinal estiver fora, a conferência no coletor pode parar.",

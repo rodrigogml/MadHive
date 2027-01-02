@@ -6,13 +6,13 @@ namespace Tests\Feature;
 
 use App\Codex\Service\CodexDiagnostics;
 use App\Codex\Service\CodexSettings;
-use App\Discovery\Service\BriefingReviewService;
 use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\Exception\ExecutionTimeoutError;
 use BigHeads\Executor\ExecutionBackend;
 use BigHeads\Executor\PreparedCall;
 use Illuminate\Filesystem\Filesystem;
 use LogicException;
+use MadHive\KnowledgeLab\BriefingCards;
 use MadHive\KnowledgeLab\FloraGrader;
 use MadHive\KnowledgeLab\FloraLesson;
 use MadHive\KnowledgeLab\FloraProbe;
@@ -98,7 +98,7 @@ final class FloraGraderTest extends TestCase
     private static function festival(): BackendResult
     {
         return self::plan([[
-            'path' => '/topics/actors', 'status' => 'open', 'promote' => false,
+            'path' => '/cards/users.primary-actors', 'status' => 'open', 'promote' => false,
             'finding' => 'A secretaria registra ambas as operações. '.self::EVIDENCE, 'quote' => self::EVIDENCE,
             'gap' => self::GAP, 'impact' => 'Define a permissão necessária.',
         ]]);
@@ -235,7 +235,7 @@ final class FloraGraderTest extends TestCase
                 $text = json_decode($case['input'], true, flags: JSON_THROW_ON_ERROR)['message'];
                 if ($step % 2 === 0) {
                     self::assertSame('plan-briefing-round', $call->workId);
-                    self::assertSame(BriefingReviewService::SPECIALIST, $call->specialistId);
+                    self::assertSame(BriefingCards::SPECIALIST, $call->specialistId);
                     self::assertSame($text, $input->history[0]->text);
                     self::assertStringContainsString('Preserve decisões parciais.', $call->developerInstructions);
                     self::assertStringNotContainsString('Critério privado', $call->prompt.$call->developerInstructions);
@@ -335,7 +335,7 @@ final class FloraGraderTest extends TestCase
     }
 
     #[TestWith(['Trecho inventado.'])]
-    #[TestWith(['[/topics/actors gap]'])]
+    #[TestWith(['[/cards/users.primary-actors gap]'])]
     public function test_preserva_uma_resposta_invalida_sem_substituir_ou_lancar_nota_parcial(string $quote): void
     {
         $this->backend->expects(self::exactly(3))->method('run')->willReturn(
@@ -401,18 +401,15 @@ final class FloraGraderTest extends TestCase
         $quality = 'Conferir todos os códigos em papel.';
         $gap = 'Após reunião com o depósito, avisar ou bloquear a retirada?';
         $calls = [];
-        $this->backend->expects(self::exactly(10))->method('run')->willReturnCallback(
+        $this->backend->expects(self::exactly(9))->method('run')->willReturnCallback(
             static function (PreparedCall $call) use (&$calls, $criteria, $reading, $summary, $priorities, $quality, $gap): BackendResult {
                 $calls[] = $call->workId;
                 $input = $call->request->inputs();
-                if ($call->workId === 'extract-briefing-evidence') {
-                    return self::completed('evidence_extracted', ['contexts' => []]);
-                }
                 if ($call->workId === 'plan-briefing-round') {
                     return self::plan([
-                        ['path' => '/topics/priorities', 'status' => 'resolved', 'promote' => false,
+                        ['path' => '/cards/scope.functional-scope', 'status' => 'resolved', 'promote' => false,
                             'finding' => $priorities, 'quote' => 'tiramos o envio de PDF do projeto', 'gap' => null, 'impact' => null],
-                        ['path' => '/topics/quality', 'status' => 'deferred', 'promote' => false,
+                        ['path' => '/cards/vision.value-proposition', 'status' => 'deferred', 'promote' => false,
                             'finding' => $quality, 'quote' => 'comparar todos os códigos com a lista em papel',
                             'gap' => $gap, 'impact' => 'Condiciona a autorização de retirada.'],
                     ], 'finish');
@@ -421,14 +418,14 @@ final class FloraGraderTest extends TestCase
                     return self::completed('revision_proposed', [
                         'revision' => $input->revision,
                         'changes' => [
-                            ['path' => '/topics/priorities', 'decision' => ['status' => 'confirmed', 'value' => $priorities, 'source' => 'Correção da ata.']],
-                            ['path' => '/topics/quality', 'decision' => ['status' => 'pending', 'question' => $gap]],
+                            ['path' => '/cards/scope.functional-scope', 'decision' => ['status' => 'confirmed', 'value' => $priorities, 'source' => 'Correção da ata.']],
+                            ['path' => '/cards/vision.value-proposition', 'decision' => ['status' => 'pending', 'question' => $gap]],
                         ],
                     ], $summary);
                 }
                 self::assertSame('assess-run', $call->workId);
                 self::assertSame(TutorCalls::ID, $call->specialistId);
-                if (count($calls) === 4) {
+                if (count($calls) === 3) {
                     $document = json_decode($input->delivery, true, flags: JSON_THROW_ON_ERROR);
                     self::assertSame($summary, $document['summary']);
                     self::assertArrayNotHasKey('history', $document);
@@ -438,7 +435,7 @@ final class FloraGraderTest extends TestCase
 
                     return self::verdict($priorities, $reading);
                 }
-                $key = array_keys($criteria)[count($calls) - 5];
+                $key = array_keys($criteria)[count($calls) - 4];
                 self::assertStringStartsWith($criteria[$key], $input->criterion);
                 if ($key === 'entrega') {
                     self::assertStringContainsString($reading, $input->context);
@@ -457,7 +454,7 @@ final class FloraGraderTest extends TestCase
         $id = $this->lab->start($this->probe());
         $lesson = $this->lab->lessons->read($id);
         $this->lab->execute($id, $slot);
-        self::assertSame(['extract-briefing-evidence', 'plan-briefing-round', 'discovery-briefing'], $calls);
+        self::assertSame(['plan-briefing-round', 'discovery-briefing'], $calls);
         $result = (new FloraGrader($this->lab))->assess($id, $slot);
         self::assertSame(['failures' => [], 'pending' => []], $result);
         self::assertSame($result, (new FloraGrader($this->lab))->assess($id, $slot));

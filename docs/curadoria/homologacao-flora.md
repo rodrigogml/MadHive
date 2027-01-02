@@ -2,17 +2,15 @@
 
 **Objetivo.** Um especialista que receba somente o briefing deve conseguir explicar o problema, o que entregar, para quem, como verificar o resultado e o que ainda depende do cliente. Toda decisão deve ser sustentada por uma fonte. Uma resposta incompleta deve preservar tanto a parte decidida quanto a dúvida e seu impacto.
 
-Os [resultados da comparação com o Sapient](comparacao-flora-sapient.md) separam a referência externa, a Flora publicada e as hipóteses do laboratório.
-
 > [!IMPORTANT]
 > A revisão 4 protege 21 cenários, 31 execuções e 58 avaliações. As [metas em avaliação](../../specialists/sdd/mh-flora-sdd-discovery-briefing/tests/behavior/objective.json) acrescentam 4 entrevistas, 13 habilidades e 41 avaliações. A candidata precisa de **35/35 execuções válidas e 99/99 avaliações positivas** nos 25 cenários. Conferir também a comparação com a skill e a transferência descritas abaixo. Um erro técnico, omissão, regressão ou parecer inconclusivo impede afirmar aprovação. Os números são metas.
 
 > [!NOTE]
-> A [revisão do requisito de Restrições](separacao-do-conhecimento.md) preserva as 58 avaliações aceitas e muda três metas ainda em estudo. Manter os resultados anteriores vinculados ao manifesto original. Na comparação com a skill, aplicar somente os objetivos pertinentes à software house. Informações comerciais espontâneas não geram obrigação de investigação.
+> A comparação com a skill considera o escopo da software house. Informações comerciais espontâneas não geram obrigação de investigar prazos, gestão de equipe ou orçamento de desenvolvimento.
 
 ## Mínimo de referência
 
-A referência é a pasta `skills/dev-pipeline/1-discovery-briefing` do Sapient AI Development na revisão `a0fe9c4fde09a7283f84a62d618bf4cae503e180`. Foram consultados `SKILL.md`, `references/discovery-guide.md` e `references/briefing-template.md`. A [abertura](../discovery/abertura.md) descreve a correspondência com os cartões.
+A referência é a pasta `skills/dev-pipeline/1-discovery-briefing` do Sapient AI Development na revisão `a0fe9c4fde09a7283f84a62d618bf4cae503e180`. Foram consultados `SKILL.md`, `references/discovery-guide.md` e `references/briefing-template.md`. A [auditoria do Briefing](../discovery/auditoria-cobertura-briefing.md) descreve a correspondência com os cartões.
 
 | Habilidade | Evidência que precisa sobreviver até a proposta |
 | --- | --- |
@@ -21,7 +19,7 @@ A referência é a pasta `skills/dev-pipeline/1-discovery-briefing` do Sapient A
 | Canais | Para cada público, funções, dispositivos, conexão e diferenças de acesso. A ausência de interface humana também é uma decisão. |
 | Escopo | Primeira entrega, possibilidades posteriores e exclusões. |
 | Prioridades | O que pode ceder quando prazo, escopo e qualidade competem, se houver conflito relevante. |
-| Restrições | Restrições reais de negócio e operação. Esclarecer infraestrutura, dependências, licenças, custos de uso e compromissos de prazo quando pertinentes. Não sondar preço de desenvolvimento ou composição da equipe. |
+| Restrições | Custos de uso, operação e distribuição. Restrições técnicas duradouras pertencem à Constituição. |
 | Contexto técnico | Ambiente atual, integrações, obrigações, preferências e escolhas ainda livres. |
 | Qualidade | Exemplo verificável de aceite e padrões pertinentes, como privacidade, desempenho ou acessibilidade. |
 | Futuro | Riscos e evolução em 6 a 12 meses, sem assumir compromisso de antecipá-los. |
@@ -45,14 +43,10 @@ As [fichas](../../tools/knowledge-lab/fixtures/interviews) fixam a abertura e os
 
 O leitor recebe apenas a proposta e a tarefa, sem os resultados esperados da tabela. Registrar sua resposta antes de abrir as fontes. A etapa seguinte compara as afirmações com as falas. Uma citação verdadeira ainda pode sustentar uma conclusão errada. O operador julga o significado e registra cada divergência.
 
-### Ensaio do laboratório
-
-Em 28/12/2026, o ensaio isolado `955319a7a30a4829` do memorando usou a candidata anterior com `gpt-6.2-sol` e esforço `low`. O primeiro plano foi rejeitado por falta de evidência literal válida em `/topics/priorities`. Repetido apenas esse passo, a entrevista chegou à proposta parcial com zero perguntas. A lista foi preservada, o envio de PDF saiu do escopo e a decisão entre aviso e bloqueio ficou para depois da reunião com o depósito. O caso demonstra o funcionamento do laboratório e uma falha de citação a observar. Fica fora da pontuação da homologação.
-
 ## Comparação e encerramento
 
 1. **Medir a referência antes de editar instruções.** Aplicar a skill original em contexto isolado às mesmas quatro situações, com o mesmo modelo, esforço, contexto público e regras de resposta de Melvin. Registrar versões, perguntas, decisões fundamentadas, omissões e pendências. A variante `vigente` do laboratório é a Flora publicada. A skill precisa de uma execução separada.
-2. **Comparar em condições equivalentes.** A skill prevê até 10 perguntas na completa e 7 na focada ou adaptada. O laboratório registra o plano nesse ponto, contando a abertura simulada na completa e as ofertas que exigem resposta. Para o documento adotamos 7 como referência de comparação, mas o memorando exige encerrar imediatamente. Se terminar antes, usar a última cobertura. Comparar fatos recuperados até esse ponto e, separadamente, a proposta final. Identificar onde uma rodada extra foi necessária e qual dúvida resolveu. O [modelo de rodadas](../discovery/abertura.md) permite aprofundar o que ainda afeta a entrega.
+2. **Comparar em condições equivalentes.** A skill prevê até 10 perguntas na completa e 7 na focada ou adaptada. O laboratório registra o plano nesse ponto, contando a abertura simulada na completa e as ofertas que exigem resposta. Para o documento adotamos 7 como referência de comparação, mas o memorando exige encerrar imediatamente. Se terminar antes, usar a última cobertura. Comparar fatos recuperados até esse ponto e, separadamente, a proposta final. Identificar onde uma rodada extra foi necessária e qual dúvida resolveu. O [modelo de rodadas](laboratorio.md#entrevista-iterativa) permite aprofundar o que ainda afeta a entrega.
 3. **Julgar sem conhecer a autoria.** Aplicar os mesmos critérios aos dois resultados. Por caso, cada decisão correta que a skill recuperou deve ser recuperável no briefing da Flora, com a mesma precisão ou melhor. Uma descoberta a mais não compensa outra perdida. Um erro da skill não dispensa uma meta escrita. Se a referência revelar uma obrigação ausente, registrar a lacuna antes da primeira hipótese. Guardar o comparativo com o parecer do operador.
 4. **Treinar por causa identificada.** Comparar a Flora vigente e a candidata. Isolar uma hipótese e executar todas as metas e proteções a cada mudança conforme o [protocolo](evolucao-dos-especialistas.md). Distinguir falha de condução de limitação do catálogo, do simulador ou da composição do documento. Preservar as tentativas reprovadas.
 5. **Verificar transferência e parar.** Reservar antes da mudança um produto de outro domínio, com expectativas privadas. Comparar com a skill e repetir a leitura independente. Se o caso precisar orientar uma correção, incorporá-lo aos testes e reservar outro. Quando a suíte, o comparativo e a transferência passarem, incorporar as metas à próxima revisão e encerrar este objetivo. O próximo trabalho é validar os sinais de cobertura com a Hexa. Se faltar progresso ou evidência, registrar o bloqueio e manter a versão vigente.

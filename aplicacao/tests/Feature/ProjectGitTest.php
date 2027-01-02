@@ -6,7 +6,7 @@ namespace Tests\Feature;
 
 use Symfony\Component\Process\Exception\ProcessFailedException;
 
-final class ProjectGitTest extends PilotTestCase
+final class ProjectGitTest extends WorkspaceTestCase
 {
     use UsesLocalGit;
 

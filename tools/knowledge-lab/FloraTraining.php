@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace MadHive\KnowledgeLab;
 
-use App\Discovery\Service\BriefingReviewService;
 use InvalidArgumentException;
 
+require_once __DIR__.'/BriefingCards.php';
 require_once __DIR__.'/TrainingAttempt.php';
 
 /** Carrega proteções e metas fora dos dados de execução enviados ao BigHeads. */
@@ -18,7 +18,7 @@ final class FloraTraining
         $accepted = json_decode(file_get_contents($directory.'/suite.json'), true, flags: JSON_THROW_ON_ERROR);
         $goal = json_decode(file_get_contents($directory.'/objective.json'), true, flags: JSON_THROW_ON_ERROR);
         $current = new BehaviorSuite($accepted);
-        if ($accepted['specialist'] !== BriefingReviewService::SPECIALIST || $accepted['objectives'] !== []
+        if ($accepted['specialist'] !== BriefingCards::SPECIALIST || $accepted['objectives'] !== []
             || ! is_array($goal['objectives'] ?? null) || ! is_array($goal['tests'] ?? null)) {
             throw new InvalidArgumentException('A base aceita e o objetivo em avaliação devem ser independentes.');
         }
@@ -42,24 +42,22 @@ final class FloraTraining
         return $suite;
     }
 
-    /** A mesma tentativa não pode combinar variantes da especialista, do repertório ou do laboratório. */
+    /** A mesma tentativa não pode combinar variantes da especialista, da base ou do laboratório. */
     public static function revision(): string
     {
         $root = dirname(__DIR__, 2);
         $files = [
             ...glob(self::package().'/*.{md,toml,json}', GLOB_BRACE),
             ...glob(self::package().'/references/*.md'),
-            $root.'/aplicacao/app/Briefing/Service/DiscoveryRepertoire.php',
-            $root.'/definitions/repertoires/discovery-briefing.json',
+            ...glob($root.'/aplicacao/app/Knowledge/Service/Navigation*.php'),
+            ...glob($root.'/definitions/navigation/*.json'),
             ...glob(__DIR__.'/fixtures/replanning/*.json'),
             ...glob(__DIR__.'/fixtures/synthesis/*.json'),
             ...glob(__DIR__.'/fixtures/interviews/*.json'),
             ...glob($root.'/specialists/testing/mh-melvin-client-simulator/*.{md,toml,json}', GLOB_BRACE),
-            ...glob($root.'/definitions/investigations/*.json'),
+            ...glob($root.'/definitions/enumerations/*.json'),
             ...glob(__DIR__.'/hypotheses/flora/*.md'),
-            $root.'/definitions/schemas/investigation.schema.json',
-            $root.'/definitions/schemas/repertoire.schema.json',
-            $root.'/docs/discovery/descoberta.schema.json',
+            ...glob($root.'/definitions/schemas/*.json'),
             ...glob(__DIR__.'/*.php'),
         ];
         $definitions = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.'/definitions/cards'));
@@ -79,6 +77,6 @@ final class FloraTraining
 
     private static function package(): string
     {
-        return __DIR__.'/../../specialists/sdd/'.BriefingReviewService::SPECIALIST;
+        return __DIR__.'/../../specialists/sdd/'.BriefingCards::SPECIALIST;
     }
 }

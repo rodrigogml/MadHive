@@ -1,24 +1,13 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { knowledge as navigation } from '../Fixtures/knowledge.mjs'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
 
 let browser
 let html
-let catalog
-let navigation
 
 before(async () => {
-  // Exercita o mesmo catálogo que a rota produz, inclusive cartões sem posição na árvore.
-  catalog = JSON.parse(execFileSync('php', ['-r', String.raw`
-    require 'vendor/autoload.php';
-    echo json_encode((new App\Knowledge\Service\CardReview(new App\Knowledge\Service\KnowledgeCatalog()))->catalog(), JSON_THROW_ON_ERROR);
-  `], { encoding: 'utf8' }))
-  navigation = JSON.parse(execFileSync('php', ['-r', String.raw`
-    require 'vendor/autoload.php';
-    echo json_encode((new App\Knowledge\Service\NavigationCatalog())->read(), JSON_THROW_ON_ERROR);
-  `], { encoding: 'utf8' }))
   const manifest = JSON.parse(await readFile('public/build/manifest.json', 'utf8'))
   const entry = manifest['resources/js/app.ts']
   html = `<!doctype html><html lang="pt-BR"><meta charset="UTF-8">
@@ -37,7 +26,7 @@ const item = (frame, name) => frame.getByRole('treeitem', { name, exact: true })
 const sheet = (frame, name) => frame.locator('article').getByRole('heading', { level: 2, name, exact: true })
 const search = frame => frame.getByRole('searchbox', { name: 'Buscar cartões' })
 
-async function workspace(t, { width = 1440, height = 900, failProjects = false, respond, icons = false, current = false, tree = navigation } = {}) {
+async function workspace(t, { width = 1440, height = 900, failProjects = false, respond, icons = false, tree = navigation } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 1024, reducedMotion: 'reduce' })
   const calls = []
   const errors = []
@@ -45,7 +34,7 @@ async function workspace(t, { width = 1440, height = 900, failProjects = false, 
   t.after(async () => {
     await page.close()
     assert.deepEqual(errors, [])
-    assert.deepEqual(calls.filter(call => !['GET /api/projects', 'GET /api/knowledge', 'GET /api/knowledge/navigation'].includes(call)), [])
+    assert.deepEqual(calls.filter(call => !['GET /api/projects', 'GET /api/knowledge/navigation'].includes(call)), [])
   })
   page.setDefaultTimeout(5000)
   await page.route('**/*', route => {
@@ -57,8 +46,7 @@ async function workspace(t, { width = 1440, height = 900, failProjects = false, 
     if (pathname === '/api/projects') return route.fulfill(failProjects
       ? { status: 503, json: {} }
       : { json: [{ id: 'mh', name: 'MadHive' }] })
-    if (pathname === '/api/knowledge/navigation') return route.fulfill({ json: tree })
-    if (pathname === '/api/knowledge') return respond ? respond(route) : route.fulfill({ json: catalog })
+    if (pathname === '/api/knowledge/navigation') return respond ? respond(route) : route.fulfill({ json: tree })
     return route.abort()
   })
   await page.goto('https://madhive.test/')
@@ -70,7 +58,7 @@ async function workspace(t, { width = 1440, height = 900, failProjects = false, 
   const submenu = page.locator('#category-knowledge')
   assert.deepEqual(await submenu.locator('h3').allTextContents(), ['Especificação de software', 'Padrões de interface'])
   assert.equal(await page.locator('.settings-window').count(), 0)
-  assert.ok(!calls.includes('GET /api/knowledge'))
+  assert.ok(!calls.includes('GET /api/knowledge/navigation'))
   const title = icons ? 'Iconografia' : 'Cartões de definição'
   await click(submenu, title)
   const frame = page.locator(icons ? '#window-iconography' : '#window-knowledge')
@@ -78,7 +66,6 @@ async function workspace(t, { width = 1440, height = 900, failProjects = false, 
   assert.equal(await frame.locator('.title-block span').textContent(),
     'Conhecimento · ' + (icons ? 'Padrões de interface' : 'Especificação de software'))
   await submenu.waitFor({ state: 'hidden' })
-  if (!icons && !current) await click(frame, 'Consultar estrutura anterior')
   return { page, frame, calls }
 }
 
@@ -86,7 +73,7 @@ async function matrixExample(t, width, height) {
   const card = JSON.parse(await readFile('../docs/repertorios/exemplos/calculadora.matriz.json', 'utf8'))
   const root = { id: 'interaction', title: 'Interfaces e Canais', children: [{ card: { id: card.id } }] }
   const tree = { dimensions: [root], cards: [card], warnings: [] }
-  const { page, frame } = await workspace(t, { current: true, tree, width, height })
+  const { page, frame } = await workspace(t, { tree, width, height })
   await item(frame, card.title).click()
   await frame.getByText('Resposta · Matriz').waitFor()
   const examples = await selectCardTab(frame, 'Exemplos de avaliação')
@@ -138,7 +125,7 @@ for (const [device, width, height] of [['celular', 390, 844], ['tablet', 768, 10
   })
 
   test('três abas separam a ficha, os exemplos e as duas fontes expansíveis no ' + device, async t => {
-    const { frame } = await workspace(t, { width, height, current: true })
+    const { frame } = await workspace(t, { width, height })
     const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
     await item(frame, card.title).click()
     await sheet(frame, card.title).waitFor()
@@ -196,7 +183,7 @@ for (const [device, width, height] of [['celular', 390, 844], ['tablet', 768, 10
   })
 
   test('Revisar abre o Chat com rascunho removível e preserva a ficha no ' + device, async t => {
-    const { page, frame } = await workspace(t, { width, height, current: true })
+    const { page, frame } = await workspace(t, { width, height })
     const calls = []
     await page.route('**/api/chat/conversations**', route => {
       calls.push(route.request().method())
@@ -238,7 +225,7 @@ for (const [device, width, height] of [['celular', 390, 844], ['tablet', 768, 10
 }
 
 test('setas, Home e End mudam o foco, a seleção e o painel da ficha', async t => {
-  const { frame, page } = await workspace(t, { current: true })
+  const { frame, page } = await workspace(t)
   await item(frame, 'Função ou propósito do projeto').click()
   await cardTab(frame, 'Cartão').focus()
   for (const [key, name] of [['ArrowRight', 'Exemplos de avaliação'], ['End', 'Origem'],
@@ -254,7 +241,7 @@ test('setas, Home e End mudam o foco, a seleção e o painel da ficha', async t 
 })
 
 test('rolar a faixa de abas não muda o conteúdo e o teclado revela os extremos no celular', async t => {
-  const { frame, page } = await workspace(t, { current: true, width: 320, height: 720 })
+  const { frame, page } = await workspace(t, { width: 320, height: 720 })
   await item(frame, 'Função ou propósito do projeto').click()
   const bar = frame.getByRole('tablist')
   await bar.evaluate(el => { el.scrollLeft = el.scrollWidth })
@@ -269,7 +256,7 @@ test('rolar a faixa de abas não muda o conteúdo e o teclado revela os extremos
 })
 
 test('as abas ficam acessíveis ao percorrer JSON longo em telas estreitas com escala confortável', async t => {
-  const { page, frame } = await workspace(t, { current: true, width: 320, height: 720 })
+  const { page, frame } = await workspace(t, { width: 320, height: 720 })
   await page.evaluate(() => window.madHiveAppearance.save({
     theme: 'light', fontScale: 'comfortable', componentScale: 'comfortable', spacingScale: 'comfortable',
   }))
@@ -289,7 +276,7 @@ test('as abas ficam acessíveis ao percorrer JSON longo em telas estreitas com e
 })
 
 test('abrir outro cartão pela árvore começa na ficha e voltar restaura a aba anterior', async t => {
-  const { frame } = await workspace(t, { current: true })
+  const { frame } = await workspace(t)
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, 'Canais e plataformas de interação').click()
   await selectCardTab(frame, 'Origem')
@@ -303,7 +290,7 @@ test('abrir outro cartão pela árvore começa na ficha e voltar restaura a aba 
 })
 
 test('cancelar a abertura de uma conversa lenta mantém a ficha e não anexa o cartão', async t => {
-  const { page, frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const { page, frame } = await workspace(t, { width: 390, height: 844 })
   const thread = { id: 'slow', title: 'Pergunta anterior', state: 'completed' }
   let respond
   const delay = new Promise(resolve => { respond = resolve })
@@ -331,16 +318,16 @@ test('cancelar a abertura de uma conversa lenta mantém a ficha e não anexa o c
 })
 
 test('o envio explícito leva apenas a referência à conversa existente e mostra a proposta no histórico', async t => {
-  const { page, frame } = await workspace(t, { current: true })
+  const { page, frame } = await workspace(t)
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const reference = { id: card.id, revision: card.reviewRevision }
   const pending = { id: 'pending', title: 'Pergunta pendente', state: 'needs_creator' }
   const target = { id: 'completed', title: 'Canais do produto', state: 'completed' }
   const submitted = []
-  const text = 'Como melhorar a pergunta?'
+  const text = 'Como melhorar o objetivo?'
   const proposal = { revision: reference.revision, changes: [{ target: reference.id, action: 'revise',
-    kind: 'card', scope: 'corporate', proposal: 'Distinguir canal de ambiente.', rationale: 'Evitar ambiguidades.',
-    evidence: [reference.id], impact: 'Altera apenas a pergunta.' }] }
+    kind: 'card', scope: 'corporate', proposal: 'Distinguir o problema da motivação.', rationale: 'Evitar ambiguidades.',
+    evidence: [reference.id], impact: 'Altera apenas o objetivo.' }] }
   const createdAt = new Date().toISOString()
   await page.route('**/api/chat/conversations**', route => {
     const request = route.request()
@@ -379,10 +366,10 @@ test('o envio explícito leva apenas a referência à conversa existente e mostr
   assert.equal(submitted[0].text, text)
   assert.equal(await page.getByRole('button', { name: 'Remover referência' }).count(), 0)
   const suggestion = log.getByRole('region', { name: 'Proposta de revisão' })
-  await suggestion.getByText('Distinguir canal de ambiente.').waitFor()
+  await suggestion.getByText('Distinguir o problema da motivação.').waitFor()
   await suggestion.getByText('Justificativa e impacto').click()
   await suggestion.getByText('Evitar ambiguidades.').waitFor()
-  assert.match(await suggestion.innerText(), /Altera apenas a pergunta/)
+  assert.match(await suggestion.innerText(), /Altera apenas o objetivo/)
 })
 
 
@@ -396,7 +383,7 @@ test('matriz com quatro eixos preserva o zero e mantém o JSON de exemplos irreg
   card.sufficiency.examples[0].answer = answer
   card.sufficiency.examples[1].answer = { ...answer, cells: [[]] }
   const root = { id: 'test', title: 'Teste', children: [{ card: { id: card.id } }] }
-  const { frame } = await workspace(t, { current: true, tree: { dimensions: [root], cards: [card], warnings: [] } })
+  const { frame } = await workspace(t, { tree: { dimensions: [root], cards: [card], warnings: [] } })
   await item(frame, card.title).click()
   const examples = await selectCardTab(frame, 'Exemplos de avaliação')
   const cell = examples.getByRole('cell')
@@ -416,7 +403,7 @@ test('exemplos preservam respostas estruturadas e a aba explica a ausência de e
   tree.dimensions.find(root => root.id === 'vision-purpose').children.push({ card: { id: plain.id } })
   const answers = [{ users: ['pessoal'], online: false }, [], null, false, 0]
   card.sufficiency.examples = answers.map(answer => ({ answer, evaluation: 'insufficient', reason: 'Falta a função.' }))
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await item(frame, card.title).click()
   const examples = await selectCardTab(frame, 'Exemplos de avaliação')
   assert.deepEqual((await examples.locator('pre').allTextContents()).map(text => JSON.parse(text)), answers)
@@ -428,7 +415,7 @@ test('exemplos preservam respostas estruturadas e a aba explica a ausência de e
 })
 
 test('Proposta de valor do produto apresenta os benefícios e remete ao propósito no Briefing', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Proposta de valor do produto'
   await item(frame, name).click()
   await sheet(frame, name).waitFor()
@@ -450,7 +437,7 @@ test('Proposta de valor do produto apresenta os benefícios e remete ao propósi
 })
 
 test('Princípios fundamentais distingue a fase, os graus de obrigatoriedade e a ausência confirmada', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Princípios fundamentais do produto'
   await item(frame, name).click()
   await sheet(frame, name).waitFor()
@@ -474,7 +461,7 @@ test('Princípios fundamentais distingue a fase, os graus de obrigatoriedade e a
 })
 
 test('a árvore abre em Visão e Propósito e mostra papéis e atividades em Usuários e Responsáveis', async t => {
-  const { frame } = await workspace(t, { current: true })
+  const { frame } = await workspace(t)
   await sheet(frame, 'Visão e Propósito').waitFor()
   await item(frame, 'Usuários e Responsáveis').click()
   await item(frame, 'Atores principais').click()
@@ -493,14 +480,10 @@ test('a árvore abre em Visão e Propósito e mostra papéis e atividades em Usu
   assert.deepEqual(await clinic.locator('th > span').allTextContents(), ['Papel', 'Atividades'])
   const doctor = clinic.getByRole('row').filter({ hasText: 'Médico' })
   assert.ok((await doctor.locator('li').allTextContents()).includes('Consultar sua agenda'))
-  await click(frame, 'Consultar estrutura anterior')
-  await item(frame, 'Canais').waitFor()
-  await search(frame).fill('users.primary-actors')
-  await frame.getByText('Nenhum resultado para esta busca.').waitFor()
 })
 
 test('Funcionamento essencial preserva a identificação de cada interface e os limites da atividade', async t => {
-  const { frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Funcionamento essencial com recursos de interação indisponíveis'
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, name).click()
@@ -527,7 +510,7 @@ test('Funcionamento essencial preserva a identificação de cada interface e os 
 })
 
 test('Identidade visual explica o envio posterior e distingue a marca dos arquivos recebidos', async t => {
-  const { frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Identidade visual da marca'
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, name).click()
@@ -548,7 +531,7 @@ test('Identidade visual explica o envio posterior e distingue a marca dos arquiv
 })
 
 test('Interação adaptativa apresenta os métodos por contexto e mantém a enumeração compartilhada na origem', async t => {
-  const { frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Interação adaptativa por interface'
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, name).click()
@@ -579,7 +562,7 @@ test('Interação adaptativa apresenta os métodos por contexto e mantém a enum
 })
 
 test('Consistência entre interfaces agrupa dois painéis web e uma API sob uma única regra', async t => {
-  const { frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Consistência de conceitos e regras entre interfaces'
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, name).click()
@@ -608,7 +591,7 @@ test('Consistência entre interfaces agrupa dois painéis web e uma API sob uma 
 })
 
 test('Interfaces e diferenciação funcional distingue a disponibilidade por dispositivo dentro do mesmo canal no celular', async t => {
-  const { frame } = await workspace(t, { width: 390, height: 844, current: true })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, 'Interfaces e diferenciação funcional').click()
   const instructions = frame.locator('#knowledge-instructions')
@@ -638,7 +621,7 @@ test('Interfaces e diferenciação funcional distingue a disponibilidade por dis
 })
 
 test('Escopo e Prioridades abre após os canais e distingue previsão futura de entrega confirmada', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Escopo e Prioridades').waitFor()
   const roots = frame.locator('[role="treeitem"][aria-level="1"]')
   assert.deepEqual((await roots.allTextContents()).slice(0, 4), [
@@ -670,7 +653,7 @@ test('Escopo e Prioridades abre após os canais e distingue previsão futura de 
 })
 
 test('prioridades mantêm a ordem das escolhas e permitem consultar o contexto do escopo', async t => {
-  const { frame } = await workspace(t, { current: true })
+  const { frame } = await workspace(t)
   await item(frame, 'Escopo e Prioridades').locator('.twisty').click()
   await item(frame, 'Prioridades em caso de conflito').click()
   await sheet(frame, 'Prioridades em caso de conflito').waitFor()
@@ -698,7 +681,7 @@ test('prioridades mantêm a ordem das escolhas e permitem consultar o contexto d
 })
 
 test('Restrições apresenta custos de operação, as três dependências e a ausência confirmada de limites', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Restrições').waitFor()
   const roots = frame.locator('[role="treeitem"][aria-level="1"]')
   assert.equal(await roots.nth(4).textContent(), 'Restrições')
@@ -722,7 +705,7 @@ test('Restrições apresenta custos de operação, as três dependências e a au
 
 test('Restrições técnicas usa Constituição enquanto a fase padrão da dimensão continua sendo Briefing', async t => {
   assert.equal(navigation.dimensions.find(root => root.id === 'constraints').stage, 'briefing')
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Restrições').locator('.twisty').click()
   await item(frame, 'Restrições técnicas').click()
   await sheet(frame, 'Restrições técnicas').waitFor()
@@ -736,7 +719,7 @@ test('Restrições técnicas usa Constituição enquanto a fase padrão da dimen
 })
 
 test('Recursos tecnológicos mostra a tabela como apoio a uma única instrução do Briefing', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Restrições').locator('.twisty').click()
   await item(frame, 'Restrições técnicas').click()
   await click(frame.getByRole('region', { name: 'Dependências diretas' }), 'Recursos tecnológicos do sistema')
@@ -771,7 +754,7 @@ test('Recursos tecnológicos mostra a tabela como apoio a uma única instrução
 })
 
 test('limites entre partes do produto mostram exemplos de independência e remetem aos princípios', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Responsabilidades e limites entre partes do produto'
   await item(frame, 'Contexto Técnico').locator('.twisty').click()
   await item(frame, name).click()
@@ -802,7 +785,7 @@ test('tabelas nas instruções mantêm referências navegáveis e tratam marcaç
   const table = '| **Consulte** | Uso |\n| --- | --- |\n| {{card:users.primary-actors}} | <img src=x> [Teste](javascript:alert(1)) |'
   node.card.instructions = [table, 'A | B']
   node.card.conditions = { applicableWhen: [table] }
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await item(frame, 'Função ou propósito do projeto').click()
   const guidance = frame.locator('#knowledge-instructions')
   const rendered = guidance.getByRole('table')
@@ -816,7 +799,7 @@ test('tabelas nas instruções mantêm referências navegáveis e tratam marcaç
 })
 
 test('Restrições técnicas permite consultar as integrações do Briefing em Contexto Técnico', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Contexto Técnico').waitFor()
   const roots = frame.locator('[role="treeitem"][aria-level="1"]')
   assert.equal(await roots.nth(5).textContent(), 'Contexto Técnico')
@@ -833,7 +816,7 @@ test('Restrições técnicas permite consultar as integrações do Briefing em C
 })
 
 test('Dados e informações distingue o pré-requisito de escopo das referências de apoio', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').waitFor()
   const roots = frame.locator('[role="treeitem"][aria-level="1"]')
   assert.equal(await roots.nth(6).textContent(), 'Qualidade e Padrões')
@@ -858,7 +841,7 @@ test('Dados e informações distingue o pré-requisito de escopo das referência
 })
 
 test('Sensibilidade e privacidade distingue cuidados na mesma categoria e remete ao levantamento dos dados', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, 'Sensibilidade e privacidade dos dados').click()
   await sheet(frame, 'Sensibilidade e privacidade dos dados').waitFor()
@@ -875,7 +858,7 @@ test('Sensibilidade e privacidade distingue cuidados na mesma categoria e remete
 })
 
 test('Controle de acesso diferencia os usos de um mesmo portal e permite conferir o cartão de privacidade', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, 'Controle de acesso e autenticação').click()
   await sheet(frame, 'Controle de acesso e autenticação').waitFor()
@@ -902,7 +885,7 @@ test('Controle de acesso diferencia os usos de um mesmo portal e permite conferi
 })
 
 test('Auditoria apresenta as operações a reconstituir e distingue a dispensa confirmada no celular', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, 'Auditoria e rastreabilidade das operações').click()
   await sheet(frame, 'Auditoria e rastreabilidade das operações').waitFor()
@@ -922,7 +905,7 @@ test('Auditoria apresenta as operações a reconstituir e distingue a dispensa c
 })
 
 test('Conformidade distingue as origens das exigências e as avaliações de duas respostas negativas', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, 'Exigências de conformidade do produto').click()
   await sheet(frame, 'Exigências de conformidade do produto').waitFor()
@@ -947,7 +930,7 @@ test('Conformidade distingue as origens das exigências e as avaliações de dua
 })
 
 test('Observabilidade distingue consulta sem aviso, alerta e dispensa de acompanhamento no celular', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, 'Observabilidade e acompanhamento da operação').click()
   await sheet(frame, 'Observabilidade e acompanhamento da operação').waitFor()
@@ -970,7 +953,7 @@ test('Observabilidade distingue consulta sem aviso, alerta e dispensa de acompan
 })
 
 test('Política de autorização apresenta as duas decisões e suas abrangências na Constituição', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Política padrão de autorização'
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, name).click()
@@ -990,7 +973,7 @@ test('Política de autorização apresenta as duas decisões e suas abrangência
 })
 
 test('Garantias de segurança distinguem a permissão de editar da validade da aprovação', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Garantias de segurança do produto'
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, name).click()
@@ -1019,7 +1002,7 @@ test('Garantias de segurança distinguem a permissão de editar da validade da a
 })
 
 test('Diagnóstico distingue evidências de um simples aviso e remete à observabilidade do Briefing', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const name = 'Garantias de diagnóstico das operações críticas'
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, name).click()
@@ -1047,7 +1030,7 @@ test('Diagnóstico distingue evidências de um simples aviso e remete à observa
 })
 
 test('Desempenho mostra a carga de cada cenário e diferencia dispensa de estimativa pendente', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, 'Desempenho e capacidade de operação').click()
   await sheet(frame, 'Desempenho e capacidade de operação').waitFor()
@@ -1074,7 +1057,7 @@ test('Desempenho mostra a carga de cada cenário e diferencia dispensa de estima
 })
 
 test('Acessibilidade distingue necessidades no mesmo portal e inclui documentos gerados sem tela própria', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, 'Acessibilidade do produto').click()
   await sheet(frame, 'Acessibilidade do produto').waitFor()
@@ -1097,7 +1080,7 @@ test('Acessibilidade distingue necessidades no mesmo portal e inclui documentos 
 })
 
 test('Internacionalização apresenta idiomas por contexto e mantém a última coluna acessível no celular', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, 'Internacionalização do produto').click()
   await sheet(frame, 'Internacionalização do produto').waitFor()
@@ -1115,7 +1098,7 @@ test('Internacionalização apresenta idiomas por contexto e mantém a última c
 })
 
 test('Documentação do produto distingue material por público, integração sem tela e dispensa confirmada', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Qualidade e Padrões').locator('.twisty').click()
   await item(frame, 'Documentação do produto').click()
   await sheet(frame, 'Documentação do produto').waitFor()
@@ -1138,7 +1121,7 @@ test('Documentação do produto distingue material por público, integração se
 })
 
 test('Visão de Futuro apresenta cenários de crescimento e distingue estabilidade de dados opcionais ausentes', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Visão de Futuro').waitFor()
   const roots = frame.locator('[role="treeitem"][aria-level="1"]')
   assert.equal(await roots.nth(7).textContent(), 'Visão de Futuro')
@@ -1167,7 +1150,7 @@ test('Visão de Futuro apresenta cenários de crescimento e distingue estabilida
 })
 
 test('Evolução da oferta mostra modalidades por público e não pressupõe cobrança pelo sistema', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   await item(frame, 'Visão de Futuro').locator('.twisty').click()
   const title = 'Evolução do modelo de oferta do produto'
   await item(frame, title).click()
@@ -1198,7 +1181,7 @@ test('a fase acompanha a posição do cartão sem acrescentar os valores herdado
     children: [{ card: { id: card.id, stage: 'planning' } }, { group: subgroup }] }
   const root = { id: 'root', title: 'Raiz', stage: 'briefing', children: [inherited, { group }] }
   const tree = { dimensions: [root], cards: [card], warnings: [] }
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   const article = frame.locator('article')
   const stage = article.locator('.meta .stage-title')
   await sheet(frame, 'Raiz').waitFor()
@@ -1229,7 +1212,7 @@ test('dependências pertencem à posição do cartão, preservam IDs sem destino
   const group = { id: 'group', title: 'Grupo', children: [nested] }
   const root = { id: 'root', title: 'Raiz', children: [direct, { card: { id: actor.id } }, { group }] }
   const tree = { dimensions: [root], cards: [card, actor], warnings: [] }
-  const { frame } = await workspace(t, { current: true, tree, width: 320, height: 740 })
+  const { frame } = await workspace(t, { tree, width: 320, height: 740 })
   await item(frame, card.title).click()
   await sheet(frame, card.title).waitFor()
   const dependencies = frame.getByRole('region', { name: 'Dependências diretas' })
@@ -1264,7 +1247,7 @@ test('formatação preserva busca, referências e JSON, com links externos isola
     'Abra {{group:users}}. Use `{{card:users.primary-actors}}` ou \\{{card:users.primary-actors}} como texto.',
     '[Inválido](javascript:alert(1)) [Local](/teste) [Outro](data:text/plain,x) <img src=x onerror=alert(1)>',
   ]
-  const { page, frame } = await workspace(t, { current: true, tree })
+  const { page, frame } = await workspace(t, { tree })
   const preview = frame.locator('article .child').filter({ hasText: card.title })
   assert.match(await preview.innerText(), /Descobrir função e origem de cada projeto. Manual/)
   assert.equal(await preview.locator('a').count(), 0)
@@ -1309,7 +1292,7 @@ test('exemplos distinguem títulos literais, descrições, campos sem título e 
   } } }
   card.sufficiency.examples = [{ evaluation: 'insufficient', reason: 'Falta o **total**.\n\n- Pendente.',
     answer: [{ enabled: false, total: 0, details: { name: 'Item' } }, { enabled: true, extra: 'Outros' }] }]
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await item(frame, card.title).click()
   const panel = await selectCardTab(frame, 'Exemplos de avaliação')
   await panel.locator('summary').click()
@@ -1321,7 +1304,7 @@ test('exemplos distinguem títulos literais, descrições, campos sem título e 
 })
 
 test('canais usa os títulos dos eixos e mantém as referências originais no JSON do cartão', async t => {
-  const { frame } = await workspace(t, { current: true })
+  const { frame } = await workspace(t)
   const original = JSON.parse(await readFile('../definitions/cards/interaction.channels.json', 'utf8'))
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, original.title).click()
@@ -1350,7 +1333,7 @@ test('uma enumeração no cartão mostra o título conhecido e o texto livre', a
     answer, evaluation: 'sufficient', reason: 'Canal identificado.',
   }))
   const tree = { dimensions: navigation.dimensions.filter(d => d.id === 'vision-purpose'), cards: [card], warnings: [] }
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await item(frame, card.title).click()
   await frame.getByText('Resposta · Enumeração extensível').waitFor()
   await selectCardTab(frame, 'Exemplos de avaliação')
@@ -1365,7 +1348,7 @@ test('uma enumeração fechada local exibe o título e preserva exemplos fora do
     { answer: { other: 'Talvez' }, evaluation: 'insufficient', reason: 'Alternativa inválida.' },
   ]
   const tree = { dimensions: navigation.dimensions.filter(d => d.id === 'vision-purpose'), cards: [card], warnings: [] }
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await item(frame, card.title).click()
   await frame.getByText('Resposta · Enumeração', { exact: true }).waitFor()
   await selectCardTab(frame, 'Exemplos de avaliação')
@@ -1374,7 +1357,7 @@ test('uma enumeração fechada local exibe o título e preserva exemplos fora do
 })
 
 test('o portal e o painel web mantêm atores, cobertura e conectividade próprios no mesmo navegador', async t => {
-  const { frame } = await workspace(t, { current: true })
+  const { frame } = await workspace(t)
   const interfaces = ['Web · Portal do cliente', 'Web · Painel administrativo']
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, 'Atores por interface').click()
@@ -1409,7 +1392,7 @@ test('o portal e o painel web mantêm atores, cobertura e conectividade próprio
 })
 
 test('Cobertura das interfaces preserva as coordenadas e distingue entregas, exclusão e pendência', async t => {
-  const { frame } = await workspace(t, { current: true })
+  const { frame } = await workspace(t)
   const original = JSON.parse(await readFile('../definitions/cards/interaction.channel-coverage.json', 'utf8'))
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, original.title).click()
@@ -1434,7 +1417,7 @@ test('Cobertura das interfaces preserva as coordenadas e distingue entregas, exc
 })
 
 test('Conectividade das interfaces distingue rede local, intermitência, descarte e pendência', async t => {
-  const { frame } = await workspace(t, { current: true })
+  const { frame } = await workspace(t)
   await item(frame, 'Interfaces e Canais').locator('.twisty').click()
   await item(frame, 'Conectividade das interfaces').click()
   const rules = frame.locator('#knowledge-conditions')
@@ -1469,7 +1452,7 @@ test('a célula de enumeração distingue uma opção conhecida, texto livre e p
     evaluation: 'insufficient', reason: 'Falta definir como publicar.',
   }]
   const tree = { dimensions: navigation.dimensions.filter(d => d.id === 'vision-purpose'), cards: [card], warnings: [] }
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await item(frame, card.title).click()
   await sheet(frame, card.title).waitFor()
   await selectCardTab(frame, 'Exemplos de avaliação')
@@ -1478,7 +1461,7 @@ test('a célula de enumeração distingue uma opção conhecida, texto livre e p
 })
 
 test('Atores por interface traz instruções de preenchimento e abre as duas fontes da matriz', async t => {
-  const { frame } = await workspace(t, { current: true, width: 390, height: 844 })
+  const { frame } = await workspace(t, { width: 390, height: 844 })
   const root = navigation.dimensions.find(d => d.id === 'interfaces-channels')
   const reference = root.children.find(node => node.card?.id === 'interaction.channel-actors').card
   const title = 'Atores por interface'
@@ -1515,7 +1498,7 @@ test('instruções se acumulam em ordem apenas no caminho selecionado, sem exigi
   const root = { id: 'root', title: 'Raiz', instructions: ['Use os nomes do projeto.'], children: [leaf, { group }] }
   const other = { id: 'other', title: 'Operação', children: [] }
   const tree = { dimensions: [root, other], cards: [card], warnings: [] }
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await item(frame, card.title).click()
   await sheet(frame, card.title).waitFor()
   const instructions = frame.locator('#knowledge-instructions')
@@ -1531,7 +1514,7 @@ test('instruções se acumulam em ordem apenas no caminho selecionado, sem exigi
 })
 
 test('o mega menu Base de Conhecimento recebe o clique sobre as abas fixas no desktop', async t => {
-  const { page, frame } = await workspace(t, { current: true })
+  const { page, frame } = await workspace(t)
   await item(frame, 'Interfaces e Canais').click()
   await sheet(frame, 'Interfaces e Canais').waitFor()
   await expandSource(await selectCardTab(frame, 'Origem'), 'Arquivo da dimensão')
@@ -1560,7 +1543,7 @@ test('dimensão e grupos aninhados abrem em Cartões e mostram a própria estrut
   const people = { id: 'people', title: 'Pessoas', children: [{ group: roles }] }
   const root = { id: 'users', title: 'Usuários', children: [{ group: people }] }
   const tree = { dimensions: [root], cards: [card], warnings: [] }
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   for (const [branch, child] of [[root, people], [people, roles], [roles, card]]) {
     await sheet(frame, branch.title).waitFor()
     assert.equal(await frame.getByRole('tab').count(), 2)
@@ -1583,7 +1566,7 @@ test('dimensão e grupos aninhados abrem em Cartões e mostram a própria estrut
 test('a ficha exibe identificadores, fases e caminhos de origem sem versões', async t => {
   const root = navigation.dimensions.find(root => root.id === 'vision-purpose')
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
-  const { frame } = await workspace(t, { current: true })
+  const { frame } = await workspace(t)
   await item(frame, root.title).click()
   await sheet(frame, root.title).waitFor()
   const metadata = frame.locator('article .meta > *')
@@ -1611,7 +1594,7 @@ test('Origem exibe só a referência do caminho selecionado, sem pais ou irmãos
     children: [nested, { card: { id: sibling.id } }] }
   const root = { id: 'root', title: 'Raiz', conditions: { applicableWhen: true }, children: [direct, { group }] }
   const tree = { dimensions: [root], cards: [card, sibling], warnings: [] }
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await item(frame, card.title).click()
   const source = await selectCardTab(frame, 'Origem')
   assert.deepEqual(await expandSource(source, 'Referência na árvore'), direct)
@@ -1628,7 +1611,7 @@ test('a busca reúne posições do mesmo cartão e cada caminho conserva a obrig
   const group = { id: 'nested', title: 'Grupo', conditions: { requiredWhen: true }, children: [leaf] }
   const tree = { dimensions: [{ id: 'root', title: 'Raiz', children: [leaf, { group }] }],
     cards: [card], warnings: [] }
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await item(frame, card.title).click()
   await sheet(frame, card.title).waitFor()
   assert.equal(await frame.locator('article').getByText('Obrigatório').count(), 0)
@@ -1646,7 +1629,7 @@ test('a ficha conserva as alternativas e permite consultar cartões e grupos do 
   actor.card.conditions = { requiredWhen: ['O grupo {{group:interfaces-channels}} indicar um canal de atendimento.'] }
   const group = { id: 'roles', title: 'Papéis', conditions: { preferredWhen: ['Houver vários papéis.'] }, children: [actor] }
   root.children = [{ group }]
-  const { frame } = await workspace(t, { current: true, tree, width: 390, height: 844 })
+  const { frame } = await workspace(t, { tree, width: 390, height: 844 })
   await item(frame, root.title).locator('.twisty').click()
   await item(frame, group.title).locator('.twisty').click()
   await item(frame, 'Atores principais').click()
@@ -1673,7 +1656,7 @@ test('uma referência ausente ou ambígua fica legível e não abre um destino a
   const rule = 'Ver {{card:missing}} e {{group:repeated}}.'
   root.conditions = { preferredWhen: [rule] }
   for (const title of ['Um', 'Dois']) root.children.push({ group: { id: 'repeated', title, children: [] } })
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   const rules = frame.locator('#knowledge-conditions')
   await rules.getByText(rule).waitFor()
   assert.equal(await rules.locator('button').count(), 0)
@@ -1687,7 +1670,7 @@ test('as condições booleanas preservam a prioridade e os ramos fora de escopo 
     { group: { id: 'outside', title: 'Outro contexto', conditions: { applicableWhen: false }, children: [leaf] } },
     { group: { id: 'preferred', title: 'Para detalhar', conditions: { preferredWhen: true }, children: [leaf] } },
   ]
-  const { frame } = await workspace(t, { current: true, tree })
+  const { frame } = await workspace(t, { tree })
   await sheet(frame, root.title).waitFor()
   assert.deepEqual(await frame.locator('article .child strong').allTextContents(), ['Não aplicável', 'Preferencial'])
   await item(frame, 'Outro contexto').click()
@@ -1696,40 +1679,52 @@ test('as condições booleanas preservam a prioridade e os ramos fora de escopo 
   assert.equal(await frame.locator('article .child strong').textContent(), 'Obrigatório')
 })
 
-test('a árvore atual abre primeiro e a anterior permite somente consulta', async t => {
-  const { frame, calls } = await workspace(t, { current: true })
-  await item(frame, 'Função ou propósito do projeto').click()
-  assert.ok(!calls.includes('GET /api/knowledge'))
-  await frame.getByText('Obrigatório', { exact: true }).waitFor()
-  await frame.getByText('Resposta · Texto').waitFor()
-  await click(frame, 'Consultar estrutura anterior')
-  await item(frame, 'Canais').click()
-  assert.equal(await frame.getByRole('button', { name: 'Revisar' }).count(), 0)
-  await click(frame, 'Voltar à estrutura atual')
-  await sheet(frame, 'Visão e Propósito').waitFor()
+test('uma navegação vazia mostra o diagnóstico das definições sem perder a janela', async t => {
+  const tree = { cards: [], dimensions: [], warnings: ['Dimensão inválida.'] }
+  const { frame, calls } = await workspace(t, { tree })
+  await frame.getByText('Nenhuma definição disponível.', { exact: true }).waitFor()
+  await frame.locator('.warnings summary').click()
+  await frame.getByText('Dimensão inválida.', { exact: true }).waitFor()
+  assert.equal(calls.filter(call => call === 'GET /api/knowledge/navigation').length, 1)
 })
 
+test('a janela consulta a navegação uma só vez e permite revisar as definições', async t => {
+  const { frame, calls } = await workspace(t)
+  await item(frame, 'Função ou propósito do projeto').click()
+  await frame.getByText('Obrigatório', { exact: true }).waitFor()
+  await frame.getByText('Resposta · Texto').waitFor()
+  await frame.getByRole('button', { name: 'Revisar' }).waitFor()
+  assert.equal(calls.filter(call => call === 'GET /api/knowledge/navigation').length, 1)
+})
+
+function nestedTree() {
+  const cards = ['vision.project-purpose', 'users.primary-actors'].map(id => navigation.cards.find(card => card.id === id))
+  const group = { id: 'actors', title: 'Usuários', children: [{ card: { id: cards[1].id } }] }
+  const dimension = { id: 'context', title: 'Contexto', children: [{ card: { id: cards[0].id } }, { group }] }
+  return { cards, dimensions: [dimension], warnings: [] }
+}
+
 test('Cartões de definição usa o ícone da janela nos cartões da árvore, lista e busca e distingue dimensões e grupos', async t => {
-  const { page, frame } = await workspace(t)
-  const dimension = item(frame, 'Interação humana')
+  const { page, frame } = await workspace(t, { tree: nestedTree() })
+  const dimension = item(frame, 'Contexto')
   await dimension.waitFor()
   assert.ok(await dimension.locator('svg.lucide-folder-tree').isVisible())
   assert.ok(await frame.locator('.window-header svg.mh-definition-card').isVisible())
   const task = page.getByRole('button', { name: 'Ativar Cartões de definição' })
   assert.ok(await task.locator('svg.mh-definition-card').isVisible())
-  assert.ok(await item(frame, 'Canais').locator('svg.mh-definition-card').isVisible())
-  const group = item(frame, 'Acesso humano')
+  assert.ok(await item(frame, 'Função ou propósito do projeto').locator('svg.mh-definition-card').isVisible())
+  const group = item(frame, 'Usuários')
   assert.ok(await group.locator('svg.lucide-folder').isVisible())
   await group.click()
   await group.locator('svg.lucide-folder-open').waitFor()
-  await item(frame, 'Uso individual ou por várias pessoas').locator('svg.mh-definition-card').waitFor()
+  await item(frame, 'Atores principais').locator('svg.mh-definition-card').waitFor()
 
   await click(frame, 'Todos os cartões')
   const results = frame.getByRole('group', { name: 'Resultados', exact: true })
-  await results.getByRole('button', { name: 'Canais', exact: true }).locator('svg.mh-definition-card').waitFor()
-  await search(frame).fill('tui.ascii-mark')
+  await results.getByRole('button', { name: 'Função ou propósito do projeto', exact: true }).locator('svg.mh-definition-card').waitFor()
+  await search(frame).fill('users.primary-actors')
   await results.getByText('1 resultado', { exact: true }).waitFor()
-  await results.getByRole('button', { name: 'Marca em ASCII', exact: true }).locator('svg.mh-definition-card').waitFor()
+  await results.getByRole('button', { name: 'Atores principais', exact: true }).locator('svg.mh-definition-card').waitFor()
 
   await click(page, 'Conhecimento')
   const entry = page.getByRole('button', { name: 'Cartões de definição', exact: true })
@@ -1764,7 +1759,7 @@ test('Iconografia é independente do projeto e todos os ícones têm representa�
   await click(frame, 'Módulos do MadHive')
   assert.equal(await frame.locator('.tiles button').count(), all.length - data.length)
   assert.equal(await frame.locator('.tiles button svg').count(), all.length - data.length)
-  assert.equal(calls.filter(call => call.endsWith('/api/knowledge')).length, 0)
+  assert.equal(calls.filter(call => call.endsWith('/api/knowledge/navigation')).length, 0)
 })
 
 test('Uso geral exibe os 64 tipos de arquivo e distingue extensões na galeria e na ficha', async t => {
@@ -1827,7 +1822,7 @@ test('Terminal e Executor têm fichas distintas, com filtros por função ou mó
   assert.doesNotMatch(await frame.locator('article').innerText(), /Terminal Linux/)
   await field.fill('')
   await select.selectOption({ label: 'Cartões de definição' })
-  assert.ok((await list.allTextContents()).includes('Pergunta sugerida'))
+  assert.ok((await list.allTextContents()).includes('Revisar'))
   assert.ok(!(await list.allTextContents()).includes('Executor'))
   await select.selectOption({ label: 'Executor' })
   assert.deepEqual(await list.allTextContents(), ['Executor'])
@@ -1892,11 +1887,11 @@ test('o catálogo de ícones mantém pesquisa, filtros e fichas dentro da janela
       nodes => nodes.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className))
     if (await frame.getByRole('button', { name: 'Voltar aos ícones', exact: true }).isVisible()) {
       // Mudar a orientação com uma ficha selecionada preserva a leitura.
-      assert.equal(await frame.locator('article h2').innerText(), 'Pergunta sugerida')
+      assert.equal(await frame.locator('article h2').innerText(), 'Revisar')
       await click(frame, 'Voltar aos ícones')
     }
     assert.deepEqual(await checkWidths(), [], 'catálogo em ' + width)
-    await click(frame, 'Pergunta sugerida')
+    await click(frame, 'Revisar')
     assert.deepEqual(await checkWidths(), [], 'ficha em ' + width)
     if (width < 680) await click(frame, 'Voltar aos ícones')
   }
@@ -1908,7 +1903,7 @@ test('Conhecimento abre apesar da indisponibilidade de Projetos e permite repeti
   const { frame } = await workspace(t, {
     failProjects: true,
     respond: async route => {
-      if (retry) return route.fulfill({ json: catalog })
+      if (retry) return route.fulfill({ json: navigation })
       retry = true
       await first.promise
       return route.fulfill({ status: 422, json: { message: 'Índice indisponível.' } })
@@ -1921,73 +1916,13 @@ test('Conhecimento abre apesar da indisponibilidade de Projetos e permite repeti
   assert.ok(Math.abs(box.y + box.height / 2 - line.y - line.height / 2) < 1)
   first.resolve()
   await click(frame, 'Tentar novamente')
-  await item(frame, 'Interação humana').waitFor()
+  await item(frame, 'Visão e Propósito').waitFor()
   assert.equal(await loader.isVisible(), false)
 })
 
-test('o terminal exibe a pergunta da definição e mantém disponíveis ambos os ramos de navegação', async t => {
-  const { frame } = await workspace(t)
-  for (const title of ['Operação direta', 'Terminal', 'Modo de uso do terminal']) {
-    await frame.getByRole('tree').getByText(title, { exact: true }).click()
-  }
-  await sheet(frame, 'Modo de uso do terminal').waitFor()
-  const card = catalog.modules.flatMap(module => module.cards).find(card => card.id === 'terminal.modes')
-  const article = await frame.locator('article').innerText()
-  assert.ok(article.includes(card.question))
-  for (const choice of card.choices) assert.ok(article.includes(choice.label))
-  for (const branch of ['Menus interativos (TUI)', 'Comandos e argumentos (CLI)']) {
-    assert.ok(await item(frame, branch).isVisible())
-  }
-  const title = await frame.getByRole('heading', { name: 'Alternativas' }).boundingBox()
-  const options = await frame.locator('.choice-list').boundingBox()
-  assert.ok(title.y + title.height <= options.y)
-  assert.equal(title.x, options.x)
-  assert.equal(await frame.locator('article input, article textarea, article select').count(), 0)
-})
-
-test('a trilha de Marca em ASCII volta ao cartão de origem sem perder condições ou rolagem', async t => {
-  const { page, frame } = await workspace(t, { width: 1024, height: 625 })
-  await item(frame, 'Interação humana').waitFor()
-  await page.keyboard.press('Control+k')
-  assert.ok(await search(frame).evaluate(node => node === document.activeElement))
-  await search(frame).fill('tui.ascii-mark')
-  await click(frame.locator('.knowledge-nav'), 'Marca em ASCII')
-  const article = frame.locator('article')
-  await article.getByText('Condições e vínculos', { exact: true }).click()
-  assert.match(await article.innerText(), /pessoa|operação direta/)
-  assert.match(await article.innerText(), /Menus e comandos/)
-  const top = await article.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop })
-  assert.ok(top > 0)
-  await click(article, 'Modo de uso do terminal')
-  await sheet(frame, 'Modo de uso do terminal').waitFor()
-  await click(frame, 'Voltar à ficha anterior')
-  await sheet(frame, 'Marca em ASCII').waitFor()
-  assert.ok(await article.locator('#knowledge-rules').evaluate(el => el.open))
-  assert.equal(await article.evaluate(el => el.scrollTop), top)
-})
-
-test('o catálogo distingue a definição, a superfície e as sugestões do trabalho', async t => {
-  const { frame } = await workspace(t)
-  await click(frame, 'Todos os cartões')
-  await click(frame.locator('.knowledge-nav'), 'Correção após erro')
-  const article = frame.locator('article')
-  for (const title of ['Desktop', 'Comandos e argumentos (CLI)', 'Menus interativos (TUI)']) {
-    await click(article, title)
-    assert.equal(await article.getByRole('button', { name: title, exact: true }).getAttribute('aria-pressed'), 'true')
-    await sheet(frame, 'Correção após erro').waitFor()
-  }
-  await search(frame).fill('language.rtl')
-  await click(frame.locator('.knowledge-nav'), 'Direção de escrita')
-  await article.getByText('Condições e vínculos').click()
-  assert.match(await article.innerText(), /Traduções futuras no desktop/)
-  assert.match(await article.innerText(), /humanText\/decisions\/rtl/)
-  await article.getByText('Origem', { exact: true }).click()
-  assert.match(await article.innerText(), /definitions\/cards\/human-text.json/)
-})
-
 test('as setas abrem e recolhem grupos e Enter seleciona uma folha pelo teclado', async t => {
-  const { page, frame } = await workspace(t)
-  const access = item(frame, 'Acesso humano')
+  const { page, frame } = await workspace(t, { tree: nestedTree() })
+  const access = item(frame, 'Usuários')
   await access.focus()
   await page.keyboard.press('ArrowRight')
   assert.equal(await access.getAttribute('aria-expanded'), 'true')
@@ -1996,42 +1931,33 @@ test('as setas abrem e recolhem grupos e Enter seleciona uma folha pelo teclado'
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
-  await sheet(frame, 'Uso individual ou por várias pessoas').waitFor()
+  await sheet(frame, 'Atores principais').waitFor()
 })
 
-test('a pesquisa encontra perguntas, títulos sem acentos e cartões fora da árvore pelo ID', async t => {
-  const { frame } = await workspace(t)
-  const navigation = frame.locator('aside.knowledge-nav')
+test('a pesquisa encontra objetivos, títulos sem acentos e cartões pelo ID', async t => {
+  const { page, frame } = await workspace(t)
+  const outline = frame.locator('aside.knowledge-nav')
   const query = search(frame)
-  for (const term of ['DIRECAO DE ESCRITA', 'direita para a esquerda']) {
+  await item(frame, 'Visão e Propósito').waitFor()
+  await page.keyboard.press('Control+k')
+  assert.ok(await query.evaluate(node => node === document.activeElement))
+  for (const term of ['FUNCAO OU PROPOSITO', 'razão de existir']) {
     await query.fill(term)
-    await navigation.getByText('Direção de escrita', { exact: true }).waitFor()
+    await outline.getByText('Função ou propósito do projeto', { exact: true }).waitFor()
   }
-  await query.fill('operation.constraints')
-  await navigation.getByText('Restrições', { exact: true }).click()
-  await sheet(frame, 'Restrições').waitFor()
-  await item(frame, 'Restrições').waitFor()
-  await frame.locator('.path').getByText('Produto e escopo', { exact: true }).waitFor()
-  await item(frame, 'Tecnologia e arquitetura').click()
-  await item(frame, 'Integrações').click()
-  await item(frame, 'Autenticação técnica').click()
-  await sheet(frame, 'Autenticação técnica').waitFor()
-  await frame.locator('article').getByText('Condições e vínculos', { exact: true }).click()
-  assert.match(await frame.locator('article').innerText(), /Há comunicação entre sistemas/)
-  await query.fill('appearance.initial-theme')
-  await navigation.getByText('Tema inicial', { exact: true }).click()
-  await sheet(frame, 'Tema inicial').waitFor()
-  assert.ok((await frame.innerText()).includes('Sem posição na árvore'))
-  await query.fill('')
+  await query.fill('interaction.channels')
+  await click(outline, 'Canais e plataformas de interação')
+  await sheet(frame, 'Canais e plataformas de interação').waitFor()
+  await item(frame, 'Canais e plataformas de interação').waitFor()
+  await frame.locator('.path').getByText('Interfaces e Canais', { exact: true }).waitFor()
   await click(frame, 'Todos os cartões')
-  for (const { title } of catalog.modules.flatMap(module => module.cards)) {
-    assert.equal(await navigation.getByText(title, { exact: true }).count(), 1, title)
-  }
+  const labels = await outline.locator('.name > span').allTextContents()
+  assert.deepEqual(labels.sort(), navigation.cards.map(card => card.title).sort())
 })
 
 test('a escala confortável mantém a árvore e a ficha acessíveis de 320 px a 4K', async t => {
   const { page, frame } = await workspace(t)
-  await item(frame, 'Interação humana').waitFor()
+  await item(frame, 'Visão e Propósito').waitFor()
   await page.evaluate(() => window.madHiveAppearance.save({
     theme: 'light', fontScale: 'comfortable', componentScale: 'comfortable', spacingScale: 'comfortable',
   }))
@@ -2046,8 +1972,8 @@ test('a escala confortável mantém a árvore e a ficha acessíveis de 320 px a 
 
 test('minimizar e trocar de projeto conserva a busca na mesma janela e dispensa nova consulta', async t => {
   const { page, frame, calls } = await workspace(t)
-  await search(frame).fill('ui.recovery')
-  const matches = frame.locator('aside.knowledge-nav').getByText('Correção após erro', { exact: true })
+  await search(frame).fill('users.primary-actors')
+  const matches = frame.locator('aside.knowledge-nav').getByText('Atores principais', { exact: true })
   await matches.waitFor()
   await click(frame, 'Minimizar Cartões de definição')
   await click(page, 'Selecionar projeto')
@@ -2056,62 +1982,23 @@ test('minimizar e trocar de projeto conserva a busca na mesma janela e dispensa 
   await click(page, 'Conhecimento')
   await click(page.locator('#category-knowledge'), 'Cartões de definição')
   assert.equal(await frame.count(), 1)
-  assert.equal(await search(frame).inputValue(), 'ui.recovery')
+  assert.equal(await search(frame).inputValue(), 'users.primary-actors')
   await matches.click()
-  await sheet(frame, 'Correção após erro').waitFor()
-  assert.equal(calls.filter(call => call === 'GET /api/knowledge').length, 1)
-})
-
-test('publicação relê o catálogo e preserva a busca e o caminho da ficha ao voltar', async t => {
-  const data = structuredClone(catalog)
-  const card = data.modules.flatMap(module => module.cards).find(card => card.id === 'operation.channels')
-  const { page, frame, calls } = await workspace(t, { respond: route => route.fulfill({ json: data }) })
-  await click(frame, 'Todos os cartões')
-  await search(frame).fill(card.id)
-  await click(frame.locator('.knowledge-nav'), 'Canais')
-  const question = frame.locator('article .question p')
-  assert.equal(await question.textContent(), card.question)
-  await frame.locator('#knowledge-rules summary').click()
-  await click(frame.locator('.path'), 'Interação humana')
-  await sheet(frame, 'Interação humana').waitFor()
-  card.question = 'Qual canal você usará para acessar o produto?'
-  card.reviewRevision = 'e'.repeat(64)
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('madhive:card-published')))
-  await frame.locator('article').getByText(card.question, { exact: true }).waitFor()
-  await frame.getByLabel('Voltar à ficha anterior').click()
-  await sheet(frame, 'Canais').waitFor()
-  assert.equal(await question.textContent(), card.question)
-  assert.equal(await search(frame).inputValue(), card.id)
-  assert.ok(await frame.locator('#knowledge-rules').evaluate(el => el.open))
-  assert.equal(calls.filter(call => call === 'GET /api/knowledge').length, 2)
-})
-
-test('Canais identifica versões e explica como o especialista usa o cartão', async t => {
-  const { frame } = await workspace(t, { width: 390, height: 844 })
-  await item(frame, 'Canais').tap()
-  const rules = frame.locator('#knowledge-rules')
-  await rules.locator('summary').click()
-  const text = await rules.innerText()
-  for (const label of ['Repertório v0.2', 'Flora · Entrevistadora de Requisitos', 'Módulo · Operação e limites v0.2',
-    'Prioridade na conversa · Alta', 'Cobertura · Obrigatória', 'Fontes aceitas', 'Esquema v0.1', '/topics/channels']) {
-    assert.ok(text.includes(label), label)
-  }
-  await frame.locator('#knowledge-source summary').click()
-  assert.match(await frame.locator('#knowledge-source').innerText(), /Índice corporativo · v\d/)
-  assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await sheet(frame, 'Atores principais').waitFor()
+  assert.equal(calls.filter(call => call === 'GET /api/knowledge/navigation').length, 1)
 })
 
 test('o pedido nativo de fechamento trata uma camada por vez sem perder a ficha', async t => {
   const { page, frame } = await workspace(t, { width: 390, height: 844 })
   assert.ok(await page.evaluate(() => 'CloseWatcher' in window))
-  await item(frame, 'Canais').tap()
-  await sheet(frame, 'Canais').waitFor()
+  await item(frame, 'Função ou propósito do projeto').tap()
+  await sheet(frame, 'Função ou propósito do projeto').waitFor()
   await click(page, 'Abrir menu')
   await page.keyboard.press('Escape')
   await page.locator('#navigation').waitFor({ state: 'hidden' })
-  await sheet(frame, 'Canais').waitFor()
+  await sheet(frame, 'Função ou propósito do projeto').waitFor()
   await page.keyboard.press('Escape')
-  await item(frame, 'Canais').waitFor()
+  await item(frame, 'Função ou propósito do projeto').waitFor()
   await page.keyboard.press('Escape')
   await frame.waitFor({ state: 'hidden' })
   assert.equal(await frame.count(), 1)
@@ -2125,38 +2012,37 @@ test('Voltar no celular percorre os vínculos, recupera a árvore e minimiza sem
     await page.goBack()
     await page.waitForFunction(() => history.state?.mhBack === 'workspace')
   }
-  await item(frame, 'Canais').tap()
-  await click(frame.locator('.path'), 'Interação humana')
+  await item(frame, 'Função ou propósito do projeto').tap()
+  await click(frame.locator('.path'), 'Visão e Propósito')
   await frame.getByLabel('Voltar à ficha anterior').waitFor()
   await back()
-  await sheet(frame, 'Canais').waitFor()
+  await sheet(frame, 'Função ou propósito do projeto').waitFor()
   await back()
-  await item(frame, 'Canais').waitFor()
-  await search(frame).fill('tui.ascii-mark')
-  await click(frame.locator('.knowledge-nav'), 'Marca em ASCII')
-  await frame.locator('#knowledge-rules summary').click()
-  await click(frame.locator('article'), 'Modo de uso do terminal')
-  await sheet(frame, 'Modo de uso do terminal').waitFor()
+  await item(frame, 'Função ou propósito do projeto').waitFor()
+  await search(frame).fill('users.primary-actors')
+  await click(frame.locator('.knowledge-nav'), 'Atores principais')
+  await click(frame.locator('#knowledge-instructions'), 'Canais e plataformas de interação')
+  await sheet(frame, 'Canais e plataformas de interação').waitFor()
   await back()
-  await sheet(frame, 'Marca em ASCII').waitFor()
-  assert.ok(await frame.locator('#knowledge-rules').evaluate(el => el.open))
+  await sheet(frame, 'Atores principais').waitFor()
+  assert.ok(await frame.locator('#knowledge-instructions').isVisible())
   await back()
-  assert.equal(await search(frame).inputValue(), 'tui.ascii-mark')
+  assert.equal(await search(frame).inputValue(), 'users.primary-actors')
   await back()
   assert.equal(await search(frame).inputValue(), '')
   await back()
   await frame.waitFor({ state: 'hidden' })
   await click(page, 'Janelas abertas')
   await page.locator('#window-sheet .choice').click()
-  await item(frame, 'Canais').waitFor()
-  assert.equal(calls.filter(item => item === 'GET /api/knowledge').length, 1)
+  await item(frame, 'Função ou propósito do projeto').waitFor()
+  assert.equal(calls.filter(item => item === 'GET /api/knowledge/navigation').length, 1)
 })
 
 test('no celular a ficha abre na mesma janela e Voltar à árvore recupera a navegação', async t => {
   const { page, frame } = await workspace(t, { width: 390, height: 844 })
   const tree = frame.getByRole('tree')
-  await tree.getByText('Canais', { exact: true }).tap()
-  await sheet(frame, 'Canais').waitFor()
+  await tree.getByText('Função ou propósito do projeto', { exact: true }).tap()
+  await sheet(frame, 'Função ou propósito do projeto').waitFor()
   assert.equal(await tree.isVisible(), false)
   for (const theme of ['light', 'dark']) {
     await page.evaluate(theme => window.madHiveAppearance.save({ theme }), theme)
@@ -2164,10 +2050,10 @@ test('no celular a ficha abre na mesma janela e Voltar à árvore recupera a nav
     assert.ok(await frame.locator('article').evaluate(el => el.scrollWidth <= el.clientWidth))
   }
   await click(frame, 'Voltar à árvore')
-  await item(frame, 'Canais').waitFor()
-  await search(frame).fill('terminal.modes')
-  await click(frame.locator('.knowledge-nav'), 'Modo de uso do terminal')
+  await item(frame, 'Função ou propósito do projeto').waitFor()
+  await search(frame).fill('interaction.channels')
+  await click(frame.locator('.knowledge-nav'), 'Canais e plataformas de interação')
   await click(frame, 'Voltar à árvore')
-  assert.equal(await search(frame).inputValue(), 'terminal.modes')
+  assert.equal(await search(frame).inputValue(), 'interaction.channels')
   assert.equal(await frame.count(), 1)
 })

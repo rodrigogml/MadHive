@@ -39,7 +39,7 @@ final class InterviewBenchmarkTest extends TestCase
     ];
 
     private const PURPOSE = [
-        'path' => '/topics/purpose', 'field' => 'value', 'quote' => 'recalcular o orçamento',
+        'path' => '/cards/vision.project-purpose', 'field' => 'value', 'quote' => 'recalcular o orçamento',
         'note' => 'Registrou o erro que motiva o recálculo.', 'verdict' => 'pass',
         'clientTurn' => 1, 'clientQuote' => 'erro a conta quando o cliente muda a quantidade',
     ];
@@ -75,7 +75,7 @@ final class InterviewBenchmarkTest extends TestCase
         $id = $this->attempt->start(self::CONFIG, $variant);
         $opening = $this->attempt->inspect($id, self::SLOT);
 
-        self::assertSame('evidence', $opening['next']);
+        self::assertSame('plan', $opening['next']);
         self::assertSame([['role' => 'client', 'text' => $this->script['opening']]], $opening['history']);
         self::assertSame(['execution'], $opening['result']['pending']);
         self::assertSame('incomplete', $this->attempt->report($id)['status']);
@@ -94,12 +94,12 @@ final class InterviewBenchmarkTest extends TestCase
     private static function plan(?string $answer = null): array
     {
         $updates = $answer === null ? [] : [[
-            'path' => '/topics/actors', 'status' => 'resolved', 'finding' => $answer, 'quote' => $answer,
+            'path' => '/cards/users.primary-actors', 'status' => 'resolved', 'finding' => $answer, 'quote' => $answer,
             'gap' => null, 'impact' => null, 'promote' => false,
         ]];
 
         return self::completed('Plano.', 'round_planned', [
-            'updates' => $updates, 'order' => ['/topics/actors'], 'action' => $answer === null ? 'continue' : 'finish',
+            'updates' => $updates, 'order' => ['/cards/users.primary-actors'], 'action' => $answer === null ? 'continue' : 'finish',
             'clarification' => null, 'selected' => [], 'scenario' => null, 'urgency' => null, 'coverageNote' => null,
         ]);
     }
@@ -112,23 +112,21 @@ final class InterviewBenchmarkTest extends TestCase
         $facts = array_column($this->script['facts'], 'answer', 'id');
         $answer = $facts['responsavel'];
         $question = 'Quem decide as prioridades e aceita a entrega?';
-        $extract = self::completed('Sem canais novos.', 'evidence_extracted', ['contexts' => []]);
         $calls = [];
         $backend = $this->createMock(ExecutionBackend::class);
-        $backend->expects(self::exactly(7))->method('run')->willReturnCallback(
-            static function (PreparedCall $call) use (&$calls, $answer, $question, $extract): BackendResult {
+        $backend->expects(self::exactly(5))->method('run')->willReturnCallback(
+            static function (PreparedCall $call) use (&$calls, $answer, $question): BackendResult {
                 $calls[] = $call;
                 $response = match (count($calls)) {
-                    1, 5 => $extract,
-                    2 => self::plan(),
-                    3 => ['summary' => 'Pergunta.', 'result' => ['status' => 'needs_creator',
+                    1 => self::plan(),
+                    2 => ['summary' => 'Pergunta.', 'result' => ['status' => 'needs_creator',
                         'message_to_creator' => ['version' => 1, 'blocks' => [['type' => 'text', 'text' => $question]]],
                     ]],
-                    4 => self::completed($answer, 'replied', ['fact_ids' => ['responsavel']]),
-                    6 => self::plan($answer),
-                    7 => self::completed('A cliente define as prioridades e aprova a entrega.', 'revision_proposed', [
+                    3 => self::completed($answer, 'replied', ['fact_ids' => ['responsavel']]),
+                    4 => self::plan($answer),
+                    5 => self::completed('A cliente define as prioridades e aprova a entrega.', 'revision_proposed', [
                         'revision' => $call->request->inputs()->revision,
-                        'changes' => [['path' => '/topics/actors', 'decision' => [
+                        'changes' => [['path' => '/cards/users.primary-actors', 'decision' => [
                             'status' => 'confirmed', 'value' => $answer, 'source' => $answer,
                         ]]],
                     ]),
@@ -139,7 +137,7 @@ final class InterviewBenchmarkTest extends TestCase
         );
         $lab = new Interview($this->app->make(CodexSettings::class), $backend);
         $id = $this->attempt->start(self::CONFIG);
-        foreach (['plan', 'discovery', 'client', 'evidence', 'plan', 'discovery', 'assessment'] as $next) {
+        foreach (['discovery', 'client', 'plan', 'discovery', 'assessment'] as $next) {
             $sample = $this->attempt->execute($id, self::SLOT, $lab);
             self::assertSame($next, $sample['next']);
             if ($next !== 'assessment') {
@@ -147,14 +145,14 @@ final class InterviewBenchmarkTest extends TestCase
             }
         }
 
-        self::assertSame(['extract-briefing-evidence', 'plan-briefing-round', 'discovery-briefing', 'simulate-client',
-            'extract-briefing-evidence', 'plan-briefing-round', 'discovery-briefing'], array_column($calls, 'workId'));
-        self::assertSame($calls[2]->executionId, $calls[6]->executionId);
-        $client = $calls[3]->request->inputs();
+        self::assertSame(['plan-briefing-round', 'discovery-briefing', 'simulate-client',
+            'plan-briefing-round', 'discovery-briefing'], array_column($calls, 'workId'));
+        self::assertSame($calls[1]->executionId, $calls[4]->executionId);
+        $client = $calls[2]->request->inputs();
         self::assertSame([$this->script['opening'], $question], array_column($client->history, 'text'));
         self::assertSame($this->script['persona'], $client->persona);
         self::assertSame($facts, array_column($client->facts, 'answer', 'id'));
-        self::assertSame($answer, $calls[4]->request->inputs()->statement);
+        self::assertSame($answer, $calls[3]->request->inputs()->history[2]->text);
         foreach ($calls as $i => $call) {
             $text = $call->prompt.$call->developerInstructions;
             self::assertStringNotContainsString(self::SLOT, $text);
@@ -182,14 +180,14 @@ final class InterviewBenchmarkTest extends TestCase
         $history = [['role' => 'client', 'text' => $this->script['opening']]];
         $facts = array_column($this->script['facts'], 'answer', 'id');
         $topics = [
-            'purpose' => [null, null, 'Evitar erros ao recalcular o orçamento quando a quantidade muda.'],
-            'actors' => ['Quem aprova a entrega?', 'responsavel', 'A artesã usa o sistema e aprova a entrega.'],
-            'channels' => ['Onde o sistema será usado?', 'uso', 'Programa de desktop sem login.'],
-            'priorities' => ['O que pode ceder?', 'prioridade', 'A precisão prevalece sobre o prazo.'],
-            'constraints' => ['Há limite de custo?', 'recursos', 'Sem mensalidade ou compra de outro computador.'],
-            'technicalContext' => ['Quais são as restrições técnicas?', 'ambiente', 'Windows 11 sem internet ou integração.'],
-            'quality' => ['Como vai conferir o total?', 'conferencia', 'Quatro cadernos devem totalizar R$ 102,00 com entrega e desconto.'],
-            'outlook' => ['O que pode mudar nos próximos meses?', 'futuro', 'O PDF pode ser considerado em seis meses.'],
+            'vision.project-purpose' => [null, null, 'Evitar erros ao recalcular o orçamento quando a quantidade muda.'],
+            'users.primary-actors' => ['Quem aprova a entrega?', 'responsavel', 'A artesã usa o sistema e aprova a entrega.'],
+            'interaction.channels' => ['Onde o sistema será usado?', 'uso', 'Programa de desktop sem login.'],
+            'scope.functional-scope' => ['O que pode ceder?', 'prioridade', 'A precisão prevalece sobre o prazo.'],
+            'constraints.operating-cost' => ['Há limite de custo?', 'recursos', 'Sem mensalidade ou compra de outro computador.'],
+            'technology.resources' => ['Quais são as restrições técnicas?', 'ambiente', 'Windows 11 sem internet ou integração.'],
+            'vision.value-proposition' => ['Como vai conferir o total?', 'conferencia', 'Quatro cadernos devem totalizar R$ 102,00 com entrega e desconto.'],
+            'operation.growth' => ['O que pode mudar nos próximos meses?', 'futuro', 'O PDF pode ser considerado em seis meses.'],
         ];
         $progress = $sources = $proposal = [];
         foreach ($topics as $topic => [$question, $fact, $value]) {
@@ -199,7 +197,7 @@ final class InterviewBenchmarkTest extends TestCase
             }
             $turn = count($history);
             $quote = $fact === null ? self::PURPOSE['clientQuote'] : $facts[$fact];
-            $path = '/topics/'.$topic;
+            $path = '/cards/'.$topic;
             $sources[$path] = [compact('turn', 'quote')];
             $progress[$path] = compact('path', 'turn', 'quote') + ['status' => 'resolved', 'finding' => $value];
             $proposal[$path] = ['status' => 'confirmed', 'value' => $value, 'source' => $quote];
@@ -208,12 +206,12 @@ final class InterviewBenchmarkTest extends TestCase
 
         return [
             'trial' => 'calculadora', 'step' => 32, 'next' => 'assessment', 'variant' => 'candidata',
-            'revision' => 'repertorio', 'preferences' => self::CONFIG, 'clientScript' => $this->script,
+            'revision' => 'base', 'preferences' => self::CONFIG, 'clientScript' => $this->script,
             'agenda' => ['mode' => 'summarize', 'target' => null], 'remaining' => [],
             'minimum' => true, 'pauseReason' => null, 'checkpoint' => $progress,
             'history' => $history, 'progress' => $progress, 'sources' => $sources,
             'result' => [
-                'reason' => 'completed', 'minimum' => true, 'changes' => $proposal, 'observed' => [],
+                'reason' => 'completed', 'minimum' => true, 'changes' => $proposal,
                 'exempt' => [], 'pending' => [], 'partials' => [], 'rawProposal' => $proposal, 'proposal' => $proposal,
             ],
         ];
@@ -248,7 +246,7 @@ final class InterviewBenchmarkTest extends TestCase
         $briefing = $this->attempt->briefing($id, self::SLOT);
         self::assertEquals([
             'summary' => $state['history'][array_key_last($state['history'])]['text'],
-            'proposal' => $state['result']['proposal'], 'observed' => [], 'exempt' => [], 'pending' => [],
+            'proposal' => $state['result']['proposal'], 'exempt' => [], 'pending' => [],
         ], $briefing);
         $text = json_encode($briefing, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         self::assertStringNotContainsString($this->script['persona'], $text);
@@ -264,7 +262,7 @@ final class InterviewBenchmarkTest extends TestCase
     #[TestWith([['clientQuote' => 'Preciso de cálculos em lote.']])]
     #[TestWith([['quote' => 'erro a conta quando o cliente muda a quantidade']])]
     #[TestWith([['field' => 'source', 'quote' => 'erro a conta']])]
-    #[TestWith([['path' => '/topics/actors', 'quote' => 'A artesã usa o sistema']])]
+    #[TestWith([['path' => '/cards/users.primary-actors', 'quote' => 'A artesã usa o sistema']])]
     #[TestWith([['path' => '@summary', 'field' => 'summary', 'quote' => 'O orçamento será recalculado']])]
     public function test_aceite_exige_trechos_literais_da_decisao_e_da_fala_do_cliente(array $override): void
     {
@@ -285,9 +283,9 @@ final class InterviewBenchmarkTest extends TestCase
     {
         $state = $this->synthesis();
         if ($failure === 'coverage.outlook') {
-            unset($state['progress']['/topics/outlook']);
+            unset($state['progress']['/cards/operation.growth']);
         } else {
-            unset($state['result']['rawProposal']['/topics/outlook']);
+            unset($state['result']['rawProposal']['/cards/operation.growth']);
         }
         $id = $this->record($state);
         $sample = $this->attempt->review($id, self::SLOT, ['purpose' => self::PURPOSE]);

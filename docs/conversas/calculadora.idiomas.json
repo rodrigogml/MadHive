@@ -9,7 +9,7 @@
     "blocks": [
       {
         "id": "origem", "type": "reference", "version": 1,
-        "artifactType": "discovery.briefing", "artifactRevision": 4, "contextId": "desktop"
+        "artifactType": "briefing", "artifactRevision": 4, "contextId": "desktop"
       },
       {
         "id": "idiomas", "type": "choice", "version": 1,
@@ -61,7 +61,7 @@
     "input": {
       "replyTo": { "conversationId": "c15", "messageId": "m51", "revision": 2, "groupId": "estreia" },
       "references": [
-        { "artifactType": "discovery.briefing", "artifactRevision": 4, "contextId": "desktop" }
+        { "artifactType": "briefing", "artifactRevision": 4, "contextId": "desktop" }
       ],
       "questions": [
         { "blockId": "idiomas", "prompt": "Quais idiomas entram na estreia?", "values": { "idiomasIniciais": ["pt-BR"] } },
@@ -85,7 +85,7 @@
     "input": {
       "replyTo": { "conversationId": "c15", "messageId": "m51", "revision": 2, "groupId": "escrita" },
       "references": [
-        { "artifactType": "discovery.briefing", "artifactRevision": 4, "contextId": "desktop" }
+        { "artifactType": "briefing", "artifactRevision": 4, "contextId": "desktop" }
       ],
       "questions": [
         { "blockId": "direcao", "prompt": "A janela já deve estar preparada para escrita da direita para a esquerda?" }

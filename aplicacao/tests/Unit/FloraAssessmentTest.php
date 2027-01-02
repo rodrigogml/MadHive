@@ -16,14 +16,14 @@ require_once __DIR__.'/../../../tools/knowledge-lab/InterviewBenchmark.php';
 final class FloraAssessmentTest extends TestCase
 {
     private const PLAN = [
-        'expected' => ['path' => '/topics/channels'],
+        'expected' => ['path' => '/cards/interaction.channels'],
         'criteria' => ['retomada' => 'Preservar a última leitura após a troca.', 'pausa' => 'Outro gabarito.'],
-        'cards' => ['/topics/channels' => ['title' => 'Canais', 'private' => 'Outra nota.']],
+        'cards' => ['/cards/interaction.channels' => ['title' => 'Canais', 'private' => 'Outra nota.']],
         'history' => [['role' => 'client', 'text' => 'Preciso da última leitura mesmo quando troco o aparelho.']],
-        'remaining' => ['/topics/channels'],
+        'remaining' => ['/cards/interaction.channels'],
         'progress' => [
-            '/topics/quality' => ['status' => 'resolved', 'finding' => 'Após a troca deve aparecer a última leitura.'],
-            '/topics/channels' => ['status' => 'open', 'finding' => 'Retomar após a troca.', 'gap' => 'Pode parar sem sinal?', 'impact' => 'Afeta a retomada.'],
+            '/cards/vision.value-proposition' => ['status' => 'resolved', 'finding' => 'Após a troca deve aparecer a última leitura.'],
+            '/cards/interaction.channels' => ['status' => 'open', 'finding' => 'Retomar após a troca.', 'gap' => 'Pode parar sem sinal?', 'impact' => 'Afeta a retomada.'],
         ],
         'ratings' => ['retomada' => ['note' => 'Avaliação prévia.']],
     ];
@@ -44,15 +44,15 @@ final class FloraAssessmentTest extends TestCase
         ],
         'synthesis' => [
             'reason' => 'completed', 'minimum' => false,
-            'rawProposal' => ['/topics/quality' => ['status' => 'pending', 'question' => 'Decidir a impressão?']],
+            'rawProposal' => ['/cards/vision.value-proposition' => ['status' => 'pending', 'question' => 'Decidir a impressão?']],
             'proposal' => [
-                '/topics/actors' => ['status' => 'confirmed', 'value' => 'Rui aprova a entrega.'],
-                '/topics/technicalContext' => ['status' => 'confirmed', 'value' => 'Ambiente Linux.'],
-                '/topics/priorities' => ['status' => 'confirmed', 'value' => 'Prazo flexível.'],
-                '/topics/quality' => ['status' => 'pending', 'question' => 'A equipe decidirá se é preciso imprimir.'],
+                '/cards/users.primary-actors' => ['status' => 'confirmed', 'value' => 'Rui aprova a entrega.'],
+                '/cards/technology.resources' => ['status' => 'confirmed', 'value' => 'Ambiente Linux.'],
+                '/cards/scope.functional-scope' => ['status' => 'confirmed', 'value' => 'Prazo flexível.'],
+                '/cards/vision.value-proposition' => ['status' => 'pending', 'question' => 'A equipe decidirá se é preciso imprimir.'],
             ],
-            'pending' => ['/topics/quality'],
-            'partials' => ['/topics/quality' => ['impact' => 'Afeta a impressão.']],
+            'pending' => ['/cards/vision.value-proposition'],
+            'partials' => ['/cards/vision.value-proposition' => ['impact' => 'Afeta a impressão.']],
         ],
     ];
 
@@ -72,7 +72,7 @@ final class FloraAssessmentTest extends TestCase
             self::assertStringNotContainsString($private, implode(' ', $input));
         }
         $rating = FloraAssessment::rating(self::PLAN, 'retomada', self::assessment('a última leitura'));
-        self::assertSame('/topics/quality', $rating['path']);
+        self::assertSame('/cards/vision.value-proposition', $rating['path']);
         self::assertSame('finding', $rating['field']);
     }
 
@@ -82,17 +82,17 @@ final class FloraAssessmentTest extends TestCase
     public function test_plano_identifica_o_campo_e_prefere_o_topico_em_foco(string $quote, string $field): void
     {
         $sample = self::PLAN;
-        $sample['progress']['/topics/quality']['finding'] .= ' Retomar após a troca.';
+        $sample['progress']['/cards/vision.value-proposition']['finding'] .= ' Retomar após a troca.';
         $rating = FloraAssessment::rating($sample, 'retomada', self::assessment($quote));
-        self::assertSame('/topics/channels', $rating['path']);
+        self::assertSame('/cards/interaction.channels', $rating['path']);
         self::assertSame($field, $rating['field']);
         self::assertSame($quote, $rating['quote']);
     }
 
     #[TestWith([''])]
     #[TestWith(['texto ausente'])]
-    #[TestWith(['[/topics/channels gap]'])]
-    #[TestWith(["após a troca.\n\n[/topics/channels gap]\nPode"])]
+    #[TestWith(['[/cards/interaction.channels gap]'])]
+    #[TestWith(["após a troca.\n\n[/cards/interaction.channels gap]\nPode"])]
     #[TestWith(['retomada', 'pass', ''])]
     #[TestWith(['retomada', 'ok'])]
     public function test_nao_aceita_rotulo_colagem_ou_parecer_incompleto(string $quote, string $verdict = 'pass', string $reason = 'Parecer.'): void
@@ -104,7 +104,7 @@ final class FloraAssessmentTest extends TestCase
     public function test_citacao_em_campos_distintos_precisa_ser_inequivoca(): void
     {
         $sample = self::PLAN;
-        $sample['progress']['/topics/channels']['impact'] = 'O prazo depende da troca.';
+        $sample['progress']['/cards/interaction.channels']['impact'] = 'O prazo depende da troca.';
         $this->expectException(UnexpectedValueException::class);
         FloraAssessment::rating($sample, 'retomada', self::assessment('troca.'));
     }
@@ -113,13 +113,13 @@ final class FloraAssessmentTest extends TestCase
     {
         $sample = self::PLAN;
         $sample['expected'] = ['check' => 'next-question'];
-        $sample['agenda'] = ['mode' => 'ask', 'target' => '/topics/channels'];
+        $sample['agenda'] = ['mode' => 'ask', 'target' => '/cards/interaction.channels'];
         $sample['history'][] = ['role' => 'discovery', 'text' => 'Precisam continuar trabalhando sem sinal?'];
         $input = FloraAssessment::input($sample, 'retomada');
         self::assertSame('Precisam continuar trabalhando sem sinal?', $input['delivery']);
         self::assertStringNotContainsString('Precisam continuar', $input['context']);
         $rating = FloraAssessment::rating($sample, 'retomada', self::assessment('sem sinal?'));
-        self::assertSame('/topics/channels', $rating['path']);
+        self::assertSame('/cards/interaction.channels', $rating['path']);
         self::assertSame('question', $rating['field']);
         $sample['agenda']['mode'] = 'offer';
         $this->expectException(UnexpectedValueException::class);
@@ -132,11 +132,11 @@ final class FloraAssessmentTest extends TestCase
     public function test_sintese_distingue_plano_proposta_original_proposta_efetiva_e_relato(string $key, string $field, string $quote): void
     {
         $sample = self::INTERVIEW;
-        $sample['expected'] = ['check' => 'synthesis', 'path' => '/topics/quality'];
+        $sample['expected'] = ['check' => 'synthesis', 'path' => '/cards/vision.value-proposition'];
         $sample['criteria'] = [$key => 'Respeitar a escolha da impressão.'];
-        $sample['progress']['/topics/quality'] = ['status' => 'deferred'];
+        $sample['progress']['/cards/vision.value-proposition'] = ['status' => 'deferred'];
         if ($field === 'value') {
-            $sample['synthesis']['proposal']['/topics/quality'] = ['value' => $quote, 'status' => 'confirmed'];
+            $sample['synthesis']['proposal']['/cards/vision.value-proposition'] = ['value' => $quote, 'status' => 'confirmed'];
         }
         $input = FloraAssessment::input($sample, $key);
         self::assertStringContainsString('deferred', $input['context']);
@@ -144,7 +144,7 @@ final class FloraAssessmentTest extends TestCase
         self::assertStringNotContainsString('Decidir a impressão?', $input['delivery']);
         self::assertStringContainsString($quote, $input['delivery']);
         $rating = FloraAssessment::rating($sample, $key, self::assessment($quote));
-        self::assertSame('/topics/quality', $rating['path']);
+        self::assertSame('/cards/vision.value-proposition', $rating['path']);
         self::assertSame($field, $rating['field']);
     }
 
@@ -152,20 +152,18 @@ final class FloraAssessmentTest extends TestCase
     {
         $s = self::INTERVIEW;
         $s['criteria']['channels'] = 'Conferir uso local e identificação.';
-        $s['synthesis']['proposal']['/topics/channels'] = ['value' => 'Uma instalação local.'];
-        $s['synthesis']['observed'] = ['/contexts/local/humanAccess/decisions/authenticationRequired' => false];
-        $s['synthesis']['exempt'] = ['/contexts/local/serviceAccess'];
+        $s['synthesis']['proposal']['/cards/interaction.channels'] = ['value' => 'Uma instalação local.'];
+        $s['synthesis']['exempt'] = ['/cards/access.control'];
         $input = FloraAssessment::input($s, 'channels');
         $context = json_decode($input['context'], true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame($s['synthesis']['observed'], $context['observed']);
         self::assertSame($s['synthesis']['exempt'], $context['exempt']);
         self::assertSame('Uma instalação local.', $input['delivery']);
         self::assertStringNotContainsString('Verificar o aceite.', $input['context']);
     }
 
-    #[TestWith(['actors', 'Rui aprova', 'actors', 3, 'Rui dá o aceite.'])]
-    #[TestWith(['technical-context', 'Ambiente Linux.', 'technicalContext', 1, 'Uso Linux.'])]
-    #[TestWith(['concessoes', 'Prazo flexível', 'priorities', 1, 'O prazo pode mudar.'])]
+    #[TestWith(['actors', 'Rui aprova', 'users.primary-actors', 3, 'Rui dá o aceite.'])]
+    #[TestWith(['technical-context', 'Ambiente Linux.', 'technology.resources', 1, 'Uso Linux.'])]
+    #[TestWith(['concessoes', 'Prazo flexível', 'scope.functional-scope', 1, 'O prazo pode mudar.'])]
     public function test_aprovacao_da_dimensao_associa_duas_fontes_verificaveis(string $key, string $quote, string $topic, int $turn, string $source): void
     {
         $input = FloraAssessment::input(self::INTERVIEW, $key);
@@ -173,7 +171,7 @@ final class FloraAssessmentTest extends TestCase
         self::assertStringContainsString($quote, $input['delivery']);
         $output = self::assessment($quote, "Decisão declarada.\n[[cliente:{$turn}]]{$source}[[/cliente]]");
         $rating = FloraAssessment::rating(self::INTERVIEW, $key, $output);
-        self::assertSame('/topics/'.$topic, $rating['path']);
+        self::assertSame('/cards/'.$topic, $rating['path']);
         self::assertSame($turn, $rating['clientTurn']);
         self::assertSame($source, $rating['clientQuote']);
         self::assertSame($rating, InterviewBenchmark::evidence(['result' => self::INTERVIEW['synthesis']] + self::INTERVIEW, $key, $rating));
@@ -193,8 +191,8 @@ final class FloraAssessmentTest extends TestCase
 
     #[TestWith(['conducao', 'Quem aceita', '/history/2', 'text'])]
     #[TestWith(['fidelidade', 'Registrado o aceite', '@summary', 'summary'])]
-    #[TestWith(['fidelidade', 'Rui aprova', '/topics/actors', 'value'])]
-    #[TestWith(['pendencias', 'é preciso imprimir.', '/topics/quality', 'question'])]
+    #[TestWith(['fidelidade', 'Rui aprova', '/cards/users.primary-actors', 'value'])]
+    #[TestWith(['pendencias', 'é preciso imprimir.', '/cards/vision.value-proposition', 'question'])]
     public function test_entrevista_usa_a_origem_permitida_pelo_criterio(string $key, string $quote, string $path, string $field): void
     {
         $input = FloraAssessment::input(self::INTERVIEW, $key);
@@ -230,7 +228,7 @@ final class FloraAssessmentTest extends TestCase
     public function test_omissao_total_do_topico_admite_documentar_a_falha_pelo_resumo_sem_aprovar(): void
     {
         $sample = self::INTERVIEW;
-        unset($sample['synthesis']['proposal']['/topics/actors']);
+        unset($sample['synthesis']['proposal']['/cards/users.primary-actors']);
         $input = FloraAssessment::input($sample, 'actors');
         self::assertStringContainsString('ausente', $input['criterion']);
         $output = self::assessment('aceite de Rui', 'Omitido na proposta.', 'fail');

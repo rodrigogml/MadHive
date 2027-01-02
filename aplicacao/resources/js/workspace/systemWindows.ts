@@ -18,20 +18,11 @@ export const systemMenu = [
   ] },
 ] as const
 
-export const projectMenu = [
-  { id: 'artifacts', label: 'Artefatos', icon: iconFor('artifacts'), sections: [
-    { name: 'Especificações', items: [
-      { id: 'briefing', label: 'Discovery Briefing', icon: iconFor('briefing') },
-    ] },
-  ] },
-] as const
-
-const menus = [...systemMenu, ...projectMenu]
-type Category = typeof menus[number]
+type Category = typeof systemMenu[number]
 export type WindowCategory = Category['id']
 export type WindowId = Category['sections'][number]['items'][number]['id']
 
-export const windows = Object.fromEntries(menus.flatMap(category =>
+export const windows = Object.fromEntries(systemMenu.flatMap(category =>
   category.sections.flatMap(section => section.items.map(item => [item.id, {
     title: item.label, icon: item.icon, category: category.id,
     context: category.label + ' · ' + section.name,

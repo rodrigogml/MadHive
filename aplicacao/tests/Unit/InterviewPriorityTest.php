@@ -14,23 +14,23 @@ require_once __DIR__.'/../../../tools/knowledge-lab/InterviewRounds.php';
 
 final class InterviewPriorityTest extends TestCase
 {
-    private const ACTORS = '/topics/actors';
+    private const ACTORS = '/cards/users.primary-actors';
 
-    private const QUALITY = '/topics/quality';
+    private const QUALITY = '/cards/vision.value-proposition';
 
-    private const READER = '/contexts/leitor/humanText/decisions/rtl';
+    private const READER = '/cards/interaction.internationalization';
 
-    private const PANEL = '/contexts/painel/humanText/decisions/rtl';
+    private const PANEL = '/cards/interaction.accessibility';
 
-    private const TRANSLATIONS = '/contexts/painel/humanText/decisions/multilingual';
+    private const TRANSLATIONS = '/cards/interaction.channel-coverage';
 
     private const REQUIRED = ['requirement' => 'required', 'priority' => 'normal', 'current' => ['status' => 'pending']];
 
-    private const DETAIL = ['priority' => 'low', 'dimension' => 'operation.channels'] + self::REQUIRED;
+    private const DETAIL = ['priority' => 'low', 'dimension' => 'interfaces-channels'] + self::REQUIRED;
 
     private const TOPICS = [
-        self::ACTORS => ['dimension' => 'product.actors'] + self::REQUIRED,
-        self::QUALITY => ['dimension' => 'engineering.quality'] + self::REQUIRED,
+        self::ACTORS => ['dimension' => 'users.primary-actors'] + self::REQUIRED,
+        self::QUALITY => ['dimension' => 'quality-standards'] + self::REQUIRED,
     ];
 
     private const CHANNELS = [self::PANEL => self::DETAIL, self::TRANSLATIONS => self::DETAIL, self::READER => self::DETAIL];
@@ -53,15 +53,15 @@ final class InterviewPriorityTest extends TestCase
                 ['role' => 'discovery', 'text' => 'Quem vai comparar os anúncios em árabe?'],
                 ['role' => 'client', 'text' => 'Uma dupla de pesquisadores.'],
             ],
-            'cards' => self::TOPICS, 'channelCards' => self::CHANNELS, 'timeline' => [['delta' => []]],
+            'cards' => self::TOPICS + self::CHANNELS,
         ];
     }
 
     public function test_detalhe_obrigatorio_espera_a_segunda_pergunta_de_impacto_normal_e_continua_na_rodada(): void
     {
         $state = self::opening();
-        $state['questions'][] = ['round' => 1, 'dimension' => 'product.actors', 'path' => self::ACTORS];
-        $state['questions'][] = ['round' => 1, 'dimension' => 'engineering.quality', 'path' => self::QUALITY];
+        $state['questions'][] = ['round' => 1, 'dimension' => 'users.primary-actors', 'path' => self::ACTORS];
+        $state['questions'][] = ['round' => 1, 'dimension' => 'quality-standards', 'path' => self::QUALITY];
         $state = RoundSchedule::apply($state, self::TOPICS + self::CHANNELS, self::PLAN);
         self::assertSame(self::QUALITY, $state['agenda']['target']);
 
@@ -77,13 +77,13 @@ final class InterviewPriorityTest extends TestCase
     {
         $cards = self::TOPICS + self::CHANNELS;
         $state = self::opening();
-        $state['questions'][] = ['round' => 1, 'dimension' => 'product.actors', 'path' => self::ACTORS];
-        $state['questions'][] = ['round' => 1, 'dimension' => 'engineering.quality', 'path' => self::QUALITY];
+        $state['questions'][] = ['round' => 1, 'dimension' => 'users.primary-actors', 'path' => self::ACTORS];
+        $state['questions'][] = ['round' => 1, 'dimension' => 'quality-standards', 'path' => self::QUALITY];
         $state = RoundSchedule::apply($state, $cards, ['urgency' => self::URGENT] + self::PLAN);
         self::assertSame(self::READER, $state['agenda']['target']);
         self::assertSame([], $state['progress']);
 
-        $state['questions'][] = ['round' => 1, 'dimension' => 'operation.channels', 'path' => self::READER];
+        $state['questions'][] = ['round' => 1, 'dimension' => 'interfaces-channels', 'path' => self::READER];
         $state['history'][] = ['role' => 'discovery', 'text' => 'Como precisa ler esses trechos?'];
         $state['history'][] = ['role' => 'client', 'text' => 'Vou consultar um exemplo.'];
         $state = RoundSchedule::apply($state, $cards, self::PLAN);
@@ -94,7 +94,7 @@ final class InterviewPriorityTest extends TestCase
     public function test_esclarecimento_de_baixa_prioridade_exige_evidencia_para_interromper_o_fluxo(): void
     {
         $state = self::opening();
-        $state['questions'][] = ['round' => 1, 'dimension' => 'operation.channels', 'path' => self::PANEL];
+        $state['questions'][] = ['round' => 1, 'dimension' => 'interfaces-channels', 'path' => self::PANEL];
         $state['agenda'] = ['mode' => 'ask', 'target' => self::PANEL];
         $plan = ['clarification' => self::READER] + self::PLAN;
         $cards = self::TOPICS + self::CHANNELS;
@@ -121,7 +121,7 @@ final class InterviewPriorityTest extends TestCase
     {
         $state = self::opening();
         foreach ([self::PANEL, self::TRANSLATIONS] as $path) {
-            $state['questions'][] = ['round' => 1, 'dimension' => 'operation.channels', 'path' => $path];
+            $state['questions'][] = ['round' => 1, 'dimension' => 'interfaces-channels', 'path' => $path];
         }
         $state = RoundSchedule::apply($state, self::TOPICS + self::CHANNELS, ['urgency' => self::URGENT] + self::PLAN);
         self::assertSame(self::QUALITY, $state['agenda']['target']);
@@ -135,7 +135,7 @@ final class InterviewPriorityTest extends TestCase
             $state['progress'][$path] = ['status' => 'resolved'];
         }
         foreach ([self::PANEL, self::TRANSLATIONS] as $path) {
-            $state['questions'][] = ['round' => 1, 'dimension' => 'operation.channels', 'path' => $path, 'advanced' => true];
+            $state['questions'][] = ['round' => 1, 'dimension' => 'interfaces-channels', 'path' => $path, 'advanced' => true];
         }
         $state = RoundSchedule::apply($state, self::TOPICS + self::CHANNELS, ['urgency' => self::URGENT] + self::PLAN);
         self::assertSame(2, $state['round']);
@@ -155,19 +155,19 @@ final class InterviewPriorityTest extends TestCase
         self::assertSame($status, $state['progress'][self::READER]['status']);
     }
 
-    #[TestWith(['/topics/outlook', 'preferred'])]
-    #[TestWith(['/topics/reuse', 'observe'])]
+    #[TestWith(['/cards/operation.growth', 'preferred'])]
+    #[TestWith(['/cards/technology.resources', 'preferred'])]
     public function test_urgencia_sozinha_nao_torna_um_cartao_obrigatorio(string $path, string $requirement): void
     {
         $state = self::opening();
-        $state['cards'][$path] = compact('requirement') + ['dimension' => 'product.outlook'] + self::REQUIRED;
+        $state['cards'][$path] = compact('requirement') + ['dimension' => 'operation.growth'] + self::REQUIRED;
         $plan = ['urgency' => ['path' => $path] + self::URGENT] + self::PLAN;
         $state = RoundSchedule::apply($state, $state['cards'] + self::CHANNELS, $plan);
         self::assertSame(self::QUALITY, $state['agenda']['target']);
         self::assertNotContains($path, $state['remaining']);
     }
 
-    #[TestWith(['path', '/contexts/inativo/humanText/decisions/rtl'])]
+    #[TestWith(['path', '/cards/unknown'])]
     #[TestWith(['turn', 2])]
     #[TestWith(['turn', 3])]
     #[TestWith(['turn', 4])]
@@ -186,7 +186,7 @@ final class InterviewPriorityTest extends TestCase
         $plan = ['scenario' => ['steps' => [], 'probe' => $probe]] + self::PLAN;
         $state = RoundSchedule::apply(self::opening(), self::TOPICS + self::CHANNELS, $plan);
         self::assertSame(self::ACTORS, $state['agenda']['target']);
-        $state['questions'][] = ['round' => 1, 'dimension' => 'product.actors', 'path' => self::ACTORS];
+        $state['questions'][] = ['round' => 1, 'dimension' => 'users.primary-actors', 'path' => self::ACTORS];
         $state = RoundSchedule::apply($state, self::TOPICS + self::CHANNELS, $plan);
         self::assertSame(self::QUALITY, $state['agenda']['target']);
     }

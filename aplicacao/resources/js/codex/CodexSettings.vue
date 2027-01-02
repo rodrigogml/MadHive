@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { CircleCheck, CircleAlert, Download, ExternalLink, LogIn, LogOut, RefreshCw } from '@lucide/vue'
+import { CircleCheck, CircleAlert, Download, LogIn, LogOut, RefreshCw } from '@lucide/vue'
 import ContentLoading from '../workspace/ContentLoading.vue'
 import FloatingNotice from '../workspace/FloatingNotice.vue'
 import { codex, errorMessage, isNewer, type CodexSettings, type CodexStatus } from './api'
@@ -10,7 +10,6 @@ import CodexOperation from './CodexOperation.vue'
 import CodexUsage from './CodexUsage.vue'
 import ExecutablePath from './ExecutablePath.vue'
 
-defineProps<{ pilot: boolean }>()
 const emit = defineEmits<{ dirty: [value: boolean]; busy: [value: boolean] }>()
 const installations = ref<InstanceType<typeof CodexInstallations>>()
 const account = ref<InstanceType<typeof CodexAccount>>()
@@ -40,7 +39,6 @@ const dirty = computed(() => {
   const saved = status.value?.settings
   return saved && (Object.keys(defaults) as (keyof CodexSettings)[]).some(key => draft[key] !== (saved[key] ?? defaults[key]))
 })
-const canOpen = computed(() => status.value?.ready && !dirty.value && !busy.value)
 const managed = computed(() => !!status.value?.managedVersion)
 const diagnosis = computed(() => {
   if (status.value?.source === 'missing') return 'Codex CLI não encontrado'
@@ -296,10 +294,6 @@ onMounted(refresh)
     </FloatingNotice>
   </div>
   <footer v-if="status" class="settings-actions">
-    <a v-if="pilot && canOpen" class="action" href="/discovery" target="_blank" rel="noopener">
-      Abrir Discovery com Codex <ExternalLink :size="14" />
-    </a>
-    <button v-else-if="pilot" class="action" @click="error = dirty ? 'Salve as alterações antes de abrir o Discovery.' : 'Verifique a instalação e a conta do Codex antes de abrir o Discovery.'">Abrir Discovery com Codex <ExternalLink :size="14" /></button>
     <div class="action-row">
       <button v-if="dirty" class="action" :disabled="!!busy" @click="cancel">Cancelar</button>
       <button class="action primary" type="submit" form="codex-options" :disabled="!!busy">Salvar alterações</button>

@@ -15,7 +15,7 @@ use Illuminate\Testing\TestResponse;
 use Symfony\Component\Process\Process;
 use ZipArchive;
 
-final class ProjectFileTransferTest extends PilotTestCase
+final class ProjectFileTransferTest extends WorkspaceTestCase
 {
     private const FILES = '/api/projects/transferencia/files';
 

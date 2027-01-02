@@ -3,7 +3,7 @@
 O especialista escolhe como apresentar uma pergunta. O MadHive exibe os controles, preserva o rascunho e entrega a resposta ao autor da pergunta. Esse acordo vale tanto para um componente corporativo quanto para uma interface criada para uma única conversa.
 
 > [!NOTE]
-> O fundador definiu a prioridade do catálogo e a possibilidade de formulários HTML sob demanda com cálculos e prévias interativas. A estrutura, o mecanismo de execução, os limites e o tratamento do envio abaixo são propostas para o piloto. O [protótipo atual](../prototipos/docs/index.md#anatomia-das-mensagens) simula interações com componentes conhecidos.
+> O fundador definiu a prioridade do catálogo e a possibilidade de formulários HTML sob demanda com cálculos e prévias interativas. A estrutura, o mecanismo de execução, os limites e o tratamento do envio abaixo são propostas para o piloto.
 
 Os trechos desta página ilustram o conteúdo dos componentes. Os blocos pertencem à apresentação de um pedido ao criador. O [contrato do trabalho BigHeads](conversas/bigheads.md) rege a execução e a retomada. O [contrato experimental de mensagens](conversas/contrato.md) descreve os registros internos do MadHive.
 
@@ -15,7 +15,7 @@ Os trechos desta página ilustram o conteúdo dos componentes. Os blocos pertenc
 
 Uma regra simples para as instruções dos especialistas é usar a menor interface que ajude o usuário a decidir. Se a pergunta se resolve em uma frase, basta texto. Se há várias decisões independentes, separar por assunto. Reservar o HTML para casos em que ver ou manipular o exemplo mude a compreensão da pergunta.
 
-O [cartão](repertorios/cartoes.md) descreve a decisão a investigar. O [template de entrevista](repertorios/fatos-e-templates.md) sugere respostas. O bloco apresenta a pergunta naquela conversa. O mesmo cartão pode ser discutido por texto, escolha simples ou comparação visual. Só a definição de produto acordada com o usuário segue para o artefato, em linguagem autônoma.
+O [cartão](repertorios/cartao-individual.md) descreve a decisão a investigar. O [template de entrevista](discovery/rascunhos-de-respostas.md) sugere respostas. O bloco apresenta a pergunta naquela conversa. O mesmo cartão pode ser discutido por texto, escolha simples ou comparação visual. Só a definição de produto acordada com o usuário segue para o artefato, em linguagem autônoma.
 
 ## Catálogo inicial
 

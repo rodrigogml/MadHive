@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-final class CodexSharedInstallationTest extends AuthenticatedPilotTestCase
+final class CodexSharedInstallationTest extends AuthenticatedWorkspaceTestCase
 {
     private string|false $originalPath;
 
@@ -84,9 +84,8 @@ final class CodexSharedInstallationTest extends AuthenticatedPilotTestCase
             ->assertJsonPath('sharedExecutable', $this->configured)->assertJsonPath('source', 'path')
             ->assertJsonPath('executable', $this->configured)->assertJsonPath('managedVersion', null);
         $conversation = (string) Str::uuid();
-        $this->postJson('/api/discovery/conversations/'.$conversation.'/messages', [
+        $this->postJson('/api/chat/conversations/'.$conversation.'/messages', [
             'clientMessageId' => (string) Str::uuid(), 'text' => 'Revisar idiomas.',
-            'revision' => $this->getJson('/api/discovery/workspace')->json('revision'),
         ])->assertAccepted();
         $snapshot = json_decode(DB::table('turns')->where('conversation_id', $conversation)->value('executor_config'), true);
         self::assertSame($this->configured, $snapshot['sharedExecutable']);

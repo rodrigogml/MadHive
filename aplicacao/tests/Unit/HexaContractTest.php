@@ -61,10 +61,10 @@ final class HexaContractTest extends TestCase
         yield 'pedido ausente' => [[]];
         yield 'pedido nulo' => [['request' => null]];
         yield 'pedido vazio' => [['request' => '  ']];
-        yield 'seleção sem recursos' => [['request' => 'Revisar', 'focus' => 'engineering.context']];
+        yield 'seleção sem recursos' => [['request' => 'Revisar', 'focus' => 'technology.resources']];
         yield 'recorte vazio' => [['request' => 'Revisar', 'revision' => 'v1', 'resources' => []]];
         yield 'recorte sem revisão' => [['request' => 'Revisar', 'resources' => [
-            ['id' => 'engineering', 'kind' => 'module', 'content' => 'Tecnologia'],
+            ['id' => 'technology.resources', 'kind' => 'card', 'content' => 'Tecnologia'],
         ]]];
         yield 'ordem de escrita' => [['request' => 'Revisar', 'write' => true]];
         yield 'resposta fora da retomada' => [['request' => 'Revisar', 'creator_response' => 'Sim']];
@@ -80,7 +80,7 @@ final class HexaContractTest extends TestCase
     private function question(): array
     {
         return ['version' => 1, 'blocks' => [
-            ['type' => 'text', 'text' => 'Há uma decisão registrada sem vínculo no repertório.'],
+            ['type' => 'text', 'text' => 'Falta esclarecer em quais grupos o cartão deve aparecer.'],
             ['type' => 'question', 'question' => 'Qual é o alcance pretendido?', 'multiple' => false, 'free_text' => true,
                 'options' => [['id' => 'local', 'label' => 'Somente MadHive'], ['id' => 'general', 'label' => 'Toda a empresa']]],
         ]];
@@ -120,54 +120,45 @@ final class HexaContractTest extends TestCase
         ], JSON_THROW_ON_ERROR));
     }
 
-    public function test_recorded_technology_proposal_remains_readable_and_cites_the_supplied_resources(): void
+    /** A Hexa só recomenda ajustes no cartão em foco. A revisão precisa ser reproduzível a partir das evidências reais. */
+    public function test_a_recomendacao_deve_ser_textual_e_referenciar_o_cartao_selecionado(): void
     {
         $inputs = HexaBriefing::inputs();
-        $call = $this->executor()->prepare(HexaBriefing::request($inputs));
-        $raw = file_get_contents(__DIR__.'/../../../docs/curadoria/ensaio-tecnologias.json');
-        $proposal = $call->validate($raw)->result;
+        $call = $this->executor()->prepare(HexaBriefing::request($inputs, ['text']));
+        $proposal = $call->validate($this->recommendation('Distinguir o canal da plataforma nos exemplos.'))->result;
         self::assertSame('change_proposed', $proposal->outcome);
-        $ids = array_column($inputs['resources'], 'id');
-        foreach ($proposal->outputs->changes as $change) {
-            self::assertIsString($change->proposal);
-            self::assertSame([], array_diff($change->evidence, $ids));
-            self::assertSame('extension', $change->scope);
-        }
+        self::assertSame($inputs['revision'], $proposal->outputs->revision);
+        self::assertSame($inputs['focus'], $proposal->outputs->changes[0]->target);
+        self::assertSame([$inputs['focus']], $proposal->outputs->changes[0]->evidence);
+        self::assertIsString($proposal->outputs->changes[0]->proposal);
     }
 
-    private function proposedQuestion(mixed $proposal): string
+    private function recommendation(mixed $proposal): string
     {
+        $inputs = HexaBriefing::inputs();
+
         return json_encode([
             'result' => ['status' => 'completed', 'outcome' => 'change_proposed', 'outputs' => [
-                'revision' => 'base', 'changes' => [[
-                    'action' => 'revise', 'scope' => 'corporate', 'kind' => 'card', 'target' => 'operation.channels',
+                'revision' => $inputs['revision'], 'changes' => [[
+                    'action' => 'revise', 'scope' => 'corporate', 'kind' => 'card', 'target' => $inputs['focus'],
                     'proposal' => $proposal, 'rationale' => 'Distinguir canal e ambiente.',
-                    'evidence' => ['operation.channels'], 'impact' => 'Mantém os vínculos atuais.',
+                    'evidence' => [$inputs['focus']], 'impact' => 'Mantém os vínculos atuais.',
                 ]],
             ]],
             'summary' => 'Proposta para comparação.',
         ], JSON_THROW_ON_ERROR);
     }
 
-    public function test_card_question_has_a_distinct_structured_form_even_with_only_text_blocks(): void
-    {
-        $call = $this->executor()->prepare(HexaBriefing::request(blocks: ['text']));
-        $question = 'Em quais canais o produto será usado?';
-        $response = $call->validate($this->proposedQuestion(['question' => $question]));
-        self::assertSame($question, $response->result->outputs->changes[0]->proposal->question);
-    }
-
     #[TestWith([null])]
-    #[TestWith([['question' => null]])]
-    #[TestWith([['question' => '   ']])]
-    #[TestWith([['question' => ['Qual canal?']]])]
-    #[TestWith([['text' => 'Qual canal?']])]
-    #[TestWith([['question' => 'Qual canal?', 'approved' => true]])]
-    public function test_question_object_only_accepts_the_exact_nonempty_field(mixed $proposal): void
+    #[TestWith(['   '])]
+    #[TestWith([false])]
+    #[TestWith([['intent' => 'Outro objetivo']])]
+    #[TestWith([['approved' => true]])]
+    public function test_a_recomendacao_rejeita_conteudo_vazio_e_ordens_de_escrita(mixed $proposal): void
     {
         $call = $this->executor()->prepare(HexaBriefing::request());
         $this->expectException(OutputValidationError::class);
-        $call->validate($this->proposedQuestion($proposal));
+        $call->validate($this->recommendation($proposal));
     }
 
     public static function invalidResults(): iterable

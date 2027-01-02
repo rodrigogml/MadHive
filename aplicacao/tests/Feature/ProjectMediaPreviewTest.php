@@ -74,7 +74,7 @@ final class ProjectMediaPreviewTest extends TestCase
 
     public function test_fontes_exigem_assinatura_tabelas_e_expansao_limitada(): void
     {
-        $woff2 = file_get_contents(base_path('../prototipos/assets/inter.woff2'));
+        $woff2 = file_get_contents(base_path('resources/fonts/inter.woff2'));
         $woff = 'wOFF'.pack('NNnnN', 65536, 68, 1, 0, 32).str_repeat("\0", 48);
         $tables = pack('n', 1).str_repeat("\0", 26);
         foreach (['woff2' => $woff2, 'woff' => $woff, 'ttf' => "\0\1\0\0".$tables, 'otf' => 'OTTO'.$tables] as $extension => $data) {
@@ -117,7 +117,7 @@ final class ProjectMediaPreviewTest extends TestCase
     {
         foreach ([
             'image' => ['png', file_get_contents(base_path('docs/conhecimento/menu.png'))],
-            'font' => ['woff2', file_get_contents(base_path('../prototipos/assets/inter.woff2'))],
+            'font' => ['woff2', file_get_contents(base_path('resources/fonts/inter.woff2'))],
             'media' => ['mp3', "\xff\xfb\x90\x64".str_repeat("\0", 413)],
         ] as $kind => [$extension, $data]) {
             config(['madhive.preview.'.$kind => strlen($data)]);

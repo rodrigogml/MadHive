@@ -6,7 +6,6 @@ namespace Tests\Feature;
 
 use App\Codex\Service\CodexDiagnostics;
 use App\Codex\Service\CodexSettings;
-use App\Discovery\Service\BriefingReviewService;
 use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\Exception\ExecutionTimeoutError;
 use BigHeads\Executor\ExecutionBackend;
@@ -15,6 +14,7 @@ use Illuminate\Filesystem\Filesystem;
 use InvalidArgumentException;
 use LogicException;
 use MadHive\KnowledgeLab\BehaviorSuite;
+use MadHive\KnowledgeLab\BriefingCards;
 use MadHive\KnowledgeLab\Interview;
 use MadHive\KnowledgeLab\IsolatedInterview;
 use MadHive\KnowledgeLab\RunStore;
@@ -50,7 +50,7 @@ final class IsolatedInterviewTest extends TestCase
         $this->app->instance(CodexDiagnostics::class, $diagnostics);
         $this->settings = $this->app->make(CodexSettings::class);
         $this->calls = new TutorCalls($this->settings, $this->root.'/catalogs');
-        $this->student = $this->calls->snapshot(BriefingReviewService::SPECIALIST);
+        $this->student = $this->calls->snapshot(BriefingCards::SPECIALIST);
         $this->client = $this->calls->snapshot('mh-melvin-client-simulator');
     }
 
@@ -68,7 +68,7 @@ final class IsolatedInterviewTest extends TestCase
     private function attempt(): TrainingAttempt
     {
         $suite = new BehaviorSuite([
-            'specialist' => BriefingReviewService::SPECIALIST,
+            'specialist' => BriefingCards::SPECIALIST,
             'revision' => 1,
             'objectives' => ['actors' => 'Objetivo reservado.'],
             'cases' => ['calculadora' => [
@@ -97,50 +97,49 @@ final class IsolatedInterviewTest extends TestCase
         $answer = array_column($script['facts'], 'answer', 'id')['responsavel'];
         $backend = $this->createMock(ExecutionBackend::class);
         $directories = [];
-        $backend->expects(self::exactly(7))->method('run')->willReturnCallback(
+        $backend->expects(self::exactly(5))->method('run')->willReturnCallback(
             function (PreparedCall $call) use ($script, $question, $answer, &$directories): BackendResult {
                 self::assertDirectoryExists($call->workingDirectory);
                 self::assertNotContains($call->workingDirectory, $directories);
                 $directories[] = $call->workingDirectory;
                 $turn = count($directories);
-                $snapshot = $turn === 4 ? $this->client : $this->student;
+                $snapshot = $turn === 3 ? $this->client : $this->student;
                 $catalog = $this->calls->restore($snapshot)->catalog();
                 self::assertSame(realpath($catalog.'/'.$snapshot['specialist']), $call->specialistDirectory);
                 self::assertNull($call->sessionId);
                 self::assertSame([], $call->request->developerInstructions);
                 self::assertStringNotContainsString('reservado.', $call->prompt);
                 $inputs = $call->request->inputs();
-                if ($turn === 4) {
+                if ($turn === 3) {
                     self::assertSame($script['persona'], $inputs->persona);
                     self::assertSame([$script['opening'], $question], array_column($inputs->history, 'text'));
                 } else {
                     self::assertStringNotContainsString($script['persona'], $call->prompt);
                     self::assertStringNotContainsString($script['facts'][0]['answer'], $call->prompt);
                 }
-                if ($turn === 7) {
+                if ($turn === 5) {
                     $scope = json_decode($inputs->scope, true, flags: JSON_THROW_ON_ERROR);
                     self::assertSame([$script['opening'], $question, $answer], array_column($scope['history'], 'text'));
                     self::assertArrayNotHasKey('consolidation', $scope);
                 }
                 $response = match ($turn) {
-                    1, 5 => self::completed('Sem canais novos.', 'evidence_extracted', ['contexts' => []]),
-                    2, 6 => self::completed('Plano.', 'round_planned', [
-                        'updates' => $turn === 2 ? [] : [[
-                            'path' => '/topics/actors', 'status' => 'resolved', 'finding' => $answer, 'quote' => $answer,
+                    1, 4 => self::completed('Plano.', 'round_planned', [
+                        'updates' => $turn === 1 ? [] : [[
+                            'path' => '/cards/users.primary-actors', 'status' => 'resolved', 'finding' => $answer, 'quote' => $answer,
                             'gap' => null, 'impact' => null, 'promote' => false,
                         ]],
-                        'order' => ['/topics/actors'], 'action' => $turn === 2 ? 'continue' : 'finish',
+                        'order' => ['/cards/users.primary-actors'], 'action' => $turn === 1 ? 'continue' : 'finish',
                         'clarification' => null, 'selected' => [], 'scenario' => null, 'urgency' => null, 'coverageNote' => null,
                     ]),
-                    3 => ['summary' => 'Pergunta.', 'result' => [
+                    2 => ['summary' => 'Pergunta.', 'result' => [
                         'status' => 'needs_creator', 'message_to_creator' => [
                             'version' => 1, 'blocks' => [['type' => 'text', 'text' => $question]],
                         ],
                     ]],
-                    4 => self::completed($answer, 'replied', ['fact_ids' => ['responsavel']]),
-                    7 => self::completed('A artesã define as prioridades e aprova a entrega.', 'revision_proposed', [
+                    3 => self::completed($answer, 'replied', ['fact_ids' => ['responsavel']]),
+                    5 => self::completed('A artesã define as prioridades e aprova a entrega.', 'revision_proposed', [
                         'revision' => $inputs->revision,
-                        'changes' => [['path' => '/topics/actors', 'decision' => [
+                        'changes' => [['path' => '/cards/users.primary-actors', 'decision' => [
                             'status' => 'confirmed', 'value' => $answer, 'source' => $answer,
                         ]]],
                     ]),
@@ -150,7 +149,7 @@ final class IsolatedInterviewTest extends TestCase
             }
         );
         $lab = $this->interview($backend);
-        foreach (['plan', 'discovery', 'client', 'evidence', 'plan', 'discovery', 'assessment'] as $next) {
+        foreach (['discovery', 'client', 'plan', 'discovery', 'assessment'] as $next) {
             $state = $attempt->execute($id, 'calculadora.1', $lab);
             self::assertSame($next, $state['next']);
             self::assertDirectoryDoesNotExist(end($directories));
@@ -174,7 +173,7 @@ final class IsolatedInterviewTest extends TestCase
             self::fail('A tentativa deveria interromper o passo.');
         } catch (ExecutionTimeoutError) {
             self::assertDirectoryDoesNotExist($directory);
-            self::assertSame('evidence', $attempt->inspect($id, 'calculadora.1')['next']);
+            self::assertSame('plan', $attempt->inspect($id, 'calculadora.1')['next']);
         }
     }
 

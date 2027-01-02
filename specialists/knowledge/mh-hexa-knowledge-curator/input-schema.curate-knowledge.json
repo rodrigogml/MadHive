@@ -33,7 +33,7 @@
     "revision": {
       "type": "string",
       "pattern": "\\S",
-      "description": "Identificador de versão do recorte, definido pelo chamador. Conserve o mesmo recorte na retomada."
+      "description": "Identificador da revisão do recorte, definido pelo chamador. Conserve o mesmo recorte na retomada."
     },
     "resources": {
       "type": "array",
@@ -54,13 +54,8 @@
             "enum": [
               "dimension",
               "group",
-              "module",
               "card",
-              "fact",
-              "template",
-              "repertoire",
-              "binding",
-              "extension",
+              "enumeration",
               "schema",
               "artifact",
               "guidance"

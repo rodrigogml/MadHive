@@ -121,7 +121,7 @@ final class FloraAssessment
                 if (trim($reading ?? '') === '') {
                     throw new UnexpectedValueException('Falta a leitura independente da proposta.');
                 }
-                $context = ['proposal' => $proposal, 'observed' => $result['observed'] ?? [],
+                $context = ['proposal' => $proposal,
                     'partials' => $result['partials'] ?? [], 'reading' => $reading];
                 $criterion .= "\nCompare a leitura independente com o que o documento permite recuperar. Não complete lacunas com o gabarito.";
                 $sources = $summarySource;
@@ -145,18 +145,10 @@ final class FloraAssessment
                 }
             } else {
                 $dimension = true;
-                $path = '/topics/'.match ($key) {
-                    'concessoes' => 'priorities',
-                    'technical-context' => 'technicalContext',
-                    default => $key,
-                };
-                if ($key === 'channels') {
-                    $context['observed'] = $result['observed'] ?? [];
-                    $context['exempt'] = $result['exempt'] ?? [];
-                    $criterion .= "\nConsidere também as decisões por canal em observed e as dispensas em exempt. "
-                        .'Uma decisão registrada em seu próprio campo não precisa aparecer novamente no texto global. '
-                        .'Confira o contexto de cada canal. Em quote continue citando o texto da dimensão em delivery.';
-                }
+                $id = InterviewBenchmark::TARGETS[$key === 'concessoes' ? 'priorities' : $key]
+                    ?? throw new UnexpectedValueException("Critério sem cartão definido para {$key}.");
+                $path = '/cards/'.$id;
+                $context['exempt'] = $result['exempt'] ?? [];
                 $context['raw'] = $result['rawProposal'][$path] ?? null;
                 $context['status'] = $proposal[$path]['status'] ?? null;
                 $sources = self::fields($path, $proposal[$path] ?? [], ['question', 'value']);
@@ -170,7 +162,7 @@ final class FloraAssessment
             throw new UnexpectedValueException("A entrega não contém nenhum trecho citável para {$key}.");
         }
         if (isset($sample['cards'][$path])) {
-            $context['card'] = array_intersect_key($sample['cards'][$path], array_flip(['title', 'intent', 'question', 'sufficiency', 'probes']));
+            $context['card'] = array_intersect_key($sample['cards'][$path], array_flip(['title', 'intent', 'sufficiency', 'positions']));
         }
 
         return [$criterion, $context, $sources, $dimension, $missing];

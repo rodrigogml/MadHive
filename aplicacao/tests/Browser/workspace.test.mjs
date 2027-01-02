@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
@@ -230,12 +229,10 @@ async function assertCenteredLoading(container, label, top) {
   assert.ok(Math.abs(box.y + box.height / 2 - centerY) <= 1)
 }
 
-test('o catálogo e o Briefing ocupam a área disponível enquanto os dados chegam', async t => {
+test('o catálogo de projetos ocupa a área disponível enquanto os dados chegam', async t => {
   const page = await workspace(t, 1440, 900)
   const projects = Promise.withResolvers()
-  const briefing = Promise.withResolvers()
   await page.route('**/api/projects', async route => route.fulfill({ json: await projects.promise }))
-  await page.route('**/api/projects/mh/briefing', async route => route.fulfill(await briefing.promise))
   await page.goto('https://madhive.test/?project=mh')
   await assertCenteredLoading(page.locator('.work-area'), 'Carregando projetos…')
   await openWindow(page, 'Projetos')
@@ -244,45 +241,7 @@ test('o catálogo e o Briefing ocupam a área disponível enquanto os dados cheg
   projects.resolve([{ id: 'mh', name: 'MadHive' }])
   await page.locator('#window-projects .editor').waitFor()
   await click(page, 'Fechar Projetos')
-  await click(page, 'Artefatos')
-  await click(page, 'Discovery Briefing')
-  const bar = await page.locator('#window-briefing .window-header').boundingBox()
-  await assertCenteredLoading(page.locator('#window-briefing'), 'Abrindo o Briefing…', bar.y + bar.height)
-  briefing.resolve({ status: 404, json: {} })
-  await page.getByRole('alert').waitFor()
   assert.equal(await page.locator('.content-loading').count(), 0)
-})
-
-test('o histórico mostra o carregamento ao abrir, mas mantém a conversa visível nas consultas periódicas', async t => {
-  const page = await workspace(t, 1440, 900)
-  const project = Promise.withResolvers()
-  const initial = Promise.withResolvers()
-  const poll = Promise.withResolvers()
-  let calls = 0
-  await page.route('**/piloto', route => route.fulfill({ contentType: 'text/html', body: html }))
-  await page.route('**/api/workspace', async route => route.fulfill({ json: await project.promise }))
-  await page.route('**/api/conversations/teste', async route => {
-    if (++calls === 1) return route.fulfill({ json: await initial.promise })
-    return route.fulfill({ json: await poll.promise })
-  })
-  await page.goto('https://madhive.test/piloto')
-  await assertCenteredLoading(page.locator('.work-area'), 'Abrindo o piloto…')
-  const thread = { id: 'teste', title: 'Escopo da calculadora' }
-  project.resolve({ transport: 'simulated', conversations: [thread], briefing: {
-    topics: { goal: { status: 'confirmed', value: 'Calculadora', source: 'Entrevista' } }, contexts: {},
-  } })
-  await assertCenteredLoading(page.locator('.history'), 'Carregando a conversa…')
-  const messages = [{ id: '1', author: 'creator', text: 'Revisar o escopo', createdAt: '2026-12-22 10:00:00' }]
-  const polling = page.waitForRequest('**/api/conversations/teste', { timeout: 5000 })
-  initial.resolve({ ...thread, state: 'queued', messages })
-  await page.getByText('Revisar o escopo', { exact: true }).waitFor()
-  await polling
-  assert.equal(await page.locator('.history .content-loading').count(), 0)
-  assert.equal(await page.locator('.messages').isVisible(), true)
-  poll.resolve({ ...thread, state: 'completed', messages })
-  await page.locator('.waiting').waitFor({ state: 'hidden' })
-  const send = page.getByRole('button', { name: 'Enviar mensagem' })
-  assert.ok(await send.locator('svg.lucide-send').isVisible())
 })
 
 for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
@@ -332,7 +291,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
     await timeout.fill('61')
     await executor.locator('.settings-scroll').evaluate(el => { el.scrollTop = 0 })
     await page.evaluate(() => document.fonts.ready)
-    assert.doesNotMatch(await executor.innerText(), /Discovery em modo somente leitura|Mensagens ao Discovery|Diagnosticar/)
+    assert.doesNotMatch(await executor.innerText(), /Diagnosticar/)
     const table = await panel.locator('dl').boundingBox()
     const buttons = panel.locator('button.action')
     assert.deepEqual((await buttons.allInnerTexts()).map(label => label.trim()),
@@ -1282,194 +1241,6 @@ test('Voltar fecha só a camada atual, preserva a edição e fica na área de tr
   await click(page, 'Janelas abertas')
   await page.locator('#window-sheet').getByText('Projetos', { exact: true }).click()
   assert.equal(await name.inputValue(), 'Projeto em edição')
-})
-
-async function openBriefing(page) {
-  await click(page, 'Selecionar projeto')
-  await page.locator('#project-selector .projects button').click()
-  if (page.viewportSize().width < 1024) await click(page, 'Abrir menu')
-  await click(page, 'Artefatos')
-  await click(page, 'Discovery Briefing')
-  return page.locator('#window-briefing')
-}
-
-function briefingCatalog() {
-  return JSON.parse(execFileSync('php', ['-r', String.raw`
-    require 'vendor/autoload.php';
-    echo json_encode((new App\Knowledge\Service\KnowledgeCatalog())->read(withMadHiveExtension: true), JSON_THROW_ON_ERROR);
-  `], { encoding: 'utf8' }))
-}
-
-test('o Briefing filtra por decisão e cada botão consulta o cartão exato sem sair da leitura', async t => {
-  const page = await workspace(t, 1440, 900)
-  const document = JSON.parse(await readFile('../mh-docs/discovery/madhive.json', 'utf8'))
-  const reads = []
-  const response = Promise.withResolvers()
-  await page.route('**/api/projects/mh/briefing', route => route.fulfill({ json: document }))
-  await page.route('**/api/projects/mh/briefing/knowledge', async route => {
-    reads.push(route.request().method())
-    return route.fulfill(await response.promise)
-  })
-  const frame = await openBriefing(page)
-  const reader = frame.locator('.reader')
-  const dialog = frame.getByRole('dialog')
-  const fields = [...Object.values(document.topics), ...Object.values(document.contexts.web).flatMap(group => Object.values(group.decisions))]
-  const pending = fields.filter(field => field.status === 'pending').length
-  await reader.waitFor()
-  assert.equal(await reader.locator('.definition-link').count(), fields.length)
-  const filter = reader.locator('.filters button').filter({ hasText: 'Pendentes' })
-  assert.equal(await filter.locator('span').innerText(), String(pending))
-  assert.deepEqual(reads, [])
-  await click(reader, 'Ver cartão de definição · Produto · Canais')
-  await dialog.getByText('Consultando cartão de definição…').waitFor()
-  response.resolve({ json: briefingCatalog() })
-  await dialog.getByText('operation.channels', { exact: true }).waitFor()
-  await dialog.getByText('Aprofundamento e suficiência').click()
-  await dialog.getByText('Resposta suficiente', { exact: true }).waitFor()
-  await page.keyboard.press('Escape')
-  await dialog.waitFor({ state: 'hidden' })
-  assert.ok(await reader.locator('button.definition-link:focus').count())
-  await filter.click()
-  assert.equal(await reader.locator('.definition-link').count(), pending)
-  await click(reader, 'Ver cartão de definição · Produto · Autonomia do Favo')
-  await dialog.getByText('operation.authority', { exact: true }).waitFor()
-  await dialog.locator('#linked-definition-source summary').click()
-  await dialog.getByText('definitions/extensions/madhive/discovery-briefing.json', { exact: true }).waitFor()
-  await click(dialog, 'Fechar cartão de definição')
-  const search = reader.getByRole('searchbox')
-  await search.fill('idiomas e escrita')
-  assert.equal(await reader.locator('article').count(), 1)
-  for (const [label, id] of [['Idiomas da entrega', 'language.locales'], ['Suporte a traduções', 'language.multilingual'], ['Escrita da direita para a esquerda (RTL)', 'language.rtl']]) {
-    await click(reader, 'Ver cartão de definição · Web · Idiomas e escrita · ' + label)
-    await dialog.getByText(id, { exact: true }).waitFor()
-    await click(dialog, 'Fechar cartão de definição')
-    assert.equal(await search.inputValue(), 'idiomas e escrita')
-    assert.equal(await filter.getAttribute('aria-pressed'), 'true')
-  }
-  assert.deepEqual(reads, ['GET'])
-  await reader.locator('.filters button').filter({ hasText: 'Definidas' }).click()
-  await search.clear()
-  assert.equal(await reader.locator('.definition-link').count(), fields.filter(field => field.status === 'confirmed').length)
-})
-
-test('uma falha no catálogo permite nova consulta e o Voltar fecha o diálogo mantendo a decisão e a busca', async t => {
-  const page = await workspace(t, 390, 844, true)
-  const document = {
-    project: 'Teste', scope: 'Escopo', schemaVersion: '0.1', coverage: 'partial', contexts: {},
-    topics: { custom: { status: 'pending', question: 'Qual é o limite?' } },
-  }
-  let requests = 0
-  await page.route('**/api/projects/mh/briefing', route => route.fulfill({ json: document }))
-  await page.route('**/api/projects/mh/briefing/knowledge', route => route.fulfill(++requests === 1
-    ? { status: 503, json: {} } : { json: briefingCatalog() }))
-  const frame = await openBriefing(page)
-  const reader = frame.locator('.reader')
-  const dialog = frame.getByRole('dialog')
-  await reader.getByRole('combobox').selectOption('pending')
-  await reader.getByRole('searchbox').fill('limite')
-  await reader.locator('.definition-link').click()
-  await dialog.getByRole('alert').waitFor()
-  await click(dialog, 'Tentar novamente')
-  await dialog.getByText('Sem cartão vinculado').waitFor()
-  await systemBack(page)
-  await dialog.waitFor({ state: 'hidden' })
-  assert.equal(await reader.getByRole('searchbox').inputValue(), 'limite')
-  assert.equal(await reader.getByRole('combobox').inputValue(), 'pending')
-  assert.ok(await reader.getByText('Qual é o limite?').isVisible())
-  assert.equal(requests, 2)
-})
-
-test('o Briefing distingue ausência, falta de acesso e documento inválido e permite reler', async t => {
-  const page = await workspace(t, 768, 1024, true)
-  const statuses = [404, 403, 422]
-  await page.route('**/api/projects/mh/briefing', route => route.fulfill({ status: statuses.shift(), json: {} }))
-  const frame = await openBriefing(page)
-  const alert = frame.getByRole('alert')
-  await alert.getByText(/ainda não tem/).waitFor()
-  await click(alert, 'Tentar novamente')
-  await alert.getByText(/acessar a pasta/).waitFor()
-  await click(alert, 'Tentar novamente')
-  await alert.getByText(/formato esperado/).waitFor()
-})
-
-test('a janela do Briefing conserva a busca ao minimizar e é encerrada ao trocar ou remover o projeto', async t => {
-  const page = await workspace(t, 1440, 900)
-  const { records } = await projectCatalog(page)
-  records.set('outro', { id: 'outro', name: 'Outro', path: 'C:/x/Outro', logo: null })
-  const reads = []
-  await page.route('**/api/projects/*/briefing', route => {
-    const id = new URL(route.request().url()).pathname.split('/')[3]
-    reads.push(id)
-    return route.fulfill({ json: {
-      project: records.get(id).name, scope: 'Escopo', schemaVersion: '0.1', coverage: 'complete', contexts: {},
-      topics: { purpose: { status: 'confirmed', value: 'Objetivo de ' + id, source: 'Entrevista' } },
-    } })
-  })
-  await page.goto('https://madhive.test/?project=outro')
-  const frame = page.locator('#window-briefing')
-  const task = page.locator('#task-briefing')
-  await click(page, 'Artefatos')
-  await click(page, 'Discovery Briefing')
-  await frame.getByText('Objetivo de outro', { exact: true }).waitFor()
-  assert.equal(await frame.locator('.title-block span').textContent(), 'Artefatos · Especificações')
-  assert.equal(await task.getAttribute('aria-pressed'), 'true')
-  const field = frame.getByRole('searchbox')
-  await field.fill('objetivo')
-  await click(frame, 'Minimizar Discovery Briefing')
-  assert.equal(await frame.isVisible(), false)
-  await task.click()
-  assert.equal(await field.inputValue(), 'objetivo')
-  assert.deepEqual(reads, ['outro'])
-  await click(page, 'Selecionar projeto · Outro')
-  await page.locator('#project-selector .projects').getByText('MadHive', { exact: true }).click()
-  await frame.waitFor({ state: 'detached' })
-  assert.equal(await task.count(), 0)
-  await click(page, 'Artefatos')
-  await click(page, 'Discovery Briefing')
-  await frame.getByText('Objetivo de mh', { exact: true }).waitFor()
-  assert.equal(await field.inputValue(), '')
-  assert.deepEqual(reads, ['outro', 'mh'])
-  const { frame: projects } = await openProjects(page)
-  await click(projects, 'Remover projeto')
-  await click(page.getByRole('dialog', { name: 'Remover projeto?' }), 'Remover projeto')
-  await frame.waitFor({ state: 'detached' })
-  assert.equal(await task.count(), 0)
-  assert.ok(await projects.isVisible())
-  assert.equal(page.url(), 'https://madhive.test/')
-})
-
-test('o Voltar no Briefing recupera cartões e pesquisa e mantém o projeto escolhido', async t => {
-  const page = await workspace(t, 390, 844, true)
-  await page.route('**/api/projects/mh/briefing', route => route.fulfill({ json: {
-    project: 'Teste', scope: 'Escopo', schemaVersion: '0.1', coverage: 'complete', contexts: {},
-    topics: { purpose: { status: 'confirmed', value: 'Um exemplo' }, channels: { status: 'confirmed', value: 'Terminal' } },
-  } }))
-  await click(page, 'Selecionar projeto')
-  await page.locator('#project-selector .projects button').click()
-  await click(page, 'Abrir menu')
-  await click(page, 'Artefatos')
-  await click(page, 'Discovery Briefing')
-  const outline = page.locator('.reader.compact > .outline')
-  await outline.locator('> summary').click()
-  await systemBack(page)
-  assert.equal(await outline.evaluate(el => el.open), false)
-  await outline.locator('> summary').click()
-  await click(page, 'Produto · Canais')
-  const active = page.locator('article.current h3')
-  assert.equal(await active.innerText(), 'Canais')
-  await click(page, 'Minimizar Discovery Briefing')
-  await click(page, 'Janelas abertas')
-  await click(page.locator('#window-sheet'), 'Discovery Briefing')
-  assert.equal(await active.innerText(), 'Canais')
-  await page.getByRole('searchbox').fill('exemplo')
-  await systemBack(page)
-  assert.equal(await active.innerText(), 'Canais')
-  await systemBack(page)
-  assert.equal(await active.innerText(), 'Objetivo')
-  await systemBack(page)
-  await page.locator('.document').waitFor({ state: 'detached' })
-  assert.equal(page.url(), 'https://madhive.test/?project=mh')
-  assert.ok(await page.getByLabel('Selecionar projeto · MadHive').isVisible())
 })
 
 test('retomar uma página revalida a sessão sem apagar alterações, e recarrega após logout', async t => {

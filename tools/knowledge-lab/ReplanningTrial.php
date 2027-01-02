@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MadHive\KnowledgeLab;
 
-use App\Briefing\Service\DiscoveryRepertoire;
 use InvalidArgumentException;
 
 /** Reproduz uma única transição do plano, sem transmitir à Flora o gabarito ou o nome do caso. */
@@ -12,12 +11,12 @@ final class ReplanningTrial
 {
     private const PAUSE_STEP = 6;
 
-    public static function start(string $name, string $variant, array $preferences): array
+    public static function start(string $name, string $variant, array $preferences, ?array $snapshot = null): array
     {
         if (! in_array($variant, ['vigente', 'candidata'], true)) {
             throw new InvalidArgumentException('Escolha vigente ou candidata.');
         }
-        $state = (new Exploration)->start($preferences, 10, iterative: true);
+        $state = (new Exploration)->start($preferences);
         $state['trial'] = $name;
         $state['variant'] = $variant;
         $state['replanning'] = true;
@@ -41,19 +40,11 @@ final class ReplanningTrial
             ];
         }
         $state['history'][] = ['role' => 'client', 'text' => $answer];
-        $state = InterviewRounds::prepare($state, new DiscoveryRepertoire);
+        $state = InterviewRounds::prepare($state, $snapshot);
         foreach ($state['progress'] as $path => $entry) {
             $state['sources'][$path][] = ['turn' => 1, 'quote' => $entry['quote']];
         }
 
-        // As falas de controle não alteram os ramos aplicáveis. Congelar a extração isola a leitura da resposta.
-        $selector = new ChannelSelection;
-        foreach ([1 => $case['contexts'] ?? [], 3 => []] as $turn => $delta) {
-            $selection = $selector->apply($state['known'], $delta, $state['history'][$turn - 1]['text'], $state['channelCards']);
-            $state['known'] = $selection['known'];
-            $state['channelCards'] = $selection['cards'];
-            $state['timeline'][] = ['turn' => $turn] + $selection['trace'];
-        }
         $path = $case['focus'];
         $state['agenda'] = ['mode' => 'ask', 'target' => $path];
         $state['questions'][] = [
@@ -66,36 +57,15 @@ final class ReplanningTrial
         return $state;
     }
 
-    /** Separa os históricos antes da primeira pergunta, com a mesma abertura, memória e extração de Melvin. */
-    public static function pair(array $opening): array
-    {
-        if (($opening['case'] ?? null) !== 'iterativo' || ($opening['step'] ?? null) !== 2
-            || ($opening['next'] ?? null) !== 'plan' || isset($opening['trial']) || isset($opening['continuation'])
-            || count($opening['history'] ?? []) !== 1 || $opening['history'][0]['role'] !== 'client'
-            || ! ($opening['memory'] ?? []) || ($opening['timeline'][0]['turn'] ?? null) !== 1) {
-            throw new InvalidArgumentException('Use uma abertura iterativa livre após a primeira extração, antes do planejamento.');
-        }
-        $opening = InterviewRounds::prepare($opening, new DiscoveryRepertoire);
-        $opening['trial'] = 'entrevista-pareada';
-        $opening['pairId'] = bin2hex(random_bytes(8));
-        $pair = [];
-        foreach (['vigente', 'candidata'] as $variant) {
-            $pair[$variant] = array_replace($opening, ['variant' => $variant]);
-        }
-
-        return $pair;
-    }
-
-    /** Aplica a regra de planejamento à transição isolada ou a cada rodada do ensaio pareado. */
+    /** Aplica a regra de planejamento à transição isolada ou ao ensaio completo. */
     public static function instructions(array $state): array
     {
         if (($state['variant'] ?? null) !== 'candidata' || $state['next'] !== 'plan') {
             return [];
         }
-        $pair = ($state['trial'] ?? null) === 'entrevista-pareada' && isset($state['pairId']);
         $first = ($state['replanning'] ?? false) && $state['step'] === self::PAUSE_STEP + 1;
 
-        return $pair || $first || ($state['benchmark'] ?? false) ? [trim(file_get_contents(__DIR__.'/hypotheses/flora/replanejar.md'))] : [];
+        return $first || ($state['benchmark'] ?? false) ? [trim(file_get_contents(__DIR__.'/hypotheses/flora/replanejar.md'))] : [];
     }
 
     private static function fixture(string $name, string $directory = 'replanning'): array

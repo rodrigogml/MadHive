@@ -8,14 +8,14 @@ use UnexpectedValueException;
 
 require_once __DIR__.'/UsageScenario.php';
 
-/** Distribui as perguntas entre dimensões. Uma proposta de ordem nunca remove uma lacuna do repertório. */
+/** Distribui as perguntas entre dimensões. Uma proposta de ordem nunca remove uma lacuna da entrevista. */
 final class RoundSchedule
 {
     /** Uma segunda leitura só cabe quando a primeira reabriu um tópico e a pessoa trouxe nova evidência. */
     public static function needsCheck(array $state, string $action): bool
     {
         if ($action !== 'continue' || $state['next'] !== 'discovery'
-            || ($state['agenda']['mode'] === 'ask' && array_intersect($state['remaining'], array_keys($state['cards'])))) {
+            || $state['agenda']['mode'] === 'ask') {
             return false;
         }
 
@@ -58,7 +58,7 @@ final class RoundSchedule
         if (count($updates) !== 1 || ! isset($state['cards'][$path]) || $cards[$path]['requirement'] !== 'required'
             || ($state['progress'][$path]['status'] ?? null) !== 'resolved' || $update['status'] !== 'open'
             || $update['quote'] !== null || trim($update['gap'] ?? '') === '' || trim($update['impact'] ?? '') === '') {
-            throw new UnexpectedValueException('A conferência só pode reabrir uma decisão global obrigatória já considerada suficiente.');
+            throw new UnexpectedValueException('A conferência só pode reabrir uma decisão obrigatória já considerada suficiente.');
         }
         $state['urgency'] = null;
         $state['progress'][$path] = array_replace($state['progress'][$path], array_intersect_key($update, array_flip(['status', 'gap', 'impact'])));
@@ -84,8 +84,7 @@ final class RoundSchedule
             throw new UnexpectedValueException('Escolha sem oferta de aprofundamento.');
         }
         if ($previous && $previous !== '@offer') {
-            $trace = $state['timeline'][array_key_last($state['timeline'])];
-            $state['questions'][array_key_last($state['questions'])]['advanced'] = $advanced || (bool) ($trace['delta'] ?? []);
+            $state['questions'][array_key_last($state['questions'])]['advanced'] = $advanced;
         }
 
         $state['coverage'] = self::coverage($cards, $state['progress']);
@@ -124,15 +123,11 @@ final class RoundSchedule
                 throw new UnexpectedValueException("Caminho inativo ou repetido no plano: {$path}.");
             }
             $seen[$path] = true;
-            if ($card['current']['status'] === 'confirmed') {
-                // A resposta tipada e validada pelo seletor sempre prevalece sobre uma paráfrase.
-                continue;
-            }
             if (($quote !== null && ! str_contains($last, $quote)) || ($quote === null && ($status !== 'open' || $update['promote']))) {
                 throw new UnexpectedValueException("O plano exige evidência literal da última fala em {$path}.");
             }
             if (($pending && ($update['gap'] === null || $update['impact'] === null))
-                || (! $pending && ($update['finding'] === null || isset($state['channelCards'][$path])))
+                || (! $pending && $update['finding'] === null)
                 || ($update['promote'] && $card['requirement'] !== 'preferred')) {
                 throw new UnexpectedValueException("Decisão incompleta ou incompatível no plano em {$path}.");
             }
@@ -182,7 +177,7 @@ final class RoundSchedule
             if (! $card) {
                 throw new UnexpectedValueException("O plano ordenou um caminho fora do recorte: {$path}.");
             }
-            if (($state['progress'][$path]['status'] ?? 'open') !== 'open' || $card['requirement'] === 'observe') {
+            if (($state['progress'][$path]['status'] ?? 'open') !== 'open') {
                 continue;
             }
             $group = $state['coverage'][$card['dimension']];
@@ -257,9 +252,6 @@ final class RoundSchedule
     {
         $coverage = [];
         foreach ($cards as $path => $card) {
-            if ($card['requirement'] === 'observe') {
-                continue;
-            }
             $dimension = $card['dimension'];
             $coverage[$dimension] ??= ['status' => 'exempt', 'required' => [], 'preferred' => []];
             $status = $progress[$path]['status'] ?? 'open';
@@ -291,7 +283,7 @@ final class RoundSchedule
     /** Retomar preserva a agenda pronta e a pausa BigHeads, sem reenviar a resposta ao planejador. */
     public static function resume(array $state): array
     {
-        if (! in_array($state['case'], ['iterativo', 'card'], true) || $state['next'] !== 'pause') {
+        if ($state['case'] !== 'iterativo' || $state['next'] !== 'pause') {
             throw new UnexpectedValueException('Somente uma entrevista por rodadas em pausa pode ser retomada.');
         }
         $state['step']++;

@@ -8,13 +8,12 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** A rota escolhe o transporte do especialista. A sessão define o acesso à área de trabalho. */
+/** Restringe envios à origem da área de trabalho e impede cache das respostas privadas. */
 final class WorkspaceContext
 {
-    public function handle(Request $request, Closure $next, ?string $transport = null): Response
+    public function handle(Request $request, Closure $next): Response
     {
-        $transport ??= config('madhive.transport');
-        if (! $request->isMethodSafe() && ($transport === 'codex' || $request->is('api/projects', 'api/projects/*', 'api/project-folders/*'))) {
+        if (! $request->isMethodSafe()) {
             if ($request->routeIs('projects.files.upload')) {
                 $type = explode(';', $request->header('Content-Type', ''), 2)[0];
                 abort_unless(strtolower(trim($type)) === 'multipart/form-data', 415, 'Use o formulário de envio de arquivos.');
@@ -25,7 +24,6 @@ final class WorkspaceContext
                 && $request->headers->get('Origin') !== $request->getSchemeAndHttpHost(),
                 403, 'A origem da solicitação difere do endereço do MadHive. Confira o endereço de acesso e a configuração do proxy.');
         }
-        $request->attributes->set('transport', $transport);
         $response = $next($request);
         $response->headers->set('Cache-Control', 'no-store, private');
         $response->headers->set('X-Frame-Options', 'DENY');

@@ -14,7 +14,7 @@ require_once __DIR__.'/../../../tools/knowledge-lab/RoundSchedule.php';
 
 final class UsageScenarioTest extends TestCase
 {
-    private const PATH = '/topics/actors';
+    private const PATH = '/cards/users.primary-actors';
 
     private const GAP = [
         'path' => self::PATH, 'gap' => 'Quem confere a devolução?',
@@ -31,9 +31,9 @@ final class UsageScenarioTest extends TestCase
 
     private const CARDS = [
         self::PATH => self::TOPIC,
-        '/topics/priorities' => ['dimension' => 'scope'] + self::TOPIC,
-        '/topics/outlook' => ['requirement' => 'preferred', 'dimension' => 'outlook'] + self::TOPIC,
-        '/topics/reuse' => ['requirement' => 'observe'] + self::TOPIC,
+        '/cards/scope.functional-scope' => ['dimension' => 'scope'] + self::TOPIC,
+        '/cards/operation.growth' => ['requirement' => 'preferred', 'dimension' => 'outlook'] + self::TOPIC,
+        '/cards/technology.resources' => ['requirement' => 'preferred'] + self::TOPIC,
     ];
 
     private const STATE = [
@@ -42,12 +42,12 @@ final class UsageScenarioTest extends TestCase
             ['role' => 'discovery', 'text' => 'O aluno faz a conferência?'],
             ['role' => 'client', 'text' => 'A bibliotecária registra as devoluções.'],
         ],
-        'cards' => self::CARDS, 'channelCards' => [], 'progress' => [], 'agenda' => null, 'round' => 1,
+        'cards' => self::CARDS, 'progress' => [], 'agenda' => null, 'round' => 1,
         'questions' => [], 'offered' => [], 'selected' => null,
     ];
 
     private const PLAN = [
-        'scenario' => self::SCENARIO, 'updates' => [], 'order' => ['/topics/priorities'],
+        'scenario' => self::SCENARIO, 'updates' => [], 'order' => ['/cards/scope.functional-scope'],
         'action' => 'continue', 'selected' => [], 'clarification' => null,
     ];
 
@@ -78,10 +78,10 @@ final class UsageScenarioTest extends TestCase
         UsageScenario::fromPlan(self::STATE, self::CARDS, ['steps' => [self::EVENT, self::EVENT], 'probe' => null]);
     }
 
-    #[TestWith(['/topics/unknown'])]
-    #[TestWith(['/topics/reuse'])]
-    #[TestWith(['/topics/outlook'])]
-    #[TestWith(['/contexts/desktop/humanAccess/decisions/authenticationRequired'])]
+    #[TestWith(['/cards/unknown'])]
+    #[TestWith(['/cards/technology.resources'])]
+    #[TestWith(['/cards/operation.growth'])]
+    #[TestWith(['/cards/access.control'])]
     public function test_nao_promove_pontos_fora_do_escopo_obrigatorio(string $path): void
     {
         $this->expectException(UnexpectedValueException::class);
@@ -97,7 +97,7 @@ final class UsageScenarioTest extends TestCase
         $state['progress'][self::PATH] = compact('status');
         $actual = RoundSchedule::apply($state, self::CARDS, self::PLAN);
         self::assertNull($actual['scenario']['probe']);
-        self::assertSame('/topics/priorities', $actual['agenda']['target']);
+        self::assertSame('/cards/scope.functional-scope', $actual['agenda']['target']);
     }
 
     public function test_teto_da_dimensao_prevalece_e_a_sondagem_nao_vaza_para_outra_pergunta(): void
@@ -106,7 +106,7 @@ final class UsageScenarioTest extends TestCase
         $question = ['dimension' => 'actors', 'round' => 1, 'path' => self::PATH];
         $state['questions'] = [$question, $question];
         $actual = RoundSchedule::apply($state, self::CARDS, self::PLAN);
-        self::assertSame('/topics/priorities', $actual['agenda']['target']);
+        self::assertSame('/cards/scope.functional-scope', $actual['agenda']['target']);
         self::assertNull(UsageScenario::forTurn($actual)['probe']);
         self::assertSame(self::SCENARIO['steps'], UsageScenario::forTurn($actual)['steps']);
     }

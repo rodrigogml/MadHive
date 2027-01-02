@@ -82,13 +82,12 @@ final class IndividualCardTest extends TestCase
         self::assertTrue($this->validator->validate($this->card, $this->schema)->isValid());
     }
 
-    public function test_cartao_individual_rejeita_versao_e_preserva_o_contrato_do_modulo_legado(): void
+    public function test_cartao_individual_rejeita_versao(): void
     {
         self::assertTrue($this->validator->validate($this->card, $this->schema)->isValid());
         $files = new DefinitionFiles(self::ROOT);
-        $module = $files->parse('cards/vision.project-purpose.json', 'module', json_encode($this->card, JSON_THROW_ON_ERROR));
-        self::assertArrayNotHasKey('version', $module['cards'][0]);
-        self::assertSame('0.1', $module['version']);
+        $card = $files->read('cards/vision.project-purpose.json', 'card');
+        self::assertArrayNotHasKey('version', $card);
 
         $this->card->version = 1;
         self::assertFalse($this->validator->validate($this->card, $this->schema)->isValid());

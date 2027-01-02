@@ -116,49 +116,21 @@
                       },
                       "scope": {
                         "type": "string",
-                        "enum": ["corporate", "extension"],
-                        "description": "Uso geral da empresa ou extensão específica identificada no alvo."
+                        "const": "corporate"
                       },
                       "kind": {
                         "type": "string",
-                        "enum": [
-                          "dimension",
-                          "group",
-                          "module",
-                          "card",
-                          "fact",
-                          "template",
-                          "repertoire",
-                          "binding",
-                          "extension"
-                        ]
+                        "enum": ["dimension", "group", "card", "enumeration"]
                       },
                       "target": {
                         "type": "string",
                         "pattern": "\\S",
-                        "description": "Identificador lógico do objeto afetado. Para extensão, identifique também a extensão."
+                        "description": "Identificador lógico da definição afetada."
                       },
                       "proposal": {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "additionalProperties": false,
-                            "required": ["question"],
-                            "description": "Para substituir a pergunta do cartão corporativo em foco, devolva este objeto na única mudança de changes, com action revise.",
-                            "properties": {
-                              "question": {
-                                "type": "string",
-                                "pattern": "\\S",
-                                "description": "Redação final completa da nova pergunta, diferente da atual, sem comentários, marcação ou caractere nulo."
-                              }
-                            }
-                          },
-                          {
-                            "type": "string",
-                            "pattern": "\\S",
-                            "description": "Recomendação descritiva para avaliação. Texto livre não define uma alteração publicável."
-                          }
-                        ]
+                        "type": "string",
+                        "pattern": "\\S",
+                        "description": "Recomendação descritiva para avaliação no chat."
                       },
                       "rationale": {
                         "type": "string",

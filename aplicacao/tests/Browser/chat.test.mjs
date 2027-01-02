@@ -85,105 +85,68 @@ async function workspace(t, { width = 1440, initial = [], submit } = {}) {
   return { page, input, log, posts }
 }
 
-async function review(t, { width, legacy = false, stale = false, conflict = false } = {}) {
-  const card = { id: 'operation.channels', title: 'Canais', revision: 'a'.repeat(64), question: 'Quais canais serão usados?' }
+async function review(t, { width, stale = false, lostResponse = false } = {}) {
+  const card = { id: 'interaction.channels', title: 'Canais e plataformas de interação', revision: 'a'.repeat(64),
+    intent: 'Identificar os canais do produto e as plataformas suportadas.' }
   const change = { action: 'revise', kind: 'card', scope: 'corporate', target: card.id,
-    proposal: legacy ? 'Diferenciar ambientes e canais.' : { question: 'Como e onde as pessoas usarão o produto?' },
+    proposal: 'Diferenciar ambientes e canais.',
     evidence: [card.id], rationale: 'Evitar ambiguidades.', impact: 'Mantém o destino.' }
   const proposal = { revision: card.revision, changes: [change] }
-  const messages = turn({ clientMessageId: randomUUID(), text: 'Revise esta pergunta.' }, 'Sugiro este ajuste.')
+  const messages = turn({ clientMessageId: randomUUID(), text: 'Revise esta definição.' }, 'Sugiro este ajuste.')
   messages[1].proposal = proposal
   const thread = { id: randomUUID(), title: 'Canais', state: 'completed', messages }
   const session = await workspace(t, { width, initial: [thread] })
   const { page, log } = session
   const decisions = []
-  const comparison = { comparisonId: 'd'.repeat(64), current: !stale, card, proposal, decision: null,
-    consumers: [{ work: 'discovery-briefing', title: 'Discovery Briefing', path: '/topics/channels' }] }
+  const comparison = { comparisonId: 'd'.repeat(64), current: !stale, card, proposal, decision: null }
   const proposalUrl = '**/api/chat/conversations/' + thread.id + '/proposals/' + messages[1].id
   await page.route(proposalUrl, route => {
     const request = route.request()
     if (request.method() === 'POST') {
       decisions.push({ body: request.postDataJSON(), csrf: request.headers()['x-csrf-token'] })
-      if (conflict) {
-        comparison.current = false
-        return route.fulfill({ status: 409, json: { message: 'A definição foi alterada.' } })
-      }
       comparison.decision = { state: request.postDataJSON().decision, at: date }
       messages[1].decision = comparison.decision
+      if (lostResponse) return route.abort()
     }
     return route.fulfill({ json: comparison })
   })
   const dialog = page.getByRole('dialog')
   await click(log, 'Comparar')
-  await dialog.getByText(card.question, { exact: true }).waitFor()
-  return { ...session, dialog, comparison, decisions, proposalUrl }
-}
-
-async function approvedReview(t, { width, failure } = {}) {
-  const session = await review(t, { width })
-  const { page, dialog, comparison, proposalUrl } = session
-  const publications = []
-  await page.evaluate(() => {
-    window.publishedCards = []
-    window.addEventListener('madhive:card-published', event => window.publishedCards.push(event.detail))
-  })
-  await page.route(proposalUrl + '/publish', route => {
-    const request = route.request()
-    publications.push({ method: request.method(), body: request.postDataJSON(), csrf: request.headers()['x-csrf-token'] })
-    comparison.current = false
-    if (failure === 'conflict') {
-      return route.fulfill({ status: 409, json: { message: 'A definição mudou antes da publicação.' } })
-    }
-    if (failure === 'interrupted' && publications.length === 1) {
-      comparison.decision.pending = true
-      return route.fulfill({ status: 503, json: { message: 'Publicação interrompida.' } })
-    }
-    delete comparison.decision.pending
-    comparison.decision.publication = { at: '2026-12-27T11:05:00Z', revision: 'e'.repeat(64) }
-    if (failure === 'lost-response') return route.abort()
-    return route.fulfill({ json: comparison })
-  })
-  assert.equal(await dialog.getByRole('button', { name: 'Publicar' }).count(), 0)
-  await click(dialog, 'Aprovar')
-  await click(dialog, 'Confirmar aprovação')
-  await dialog.getByText('Aprovada · publicação pendente').waitFor()
-  assert.equal(publications.length, 0)
-  return { ...session, publications, events: () => page.evaluate(() => window.publishedCards) }
+  await dialog.getByText(card.intent, { exact: true }).waitFor()
+  return { ...session, dialog, comparison, decisions }
 }
 
 for (const [device, width] of [['celular', 390], ['tablet', 768], ['desktop', 1440]]) {
-  test('comparação da pergunta e aprovação explícita com histórico no ' + device, async t => {
+  test('comparação da recomendação e recusa com histórico no ' + device, async t => {
     const { page, dialog, log, posts, decisions, comparison } = await review(t, { width })
     assert.doesNotMatch(await log.textContent(), /\[object Object\]/)
-    await dialog.getByText('Como e onde as pessoas usarão o produto?', { exact: true }).waitFor()
-    await dialog.getByText('/topics/channels', { exact: true }).waitFor()
+    await dialog.getByText('Diferenciar ambientes e canais.', { exact: true }).waitFor()
     await dialog.getByText('Justificativa e impacto').click()
     await dialog.getByText('Evitar ambiguidades.', { exact: true }).waitFor()
     assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth && el.querySelector('.body').scrollWidth <= el.querySelector('.body').clientWidth))
-    await click(dialog, 'Aprovar')
-    await dialog.getByText(/A aprovação registra esta redação/).waitFor()
+    await click(dialog, 'Recusar')
+    await dialog.getByText(/A recusa encerra esta proposta/).waitFor()
     await page.keyboard.press('Escape')
-    await dialog.getByText('Pergunta original').waitFor()
+    await dialog.getByText('Objetivo do cartão').waitFor()
     assert.equal(decisions.length, 0)
-    await click(dialog, 'Aprovar')
-    await click(dialog, 'Confirmar aprovação')
-    await dialog.getByText('Aprovada · publicação pendente').waitFor()
-    assert.deepEqual(decisions, [{ body: { comparisonId: comparison.comparisonId, decision: 'approved' }, csrf: 'test-token' }])
+    await click(dialog, 'Recusar')
+    await click(dialog, 'Confirmar recusa')
+    await dialog.getByText('Recusada').waitFor()
+    assert.deepEqual(decisions, [{ body: { comparisonId: comparison.comparisonId, decision: 'declined' }, csrf: 'test-token' }])
     assert.equal(posts.length, 0)
     await click(dialog, 'Fechar')
-    await log.getByText('Aprovada. Publicação pendente.').waitFor()
+    await log.getByText('Recusada.').waitFor()
     await page.reload()
     await openChat(page)
     await click(log, 'Comparar')
-    await dialog.getByText('Aprovada · publicação pendente').waitFor()
-    assert.equal(await dialog.getByRole('button', { name: /Aprovar|Recusar|Solicitar ajustes/ }).count(), 0)
+    await dialog.getByText('Recusada').waitFor()
+    assert.equal(await dialog.getByRole('button', { name: /Recusar|Solicitar ajustes/ }).count(), 0)
   })
 }
 
 test('texto livre só permite recusar ou preparar ajustes sem perder o rascunho ou enviar automaticamente', async t => {
-  const { page, dialog, input, log, posts, decisions } = await review(t, { legacy: true, width: 390 })
+  const { page, dialog, input, log, posts, decisions } = await review(t, { width: 390 })
   await dialog.getByText('Recomendação da Hexa').waitFor()
-  assert.equal(await dialog.getByRole('button', { name: 'Aprovar' }).count(), 0)
   await page.keyboard.press('Escape')
   await input.fill('Prefiro dois exemplos.')
   for (let i = 0; i < 2; i++) {
@@ -200,101 +163,28 @@ test('texto livre só permite recusar ou preparar ajustes sem perder o rascunho 
   await click(dialog, 'Recusar')
   await click(dialog, 'Confirmar recusa')
   await dialog.getByText('Recusada', { exact: true }).waitFor()
-  assert.equal(await dialog.getByRole('button', { name: 'Publicar' }).count(), 0)
   assert.equal(decisions[0].body.decision, 'declined')
   assert.equal(await input.inputValue(), draft)
   await click(dialog, 'Fechar')
   await log.getByText('Recusada.', { exact: true }).waitFor()
 })
 
-test('publicação explícita mostra as duas perguntas, permite voltar e envia somente o identificador da comparação', async t => {
-  const { page, dialog, log, posts, comparison, decisions, publications, events } = await approvedReview(t, { width: 390 })
-  const question = comparison.proposal.changes[0].proposal.question
-  await click(dialog, 'Publicar')
-  await dialog.getByText(/catálogo corporativo/).waitFor()
-  await dialog.getByText(comparison.card.question, { exact: true }).waitFor()
-  await dialog.getByText(question, { exact: true }).waitFor()
-  assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth))
-  await click(dialog, 'Voltar')
-  await click(dialog, 'Publicar')
-  await page.keyboard.press('Escape')
-  await dialog.getByText('Pergunta original').waitFor()
-  assert.equal(publications.length, 0)
-  assert.deepEqual(await events(), [])
-
-  await click(dialog, 'Publicar')
-  await click(dialog, 'Confirmar publicação')
-  await dialog.getByText('Publicada', { exact: true }).waitFor()
-  assert.deepEqual(publications, [{ method: 'POST', body: { comparisonId: comparison.comparisonId }, csrf: 'test-token' }])
-  assert.deepEqual(await events(), [{ id: comparison.card.id, question, revision: comparison.decision.publication.revision }])
+test('a recusa já registrada é recuperada após a perda da resposta sem repetir o envio', async t => {
+  const { dialog, decisions, log } = await review(t, { lostResponse: true })
+  await click(dialog, 'Recusar')
+  await click(dialog, 'Confirmar recusa')
+  await dialog.getByText('Recusada', { exact: true }).waitFor()
   assert.equal(decisions.length, 1)
-  assert.equal(posts.length, 0)
-  assert.equal(await dialog.getByRole('button', { name: 'Publicar' }).count(), 0)
-  assert.doesNotMatch(await dialog.textContent(), /vínculos mudaram|publicação pendente/)
   await click(dialog, 'Fechar')
-  await log.getByText('Publicada.', { exact: true }).waitFor()
-  await click(log, 'Comparar')
-  await dialog.getByText('Publicada', { exact: true }).waitFor()
-  assert.equal((await events()).length, 1)
-  await page.reload()
-  await openChat(page)
-  await log.getByText('Publicada.', { exact: true }).waitFor()
+  await log.getByText('Recusada.', { exact: true }).waitFor()
 })
 
-test('a publicação reconsulta o catálogo ao receber conflito e impede uma segunda tentativa desatualizada', async t => {
-  const { dialog, publications, events } = await approvedReview(t, { failure: 'conflict' })
-  await click(dialog, 'Publicar')
-  await click(dialog, 'Confirmar publicação')
-  await dialog.getByRole('alert').getByText('A definição mudou antes da publicação.').waitFor()
+test('uma definição alterada preserva a comparação e impede pedir ajustes sobre dados vencidos', async t => {
+  const { dialog, decisions, posts } = await review(t, { stale: true })
   await dialog.getByText(/O cartão ou seus vínculos mudaram/).waitFor()
-  assert.equal(await dialog.getByRole('button', { name: /Publicar|Retomar publicação/ }).count(), 0)
-  assert.equal(publications.length, 1)
-  assert.deepEqual(await events(), [])
-})
-
-test('a confirmação interrompida pode ser retomada sem confundir a troca da pergunta com uma revisão obsoleta', async t => {
-  const { dialog, log, publications, events } = await approvedReview(t, { width: 768, failure: 'interrupted' })
-  await click(dialog, 'Publicar')
-  await click(dialog, 'Confirmar publicação')
-  await dialog.getByText(/A confirmação da publicação foi interrompida/).waitFor()
-  assert.doesNotMatch(await dialog.textContent(), /vínculos mudaram/)
-  assert.deepEqual(await events(), [])
-  await click(dialog, 'Fechar aviso')
-  await click(dialog, 'Fechar')
-  await log.getByText('Aprovada. Confirmação da publicação pendente.').waitFor()
-  await click(log, 'Comparar')
-  await click(dialog, 'Retomar publicação')
-  assert.equal(publications.length, 1)
-  await click(dialog, 'Confirmar publicação')
-  await dialog.getByText('Publicada', { exact: true }).waitFor()
-  assert.deepEqual(publications[1], publications[0])
-  assert.equal((await events()).length, 1)
-  assert.doesNotMatch(await dialog.textContent(), /interrompida|vínculos mudaram/)
-})
-
-test('a perda da resposta após a publicação recupera o resultado sem repetir o POST', async t => {
-  const { dialog, publications, events } = await approvedReview(t, { failure: 'lost-response' })
-  await click(dialog, 'Publicar')
-  await click(dialog, 'Confirmar publicação')
-  await dialog.getByText('Publicada', { exact: true }).waitFor()
-  assert.equal(await dialog.getByRole('alert').count(), 0)
-  assert.equal(publications.length, 1)
-  assert.equal((await events()).length, 1)
-})
-
-test('catálogo alterado antes ou durante a aprovação mantém a comparação histórica e impede aprovação', async t => {
-  for (const stale of [true, false]) {
-    const { dialog, decisions, posts } = await review(t, { stale, conflict: true })
-    if (!stale) {
-      await click(dialog, 'Aprovar')
-      await click(dialog, 'Confirmar aprovação')
-      await dialog.getByRole('alert').getByText('A definição foi alterada.').waitFor()
-    }
-    await dialog.getByText(/O cartão ou seus vínculos mudaram/).waitFor()
-    assert.equal(await dialog.getByRole('button', { name: /Aprovar|Solicitar ajustes/ }).count(), 0)
-    assert.equal(decisions.length, stale ? 0 : 1)
-    assert.equal(posts.length, 0)
-  }
+  assert.equal(await dialog.getByRole('button', { name: 'Solicitar ajustes' }).count(), 0)
+  assert.equal(decisions.length, 0)
+  assert.equal(posts.length, 0)
 })
 
 test('o histórico conserva o tipo de cada anexo pelo nome mesmo sem projeto aberto', async t => {
@@ -370,7 +260,7 @@ test('a primeira mensagem cria a conversa sem projeto e a pergunta da Hexa pode 
 test('o rascunho pertence à conversa e sobrevive à troca de ferramenta, projeto e formato de tela', async t => {
   const first = { id: randomUUID(), title: 'Cartões', state: 'completed',
     messages: turn({ clientMessageId: randomUUID(), text: 'Como começar?' }, 'Escolha um assunto.') }
-  const second = { id: randomUUID(), title: 'Repertórios', state: 'completed',
+  const second = { id: randomUUID(), title: 'Dimensões', state: 'completed',
     messages: turn({ clientMessageId: randomUUID(), text: 'Como reutilizar?' }, 'Consulte os vínculos.') }
   const { page, input, log, posts } = await workspace(t, { initial: [first, second] })
   await log.getByText('Escolha um assunto.').waitFor()

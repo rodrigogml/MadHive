@@ -52,7 +52,7 @@ O [arquivo com 12 casos](executor-php.casos.json) fixa o Discovery versão 1 e e
 > [!IMPORTANT]
 > O arquivo contém respostas brutas como strings para preservar chaves repetidas, sequências Unicode e números fora da faixa. No PHP 8.5.11 local, `json_decode` com `JSON_THROW_ON_ERROR` conservou a última chave repetida, transformou `1e400` em infinito e recusou o BOM inicial. O executor de referência rejeitou os dois primeiros casos e aceitou o BOM inicial. A validação precisa preservar essa distinção antes que a decodificação perca os dados.
 
-Os 12 resultados esperados foram conferidos com `PreparedCall.validate` do executor Python. O teste `test_referencia_para_executor_php` integra a [verificação reproduzível](executor.md#verificação-reproduzível). A revisão de referência do Discovery só publica texto. Usar uma definição de teste estruturada independente para a [matriz de seleção de blocos](entrega-bigheads.md#5-critérios-de-aceite). A suíte compartilhada deve comparar o comportamento observável, permitindo diferenças em caminhos de teste, UUIDs, horários, ordem de propriedades de objetos e mensagens locais de erro.
+Os 12 resultados esperados foram conferidos com `PreparedCall.validate` do executor Python. A revisão de referência do Discovery só publica texto. Usar uma definição de teste estruturada independente para a [matriz de seleção de blocos](entrega-bigheads.md#5-critérios-de-aceite). A suíte compartilhada deve comparar o comportamento observável, permitindo diferenças em caminhos de teste, UUIDs, horários, ordem de propriedades de objetos e mensagens locais de erro.
 
 ## Critério de aceite do primeiro consumidor
 

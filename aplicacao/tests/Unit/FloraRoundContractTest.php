@@ -4,25 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Discovery\Service\BriefingReviewService;
 use App\Execution\Service\SpecialistExecutor;
 use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\Exception\InputValidationError;
 use BigHeads\Executor\Exception\OutputValidationError;
 use BigHeads\Executor\ExecutionBackend;
 use BigHeads\Executor\ExecutionRequest;
+use MadHive\KnowledgeLab\BriefingCards;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+
+require_once __DIR__.'/../../../tools/knowledge-lab/BriefingCards.php';
 
 final class FloraRoundContractTest extends TestCase
 {
     private const CATALOG = __DIR__.'/../../../specialists';
 
     private const CARD = [
-        'id' => 'product.actors', 'title' => 'Atores', 'path' => '/topics/actors',
-        'question' => 'Quem opera e quem decide?', 'dimension' => 'actors', 'requirement' => 'required',
-        'current' => ['status' => 'pending'], 'investigationRole' => 'decide',
+        'id' => 'users.primary-actors', 'title' => 'Atores', 'path' => '/cards/users.primary-actors',
+        'intent' => 'Quem opera e quem decide?', 'dimension' => 'actors', 'requirement' => 'required',
     ];
 
     private const INPUT = [
@@ -31,13 +32,13 @@ final class FloraRoundContractTest extends TestCase
     ];
 
     private const PARTIAL = [
-        'path' => '/topics/actors', 'status' => 'open', 'finding' => 'A equipe registra as pendências.',
+        'path' => '/cards/users.primary-actors', 'status' => 'open', 'finding' => 'A equipe registra as pendências.',
         'quote' => 'A equipe registra as pendências.', 'gap' => 'Quem aprova a entrega?',
         'impact' => 'Falta identificar quem pode validar o produto.', 'promote' => false,
     ];
 
     private const OUTPUT = [
-        'updates' => [self::PARTIAL], 'order' => ['/topics/actors'],
+        'updates' => [self::PARTIAL], 'order' => ['/cards/users.primary-actors'],
         'clarification' => null, 'action' => 'continue', 'selected' => [], 'scenario' => null, 'urgency' => null,
         'coverageNote' => null,
     ];
@@ -47,23 +48,23 @@ final class FloraRoundContractTest extends TestCase
         'decision' => 'Quando a responsabilidade pelas pendências passa para o próximo plantão.',
         'reason' => 'Identificar quem opera e decide não esclarece a transferência das pendências abertas.',
         'impact' => 'A primeira entrega pode precisar registrar o aceite do plantão seguinte.',
-        'candidates' => ['/topics/actors'],
+        'candidates' => ['/cards/users.primary-actors'],
     ];
 
     private const URGENCY = [
-        'path' => '/topics/actors', 'turn' => 1, 'quote' => 'A equipe registra as pendências.',
+        'path' => '/cards/users.primary-actors', 'turn' => 1, 'quote' => 'A equipe registra as pendências.',
         'impact' => 'O acesso na primeira entrega depende de saber se a equipe opera em conjunto.',
     ];
 
     private const PROBE = [
-        'path' => '/topics/actors', 'gap' => 'Quem acompanha uma pendência até o fim?',
+        'path' => '/cards/users.primary-actors', 'gap' => 'Quem acompanha uma pendência até o fim?',
         'impact' => 'Distinguir a responsabilidade de quem registra da de quem resolve.',
     ];
 
     private function request(array $inputs, string $work = 'plan-briefing-round'): ExecutionRequest
     {
         return new ExecutionRequest(
-            workId: $work, specialistId: BriefingReviewService::SPECIALIST,
+            workId: $work, specialistId: BriefingCards::SPECIALIST,
             workingDirectory: __DIR__, inputs: $inputs, allowedBlockTypes: ['text'],
         );
     }
@@ -84,7 +85,7 @@ final class FloraRoundContractTest extends TestCase
         $reply = $this->transport(self::OUTPUT)->run($this->request(self::INPUT));
         self::assertSame('round_planned', $reply->outcome);
         self::assertSame(self::PARTIAL, (array) $reply->outputs->updates[0]);
-        self::assertSame(['/topics/actors'], $reply->outputs->order);
+        self::assertSame(['/cards/users.primary-actors'], $reply->outputs->order);
         self::assertNull($reply->outputs->clarification);
         self::assertNull($reply->outputs->scenario);
         self::assertNull($reply->outputs->urgency);
@@ -93,7 +94,7 @@ final class FloraRoundContractTest extends TestCase
     }
 
     #[TestWith([[]])]
-    #[TestWith([['/topics/actors']])]
+    #[TestWith([['/cards/users.primary-actors']])]
     public function test_observacao_de_cobertura_independe_de_alteracoes_nas_decisoes(array $candidates): void
     {
         $input = ['history' => [['role' => 'client', 'text' => 'Na equipe, o responsável muda a cada plantão.']]] + self::INPUT;
@@ -111,14 +112,14 @@ final class FloraRoundContractTest extends TestCase
         $cards = [
             self::CARD,
             [
-                'id' => 'access.multiple-users', 'title' => 'Múltiplos usuários',
-                'path' => '/contexts/painel/humanAccess/decisions/multipleUsers',
-                'dimension' => 'operation.channels', 'requirement' => 'required', 'question' => 'Várias pessoas usam o painel?',
+                'id' => 'interaction.channels', 'title' => 'Múltiplos usuários',
+                'path' => '/cards/interaction.channels',
+                'dimension' => 'interfaces-channels', 'requirement' => 'required', 'intent' => 'Várias pessoas usam o painel?',
             ],
             [
-                'id' => 'access.authentication', 'title' => 'Autenticação',
-                'path' => '/contexts/painel/humanAccess/decisions/authenticationRequired',
-                'dimension' => 'operation.channels', 'requirement' => 'required', 'question' => 'É necessário se identificar?',
+                'id' => 'access.control', 'title' => 'Autenticação',
+                'path' => '/cards/access.control',
+                'dimension' => 'interfaces-channels', 'requirement' => 'required', 'intent' => 'É necessário se identificar?',
             ],
         ];
         $input = ['history' => [['role' => 'client', 'text' => 'No painel, o responsável muda a cada plantão.']], 'cards' => $cards] + self::INPUT;
@@ -135,14 +136,14 @@ final class FloraRoundContractTest extends TestCase
 
     public function test_antecipacao_de_canal_nao_exige_alterar_a_decisao(): void
     {
-        $path = '/contexts/consulta-publica/humanText/decisions/rtl';
+        $path = '/cards/interaction.internationalization';
         $quote = 'As primeiras fichas já contêm textos em árabe.';
         $input = [
             'history' => [['role' => 'client', 'text' => $quote]],
             'cards' => [[
-                'id' => 'language.rtl', 'title' => 'Direção de leitura', 'path' => $path,
-                'question' => 'A consulta precisa exibir texto da direita para a esquerda?',
-                'dimension' => 'operation.channels', 'requirement' => 'required',
+                'id' => 'interaction.internationalization', 'title' => 'Direção de leitura', 'path' => $path,
+                'intent' => 'A consulta precisa exibir texto da direita para a esquerda?',
+                'dimension' => 'interfaces-channels', 'requirement' => 'required',
             ]],
         ] + self::INPUT;
         $urgency = compact('path', 'quote') + ['turn' => 1, 'impact' => 'Afeta a leitura das fichas desde o primeiro acesso.'];
@@ -160,7 +161,7 @@ final class FloraRoundContractTest extends TestCase
                 ['role' => 'discovery', 'text' => 'Pode contar o que acontece em um reparo?'],
                 ['role' => 'client', 'text' => 'Quando chega um pedido, eu abro uma ficha. Se faltar peça, hoje ela se perde. Quero poder acompanhar até a entrega.'],
             ],
-            'progress' => [self::PARTIAL], 'focus' => '/topics/actors',
+            'progress' => [self::PARTIAL], 'focus' => '/cards/users.primary-actors',
         ] + self::INPUT;
         $scenario = [
             'steps' => [
@@ -208,7 +209,7 @@ final class FloraRoundContractTest extends TestCase
 
     public function test_selecao_de_detalhe_preferencial_nao_exige_nova_decisao(): void
     {
-        $path = '/topics/outlook';
+        $path = '/cards/operation.growth';
         $input = [
             'history' => [
                 ...self::INPUT['history'],
@@ -217,8 +218,8 @@ final class FloraRoundContractTest extends TestCase
             ],
             'focus' => '@offer', 'offered' => [$path], 'progress' => [['path' => $path, 'status' => 'open']],
             'cards' => [[
-                'id' => 'product.outlook', 'title' => 'Evolução', 'path' => $path, 'requirement' => 'preferred',
-                'dimension' => 'outlook', 'question' => 'Que mudanças você prevê?',
+                'id' => 'operation.growth', 'title' => 'Evolução', 'path' => $path, 'requirement' => 'preferred',
+                'dimension' => 'outlook', 'intent' => 'Que mudanças você prevê?',
             ]],
         ] + self::INPUT;
         $output = ['updates' => [], 'order' => [$path], 'action' => 'select', 'selected' => [$path]] + self::OUTPUT;
@@ -235,9 +236,9 @@ final class FloraRoundContractTest extends TestCase
         yield 'autor desconhecido' => [['history' => [['role' => 'hexa', 'text' => 'Hipótese.']]]];
         yield 'cartão sem dimensão' => [['cards' => [['dimension' => null] + self::CARD]]];
         yield 'critério inválido' => [['cards' => [['requirement' => 'optional'] + self::CARD]]];
-        yield 'foco inválido' => [['focus' => 'product.actors']];
+        yield 'foco inválido' => [['focus' => 'users.primary-actors']];
         yield 'destino ausente' => [['progress' => [['status' => 'open']]]];
-        yield 'oferta repetida' => [['offered' => ['/topics/actors', '/topics/actors']]];
+        yield 'oferta repetida' => [['offered' => ['/cards/users.primary-actors', '/cards/users.primary-actors']]];
         yield 'contexto nulo' => [['context' => null]];
     }
 
@@ -271,9 +272,9 @@ final class FloraRoundContractTest extends TestCase
         foreach ([
             'campo adicional' => ['turn' => 1],
             'lista nula' => ['candidates' => null],
-            'identificador em vez de caminho' => ['candidates' => ['product.actors']],
-            'caminho incompleto' => ['candidates' => ['/contexts/web/humanText/rtl']],
-            'quatro candidatos' => ['candidates' => ['/topics/actors', '/topics/quality', '/topics/purpose', '/topics/constraints']],
+            'identificador em vez de caminho' => ['candidates' => ['users.primary-actors']],
+            'caminho incompleto' => ['candidates' => ['/cards/foo/bar']],
+            'quatro candidatos' => ['candidates' => ['/cards/users.primary-actors', '/cards/vision.value-proposition', '/cards/vision.project-purpose', '/cards/constraints.operating-cost']],
         ] as $case => $override) {
             yield "observação com {$case}" => [['coverageNote' => $override + self::COVERAGE_NOTE]];
         }
@@ -282,11 +283,11 @@ final class FloraRoundContractTest extends TestCase
             yield "antecipação sem {$field}" => [['urgency' => array_diff_key(self::URGENCY, [$field => true])]];
         }
         foreach ([
-            'alvo fora do tópico ou canal' => ['path' => '/projects/actors'],
-            'tópico aninhado' => ['path' => '/topics/actors/nested'],
-            'canal incompleto' => ['path' => '/contexts/web/humanText/rtl'],
-            'canal sem identificador' => ['path' => '/contexts//humanText/decisions/rtl'],
-            'escape inválido' => ['path' => '/contexts/app~x/humanText/decisions/rtl'],
+            'alvo fora dos cartões' => ['path' => '/projects/actors'],
+            'tópico aninhado' => ['path' => '/cards/users.primary-actors/nested'],
+            'canal incompleto' => ['path' => '/cards/foo/bar'],
+            'canal sem identificador' => ['path' => '/cards/'],
+            'escape inválido' => ['path' => '/cards/app~x'],
             'posição zero' => ['turn' => 0],
             'posição fracionada' => ['turn' => 1.5],
             'citação vazia' => ['quote' => ' '],
@@ -311,9 +312,9 @@ final class FloraRoundContractTest extends TestCase
             yield $case => [['scenario' => ['steps' => [$override + $step], 'probe' => null]]];
         }
         foreach ([
-            'alvo de canal' => ['path' => '/contexts/console/humanText/decisions/rtl'],
-            'alvo aninhado' => ['path' => '/topics/actors/detail'],
-            'alvo inválido' => ['path' => '/topics/actor~s'],
+            'alvo de canal' => ['path' => '/cards/test..x'],
+            'alvo aninhado' => ['path' => '/cards/users.primary-actors/detail'],
+            'alvo inválido' => ['path' => '/cards/actor~s'],
             'lacuna vazia' => ['gap' => ''],
             'impacto vazio' => ['impact' => ' '],
             'promoção em sondagem' => ['promote' => true],
@@ -333,7 +334,7 @@ final class FloraRoundContractTest extends TestCase
     {
         $request = $this->request([
             'request' => 'Rever os atores.', 'project' => 'Recepção', 'revision' => str_repeat('a', 64),
-            'reference' => null, 'cards' => [], 'templates' => [], 'scope' => 'Primeira entrega.',
+            'reference' => null, 'cards' => [], 'scope' => 'Primeira entrega.',
         ], 'discovery-briefing');
         $this->expectException(OutputValidationError::class);
         $this->transport(self::OUTPUT)->run($request);

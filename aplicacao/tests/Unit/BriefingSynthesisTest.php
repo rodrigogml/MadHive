@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use MadHive\KnowledgeLab\BriefingSynthesis;
-use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
@@ -13,11 +12,9 @@ require_once __DIR__.'/../../../tools/knowledge-lab/BriefingSynthesis.php';
 
 final class BriefingSynthesisTest extends TestCase
 {
-    private const PATH = '/topics/quality';
+    private const PATH = '/cards/vision.value-proposition';
 
-    private const MULTILINGUAL = '/contexts/desktop/humanText/decisions/multilingual';
-
-    private const REUSE = '/topics/reuse';
+    private const REUSE = '/cards/technology.resources';
 
     private const QUOTE = 'precisa funcionar sem internet';
 
@@ -33,7 +30,6 @@ final class BriefingSynthesisTest extends TestCase
 
     private const STATE = [
         'cards' => [self::PATH => ['current' => self::PENDING, 'requirement' => 'required']],
-        'channelCards' => [],
         'history' => [
             ['role' => 'client', 'text' => 'A consulta ao catálogo precisa funcionar sem internet.'],
             ['role' => 'discovery', 'text' => 'A consulta precisa funcionar sem internet por um dia?'],
@@ -42,7 +38,7 @@ final class BriefingSynthesisTest extends TestCase
         'sources' => [self::PATH => [['turn' => 1, 'quote' => self::QUOTE]]],
         'result' => [
             'reason' => 'pause', 'pending' => [self::PATH], 'minimum' => false,
-            'changes' => [], 'observed' => [], 'exempt' => [],
+            'changes' => [], 'exempt' => [],
         ],
     ];
 
@@ -135,7 +131,7 @@ final class BriefingSynthesisTest extends TestCase
     public function test_observacao_sem_achado_nao_aceita_confirmacao_da_sintese(): void
     {
         $state = self::STATE;
-        $state['cards'][self::REUSE] = ['requirement' => 'observe', 'question' => 'O que será reaproveitado?'];
+        $state['cards'][self::REUSE] = ['requirement' => 'preferred', 'question' => 'O que será reaproveitado?'];
         $raw = [self::REUSE => ['status' => 'confirmed', 'value' => 'Reutilizar o catálogo.', 'source' => 'consulta ao catálogo']];
         $result = BriefingSynthesis::compose($state, $raw);
 
@@ -151,7 +147,7 @@ final class BriefingSynthesisTest extends TestCase
     public function test_observacao_parcial_conserva_a_pendencia_sem_obrigar_a_entrevista(string $status, ?array $decision): void
     {
         $state = self::STATE;
-        $state['cards'][self::REUSE] = ['requirement' => 'observe', 'question' => 'O que será reaproveitado?'];
+        $state['cards'][self::REUSE] = ['requirement' => 'preferred', 'question' => 'O que será reaproveitado?'];
         $quote = 'Temos uma biblioteca de consulta';
         $state['history'][] = ['role' => 'client', 'text' => $quote.', mas precisamos conferir a licença.'];
         $state['sources'][self::REUSE] = [['turn' => 3, 'quote' => $quote]];
@@ -195,69 +191,6 @@ final class BriefingSynthesisTest extends TestCase
         self::assertValidDecision($effective);
     }
 
-    public function test_preserva_resposta_booleana_do_canal_sem_transformar_em_parcial(): void
-    {
-        $path = self::MULTILINGUAL;
-        $decision = ['status' => 'confirmed', 'value' => false, 'source' => 'Apenas português.'];
-        $state = self::STATE;
-        $state['history'][] = ['role' => 'client', 'text' => $decision['source']];
-        $state['channelCards'][$path] = ['current' => $decision];
-        $state['result']['observed'][$path] = false;
-        $result = BriefingSynthesis::compose($state, [$path => $decision]);
-
-        self::assertSame($decision, $result['proposal'][$path]);
-        self::assertArrayNotHasKey($path, $result['partials']);
-        self::assertValidDecision($result['proposal'][$path], 'booleanDecision');
-    }
-
-    public function test_sintese_nao_reabre_resposta_negativa_ja_observada_no_canal(): void
-    {
-        $state = self::STATE;
-        $state['channelCards'][self::MULTILINGUAL]['current'] = ['status' => 'confirmed', 'value' => false, 'source' => 'Apenas português.'];
-        $state['result']['observed'][self::MULTILINGUAL] = false;
-        $raw = [self::MULTILINGUAL => ['status' => 'pending', 'question' => 'Haverá outros idiomas?']];
-        $result = BriefingSynthesis::compose($state, $raw);
-
-        self::assertSame($raw, $result['rawProposal']);
-        self::assertFalse($result['observed'][self::MULTILINGUAL]);
-        self::assertArrayNotHasKey(self::MULTILINGUAL, $result['proposal']);
-        self::assertArrayNotHasKey(self::MULTILINGUAL, $result['partials']);
-    }
-
-    public function test_sintese_nao_confirma_canal_sem_resposta_tipificada(): void
-    {
-        $state = self::STATE;
-        $state['channelCards'][self::MULTILINGUAL]['current'] = ['status' => 'pending', 'question' => 'Haverá outros idiomas?'];
-        $state['result']['pending'][] = self::MULTILINGUAL;
-        $raw = [self::MULTILINGUAL => ['status' => 'confirmed', 'value' => false, 'source' => 'Apenas português.']];
-        $result = BriefingSynthesis::compose($state, $raw);
-
-        self::assertSame($raw, $result['rawProposal']);
-        self::assertContains(self::MULTILINGUAL, $result['pending']);
-        self::assertNotSame('confirmed', $result['proposal'][self::MULTILINGUAL]['status'] ?? null);
-        self::assertArrayNotHasKey(self::MULTILINGUAL, $result['partials']);
-    }
-
-    public function test_pendencia_tipificada_nao_recebe_a_composicao_textual_dos_topicos_globais(): void
-    {
-        $path = self::MULTILINGUAL;
-        $pending = ['status' => 'pending', 'question' => 'A consulta será oferecida em outros idiomas?'];
-        $state = self::STATE;
-        $state['history'][] = ['role' => 'client', 'text' => 'Vamos começar em português.'];
-        $state['channelCards'][$path] = ['current' => $pending];
-        $state['result']['pending'][] = $path;
-        $state['sources'][$path] = [['turn' => 3, 'quote' => 'começar em português']];
-        $state['progress'][$path] = [
-            'status' => 'open', 'finding' => 'O idioma inicial é o português.',
-            'gap' => $pending['question'], 'impact' => 'Define se haverá troca de idioma.',
-        ];
-        $result = BriefingSynthesis::compose($state, [$path => $pending]);
-
-        self::assertSame($pending, $result['proposal'][$path]);
-        self::assertSame([self::PATH], array_keys($result['partials']));
-        self::assertValidDecision($result['proposal'][$path], 'booleanDecision');
-    }
-
     public function test_dispensa_nao_vira_confirmacao(): void
     {
         $state = self::STATE;
@@ -272,12 +205,10 @@ final class BriefingSynthesisTest extends TestCase
         self::assertSame([], $result['partials']);
     }
 
-    private static function assertValidDecision(array $decision, string $definition = 'textDecision'): void
+    private static function assertValidDecision(array $decision): void
     {
-        $schema = json_decode(file_get_contents(__DIR__.'/../../../docs/discovery/descoberta.schema.json'), flags: JSON_THROW_ON_ERROR);
-        $fragment = (object) [
-            '$schema' => $schema->{'$schema'}, '$defs' => $schema->{'$defs'}, '$ref' => '#/$defs/'.$definition,
-        ];
-        self::assertTrue((new Validator)->validate((object) $decision, $fragment)->isValid());
+        self::assertContains($decision['status'], ['confirmed', 'pending']);
+        $field = $decision['status'] === 'confirmed' ? 'value' : 'question';
+        self::assertNotEmpty(trim($decision[$field]));
     }
 }

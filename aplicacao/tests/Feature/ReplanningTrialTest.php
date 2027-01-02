@@ -10,7 +10,6 @@ use BigHeads\Executor\BackendResult;
 use BigHeads\Executor\ExecutionBackend;
 use BigHeads\Executor\PreparedCall;
 use InvalidArgumentException;
-use MadHive\KnowledgeLab\Exploration;
 use MadHive\KnowledgeLab\Interview;
 use MadHive\KnowledgeLab\ReplanningTrial;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -55,101 +54,6 @@ final class ReplanningTrialTest extends TestCase
         return new Interview($this->app->make(CodexSettings::class), $backend);
     }
 
-    private static function opening(): array
-    {
-        $state = (new Exploration)->start(self::CONFIG, 10, '123456789abcdef0', iterative: true);
-        $state['step'] = 2;
-        $state['next'] = 'plan';
-        $state['history'][] = ['role' => 'client', 'text' => 'Preciso controlar as reservas do salão.'];
-        $state['memory'][] = 'Nota privada sobre contratos não assinados.';
-        $state['timeline'][] = ['turn' => 1, 'delta' => [], 'sent' => [], 'removed' => [], 'clarify' => [], 'conflicts' => []];
-
-        return $state;
-    }
-
-    public function test_pareamento_preserva_a_abertura_e_separa_o_historico_de_cada_entrevista(): void
-    {
-        $opening = self::opening();
-        $pair = ReplanningTrial::pair($opening);
-        self::assertSame(['vigente', 'candidata'], array_keys($pair));
-        self::assertNotEmpty($pair['vigente']['pairId']);
-        self::assertNotSame($pair['vigente']['pairId'], ReplanningTrial::pair($opening)['vigente']['pairId']);
-        self::assertSame('vigente', $pair['vigente']['variant']);
-        self::assertSame(array_replace($pair['vigente'], ['variant' => 'candidata']), $pair['candidata']);
-        foreach ($opening as $key => $value) {
-            if ($key !== 'cards') {
-                self::assertSame($value, $pair['vigente'][$key], $key);
-            }
-        }
-        self::assertNotEmpty($pair['vigente']['cards']);
-        $pair['vigente']['history'][] = ['role' => 'discovery', 'text' => 'Quem confirma a reserva?'];
-        $pair['vigente']['memory'][] = 'Nova nota de Melvin.';
-        self::assertSame($opening['history'], $pair['candidata']['history']);
-        self::assertSame($opening['memory'], $pair['candidata']['memory']);
-    }
-
-    public function test_apenas_os_planos_da_candidata_recebem_a_orientacao_nas_duas_rodadas(): void
-    {
-        $opening = self::opening();
-        $pair = ReplanningTrial::pair($opening);
-        $lab = $this->lab(...array_fill(0, 8, self::PLAN));
-        $instructions = null;
-        foreach ([1, 2] as $round) {
-            foreach (['livre' => $opening] + $pair as $variant => $state) {
-                $state['round'] = $round;
-                $state['step'] = $round === 1 ? 2 : 10;
-                $lab->advance($state);
-                $call = end($this->calls);
-                $context = json_decode($call->request->inputs()->context, true, flags: JSON_THROW_ON_ERROR);
-                self::assertSame('plan', $context['signal']);
-                self::assertSame($round, $context['round']);
-                if ($variant === 'livre') {
-                    $reference = $call->request->inputs();
-                } else {
-                    self::assertEquals($reference, $call->request->inputs());
-                }
-                if ($variant === 'candidata') {
-                    $instructions ??= $call->request->developerInstructions;
-                    self::assertNotEmpty($instructions);
-                    self::assertSame($instructions, $call->request->developerInstructions);
-                } else {
-                    self::assertSame([], $call->request->developerInstructions);
-                }
-            }
-        }
-        foreach ($pair as $state) {
-            $state['next'] = 'check';
-            $lab->advance($state);
-            $call = end($this->calls);
-            self::assertSame('check', json_decode($call->request->inputs()->context, true, flags: JSON_THROW_ON_ERROR)['signal']);
-            self::assertSame([], array_intersect($instructions, $call->request->developerInstructions));
-        }
-        self::assertNotEmpty($this->calls[6]->request->developerInstructions);
-        self::assertSame($this->calls[6]->request->developerInstructions, $this->calls[7]->request->developerInstructions);
-        foreach ($this->calls as $call) {
-            self::assertSame('plan-briefing-round', $call->workId);
-            $payload = $call->prompt.$call->developerInstructions.json_encode($call->request->inputs(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-            foreach ([$opening['memory'][0], $opening['seed'], $pair['vigente']['pairId'], 'entrevista-pareada', '"variant"', '"pairId"'] as $private) {
-                self::assertStringNotContainsString($private, $payload);
-            }
-        }
-    }
-
-    #[TestWith([['case' => 'progressivo']])]
-    #[TestWith([['step' => 3]])]
-    #[TestWith([['next' => 'evidence']])]
-    #[TestWith([['trial' => 'retomada']])]
-    #[TestWith([['continuation' => 'sessao-existente']])]
-    #[TestWith([['history' => []]])]
-    #[TestWith([['history' => [['role' => 'discovery', 'text' => 'Olá!']]]])]
-    #[TestWith([['memory' => []]])]
-    #[TestWith([['timeline' => [['turn' => 3]]]])]
-    public function test_pareamento_recusa_aberturas_incompativeis(array $changes): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        ReplanningTrial::pair(array_replace(self::opening(), $changes));
-    }
-
     #[TestWith(['expedicao-a'])]
     #[TestWith(['expedicao-b'])]
     #[TestWith(['expedicao-c'])]
@@ -170,7 +74,6 @@ final class ReplanningTrialTest extends TestCase
             self::assertSame('ask', $state['agenda']['mode']);
             self::assertNull($state['continuation']);
             self::assertSame(['client', 'discovery', 'client'], array_column($state['history'], 'role'));
-            self::assertSame(3, end($state['timeline'])['turn']);
             self::assertNotEmpty($state['progress']);
             self::assertNotEmpty($state['sources']);
             foreach ($state['sources'] as $sources) {
@@ -226,52 +129,6 @@ final class ReplanningTrialTest extends TestCase
         $state['replanning'] = true;
         $state['next'] = 'check';
         self::assertSame([], ReplanningTrial::instructions($state));
-    }
-
-    #[TestWith([false])]
-    #[TestWith([true])]
-    public function test_instrucao_experimental_so_reaparece_no_plano_seguinte_da_entrevista_pareada(bool $paired): void
-    {
-        $question = $paired ? 'Quem confirma as reservas?' : 'Quem aprova os cancelamentos?';
-        $lab = $this->lab(
-            self::PLAN,
-            ['summary' => 'Esclarecer.', 'result' => [
-                'status' => 'needs_creator', 'message_to_creator' => [
-                    'version' => 1, 'blocks' => [['type' => 'text', 'text' => $question]],
-                ],
-            ]],
-            ['summary' => 'A secretaria.', 'result' => [
-                'status' => 'completed', 'outcome' => 'improvised', 'outputs' => ['notes' => []],
-            ]],
-            ['summary' => 'Sem alterações.', 'result' => [
-                'status' => 'completed', 'outcome' => 'evidence_extracted', 'outputs' => ['contexts' => []],
-            ]],
-            self::PLAN,
-        );
-        $state = $paired ? ReplanningTrial::pair(self::opening())['candidata'] : ReplanningTrial::start('festival', 'candidata', self::CONFIG);
-        foreach (['discovery', 'client', 'evidence', 'plan', 'discovery'] as $next) {
-            $state = $lab->advance($state);
-            self::assertSame($next, $state['next']);
-        }
-        self::assertSame(['plan-briefing-round', 'discovery-briefing', 'explore-client', 'extract-briefing-evidence', 'plan-briefing-round'],
-            array_column($this->calls, 'workId'));
-        $instructions = $this->calls[0]->request->developerInstructions;
-        self::assertNotEmpty($instructions);
-        foreach (array_slice($this->calls, 1, 3) as $call) {
-            foreach ($instructions as $instruction) {
-                self::assertStringNotContainsString($instruction, $call->developerInstructions);
-                self::assertStringNotContainsString($instruction, $call->prompt);
-            }
-        }
-        self::assertSame($paired ? $instructions : [], $this->calls[4]->request->developerInstructions);
-        if ($paired) {
-            foreach ([$this->calls[1], $this->calls[3], $this->calls[4]] as $call) {
-                $payload = $call->prompt.json_encode($call->request->inputs(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-                foreach ([$state['memory'][0], $state['seed'], $state['pairId'], 'entrevista-pareada', '"variant"'] as $private) {
-                    self::assertStringNotContainsString($private, $payload);
-                }
-            }
-        }
     }
 
     #[TestWith(['inexistente', 'vigente'])]

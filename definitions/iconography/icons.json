@@ -1812,7 +1812,7 @@
     "category": "Cartões de definição",
     "identity": true,
     "symbol": "DefinitionCardIcon",
-    "use": "Abrir o catálogo de perguntas e critérios que a empresa usa para especificar produtos.",
+    "use": "Abrir o catálogo de definições e critérios que a empresa usa para especificar produtos.",
     "avoid": "Indicar uma pasta do servidor ou o documento preenchido de um projeto.",
     "examples": [
       "Cartões de definição no menu Conhecimento",
@@ -1828,7 +1828,7 @@
     "use": "Marcar a raiz de um assunto da árvore de definições.",
     "avoid": "Identificar um diretório do servidor ou um cartão isolado.",
     "examples": [
-      "Dimensão Interação humana"
+      "Dimensão Interfaces e Canais"
     ]
   },
   {
@@ -1840,20 +1840,8 @@
     "use": "Identificar uma definição individual na árvore ou na lista de cartões.",
     "avoid": "Identificar uma dimensão ou um grupo de cartões.",
     "examples": [
-      "Canais",
-      "Marca em ASCII"
-    ]
-  },
-  {
-    "id": "module",
-    "title": "Módulo de cartões",
-    "scope": "madhive",
-    "category": "Cartões de definição",
-    "symbol": "Layers",
-    "use": "Identificar a coleção de origem que fornece a definição de um cartão.",
-    "avoid": "Indicar a posição do cartão na árvore ou a ordem de perguntas.",
-    "examples": [
-      "Módulo de origem na ficha de Canais"
+      "Canais e plataformas de interação",
+      "Função ou propósito do projeto"
     ]
   },
   {
@@ -1862,24 +1850,23 @@
     "scope": "madhive",
     "category": "Cartões de definição",
     "symbol": "Network",
-    "use": "Indicar a presença de uma definição em vários caminhos ou a ausência de posição.",
+    "use": "Indicar a presença de uma definição em vários caminhos.",
     "avoid": "Representar a quantidade de cartões distintos ou a conexão com o servidor.",
     "examples": [
-      "Contagem de posições em um ramo",
-      "Sem posição na árvore"
+      "Posições de um cartão na árvore"
     ]
   },
   {
     "id": "conditions",
-    "title": "Condições e vínculos",
+    "title": "Condições de navegação",
     "scope": "madhive",
     "category": "Cartões de definição",
     "symbol": "GitBranch",
     "use": "Mostrar como uma condição ou resposta conduz a outro ramo de definições.",
-    "avoid": "Indicar um endereço externo ou uma alteração de versão da ficha.",
+    "avoid": "Indicar um endereço externo ou uma dependência direta.",
     "examples": [
-      "Condições e vínculos",
-      "Ramos ligados às alternativas"
+      "Condições de navegação",
+      "Aplicabilidade de um grupo"
     ]
   },
   {
@@ -1891,32 +1878,20 @@
     "use": "Levar à ficha relacionada dentro da mesma janela.",
     "avoid": "Sinalizar uma página que será aberta em outra aba.",
     "examples": [
-      "Condições de entrada",
-      "Revisar em caso de mudança"
-    ]
-  },
-  {
-    "id": "suggested-question",
-    "title": "Pergunta sugerida",
-    "scope": "madhive",
-    "category": "Cartões de definição",
-    "symbol": "MessageCircleQuestion",
-    "use": "Destacar a pergunta proposta para descobrir uma definição durante a entrevista.",
-    "avoid": "Sinalizar erro de validação ou abrir uma conversa.",
-    "examples": [
-      "Pergunta sugerida na ficha de Canais"
+      "Referências nas instruções de preenchimento",
+      "Dependências diretas"
     ]
   },
   {
     "id": "guidance",
-    "title": "Aprofundamento",
+    "title": "Critérios de suficiência",
     "scope": "madhive",
     "category": "Cartões de definição",
     "symbol": "BookOpen",
-    "use": "Identificar as perguntas complementares e os critérios de suficiência de uma definição.",
+    "use": "Identificar os critérios de suficiência de uma resposta.",
     "avoid": "Abrir o menu geral de conhecimento ou o documento de um projeto.",
     "examples": [
-      "Aprofundamento e suficiência"
+      "Resposta suficiente e resposta insuficiente"
     ]
   },
   {
@@ -1933,6 +1908,18 @@
     ]
   },
   {
+    "id": "review",
+    "title": "Revisar",
+    "scope": "madhive",
+    "category": "Cartões de definição",
+    "symbol": "MessageSquareText",
+    "use": "Preparar uma conversa com o especialista sobre a definição selecionada.",
+    "avoid": "Sugerir que a solicitação altera o documento imediatamente.",
+    "examples": [
+      "Revisar cartão com a Hexa"
+    ]
+  },
+  {
     "id": "iconography",
     "title": "Iconografia",
     "scope": "madhive",
@@ -1944,105 +1931,6 @@
     "examples": [
       "Iconografia em Padrões de interface",
       "Janela Iconografia"
-    ]
-  },
-  {
-    "id": "artifacts",
-    "title": "Artefatos",
-    "scope": "madhive",
-    "category": "Artefatos",
-    "identity": true,
-    "symbol": "Files",
-    "use": "Agrupar os documentos produzidos para o projeto selecionado.",
-    "avoid": "Representar um único cartão ou o catálogo de projetos.",
-    "examples": [
-      "Artefatos no menu do projeto"
-    ]
-  },
-  {
-    "id": "briefing",
-    "title": "Discovery Briefing",
-    "scope": "madhive",
-    "category": "Discovery Briefing",
-    "identity": true,
-    "symbol": "BookOpenText",
-    "use": "Identificar o documento que reúne as decisões do Discovery para um projeto.",
-    "avoid": "Identificar o repertório corporativo de perguntas.",
-    "examples": [
-      "Discovery Briefing no menu Artefatos",
-      "Título do leitor de Briefing"
-    ]
-  },
-  {
-    "id": "product",
-    "title": "Produto",
-    "scope": "madhive",
-    "category": "Discovery Briefing",
-    "symbol": "Box",
-    "use": "Agrupar as definições que descrevem o produto como um todo.",
-    "avoid": "Representar uma plataforma específica ou um pacote para instalação.",
-    "examples": [
-      "Produto no índice do Briefing"
-    ]
-  },
-  {
-    "id": "pending",
-    "title": "Pendente",
-    "scope": "madhive",
-    "category": "Discovery Briefing",
-    "symbol": "CircleDashed",
-    "use": "Identificar uma definição que ainda depende de esclarecimento.",
-    "avoid": "Indicar processamento em curso ou decisão dispensada.",
-    "examples": [
-      "Cartão pendente no índice do Briefing"
-    ]
-  },
-  {
-    "id": "not-applicable",
-    "title": "Dispensado",
-    "scope": "madhive",
-    "category": "Discovery Briefing",
-    "symbol": "CircleMinus",
-    "use": "Identificar um assunto que não se aplica ao contexto do produto.",
-    "avoid": "Representar uma pergunta pendente ou um comando para excluir o cartão.",
-    "examples": [
-      "Cartão dispensado no Briefing"
-    ]
-  },
-  {
-    "id": "view-definition",
-    "title": "Ver cartão de definição",
-    "scope": "madhive",
-    "category": "Discovery Briefing",
-    "symbol": "DefinitionCardIcon",
-    "use": "Consultar o cartão do repertório atual vinculado a uma decisão do Briefing.",
-    "avoid": "Solicitar uma revisão ao especialista ou identificar a fonte histórica da resposta.",
-    "examples": [
-      "Ver cartão de uma decisão de idiomas"
-    ]
-  },
-  {
-    "id": "review",
-    "title": "Revisar",
-    "scope": "madhive",
-    "category": "Discovery Briefing",
-    "symbol": "MessageSquareText",
-    "use": "Preparar uma conversa com o especialista sobre a definição selecionada.",
-    "avoid": "Sugerir que a solicitação altera o documento imediatamente.",
-    "examples": [
-      "Revisar cartão no piloto do Briefing"
-    ]
-  },
-  {
-    "id": "review-proposal",
-    "title": "Proposta de revisão",
-    "scope": "madhive",
-    "category": "Discovery Briefing",
-    "symbol": "FileDiff",
-    "use": "Apresentar o que uma revisão propõe mudar e o que será mantido.",
-    "avoid": "Indicar que a mudança já foi aprovada ou aplicada.",
-    "examples": [
-      "Proposta de revisão do Discovery"
     ]
   },
   {
@@ -2074,19 +1962,6 @@
     ]
   },
   {
-    "id": "discovery",
-    "title": "Discovery",
-    "scope": "madhive",
-    "category": "Conversas",
-    "symbol": "Compass",
-    "use": "Identificar o especialista Discovery como autor ou destinatário de mensagens.",
-    "avoid": "Representar todos os especialistas de forma indistinta.",
-    "examples": [
-      "Avatar do Discovery",
-      "Destinatário no campo de mensagem"
-    ]
-  },
-  {
     "id": "creator",
     "title": "Criador",
     "scope": "madhive",
@@ -2099,6 +1974,18 @@
     ]
   },
   {
+    "id": "review-proposal",
+    "title": "Proposta de revisão",
+    "scope": "madhive",
+    "category": "Conversas",
+    "symbol": "FileDiff",
+    "use": "Apresentar o que uma revisão propõe mudar e o que será mantido.",
+    "avoid": "Indicar que a mudança já foi aprovada ou aplicada.",
+    "examples": [
+      "Proposta de revisão da Hexa"
+    ]
+  },
+  {
     "id": "compare-proposal",
     "title": "Comparar proposta",
     "scope": "madhive",
@@ -2107,19 +1994,7 @@
     "use": "Conferir o conteúdo de origem e a sugestão de um especialista antes de decidir.",
     "avoid": "Aprovar, aplicar ou publicar uma mudança.",
     "examples": [
-      "Comparar uma proposta da Hexa com a pergunta do cartão"
-    ]
-  },
-  {
-    "id": "review-reference",
-    "title": "Referência ao cartão",
-    "scope": "madhive",
-    "category": "Conversas",
-    "symbol": "FileText",
-    "use": "Identificar um cartão do Briefing citado em uma mensagem ou em um pedido de revisão.",
-    "avoid": "Indicar um arquivo enviado pelo usuário.",
-    "examples": [
-      "Referência na conversa com o Discovery"
+      "Comparar uma proposta da Hexa com o objetivo do cartão"
     ]
   },
   {
@@ -2128,7 +2003,7 @@
     "scope": "madhive",
     "category": "Conversas",
     "symbol": "X",
-    "use": "Desvincular o cartão do próximo envio ao especialista sem modificar o Briefing.",
+    "use": "Desvincular o cartão do próximo envio ao especialista sem modificar a definição.",
     "avoid": "Remover o cartão do documento ou excluir a conversa.",
     "examples": [
       "Retirar referência do rascunho"

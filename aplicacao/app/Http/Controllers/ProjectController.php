@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Knowledge\Service\KnowledgeCatalog;
 use App\Project\Entity\Project;
 use App\Project\Service\ProjectDirectory;
 use App\Project\Service\ProjectFileAccess;
 use App\Project\Service\ProjectFileOperations;
 use App\Project\Service\ProjectLogo;
-use ErrorException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,9 +16,6 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use JsonException;
-use Opis\JsonSchema\Exceptions\SchemaException;
-use Opis\JsonSchema\Validator;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnexpectedValueException;
@@ -110,16 +105,6 @@ final class ProjectController
         }
 
         return response()->json($this->find($project->id), $project->wasRecentlyCreated ? 201 : 200);
-    }
-
-    public function briefingKnowledge(string $project, KnowledgeCatalog $catalog): JsonResponse
-    {
-        $record = $this->find($project);
-        try {
-            return response()->json($catalog->read(withMadHiveExtension: $record->usesMadHiveBriefing()));
-        } catch (UnexpectedValueException) {
-            return response()->json(['message' => 'O catálogo de definições está indisponível.'], 422);
-        }
     }
 
     /** Lista ou pesquisa o projeto. Retorna 404 para projeto ausente, 422 para consulta inválida e 403 para pasta inacessível. */
@@ -250,32 +235,5 @@ final class ProjectController
                 $lock->release();
             }
         }
-    }
-
-    public function briefing(string $project): JsonResponse
-    {
-        $record = $this->find($project);
-        try {
-            $path = $record->briefingPath();
-            if ($path === null) {
-                return response()->json(['message' => 'Briefing não encontrado.'], 404);
-            }
-            $document = json_decode(file_get_contents($path));
-        } catch (UnexpectedValueException|ErrorException) {
-            return response()->json(['message' => 'Não foi possível acessar o arquivo do Briefing.'], 403);
-        }
-
-        try {
-            $schema = json_decode(file_get_contents(base_path('../docs/discovery/descoberta.schema.json')), flags: JSON_THROW_ON_ERROR);
-            if (is_object($document) && (new Validator)->validate($document, $schema)->isValid()) {
-                return response()->json($document);
-            }
-        } catch (ErrorException|JsonException|SchemaException $exception) {
-            report($exception);
-
-            return response()->json(['message' => 'Não foi possível validar o Briefing.'], 500);
-        }
-
-        return response()->json(['message' => 'Não foi possível ler o Briefing. Verifique o formato do documento.'], 422);
     }
 }

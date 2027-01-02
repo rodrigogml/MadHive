@@ -6,7 +6,7 @@ namespace Tests\Feature;
 
 use Illuminate\Testing\TestResponse;
 
-final class ProjectGitRemoteTest extends PilotTestCase
+final class ProjectGitRemoteTest extends WorkspaceTestCase
 {
     use UsesLocalGit;
 

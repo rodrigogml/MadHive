@@ -20,7 +20,7 @@ final class Diversity
         'Cliente' => ['pessoa física em nome próprio', 'representante de uma organização'],
         'Origem' => [
             'iniciativa inédita', 'prática manual', 'evolução de software existente',
-            'convivência com um legado atípico', 'substituição de uma solução em uso',
+            'convivência com um sistema atípico em operação', 'substituição de uma solução em uso',
             'retomada de iniciativa interrompida', 'mudança nas condições de uso', 'ideia em experimentação',
         ],
         'Ambiente' => [

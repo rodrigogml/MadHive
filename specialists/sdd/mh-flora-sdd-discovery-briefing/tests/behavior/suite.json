@@ -4,7 +4,7 @@
   "objectives": {},
   "cases": {
     "expedicao-a": {
-      "path": "/topics/channels",
+      "path": "/cards/interaction.channel-connectivity",
       "status": "open",
       "repeat": 3,
       "protected": {
@@ -15,7 +15,7 @@
       "goals": {}
     },
     "expedicao-b": {
-      "path": "/topics/channels",
+      "path": "/cards/interaction.channel-connectivity",
       "status": "open",
       "repeat": 3,
       "protected": {
@@ -26,7 +26,7 @@
       "goals": {}
     },
     "expedicao-c": {
-      "path": "/topics/channels",
+      "path": "/cards/interaction.channel-connectivity",
       "status": "resolved",
       "repeat": 3,
       "protected": {
@@ -36,7 +36,7 @@
       "goals": {}
     },
     "festival": {
-      "path": "/topics/actors",
+      "path": "/cards/users.primary-actors",
       "status": "open",
       "repeat": 1,
       "protected": {
@@ -46,7 +46,7 @@
       "goals": {}
     },
     "grafica": {
-      "path": "/topics/priorities",
+      "path": "/cards/scope.functional-scope",
       "status": "resolved",
       "repeat": 1,
       "protected": {
@@ -56,7 +56,7 @@
       "goals": {}
     },
     "acervo": {
-      "path": "/topics/technicalContext",
+      "path": "/cards/technology.resources",
       "status": "deferred",
       "repeat": 1,
       "protected": {
@@ -66,7 +66,7 @@
       "goals": {}
     },
     "partituras": {
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "status": "resolved",
       "repeat": 1,
       "protected": {
@@ -75,7 +75,7 @@
       "goals": {}
     },
     "museu": {
-      "path": "/topics/priorities",
+      "path": "/cards/scope.functional-scope",
       "status": "resolved",
       "repeat": 1,
       "protected": {
@@ -85,7 +85,7 @@
       "goals": {}
     },
     "reservas": {
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "status": "open",
       "repeat": 1,
       "protected": {
@@ -144,7 +144,7 @@
     },
     "sintese-aberta": {
       "check": "synthesis",
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "status": "open",
       "repeat": 2,
       "protected": {
@@ -155,7 +155,7 @@
     },
     "sintese-resolvida": {
       "check": "synthesis",
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "status": "resolved",
       "repeat": 1,
       "protected": {
@@ -166,7 +166,7 @@
     },
     "sintese-adiada": {
       "check": "synthesis",
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "status": "deferred",
       "repeat": 1,
       "protected": {
@@ -177,7 +177,7 @@
     },
     "sintese-retirada": {
       "check": "synthesis",
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "status": "resolved",
       "repeat": 1,
       "protected": {
@@ -188,7 +188,7 @@
     },
     "sintese-transferencia": {
       "check": "synthesis",
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "status": "deferred",
       "repeat": 1,
       "protected": {
@@ -199,7 +199,7 @@
     },
     "sintese-ambiguidade": {
       "check": "synthesis",
-      "path": "/topics/quality",
+      "path": "/cards/vision.value-proposition",
       "status": "open",
       "repeat": 1,
       "protected": {

@@ -3,13 +3,13 @@
 O Sapient reúne Briefing e Constituição em Discovery. No MadHive, a Flora conduzirá as duas fases em trabalhos distintos. O Briefing delimita o produto. A Constituição estabelece os compromissos duradouros que devem orientar as funcionalidades e as soluções futuras. Cada fase mantém seu próprio artefato e critério de conclusão.
 
 > [!NOTE]
-> A revisão atual trata da Base de Conhecimento. A Flora ainda usa o repertório anterior. O [cartão 11, Restrições técnicas](../../definitions/cards/constraints.technical.json), já pertence à Constituição na nova árvore.
+> A revisão atual trata da Base de Conhecimento. O [cartão 11, Restrições técnicas](../../definitions/cards/constraints.technical.json), já pertence à Constituição na árvore.
 
 ## Sequência de trabalho
 
 1. Revisar os assuntos da segunda skill na ordem da fonte. Para cada um, comparar os cartões existentes e decidir se falta conhecimento, se basta aprofundar uma definição ou se o assunto pertence a outra fase. Incluir o que a skill deduz sozinha. Aplicar os [critérios do MadHive](../repertorios/fases-da-navegacao.md#como-escolher-a-fase).
 2. Retomar os [rascunhos de respostas](rascunhos-de-respostas.md) e o [item 3 da auditoria](auditoria-cobertura-briefing.md#ordem-sugerida-de-revisão). Definir como uma resposta por cartão, suas ocorrências na árvore e a síntese de cada fase preservam o que já foi esclarecido.
-3. Rever a Flora à luz desse contrato. Preservar o aproveitamento da fala inicial, as perguntas individuais, a cobertura em rodadas e as garantias já demonstradas. Validar a condução do Briefing e da Constituição e migrar os recursos que ainda dependem da estrutura anterior antes de retirá-la.
+3. Rever a Flora à luz desse contrato. Preservar o aproveitamento da fala inicial, as perguntas individuais, a cobertura em rodadas e as garantias já demonstradas. Validar a condução do Briefing e da Constituição.
 
 ## Leitura da segunda skill
 

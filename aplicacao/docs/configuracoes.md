@@ -2,7 +2,7 @@
 
 Na [área de trabalho](navegacao.md), abra **Sistema → Configurações → Geral**. As duas janelas estão disponíveis mesmo sem um projeto aberto. No celular e no tablet, toque no logo para abrir o menu.
 
-Para [alternar entre janelas](navegacao.md#alternar-entre-janelas), use a barra de tarefas no tablet e no desktop ou o botão de janelas no celular. Minimizar libera a área central e mantém os formulários. Para retomar um Briefing aberto, selecione a janela dele. Um ponto no ícone da barra de tarefas ou um aviso na lista do celular indica alterações pendentes. Ao fechar uma janela com alterações, confirme se deseja descartá-las.
+Para [alternar entre janelas](navegacao.md#alternar-entre-janelas), use a barra de tarefas no tablet e no desktop ou o botão de janelas no celular. Minimizar libera a área central e mantém os formulários. Um ponto no ícone da barra de tarefas ou um aviso na lista do celular indica alterações pendentes. Ao fechar uma janela com alterações, confirme se deseja descartá-las.
 
 ## Projetos
 
@@ -70,7 +70,7 @@ Os [cupons disponíveis](configuracoes/executor-cupom.png) aparecem por ordem de
 
 ### Padrões de conversa com especialistas
 
-**Salvar alterações** aplica os padrões a novas conversas com especialistas. O turno inicial guarda as escolhas para que a entrevista possa ser retomada com as mesmas opções. Alterações de conta e instalação preservam o [rascunho em edição](configuracoes/executor-editar.png).
+**Salvar alterações** aplica os padrões a novas conversas com especialistas. O turno inicial guarda as escolhas para que a conversa possa ser retomada com as mesmas opções. Alterações de conta e instalação preservam o [rascunho em edição](configuracoes/executor-editar.png).
 
 | Campo | Efeito |
 | --- | --- |
@@ -82,7 +82,7 @@ Os [cupons disponíveis](configuracoes/executor-cupom.png) aparecem por ordem de
 | Execução | Exibe os tipos de operações realizadas, sem mostrar comandos, argumentos ou saídas de ferramentas. |
 | Tempo limite de execução (s) | Define o limite entre 15 e 120 segundos. Fica ao final do [painel de padrões](configuracoes/executor-padroes.png). |
 
-Comentários, resumo e execução aparecem em **Atividade do especialista** ao receber a resposta, quando houver conteúdo para exibir. Veja o [contrato da API](index.md#codex-e-discovery), as [regras da interface](regras-da-interface.md) e a [integração com o BigHeads](../../docs/execucao-de-especialistas.md).
+Comentários, resumo e execução aparecem em **Atividade do especialista** ao receber a resposta, quando houver conteúdo para exibir. Veja o [contrato da API](index.md#configurar-o-codex), as [regras da interface](regras-da-interface.md) e a [integração com o BigHeads](../../docs/execucao-de-especialistas.md).
 
 ## Capturas para validação
 

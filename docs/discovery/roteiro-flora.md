@@ -155,7 +155,7 @@ O especialista escolhe quantos critérios sugerir, de **um a cinco**, conforme o
 
 ## 6. Dimensão Restrições
 
-Na pergunta 5.1, o guia do Sapient reúne prazo, equipe, orçamento e restrições técnicas. A proposta de cartão **Prazos e marcos do produto** foi descartada. A nova árvore deixa de investigar prazos de entrega mesmo diante de um compromisso externo. Essa decisão substitui a orientação anterior de sondar datas em caso de conflito.
+A pergunta 5.1 do guia do Sapient reúne prazo, equipe, orçamento e restrições técnicas. O Briefing investiga custos de operação do produto. Prazos de entrega e gestão da equipe pertencem à gestão do desenvolvimento, mesmo diante de compromissos externos.
 
 ### Cartão 10 — Custos de operação e distribuição
 

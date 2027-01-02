@@ -1,7 +1,7 @@
 # Academia de Especialistas
 
 > [!NOTE]
-> A interface permanece para uma etapa posterior. O [treinamento individual com Abel](workflow-do-tutor.md) é o próximo trabalho no laboratório. O [primeiro ensaio independente](ensaio-tutor.md) usou agentes isolados para simular a avaliação.
+> A interface permanece para uma etapa posterior. O [treinamento individual com Abel](workflow-do-tutor.md) é o próximo trabalho no laboratório.
 
 A Academia seria uma ferramenta da empresa para criar e acompanhar exercícios, comparar versões e identificar o que precisa melhorar em um especialista, no material que ele recebeu ou no workflow. Cada aula ajusta apenas as instruções de uma cópia do especialista selecionado e demonstra o efeito dessa alteração em novos ensaios. Questões de conhecimento, contratos e software ficam registradas à parte. Não há ajuste de pesos do modelo neste projeto piloto.
 
@@ -33,7 +33,7 @@ Hoje o responsável pelo ensaio aplica o [protocolo de evolução](evolucao-dos-
 
 Uma falha técnica pede recuperação da execução. Um parecer inconclusivo pede a evidência que faltou. Ambos deixam a aceitação pendente. Os limites de chamadas de um exercício podem interromper a tentativa para retomada posterior. A publicação continua sendo uma decisão separada.
 
-Por exemplo, a Flora pode aprender a conservar a [pendência do escritório](replanejamento.md) após uma resposta parcial. Para recomendar a mudança, o Tutor também precisa verificar se ela evita insistir quando o cliente já respondeu pelos dois canais e se respeita adiamentos em outros domínios.
+Por exemplo, a Flora pode aprender a conservar a pendência de um dos canais após uma resposta parcial. Para recomendar a mudança, o Tutor também precisa verificar se ela evita insistir quando o cliente já respondeu pelos dois canais e se respeita adiamentos em outros domínios.
 
 ## Como observar uma execução
 

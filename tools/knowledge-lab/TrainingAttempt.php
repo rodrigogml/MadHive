@@ -42,10 +42,11 @@ final readonly class TrainingAttempt
     private function reserve(array $preferences, string $variant): string
     {
         $runs = [];
+        $snapshot = BriefingCards::snapshot();
         foreach ($this->suite->slots() as $slot => $case) {
             $state = ($this->suite->manifest['cases'][$case]['check'] ?? null) === 'interview'
-                ? InterviewBenchmark::start($case, $variant, $preferences)
-                : ReplanningTrial::start($case, $variant, $preferences);
+                ? InterviewBenchmark::start($case, $variant, $preferences, $snapshot)
+                : ReplanningTrial::start($case, $variant, $preferences, $snapshot);
             $path = $this->suite->manifest['cases'][$case]['path'] ?? null;
             if ($path !== null && ! isset($state['cards'][$path])) {
                 throw new InvalidArgumentException("O cartão do caso {$case} não está disponível.");
@@ -76,7 +77,7 @@ final readonly class TrainingAttempt
         return [
             'id' => $id, 'revision' => $record['revision'], 'suite' => $record['suite']['revision'],
             'expected' => $record['suite']['cases'][$suite->slots()[$slot]],
-            'repertoire' => $state['revision'], 'variant' => $state['variant'],
+            'catalog' => $state['revision'], 'variant' => $state['variant'],
             'preferences' => array_intersect_key($state['preferences'], array_flip(['model', 'effort'])),
         ] + $original->inspect($id, $slot);
     }
@@ -289,7 +290,7 @@ final readonly class TrainingAttempt
         $failures = [];
         foreach (['rawProposal', 'proposal'] as $key) {
             foreach ($result[$key] ?? [] as $path => $decision) {
-                $confirmed = isset($result['changes'][$path]) || array_key_exists($path, $result['observed']);
+                $confirmed = isset($result['changes'][$path]);
                 if (($decision['status'] === 'confirmed') !== $confirmed || isset($result['exempt'][$path])) {
                     $failures[] = "{$key}.{$path}";
                 }

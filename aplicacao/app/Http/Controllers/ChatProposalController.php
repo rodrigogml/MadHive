@@ -25,28 +25,15 @@ final readonly class ChatProposalController
             422, 'Envie apenas o identificador da comparação e a decisão.');
         $input = $request->validate([
             'comparisonId' => ['required', 'string', 'regex:/^[0-9a-f]{64}$/D'],
-            'decision' => ['required', 'string', 'in:approved,declined'],
+            'decision' => ['required', 'string', 'in:declined'],
         ], [
             'comparisonId.*' => 'Reabra a comparação para confirmar a proposta.',
-            'decision.*' => 'Informe se deseja aprovar ou recusar a proposta.',
+            'decision.*' => 'Informe a recusa da recomendação.',
         ]);
 
         return response()->json($this->proposals->decide(
             $request->user()->id, strtolower($conversation), strtolower($response),
             $input['comparisonId'], $input['decision'],
-        ));
-    }
-
-    public function publish(Request $request, string $conversation, string $response): JsonResponse
-    {
-        abort_if($request->query->count() || array_keys($request->all()) !== ['comparisonId'],
-            422, 'Envie apenas o identificador da comparação aprovada.');
-        $input = $request->validate([
-            'comparisonId' => ['required', 'string', 'regex:/^[0-9a-f]{64}$/D'],
-        ], ['comparisonId.*' => 'Reabra a comparação para confirmar a publicação.']);
-
-        return response()->json($this->proposals->publish(
-            $request->user()->id, strtolower($conversation), strtolower($response), $input['comparisonId'],
         ));
     }
 }

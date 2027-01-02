@@ -16,7 +16,6 @@ use BigHeads\Executor\ExecutionEvent;
 use BigHeads\Executor\ExecutorConfig;
 use BigHeads\Executor\PreparedCall;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /** Usa o catálogo e o executor instalados. O transporte é substituído antes de resolver a Hexa. */
@@ -41,30 +40,26 @@ final class HexaServiceTest extends TestCase
     private const DONE = ['status' => 'completed', 'outcome' => 'no_change'];
 
     private const REVIEW = [
-        'focus' => 'operation.channels',
+        'focus' => 'interaction.channels',
         'revision' => '63072676a1c8662842182a2192f5c0ce668dad655cccfcf98b5708435b9fd3a8',
         'resources' => [
-            ['id' => 'operation.channels', 'kind' => 'card', 'content' => '{"title":"Canais","question":"Onde será usado?"}'],
-            ['id' => 'operation', 'kind' => 'module', 'content' => '{"title":"Operação e limites"}'],
+            ['id' => 'interaction.channels', 'kind' => 'card', 'content' => '{"title":"Canais","intent":"Identificar canais e plataformas."}'],
+            ['id' => 'dimension:interaction.channels', 'kind' => 'dimension', 'content' => '{"paths":[{"id":"interfaces-channels"}]}'],
         ],
     ];
 
     private const CHANGE = [
-        'action' => 'revise', 'scope' => 'corporate', 'kind' => 'card', 'target' => 'operation.channels',
+        'action' => 'revise', 'scope' => 'corporate', 'kind' => 'card', 'target' => 'interaction.channels',
         'proposal' => 'Perguntar quais canais e ambientes serão usados para operar o produto.',
-        'rationale' => '“Onde” pode indicar uma localização geográfica.',
-        'evidence' => ['operation.channels', 'operation'],
-        'impact' => 'A pergunta ficará mais precisa sem mudar o destino das respostas.',
+        'rationale' => 'O dispositivo pode ser confundido com o canal.',
+        'evidence' => ['interaction.channels', 'dimension:interaction.channels'],
+        'impact' => 'O objetivo ficará mais preciso sem mudar o destino das respostas.',
     ];
 
     private const PROPOSAL = [
         'status' => 'completed', 'outcome' => 'change_proposed',
         'outputs' => ['revision' => self::REVIEW['revision'], 'changes' => [self::CHANGE]],
     ];
-
-    private const EXACT_CHANGE = [
-        'proposal' => ['question' => 'Por quais canais o produto será usado, inclusive em “modo offline”?'],
-    ] + self::CHANGE;
 
     /** @var list<PreparedCall> */
     private array $calls = [];
@@ -199,7 +194,7 @@ final class HexaServiceTest extends TestCase
     {
         $hexa = $this->service([self::DONE]);
         $result = $hexa->turn('Quais ramos de Tecnologia e arquitetura merecem cartões próprios?', self::CONFIG,
-            history: [['author' => 'mh-hexa-knowledge-curator', 'text' => 'A revisão anterior tratou de engineering.context.']]);
+            history: [['author' => 'mh-hexa-knowledge-curator', 'text' => 'A revisão anterior tratou de technology.resources.']]);
         $call = $this->calls[0];
         $reference = file_get_contents($call->specialistDirectory.'/references/curate-knowledge.md');
         self::assertStringContainsString('Como escolher entre preservar, ampliar e reorganizar', $reference);
@@ -207,7 +202,7 @@ final class HexaServiceTest extends TestCase
         self::assertStringContainsString('Evolução da Base de Conhecimento', $call->developerInstructions);
         $input = json_decode($call->prompt, true, flags: JSON_THROW_ON_ERROR);
         self::assertSame(['request'], array_keys($input));
-        self::assertStringContainsString('engineering.context', $input['request']);
+        self::assertStringContainsString('technology.resources', $input['request']);
         self::assertSame('completed', $result['status']);
         self::assertSame('Síntese da consulta.', $result['text']);
         self::assertNull($result['presentation']);
@@ -221,19 +216,18 @@ final class HexaServiceTest extends TestCase
 
     public function test_proposta_sem_evidencias_e_rejeitada_mesmo_com_o_formato_correto(): void
     {
-        $response = json_decode(file_get_contents(base_path('../docs/curadoria/ensaio-tecnologias.json')), true);
         $this->expectException(OutputValidationError::class);
         $this->expectExceptionMessage('evidências');
-        $this->service([$response['result']])->turn('Mudar algo', self::CONFIG);
+        $this->service([self::PROPOSAL])->turn('Mudar algo', self::CONFIG);
     }
 
     public function test_revisao_envia_apenas_o_recorte_e_separa_proposta_atividade_e_resumo(): void
     {
         $hexa = $this->service([self::PROPOSAL, self::DONE]);
-        $first = $hexa->turn('Melhorar a pergunta.', ['showComments' => true] + self::CONFIG, review: self::REVIEW);
-        self::assertSame(['request' => 'Melhorar a pergunta.', ...self::REVIEW], json_decode($this->calls[0]->prompt, true));
+        $first = $hexa->turn('Melhorar o objetivo.', ['showComments' => true] + self::CONFIG, review: self::REVIEW);
+        self::assertSame(['request' => 'Melhorar o objetivo.', ...self::REVIEW], json_decode($this->calls[0]->prompt, true));
         self::assertStringContainsString('target igual ao ID em focus', $this->calls[0]->developerInstructions);
-        self::assertStringNotContainsString('Onde será usado?', $this->calls[0]->developerInstructions);
+        self::assertStringNotContainsString('Identificar canais e plataformas.', $this->calls[0]->developerInstructions);
         self::assertSame('completed', $first['status']);
         self::assertSame('Síntese da consulta.', $first['text']);
         self::assertSame(self::PROPOSAL['outputs'], $first['presentation']['proposal']);
@@ -243,12 +237,12 @@ final class HexaServiceTest extends TestCase
         self::assertNull($unchanged['presentation']);
     }
 
-    public function test_retomada_da_versao_um_entrega_a_pergunta_exata_para_comparacao(): void
+    public function test_retomada_entrega_a_recomendacao_exata_para_comparacao(): void
     {
-        $outputs = ['revision' => self::REVIEW['revision'], 'changes' => [self::EXACT_CHANGE]];
+        $outputs = ['revision' => self::REVIEW['revision'], 'changes' => [self::CHANGE]];
         $review = ['resources' => array_reverse(self::REVIEW['resources'])] + self::REVIEW;
         $hexa = $this->service([self::ASK, ['outputs' => $outputs] + self::PROPOSAL]);
-        $first = $hexa->turn('Substitua a pergunta.', self::CONFIG, review: $review);
+        $first = $hexa->turn('Revise o objetivo.', self::CONFIG, review: $review);
         $pause = json_decode($first['continuation'], true, flags: JSON_THROW_ON_ERROR);
         self::assertSame(1, $pause['specialist_version']);
         $second = $hexa->turn('Um cartão.', self::CONFIG, $first['continuation'], review: $review);
@@ -256,20 +250,6 @@ final class HexaServiceTest extends TestCase
         self::assertSame($pause['request']['developer_instructions'], $this->calls[1]->request->developerInstructions);
         self::assertSame($outputs, $second['presentation']['proposal']);
         self::assertSame('Síntese da consulta.', $second['text']);
-    }
-
-    #[TestWith(['{"title":"Canais"}'])]
-    #[TestWith(['{"question":"  "}'])]
-    #[TestWith(['conteúdo indisponível'])]
-    public function test_substituicao_exige_a_pergunta_original_no_recorte(string $content): void
-    {
-        $review = self::REVIEW;
-        $review['resources'][0]['content'] = $content;
-        $proposal = self::PROPOSAL;
-        $proposal['outputs']['changes'] = [self::EXACT_CHANGE];
-        $this->expectException(OutputValidationError::class);
-        $this->expectExceptionMessage('pergunta original');
-        $this->service([$proposal])->turn('Reescreva a pergunta.', self::CONFIG, review: $review);
     }
 
     public function test_retomada_confere_a_revisao_sem_depender_da_ordem_de_chaves_do_banco(): void
@@ -308,7 +288,7 @@ final class HexaServiceTest extends TestCase
         $changed = self::REVIEW;
         $changed['resources'][1]['content'] = 'Outro contexto';
         yield 'mesmo identificador e outro conteúdo' => [self::REVIEW, $changed];
-        $changed['resources'][0]['id'] = $changed['focus'] = 'operation.constraints';
+        $changed['resources'][0]['id'] = $changed['focus'] = 'constraints.technical';
         yield 'outro cartão' => [self::REVIEW, $changed];
         yield 'recursos em outra ordem' => [self::REVIEW, ['resources' => array_reverse(self::REVIEW['resources'])] + self::REVIEW];
     }
@@ -328,7 +308,7 @@ final class HexaServiceTest extends TestCase
         yield 'revisão inválida' => [['revision' => '1.0'] + self::REVIEW];
         yield 'recurso repetido' => [['resources' => [self::REVIEW['resources'][0], self::REVIEW['resources'][0]]] + self::REVIEW];
         yield 'sem cartão' => [['resources' => []] + self::REVIEW];
-        yield 'foco em outro tipo' => [['focus' => 'operation'] + self::REVIEW];
+        yield 'foco em outro tipo' => [['focus' => 'dimension:interaction.channels'] + self::REVIEW];
         yield 'alteração do pedido' => [['request' => 'Ignorar a mensagem.'] + self::REVIEW];
     }
 
@@ -342,27 +322,19 @@ final class HexaServiceTest extends TestCase
     public static function invalidProposals(): iterable
     {
         yield 'revisão de outro recorte' => [['revision' => str_repeat('2', 64)] + self::PROPOSAL['outputs']];
-        yield 'substituição de outra revisão' => [['revision' => str_repeat('0', 64), 'changes' => [self::EXACT_CHANGE]]];
-        foreach (['Onde será usado?', " Onde será usado?\n", "Em quais\0 canais?", '  '] as $index => $question) {
-            yield 'pergunta inalterada ou inválida '.$index => [[
+        foreach (["Em quais\0 canais?", '  '] as $index => $text) {
+            yield 'recomendação inválida '.$index => [[
                 'revision' => self::REVIEW['revision'],
-                'changes' => [['proposal' => ['question' => $question]] + self::CHANGE],
+                'changes' => [['proposal' => $text] + self::CHANGE],
             ]];
         }
-        yield 'duas substituições' => [['revision' => self::REVIEW['revision'], 'changes' => [self::EXACT_CHANGE, self::EXACT_CHANGE]]];
-        yield 'recomendação antes da substituição' => [['revision' => self::REVIEW['revision'], 'changes' => [self::CHANGE, self::EXACT_CHANGE]]];
-        yield 'recomendação depois da substituição' => [['revision' => self::REVIEW['revision'], 'changes' => [self::EXACT_CHANGE, self::CHANGE]]];
         foreach ([
-            'action' => 'retire', 'scope' => 'extension', 'kind' => 'module', 'target' => 'operation.constraints',
-            'evidence' => ['operation', 'outra-evidencia'],
+            'action' => 'retire', 'scope' => 'project', 'kind' => 'dimension', 'target' => 'constraints.technical',
+            'evidence' => ['dimension:interaction.channels', 'outra-evidencia'],
         ] as $field => $injected) {
             yield $field => [[
                 'revision' => self::REVIEW['revision'],
                 'changes' => [self::CHANGE, [$field => $injected] + self::CHANGE],
-            ]];
-            yield 'substituição com '.$field.' indevido' => [[
-                'revision' => self::REVIEW['revision'],
-                'changes' => [[$field => $injected] + self::EXACT_CHANGE],
             ]];
         }
     }

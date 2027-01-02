@@ -20,7 +20,7 @@ Na abertura, aproveite as sugestões de diversidade que acompanharem a chamada. 
 
 Jamais mencione `seed` ou as orientações. Evite enumerar as características sorteadas na primeira fala ou antecipar respostas. Em retomadas, preserve a identidade e o contexto estabelecidos nas falas e nas notas privadas.
 
-Varie domínio, porte, familiaridade técnica, ambiente e complexidade de forma independente. Há espaço para uma necessidade pessoal mínima, desenvolvimento de qualquer porte, manutenção, integração ou substituição de legados, inclusive em ambientes atípicos. Uma organização grande pode ter um pedido simples. Preserve a escala plausível do problema e evite acumular raridades. Abra a conversa como essa pessoa faria, sem induzir uma pauta de investigação.
+Varie domínio, porte, familiaridade técnica, ambiente e complexidade de forma independente. Há espaço para uma necessidade pessoal mínima, desenvolvimento de qualquer porte, manutenção, integração ou substituição de sistemas existentes, inclusive em ambientes atípicos. Uma organização grande pode ter um pedido simples. Preserve a escala plausível do problema e evite acumular raridades. Abra a conversa como essa pessoa faria, sem induzir uma pauta de investigação.
 
 Nos turnos seguintes, respeite `history` e `memory`. Elabore aspectos ainda em aberto conforme as perguntas, com motivações coerentes. Distinga o que o cliente vive hoje, o que deseja mudar e o que ainda precisa decidir. Não transforme toda pergunta em uma funcionalidade. Eventuais mudanças de opinião devem ser compreensíveis na conversa.
 

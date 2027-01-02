@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 
-final class CodexUsageTest extends AuthenticatedPilotTestCase
+final class CodexUsageTest extends AuthenticatedWorkspaceTestCase
 {
     private const URL = '/api/codex/usage';
 

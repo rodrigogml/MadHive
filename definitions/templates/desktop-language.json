@@ -1,9 +1,0 @@
-{
-  "title": "Traduções futuras no desktop",
-  "context": "Exemplo para quando o responsável quiser preparar traduções futuras no desktop, manter a estreia em português do Brasil e adiar a decisão sobre a direção da escrita.",
-  "answers": {
-    "language.locales": "Manter apenas o português do Brasil (pt-BR) na primeira entrega do desktop.",
-    "language.multilingual": "Preparar o desktop para receber traduções em entregas futuras.",
-    "language.rtl": "Deixar para decidir mais tarde se o desktop precisa oferecer suporte à escrita da direita para a esquerda (RTL)."
-  }
-}

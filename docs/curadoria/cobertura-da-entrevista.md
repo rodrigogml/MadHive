@@ -1,7 +1,7 @@
 # Cobertura da entrevista e curadoria assíncrona
 
 > [!NOTE]
-> A [Flora v5](../../specialists/sdd/mh-flora-sdd-discovery-briefing/specialist.md) já pode registrar uma suspeita no [laboratório de entrevistas](laboratorio.md). A Hexa pode examiná-la em outra execução. O Chat de projeto, o envio entre instâncias e uma caixa corporativa na aplicação ainda estão em planejamento. Veja o [ensaio de continuidade](continuidade.md).
+> Proposta para registrar observações e aperfeiçoar a cobertura da [Base de Conhecimento](../repertorios/README.md) durante a entrevista e em ensaios isolados.
 
 ## Responsabilidades
 
@@ -9,37 +9,10 @@
 
 O Discovery consulta o serviço de conhecimento do MadHive. Ele não chama a Hexa e não aguarda resposta dela. Se a entrevista encontrar uma possível lacuna, o Discovery trata a necessidade do produto com o usuário. O conteúdo e a fonte permanecem no projeto. Se faltar um destino adequado, a pendência continua visível. Uma questão indispensável ao projeto pode impedir a conclusão do Briefing, independentemente do andamento da curadoria.
 
-## Caixa local do laboratório
-
-Uma pergunta pendente é uma dúvida sobre o produto. Uma observação é uma dúvida sobre a capacidade do repertório de orientar a entrevista. O cliente pode ter dado a resposta inteira e ainda assim ter mostrado uma distinção que faria falta no próximo projeto.
-
-| Momento | Comportamento |
-| --- | --- |
-| Planejamento da Flora | Em `plan-briefing-round`, a saída continua `completed / round_planned`. O [contrato](../../specialists/sdd/mh-flora-sdd-discovery-briefing/output-schema.json) exige `outputs.coverageNote`. Normalmente o valor é `null`. Uma nota traz decisão, motivo, impacto, trecho da última fala e até três caminhos ativos examinados. |
-| Validação pelo MadHive | [CoverageNote](../../tools/knowledge-lab/CoverageNote.php) exige uma fala do cliente, trecho literal e caminhos distintos no recorte. Uma referência inconsistente gera `coverageWarnings` e fica fora da caixa. O plano válido segue. Uma saída que viole o schema continua sujeita à rejeição pelo BigHeads. |
-| Registro local | [RunStore](../../tools/knowledge-lab/RunStore.php) grava o plano e a ocorrência no mesmo estado cifrado em `aplicacao/storage/app/private/knowledge-lab/`. A chave é o par ensaio e número da fala. Contam-se as falas públicas a partir de 1, inclusive as perguntas. O número do passo de execução é outro campo. |
-| Triagem sob comando | [CoverageTriage](../../tools/knowledge-lab/CoverageTriage.php) usa `curate-knowledge` da Hexa em uma consulta nova, sem autorização de mudança formal. O parecer concluído fica cifrado em separado. A leitura da ocorrência funciona inclusive durante uma pausa da Flora ou após o encerramento. |
-
-O registro conserva a revisão da abertura, uma assinatura dos critérios efetivamente selecionados e as fichas dos candidatos como estavam no planejamento. A Hexa recebe a descrição geral da dúvida, os IDs de cartões ativos e os critérios desses candidatos. O operador pode indicar até três cartões corporativos para comparação, inclusive de outro repertório. O MadHive resolve a versão vigente desses cartões na hora da consulta.
-
-> [!IMPORTANT]
-> Este piloto é exclusivo de simulações. O envio exclui a citação original, as falas, os caminhos de contexto, a ficha de Melvin e a sessão. O texto que a Flora redige ainda precisa de revisão antes de qualquer uso com dados reais. O parecer integral de uma entrevista sintética (`parecer`) é uma operação diferente, com acesso às falas públicas.
-
-Na raiz do MadHive, substitua os valores entre sinais de menor e maior pelos dados do ensaio.
-
-```text
-php tools/knowledge-lab/run.php observacoes
-php tools/knowledge-lab/run.php observacoes <id>
-php tools/knowledge-lab/run.php mostrar <id>
-php tools/knowledge-lab/run.php triar <id> <fala> appearance.initial-theme appearance.themes
-```
-
-Use `observacoes` para listar o que está pendente (`pending`) ou já tem parecer (`reviewed`). Confira a fonte em `mostrar`. Somente `triar` pode consumir uma chamada à Hexa. Uma nova consulta com o mesmo recorte, ou sem informar cartões, recupera o parecer existente. O operador precisa de outro ensaio para mudar a comparação já concluída. Falhas e respostas inconclusas deixam a ocorrência pendente para nova tentativa. A triagem tem trava própria e conserva a posição e a pausa da entrevista. Nem a conferência interna sem nova fala nem o teste isolado de um único cartão geram ocorrências.
-
 ## Disparo independente da curadoria no TLF
 
 > [!IMPORTANT]
-> **Decisão para a integração futura.** Quando o MadHive aceitar uma observação da Flora, deverá solicitar automaticamente uma instância própria do workflow de curadoria no The Last Fool (TLF). A entrevista continua sem esperar o disparo ou o parecer. Não há `join` nem retorno de controle à Flora. Hoje o laboratório usa a triagem manual por `triar`.
+> **Decisão para a integração futura.** Quando o MadHive aceitar uma observação da Flora, deverá solicitar automaticamente uma instância própria do workflow de curadoria no The Last Fool (TLF). A entrevista continua sem esperar o disparo ou o parecer. Não há `join` nem retorno de controle à Flora.
 
 O gatilho é uma ocorrência válida em `outputs.coverageNote`. O mesmo `outcome` de planejamento com nota nula segue a entrevista sem disparar curadoria. A escolha da próxima pergunta continua independente da existência da nota.
 
@@ -53,7 +26,7 @@ O gatilho é uma ocorrência válida em `outputs.coverageNote`. O mesmo `outcome
 
 A proposta é permitir que qualquer instância participante publique uma observação de cobertura por uma ferramenta do MadHive. Uma observação registra uma suspeita. A confirmação e a escolha da solução ocorrem depois, em outra execução.
 
-1. **Registrar localmente.** Dar à ocorrência um identificador estável para reenvio. Identificar o trabalho, a revisão do repertório, o escopo afetado, a decisão necessária, os candidatos avaliados e a consequência observada.
+1. **Registrar localmente.** Dar à ocorrência um identificador estável para reenvio. Identificar o trabalho, a revisão da base, o escopo afetado, a decisão necessária, os candidatos avaliados e a consequência observada.
 2. **Enviar de forma assíncrona.** Se a central estiver indisponível, manter o envio pendente e permitir que a entrevista prossiga. Compartilhar apenas uma descrição generalizada autorizada. Conversa original, dados do cliente, segredos, caminhos e artefatos permanecem na origem.
 3. **Agrupar na central.** Deduplicar reenvios pela identidade da ocorrência. Agrupar observações semelhantes preservando exemplos que tenham condições diferentes. Distinguir relatos reais de simulações. Mil variações geradas de um único caso contam como uma família de ensaios.
 4. **Determinar a causa.** Separar falhas de recuperação, vínculo ou condição, interpretação do especialista e falta de cobertura. O MadHive pode preparar as evidências. Quando houver questão de curadoria, a Hexa analisa o conjunto em sua própria atividade. A análise pode concluir que o catálogo atual basta.
@@ -61,7 +34,7 @@ A proposta é permitir que qualquer instância participante publique uma observa
 
 Exemplo de uma observação sintética, sem estabelecer um contrato de transporte.
 
-> O usuário dispensou o histórico de cálculos nos dois canais. Somente a janela precisa recuperar o último tema escolhido. Os cartões sobre tema inicial e opções de aparência cobrem a primeira abertura e as opções disponíveis. Falta esclarecer onde registrar a recuperação da preferência entre sessões.
+> Na calculadora, o cliente quer recuperar o último tema escolhido ao reabrir a janela. É necessário verificar se há alguma definição de persistência dessa preferência entre sessões.
 
 ## Ensaio supervisionado de expansão
 
@@ -85,7 +58,7 @@ Manter o roteiro privado do cliente separado da entrevista e dos exemplos usados
 | ERP herdado | Uma planilha lê tabelas por 90 dias. Identificar o acesso adicional, as consultas e o marco inicial do prazo. | Se a planilha recebe um CSV exportado manualmente, dispensar a investigação de uma conexão própria ao banco. |
 | Coleta de inventário | Dois operadores alteram o mesmo item sem conexão. Investigar conciliação após sincronização. | Um terminal de consulta somente leitura não exige resolução de edições concorrentes. |
 
-Reservar variantes inéditas fora do material usado para propor as alterações. Repetir falas com vocabulário e ordem diferentes. A [pesquisa híbrida](../repertorios/busca-hibrida.md) precisa ser avaliada com a mesma revisão do repertório antes de concluir que faltou um cartão.
+Reservar variantes inéditas fora do material usado para propor as alterações. Repetir falas com vocabulário e ordem diferentes. A [pesquisa híbrida](../repertorios/busca-hibrida.md) precisa ser avaliada com a mesma revisão da base antes de concluir que faltou um cartão.
 
 ### Quando avançar ou parar
 
@@ -93,7 +66,3 @@ Reservar variantes inéditas fora do material usado para propor as alterações.
 - Aceitar uma candidata para avaliação quando corrigir a falha identificada, preservar os controles e funcionar além da frase que motivou a proposta. Um caso raro com impacto independente pode justificar um cartão. Perguntas que apenas esclarecem a mesma decisão permanecem como sondagens.
 - Interromper a rodada ao atingir o limite de custo ou turnos combinado, repetir a mesma lacuna sem novas evidências, causar regressão ou não produzir ganho verificável. Manter a opção de encerrar sem mudanças.
 - Aumentar a autonomia primeiro na reprodução de casos aprovados. Só então avaliar a redução das pausas. Nenhum avanço concede publicação automática.
-
-## Dependências do piloto
-
-Na aplicação, o [Discovery](../discovery/revisao.md) revisa um Briefing existente e a [publicação](../../aplicacao/docs/chat.md#publicar-a-pergunta-aprovada) trata a redação de uma pergunta existente. O laboratório exercita a [abertura do Briefing](../discovery/abertura.md) com seleção por canal e já permite [testar sondagens de Qualidade em cópia isolada](qualidade.md). Faltam a coleta em projetos reais, a comparação de mudanças estruturais e o acompanhamento de propostas ligadas a cada observação. A mensageria entre instalações pode vir depois da validação local.

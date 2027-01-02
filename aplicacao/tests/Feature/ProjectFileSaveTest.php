@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-final class ProjectFileSaveTest extends PilotTestCase
+final class ProjectFileSaveTest extends WorkspaceTestCase
 {
     private const FILES = '/api/projects/editor/files/';
 

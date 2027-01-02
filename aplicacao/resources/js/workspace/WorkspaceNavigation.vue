@@ -6,7 +6,7 @@ import { readSetting, writeSetting } from '../preferences/browserSettings'
 import type { Project } from './project'
 import BrandLogo from './BrandLogo.vue'
 import { useDrawerEdge } from './useDrawerEdge'
-import { projectMenu, systemMenu, type WindowCategory, type WindowId } from './systemWindows'
+import { systemMenu, type WindowCategory, type WindowId } from './systemWindows'
 
 export type Destination = WindowId | 'closeProject'
 type Section = 'system' | 'project'
@@ -26,7 +26,6 @@ const groups = computed<Group[]>(() => {
   return [
     { id: 'system', label: 'Sistema', categories: systemMenu },
     { id: 'project', label: props.project?.name ?? 'Projeto', categories: props.project ? [
-      ...projectMenu,
       { id: 'closeProject', label: 'Fechar projeto', icon: iconFor('close-project') },
     ] : [] },
   ]

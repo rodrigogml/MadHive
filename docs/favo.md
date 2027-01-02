@@ -7,9 +7,9 @@ O **Favo** é o destinatário padrão de uma nova conversa livre de projeto. Con
 
 O fundador pode escolher outro especialista desde a primeira mensagem. Quando o Favo passa a condução ao Discovery, o especialista assume a entrevista na mesma conversa. Ao [revisar um cartão](ide-de-projeto.md#revisar-um-cartão), o fundador prepara uma mensagem para o curador do documento. Ao enviá-la, fala diretamente com o curador, inclusive em uma conversa que já tinha com o Favo.
 
-Uma revisão da pergunta corporativa cabe à [Hexa](hexa.md). Uma revisão da resposta de um projeto cabe ao especialista responsável pelo documento. O Favo poderá encaminhar o pedido ao destinatário correto e deixar a conversa seguir diretamente com ele.
+Uma revisão da definição corporativa cabe à [Hexa](hexa.md). Uma revisão da resposta de um projeto cabe ao especialista responsável pelo documento. O Favo poderá encaminhar o pedido ao destinatário correto e deixar a conversa seguir diretamente com ele.
 
-Na primeira versão, o fundador é o único usuário e o único interlocutor direto previsto para o Favo. O [login do MadHive](../aplicacao/docs/index.md#conta-e-login) também se aplica ao piloto simulado. As [decisões de descoberta](../mh-docs/discovery/madhive.json) registram o escopo de cada resposta.
+Na primeira versão, o fundador é o único usuário e o único interlocutor direto previsto para o Favo. O [login do MadHive](../aplicacao/docs/index.md#conta-e-login) identifica o usuário que encaminha a solicitação.
 
 ## Um trabalho para começar
 
@@ -40,7 +40,7 @@ O **Favo** pode interpretar um pedido, escolher uma rota disponível, repassar u
 
 O **MadHive** mantém o histórico da demanda e oferece ao Favo apenas as informações necessárias. Confere projeto, permissões, entradas e aprovações. Dispara automaticamente os encaminhamentos já autorizados e guarda o recibo de cada disparo. Se a mesma mensagem chegar duas vezes, recupera a ação anterior. Se houver dúvida sobre o início de uma execução, consulta o executor antes de tentar novamente.
 
-O **BigHeads** mantém o catálogo de origem e a convenção de pacotes. Na [proposta de catálogo local](repertorios/cartoes.md), o **MadHive** mantém os especialistas adaptados e seus repertórios. O especialista designado produz ou avalia conforme o trabalho recebido, com as permissões próprias daquele trabalho. O **TLF** executa os processos, controla a sequência de atividades e mantém o estado das instâncias. O usuário decide os pontos que lhe foram reservados.
+O **BigHeads** mantém o catálogo de origem e a convenção de pacotes. Na [proposta de catálogo local](repertorios/README.md), o **MadHive** mantém os especialistas adaptados e os cartões pertinentes. O especialista designado produz ou avalia conforme o trabalho recebido, com as permissões próprias daquele trabalho. O **TLF** executa os processos, controla a sequência de atividades e mantém o estado das instâncias. O usuário decide os pontos que lhe foram reservados.
 
 > [!IMPORTANT]
 > O Favo deve funcionar sem acesso ao terminal, aos arquivos dos projetos, a credenciais, à API administrativa ou à ferramenta genérica de delegação. O ambiente entrega o contexto e recebe uma decisão estruturada. Caminhos, comandos e permissões ficam sob controle do MadHive. Uma autorização para encaminhar uma solicitação de mudança não vale como aprovação da mudança.
@@ -71,7 +71,7 @@ Uma nova equipe pode entrar pelo cadastro sem reescrever as instruções do Favo
 
 > Favo, organize com a equipe o briefing do MadHive. Use a análise inicial, aproveite o que já decidimos e me traga as questões em aberto.
 
-A descoberta do MadHive é o primeiro caso da [migração por demanda](#migração-por-demanda). A [especificação da entrevista](discovery/README.md) parte do trabalho `discovery-briefing` de `tlf-sdd-1-discovery-briefing`. O MadHive fornece ao especialista a [análise inicial](analise-inicial.md) e as decisões vigentes. Após o encaminhamento, o Discovery conduz a conversa diretamente com o fundador.
+A descoberta do MadHive é o primeiro caso da [migração por demanda](#migração-por-demanda). A [especificação da entrevista](discovery/README.md) orienta o trabalho da Flora. O MadHive fornece ao especialista a [análise inicial](analise-inicial.md) e as decisões vigentes. Após o encaminhamento, o Discovery conduz a conversa diretamente com o fundador.
 
 | Evento | Comportamento esperado |
 | --- | --- |
@@ -80,7 +80,7 @@ A descoberta do MadHive é o primeiro caso da [migração por demanda](#migraç�
 | Usuário responde à pergunta | O MadHive vincula a resposta à pergunta original e retoma o trabalho diretamente com o especialista. |
 | Briefing apresentado para aprovação | A interface mostra a versão preparada pelo especialista e vincula a decisão do usuário à versão em análise. |
 
-O pacote de origem usa `docs-tlf/discovery/`. No MadHive, os especialistas que produzem ou consultam o Briefing usam `mh-docs/discovery/` na raiz do projeto.
+As [respostas dos cartões](discovery/rascunhos-de-respostas.md) ficam em `mh-docs/cards/` na raiz do projeto.
 
 ### 2. Organizar o primeiro serviço
 

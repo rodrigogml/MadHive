@@ -3,11 +3,11 @@
 A mensagem organiza o que aparece na conversa. **O grupo define o que se responde de uma vez.** Um bloco pode participar de uma resposta, explicar a pergunta ou servir apenas para experimentar uma ideia.
 
 > [!NOTE]
-> O contrato a seguir pertence à interface e ao serviço do MadHive. O [contrato de execução do BigHeads](bigheads.md) é obrigatório. Os exemplos são dados fictícios. O [protótipo](../../prototipos/docs/index.md#anatomia-das-mensagens) continua simulando as conversas.
+> O contrato a seguir pertence à interface e ao serviço do MadHive. O [contrato de execução do BigHeads](bigheads.md) é obrigatório. Os exemplos são dados fictícios.
 
 ## Uma pergunta do Discovery
 
-No [rascunho da calculadora](../repertorios/exemplos/calculadora.entrevista.json), a janela segue o tamanho de texto do sistema e oferece dois espaçamentos. Falta escolher o modo inicial. A [pergunta 10 da entrevista](../repertorios/exemplos/calculadora.simulacao.md#10-retomada-da-lacuna) resolve esse ponto.
+No exemplo, a janela da calculadora segue o tamanho de texto do sistema e oferece dois espaçamentos para se adaptar à tela disponível. Falta escolher o modo inicial.
 
 > **Discovery** · Na primeira abertura da janela, qual espaçamento deve vir selecionado?
 >
@@ -50,12 +50,12 @@ Cada bloco tem um `id` estável dentro da mensagem, um `type` e uma `version` do
 
 | Bloco do exemplo | O que o usuário vê | O que participa do envio |
 | --- | --- | --- |
-| `reference` · `origem` | Atalho para Desktop → Aparência → Espaçamento | O serviço recupera a referência publicada, inclusive a revisão do Briefing. |
+| `reference` · `origem` | Atalho para [Interação adaptativa por interface](../../definitions/cards/interaction.adaptive-interaction.json) no desktop | O serviço recupera a referência publicada, inclusive a revisão da Constituição. |
 | `text` · `intro` | Contexto do teste e decisões já tomadas | Permanece no histórico. |
 | `html-form` · `amostra` | Cálculo de desconto e dois controles deslizantes | Apenas experimentação local. |
 | `choice` · `inicio` | Compacto ou confortável | O campo `espacamentoInicial` no grupo `aparencia`. |
 
-Quatro números têm funções distintas. `contractVersion` descreve o formato do registro. `block.version` identifica a implementação publicada. `revision` identifica a versão da pergunta. `artifactRevision` aponta para o documento que originou a conversa. Uma resposta pode chegar à pergunta certa quando o Briefing já mudou. Nesse caso o curador recebe o contexto de origem e precisa conferir a versão atual antes de propor uma revisão.
+Quatro números têm funções distintas. `contractVersion` descreve o formato do registro. `block.version` identifica a implementação publicada. `revision` identifica a versão da pergunta. `artifactRevision` aponta para o documento que originou a conversa. Uma resposta pode chegar à pergunta certa quando o documento já mudou. Nesse caso o curador recebe o contexto de origem e precisa conferir a versão atual antes de propor uma revisão.
 
 ## Comportamento e rascunho
 
@@ -84,7 +84,7 @@ A publicação é imutável. A interface conserva um rascunho por conversa, mens
 > [!IMPORTANT]
 > Este é um ensaio da capacidade geral do chat. O Discovery TLF vigente faz uma pergunta por vez. Com ele, cada solicitação admite um único envio para a retomada. Os tópicos de idiomas, números e RTL seriam tratados em pausas sucessivas, conforme as lacunas que restassem.
 
-O [exemplo de idiomas](calculadora.idiomas.json) adapta uma [cena do protótipo](../../prototipos/index.html#mensagem-entrevista). Usa um formulário HTML para ilustrar a convivência das duas origens. No produto, uma escolha do catálogo já atenderia à pergunta sobre formato numérico.
+O [exemplo de idiomas](calculadora.idiomas.json) usa um formulário HTML para ilustrar a convivência das duas origens. No produto, uma escolha do catálogo já atenderia à pergunta sobre formato numérico.
 
 | Grupo | Blocos | Resultado |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ sequenceDiagram
 
 O serviço confere a participação na conversa e recupera a publicação indicada por `replyTo`. Usa a versão publicada das opções para validar os valores, ainda que outro bloco com o mesmo nome apareça depois. `specialistId` vem da autoria registrada. O registro interno `delivery.input` contém as referências, perguntas, valores informados e comentário. Na mesma sessão, o especialista recebe somente a resposta do criador. Ao reconstruir a sessão, a solicitação volta integralmente no formato original da versão do pacote.
 
-O Discovery pode então responder “A janela começa no modo compacto por causa dos monitores pequenos. A opção confortável continua disponível. O texto acompanha o sistema.” O alcance é o desktop. O terminal permanece como estava. A [revisão de um documento](../piloto-briefing.md) segue seu próprio fluxo.
+O Discovery pode então responder “A janela começa no modo compacto por causa dos monitores pequenos. A opção confortável continua disponível. O texto acompanha o sistema.” O alcance é o desktop. O terminal permanece como estava. A [revisão de um documento](../artefatos.md) segue seu próprio fluxo.
 
 ## Situações a conferir no serviço
 

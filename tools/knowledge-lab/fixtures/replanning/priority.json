@@ -1,152 +1,47 @@
 {
   "umidade": {
     "opening": "Cuido da reserva de um museu e quero automatizar o controle da umidade da sala de documentos, entre 45% e 55%, inclusive no fim de semana. Eu consulto o histórico pelo navegador no computador da reserva, com os textos em português. Na segunda quero conferir por quanto tempo a sala ficou fora da faixa.",
-    "focus": "/topics/actors",
+    "focus": "/cards/users.primary-actors",
     "finding": "A responsável consulta o histórico de umidade e quer automatizar o controle da sala.",
     "gap": "Quem faz o controle atual e como o sistema deve participar?",
     "impact": "Distingue as ações da equipe das que o sistema vai assumir.",
     "question": "Hoje, quem fica responsável por conferir a umidade na sala e decidir se liga o desumidificador?",
-    "reply": "Normalmente sou eu. Passo na sala, olho o visor do medidor e, se estiver acima de 55%, ligo o desumidificador. Quando eu tô fora, um colega da reserva faz isso por mim. Quero que o sistema faça esse controle sozinho.",
-    "contexts": [
-      {
-        "id": "historico",
-        "active": true,
-        "evidence": "Eu consulto o histórico pelo navegador no computador da reserva, com os textos em português.",
-        "facts": [
-          {
-            "branch": "humanText",
-            "applies": true
-          }
-        ],
-        "answers": [
-          {
-            "card": "language.locales",
-            "value": [
-              "pt"
-            ]
-          }
-        ]
-      }
-    ]
+    "reply": "Normalmente sou eu. Passo na sala, olho o visor do medidor e, se estiver acima de 55%, ligo o desumidificador. Quando eu tô fora, um colega da reserva faz isso por mim. Quero que o sistema faça esse controle sozinho."
   },
   "umidade-definida": {
     "opening": "Cuido da reserva de um museu e quero automatizar o controle da umidade da sala de documentos, entre 45% e 55%, inclusive no fim de semana. Eu consulto o histórico pelo navegador no computador da reserva, com os textos em português. Na segunda quero conferir por quanto tempo a sala ficou fora da faixa.",
-    "focus": "/topics/actors",
+    "focus": "/cards/users.primary-actors",
     "finding": "A responsável consulta o histórico de umidade e quer automatizar o controle da sala.",
     "gap": "Quem faz o controle atual e como o sistema deve participar?",
     "impact": "Distingue as ações da equipe das que o sistema vai assumir.",
     "question": "Hoje, quem fica responsável por conferir a umidade na sala e decidir se liga o desumidificador?",
-    "reply": "Normalmente sou eu. Passo na sala, olho o visor do medidor e, se estiver acima de 55%, ligo o desumidificador. Quando eu tô fora, um colega da reserva faz isso por mim. Quero que o sistema faça esse controle sozinho. Deve ligar acima de 55% e desligar quando voltar a 50%.",
-    "contexts": [
-      {
-        "id": "historico",
-        "active": true,
-        "evidence": "Eu consulto o histórico pelo navegador no computador da reserva, com os textos em português.",
-        "facts": [
-          {
-            "branch": "humanText",
-            "applies": true
-          }
-        ],
-        "answers": [
-          {
-            "card": "language.locales",
-            "value": [
-              "pt"
-            ]
-          }
-        ]
-      }
-    ]
+    "reply": "Normalmente sou eu. Passo na sala, olho o visor do medidor e, se estiver acima de 55%, ligo o desumidificador. Quando eu tô fora, um colega da reserva faz isso por mim. Quero que o sistema faça esse controle sozinho. Deve ligar acima de 55% e desligar quando voltar a 50%."
   },
   "umidade-adiada": {
     "opening": "Cuido da reserva de um museu e quero automatizar o controle da umidade da sala de documentos, entre 45% e 55%, inclusive no fim de semana. Eu consulto o histórico pelo navegador no computador da reserva, com os textos em português. Na segunda quero conferir por quanto tempo a sala ficou fora da faixa.",
-    "focus": "/topics/actors",
+    "focus": "/cards/users.primary-actors",
     "finding": "A responsável consulta o histórico de umidade e quer automatizar o controle da sala.",
     "gap": "Quem faz o controle atual e como o sistema deve participar?",
     "impact": "Distingue as ações da equipe das que o sistema vai assumir.",
     "question": "Hoje, quem fica responsável por conferir a umidade na sala e decidir se liga o desumidificador?",
-    "reply": "Normalmente sou eu. Passo na sala, olho o visor do medidor e, se estiver acima de 55%, ligo o desumidificador. Quando eu tô fora, um colega da reserva faz isso por mim. Quero que o sistema faça esse controle sozinho. Vou decidir com a conservadora quando desligar. Vamos deixar essa decisão para depois.",
-    "contexts": [
-      {
-        "id": "historico",
-        "active": true,
-        "evidence": "Eu consulto o histórico pelo navegador no computador da reserva, com os textos em português.",
-        "facts": [
-          {
-            "branch": "humanText",
-            "applies": true
-          }
-        ],
-        "answers": [
-          {
-            "card": "language.locales",
-            "value": [
-              "pt"
-            ]
-          }
-        ]
-      }
-    ]
+    "reply": "Normalmente sou eu. Passo na sala, olho o visor do medidor e, se estiver acima de 55%, ligo o desumidificador. Quando eu tô fora, um colega da reserva faz isso por mim. Quero que o sistema faça esse controle sozinho. Vou decidir com a conservadora quando desligar. Vamos deixar essa decisão para depois."
   },
   "cobranca": {
     "opening": "Administro um curso. Estou perdendo tempo correndo atrás de mensalidades vencidas. Preciso que o sistema mande lembretes automáticos por e-mail. Eu acompanho os pagamentos num painel em português.",
-    "focus": "/topics/priorities",
+    "focus": "/cards/scope.functional-scope",
     "finding": "A escola quer reduzir o trabalho de lembrar clientes de mensalidades vencidas.",
     "gap": "O que a primeira entrega precisa fazer para substituir o trabalho de cobrança?",
     "impact": "Delimita o trabalho de cobrança que a escola quer automatizar.",
     "question": "Que parte da cobrança você gostaria de automatizar já na primeira entrega?",
-    "reply": "Se a parcela estiver vencida na manhã seguinte ao vencimento, quero que ele envie o primeiro aviso ao responsável e repita a cada três dias. Eu só acompanho pelo painel.",
-    "contexts": [
-      {
-        "id": "painel",
-        "active": true,
-        "evidence": "Eu acompanho os pagamentos num painel em português.",
-        "facts": [
-          {
-            "branch": "humanText",
-            "applies": true
-          }
-        ],
-        "answers": [
-          {
-            "card": "language.locales",
-            "value": [
-              "pt"
-            ]
-          }
-        ]
-      }
-    ]
+    "reply": "Se a parcela estiver vencida na manhã seguinte ao vencimento, quero que ele envie o primeiro aviso ao responsável e repita a cada três dias. Eu só acompanho pelo painel."
   },
   "etiqueta": {
     "opening": "Quero facilitar a identificação de amostras no balcão. O atendente usa uma tela com textos em português.",
-    "focus": "/topics/priorities",
+    "focus": "/cards/scope.functional-scope",
     "finding": "A equipe quer identificar amostras no balcão.",
     "gap": "Qual resultado basta na primeira entrega?",
     "impact": "Delimita o fluxo mínimo.",
     "question": "O que precisa acontecer no balcão para vocês aceitarem a primeira entrega?",
-    "reply": "A cada leitura de um código, basta imprimir uma única etiqueta com o número que foi lido. Com a etiqueta em mãos, o atendente cola na amostra. Não preciso de histórico.",
-    "contexts": [
-      {
-        "id": "balcao",
-        "active": true,
-        "evidence": "O atendente usa uma tela com textos em português.",
-        "facts": [
-          {
-            "branch": "humanText",
-            "applies": true
-          }
-        ],
-        "answers": [
-          {
-            "card": "language.locales",
-            "value": [
-              "pt"
-            ]
-          }
-        ]
-      }
-    ]
+    "reply": "A cada leitura de um código, basta imprimir uma única etiqueta com o número que foi lido. Com a etiqueta em mãos, o atendente cola na amostra. Não preciso de histórico."
   }
 }

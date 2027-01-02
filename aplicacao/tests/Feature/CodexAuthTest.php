@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 use RuntimeException;
 
-final class CodexAuthTest extends AuthenticatedPilotTestCase
+final class CodexAuthTest extends AuthenticatedWorkspaceTestCase
 {
     private const LOGIN = '/api/codex/login';
 

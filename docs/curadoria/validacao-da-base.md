@@ -37,7 +37,7 @@ O validador percorre as [quatro fases](../repertorios/fases-da-navegacao.md) na 
 ## Integração proposta para a Hexa
 
 > [!NOTE]
-> Direção definida para depois da revisão dos cartões da skill. A [Hexa](../hexa.md) atual trabalha em leitura e suas instruções vedam ferramentas. O publicador existente trata a [pergunta de um cartão do modelo anterior](../../aplicacao/app/Knowledge/Service/CardQuestionPublication.php). Os blocos, as consultas MCP e a publicação dos cartões individuais ainda dependem de implementação.
+> A [Hexa](../hexa.md) trabalha em leitura e suas instruções vedam ferramentas. Os blocos, as consultas MCP e a publicação dos cartões ainda dependem de implementação.
 
 ### A proposta pertence à conversa
 
@@ -50,7 +50,7 @@ A Hexa apresenta a alteração em uma mensagem estruturada do Chat. O MadHive gu
 
 Os nomes e campos são preliminares. O MadHive resolve o conteúdo original pelos IDs e pela revisão vinculada à conversa. Assim, a Hexa pode citar um cartão sem repetir o JSON completo. Para a proposta, o MadHive precisa dos valores novos exatos. Uma sugestão em texto livre pode gerar discussão, mas não autoriza publicação. Os botões, as permissões e o estado da decisão pertencem ao MadHive.
 
-**Exemplo de interação.** O usuário pede um ajuste no objetivo de *Prioridades em caso de conflito*. A Hexa devolve a proposta no Chat. O usuário abre **Comparar**, vê o objetivo atual e o proposto, confere os impactos e pode **Solicitar ajustes**, **Recusar** ou **Aprovar**. O diálogo utiliza a mesma mensagem como origem. **Publicar** efetiva a comparação aprovada e deixa o resultado no histórico, seguindo a [separação já usada pelo Chat](../../aplicacao/docs/chat.md#comparar-e-decidir). Abrir, comparar, aprovar ou publicar dispensa uma chamada ao modelo.
+**Exemplo de interação.** O usuário pede um ajuste no objetivo de *Prioridades em caso de conflito*. A Hexa devolve a proposta no Chat. O usuário abre **Comparar**, vê o objetivo atual e o proposto, confere os impactos e pode **Solicitar ajustes**, **Recusar** ou **Aprovar**. O diálogo utiliza a mesma mensagem como origem. **Publicar** efetiva a comparação aprovada e deixa o resultado no histórico, seguindo o fluxo de [comparação do Chat](../../aplicacao/docs/chat.md#comparar-e-decidir). Abrir, comparar, aprovar ou publicar dispensa uma chamada ao modelo.
 
 ### Contrato do BigHeads
 
@@ -66,7 +66,7 @@ O [executor fixado no MadHive](../../aplicacao/composer.lock) na análise era `7
 
 ### MCP de leitura compartilhado
 
-O MCP pode atender uma consulta durante o próprio turno. Manter as propostas no Chat preserva a autoria e o histórico e permite compartilhar as consultas com outros especialistas. A ferramenta `knowledge_propose` do desenho anterior fica descartada. Nenhuma ferramenta MCP recebe a função de registrar propostas, aprovar ou publicar.
+O MCP pode atender uma consulta durante o próprio turno. Manter as propostas no Chat preserva a autoria e o histórico e permite compartilhar as consultas com outros especialistas. Nenhuma ferramenta MCP recebe a função de registrar propostas, aprovar ou publicar.
 
 A biblioteca PHP do BigHeads usada pelo MadHive recebe `ExecutorConfig::mcpServers`. O construtor de comandos `CodexCommand::build` monta opções `-c mcp_servers.<servidor>.<chave>=<valor>` para a execução, inclusive na retomada. A montagem foi conferida em memória. O [ponto único de execução](../../aplicacao/app/Execution/Service/SpecialistExecutor.php) ainda não fornece a configuração de um servidor de curadoria.
 

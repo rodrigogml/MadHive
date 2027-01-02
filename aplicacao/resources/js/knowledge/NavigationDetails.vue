@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { ChevronRight, Folder, FileText } from '@lucide/vue'
 import { iconFor } from '../iconography/symbols'
-import { branchStats, pathLabel, type Catalog, type Entry } from './catalog'
-import { conditionBadge, directDependencies, instructionPath, sourceOf, stageTitle, type NavigationTab } from './navigation'
+import { cardCount, pathLabel, type Catalog, type Entry } from './catalog'
+import { conditionBadge, directDependencies, instructionPath, stageTitle, type NavigationTab } from './navigation'
 import NavigationConditions from './NavigationConditions.vue'
 import FormattedText from './FormattedText.vue'
 import NavigationTabs from './NavigationTabs.vue'
@@ -33,8 +33,8 @@ const format = computed(() => {
 
 <template>
   <div class="meta">
-    {{ card ? 'Cartão' : entry.group ? 'Grupo' : 'Dimensão' }}
-    <code>{{ sourceOf(entry)?.id }}</code>
+    {{ card ? 'Cartão' : entry.parents.length ? 'Grupo' : 'Dimensão' }}
+    <code>{{ entry.source.id }}</code>
     <span v-if="stage" class="stage-title">{{ card ? 'Fase' : 'Fase padrão' }} · {{ stage }}</span>
   </div>
   <div class="heading"><h2>{{ entry.title }}</h2><slot name="actions" /></div>
@@ -79,7 +79,7 @@ const format = computed(() => {
         <component :is="child.definition ? DefinitionIcon : Folder" :size="18" />
         <span class="label">{{ child.title }}<small v-if="child.definition">{{ child.definition.plainIntent }}</small></span>
         <strong v-if="childBadge">{{ childBadge }}</strong>
-        <small v-if="!child.definition">{{ branchStats(child).cards }}</small>
+        <small v-if="!child.definition">{{ cardCount(child) }}</small>
         <ChevronRight :size="16" />
       </button>
     </div>

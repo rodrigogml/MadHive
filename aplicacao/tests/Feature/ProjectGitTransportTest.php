@@ -10,7 +10,7 @@ use App\Project\Git\Service\GitReader;
 use App\Project\Git\Service\GitRepositories;
 use App\Project\Git\Service\GitTransport;
 
-final class ProjectGitTransportTest extends PilotTestCase
+final class ProjectGitTransportTest extends WorkspaceTestCase
 {
     use UsesLocalGit;
 

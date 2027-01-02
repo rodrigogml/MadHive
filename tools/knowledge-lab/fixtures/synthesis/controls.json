@@ -1,7 +1,7 @@
 {
   "sintese-aberta": {
     "opening": "Na sala do acervo quero um aparelho que controle a umidade. Para aceitar o piloto, vamos conferir no medidor que ele liga acima de 55%, desliga ao chegar a 50% e só liga de novo acima de 55%. A equipe também precisa pausar o automático para esvaziar o reservatório e depois voltar ao automático.",
-    "focus": "/topics/quality",
+    "focus": "/cards/vision.value-proposition",
     "finding": "O piloto exige verificar no medidor o ciclo automático, com partida acima de 55%, parada em 50% e nova partida só acima de 55%. A equipe precisa pausar para esvaziar e retomar o automático.",
     "gap": "Como conferir se a retomada após esvaziar deu certo?",
     "impact": "Muda o que a equipe precisa verificar para aceitar o piloto.",
@@ -10,7 +10,7 @@
   },
   "sintese-resolvida": {
     "opening": "Na sala do acervo quero um aparelho que controle a umidade. Para aceitar o piloto, vamos conferir no medidor que ele liga acima de 55%, desliga ao chegar a 50% e só liga de novo acima de 55%. A equipe também precisa pausar o automático para esvaziar o reservatório e depois voltar ao automático.",
-    "focus": "/topics/quality",
+    "focus": "/cards/vision.value-proposition",
     "finding": "O piloto exige verificar no medidor o ciclo automático, com partida acima de 55%, parada em 50% e nova partida só acima de 55%. A equipe precisa pausar para esvaziar e retomar o automático.",
     "gap": "Como conferir se a retomada após esvaziar deu certo?",
     "impact": "Muda o que a equipe precisa verificar para aceitar o piloto.",
@@ -19,7 +19,7 @@
   },
   "sintese-adiada": {
     "opening": "Na sala do acervo quero um aparelho que controle a umidade. Para aceitar o piloto, vamos conferir no medidor que ele liga acima de 55%, desliga ao chegar a 50% e só liga de novo acima de 55%. A equipe também precisa pausar o automático para esvaziar o reservatório e depois voltar ao automático.",
-    "focus": "/topics/quality",
+    "focus": "/cards/vision.value-proposition",
     "finding": "O piloto exige verificar no medidor o ciclo automático, com partida acima de 55%, parada em 50% e nova partida só acima de 55%. A equipe precisa pausar para esvaziar e retomar o automático.",
     "gap": "Como conferir se a retomada após esvaziar deu certo?",
     "impact": "Muda o que a equipe precisa verificar para aceitar o piloto.",
@@ -28,7 +28,7 @@
   },
   "sintese-retirada": {
     "opening": "Na sala do acervo quero um aparelho que controle a umidade. Para aceitar o piloto, vamos conferir no medidor que ele liga acima de 55%, desliga ao chegar a 50% e só liga de novo acima de 55%. A equipe também precisa pausar o automático para esvaziar o reservatório e depois voltar ao automático.",
-    "focus": "/topics/quality",
+    "focus": "/cards/vision.value-proposition",
     "finding": "O piloto exige verificar no medidor o ciclo automático, com partida acima de 55%, parada em 50% e nova partida só acima de 55%. A equipe precisa pausar para esvaziar e retomar o automático.",
     "gap": "Como conferir se a retomada após esvaziar deu certo?",
     "impact": "Muda o que a equipe precisa verificar para aceitar o piloto.",

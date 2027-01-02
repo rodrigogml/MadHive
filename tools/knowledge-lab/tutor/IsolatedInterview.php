@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MadHive\KnowledgeLab;
 
 use App\Codex\Service\CodexSettings;
-use App\Discovery\Service\BriefingReviewService;
 use App\Execution\Service\SpecialistExecutor;
 use BigHeads\Executor\ExecutionBackend;
 use InvalidArgumentException;
@@ -25,7 +24,7 @@ final readonly class IsolatedInterview
         private array $melvin,
         private ?ExecutionBackend $backend = null,
     ) {
-        if (($student['specialist'] ?? null) !== BriefingReviewService::SPECIALIST
+        if (($student['specialist'] ?? null) !== BriefingCards::SPECIALIST
             || ($melvin['specialist'] ?? null) !== 'mh-melvin-client-simulator') {
             throw new InvalidArgumentException('A suíte requer as cópias da Flora e do Melvin.');
         }
@@ -40,7 +39,7 @@ final readonly class IsolatedInterview
     public function advance(array $state): array
     {
         $client = $state['next'] === 'client';
-        if ($state['case'] !== 'iterativo' || ! in_array($state['next'], ['evidence', 'plan', 'check', 'discovery', 'client'], true)
+        if ($state['case'] !== 'iterativo' || ! in_array($state['next'], ['plan', 'check', 'discovery', 'client'], true)
             || ($client && ! isset($state['clientScript']))) {
             throw new LogicException('Passo fora da entrevista controlada.');
         }

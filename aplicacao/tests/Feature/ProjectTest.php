@@ -7,11 +7,10 @@ namespace Tests\Feature;
 use App\Access\Entity\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Process\Process;
 
-final class ProjectTest extends PilotTestCase
+final class ProjectTest extends WorkspaceTestCase
 {
     private function signIn(): void
     {
@@ -20,12 +19,9 @@ final class ProjectTest extends PilotTestCase
         ]));
     }
 
-    public function test_projetos_e_piloto_exigem_autenticacao(): void
+    public function test_projetos_exigem_autenticacao(): void
     {
-        $this->get('/piloto')->assertRedirect('/login');
         $this->getJson('/api/projects')->assertUnauthorized();
-        $this->getJson('/api/projects/madhive/briefing')->assertUnauthorized();
-        $this->getJson('/api/projects/madhive/briefing/knowledge')->assertUnauthorized();
         $this->getJson('/api/projects/madhive')->assertUnauthorized();
         $this->getJson('/api/projects/madhive/logo')->assertUnauthorized();
         $this->getJson('/api/projects/madhive/files')->assertUnauthorized();
@@ -196,13 +192,12 @@ final class ProjectTest extends PilotTestCase
         ])->assertHeader('Cache-Control', 'no-store, private');
     }
 
-    public function test_catalogo_vazio_nao_carrega_a_calculadora(): void
+    public function test_catalogo_vazio_nao_exibe_projetos(): void
     {
         $this->signIn();
         $this->deleteJson('/api/projects/madhive')->assertNoContent();
 
         $this->getJson('/api/projects')->assertOk()->assertExactJson([]);
-        $this->getJson('/api/projects/madhive/briefing')->assertNotFound();
     }
 
     public function test_projeto_sem_logo_ou_documento_continua_disponivel_para_selecao(): void
@@ -215,101 +210,14 @@ final class ProjectTest extends PilotTestCase
         $this->getJson('/api/projects')->assertOk()->assertJsonCount(2)
             ->assertJsonFragment(['id' => $project['id'], 'name' => 'Novo projeto', 'logo' => null])
             ->assertJsonMissingPath('1.path');
-        $this->getJson('/api/projects/'.$project['id'].'/briefing')->assertNotFound()
-            ->assertExactJson(['message' => 'Briefing não encontrado.']);
-    }
-
-    public function test_leitura_entrega_somente_o_briefing_do_projeto_selecionado(): void
-    {
-        $this->signIn();
-        $source = file_get_contents(base_path('../mh-docs/discovery/madhive.json'));
-        $this->getJson('/api/projects/madhive/briefing')->assertOk()
-            ->assertExactJson(json_decode($source, true, flags: JSON_THROW_ON_ERROR))
-            ->assertHeader('Cache-Control', 'no-store, private');
-
-        foreach (['MadHive', 'madhive.briefing', 'madhive.json', 'calculadora'] as $id) {
-            $this->getJson("/api/projects/{$id}/briefing")->assertNotFound();
-        }
-    }
-
-    public function test_ficha_de_origem_usa_a_extensao_apenas_na_pasta_real_do_madhive(): void
-    {
-        $this->signIn();
-        $url = '/api/projects/madhive';
-        $original = $this->getJson($url)->assertOk()->json();
-        $base = $this->getJson('/api/knowledge')->assertOk()->json();
-        $personalized = $this->getJson($url.'/briefing/knowledge')->assertOk()
-            ->assertHeader('Cache-Control', 'no-store, private')->assertJsonPath('warnings', [])->json();
-        foreach ($personalized['modules'] as $module) {
-            foreach ($module['cards'] as $card) {
-                self::assertArrayNotHasKey('reviewRevision', $card);
-            }
-        }
-        $modules = array_column($personalized['modules'], null, 'id');
-        $bindings = array_column($personalized['repertoires'][0]['bindings'], null, 'module');
-        self::assertSame('definitions/extensions/madhive/discovery-briefing.json', $modules['madhive.coordination']['sourceFile']);
-        self::assertSame('Autonomia do Favo', $modules['madhive.coordination']['cards'][0]['title']);
-        self::assertSame('/topics/coordinationAuthority', $bindings['madhive.coordination']['targets']['operation.authority']['path']);
-        self::assertSame('/contexts/{context}/humanText/decisions/rtl', $bindings['human-text']['targets']['language.rtl']['path']);
-        $this->getJson('/api/knowledge')->assertExactJson($base);
-        $this->getJson('/api/projects/MadHive/briefing/knowledge')->assertNotFound();
-        $this->postJson($url.'/briefing/knowledge', [])->assertMethodNotAllowed();
-
-        $other = Storage::fake('project-catalog')->path('');
-        $this->putJson($url, ['path' => $other] + $original)->assertOk();
-        // A ficha de origem preserva os dados da empresa sem habilitar a curadoria no Briefing.
-        foreach ($base['modules'] as $i => $module) {
-            foreach ($module['cards'] as $j => $card) {
-                self::assertArrayHasKey('reviewRevision', $card);
-                unset($base['modules'][$i]['cards'][$j]['reviewRevision']);
-            }
-        }
-        $this->getJson($url.'/briefing/knowledge?extension=madhive.briefing')->assertOk()->assertExactJson($base);
-        $new = $this->postJson('/api/projects', ['name' => 'Outro nome', 'logo' => null] + $original)->assertCreated()->json('id');
-        $this->getJson("/api/projects/$new/briefing/knowledge")->assertOk()->assertExactJson($personalized);
-    }
-
-    public function test_distingue_arquivo_ausente_e_caminho_inacessivel_sem_expor_o_endereco(): void
-    {
-        $this->signIn();
-        $disk = Storage::fake('project-catalog');
-        $disk->makeDirectory('produto');
-        $id = $this->postJson('/api/projects', ['name' => 'Projeto', 'path' => $disk->path('produto'), 'logo' => null])
-            ->assertCreated()->json('id');
-        $url = "/api/projects/$id/briefing";
-        $this->getJson($url)->assertNotFound();
-        $disk->makeDirectory('produto/mh-docs/discovery/briefing.json');
-        $this->getJson($url)->assertForbidden()->assertExactJson(['message' => 'Não foi possível acessar o arquivo do Briefing.']);
-        $disk->deleteDirectory('produto');
-        $this->getJson($url)->assertForbidden()->assertExactJson(['message' => 'Não foi possível acessar o arquivo do Briefing.']);
-    }
-
-    public static function invalidDocuments(): iterable
-    {
-        yield 'JSON malformado' => ['../docs/discovery/README.md'];
-        yield 'JSON fora do schema' => ['public/manifest.webmanifest'];
-    }
-
-    #[DataProvider('invalidDocuments')]
-    public function test_documento_invalido_nao_expoe_detalhes_internos(string $file): void
-    {
-        $this->signIn();
-        config(['app.debug' => true]);
-        $disk = Storage::fake('project-catalog');
-        $disk->put('mh-docs/discovery/briefing.json', file_get_contents(base_path($file)));
-        $id = $this->postJson('/api/projects', ['name' => 'Inválido', 'path' => $disk->path(''), 'logo' => null])
-            ->assertCreated()->json('id');
-
-        $this->getJson('/api/projects/'.$id.'/briefing')->assertUnprocessable()
-            ->assertExactJson(['message' => 'Não foi possível ler o Briefing. Verifique o formato do documento.']);
     }
 
     public function test_cadastro_persiste_nome_e_pasta_com_identidade_estavel_e_preserva_arquivos_ao_remover(): void
     {
         $this->signIn();
         $disk = Storage::fake('project-catalog');
-        $file = 'Cliente A/mh-docs/discovery/briefing.json';
-        $document = file_get_contents(base_path('../mh-docs/discovery/exemplo-calculadora.json'));
+        $file = 'Cliente A/docs/guia.md';
+        $document = '# Guia do produto';
         $disk->put($file, $document);
         $disk->makeDirectory('Cliente B');
         $path = realpath($disk->path('Cliente A'));
@@ -319,13 +227,11 @@ final class ProjectTest extends PilotTestCase
         $this->getJson($url)->assertOk()->assertExactJson([
             'id' => $id, 'name' => 'Cálculo', 'path' => $path, 'logo' => null,
         ]);
-        $this->getJson($url.'/briefing')->assertOk()->assertExactJson(json_decode($document, true, flags: JSON_THROW_ON_ERROR));
         $this->postJson('/api/projects', ['name' => 'Duplicado', 'path' => $path] + $request)
             ->assertUnprocessable()->assertJsonValidationErrors('path');
         $changes = ['name' => 'Atualizado', 'path' => realpath($disk->path('Cliente B')), 'logo' => null];
         $this->putJson($url, $changes)->assertOk()->assertExactJson(['id' => $id] + $changes);
         $this->getJson($url)->assertOk()->assertExactJson(['id' => $id] + $changes);
-        $this->getJson($url.'/briefing')->assertNotFound();
         $this->deleteJson($url)->assertNoContent();
         $this->deleteJson($url)->assertNotFound();
         $this->getJson($url)->assertNotFound();
@@ -335,17 +241,15 @@ final class ProjectTest extends PilotTestCase
         $this->assertDatabaseCount('projects', 1);
     }
 
-    public function test_madhive_permite_renomear_remover_e_recadastrar_a_pasta_sem_perder_o_briefing(): void
+    public function test_madhive_permite_renomear_remover_e_recadastrar_a_pasta_no_mesmo_caminho(): void
     {
         $this->signIn();
         $url = '/api/projects/madhive';
         $initial = $this->getJson($url)->assertOk()->assertJsonPath('path', realpath(dirname(base_path())))->json();
         $this->putJson($url, ['name' => 'MadHive Rede'] + $initial)->assertOk()
             ->assertJsonPath('id', 'madhive')->assertJsonPath('logo', '/pwa/icon-192.png');
-        $this->getJson($url.'/briefing')->assertOk()->assertJsonPath('project', 'MadHive');
         $this->deleteJson($url)->assertNoContent();
-        $new = $this->postJson('/api/projects', ['logo' => null] + $initial)->assertCreated()->json('id');
-        $this->getJson('/api/projects/'.$new.'/briefing')->assertOk()->assertJsonPath('project', 'MadHive');
+        $this->postJson('/api/projects', ['logo' => null] + $initial)->assertCreated()->assertJsonPath('path', $initial['path']);
     }
 
     public function test_gravacao_exige_json_e_origem_da_aplicacao(): void
@@ -437,21 +341,13 @@ final class ProjectTest extends PilotTestCase
         $this->getJson($url)->assertOk()->assertExactJson($initial);
     }
 
-    #[TestWith(['simulated'])]
-    #[TestWith(['codex'])]
-    public function test_usuario_autenticado_acessa_projetos_e_pilotos_com_qualquer_transporte(string $transport): void
+    public function test_usuario_autenticado_acessa_projetos_remotamente(): void
     {
-        config(['madhive.transport' => $transport]);
         $this->signIn();
         $this->withoutVite()->withServerVariables(['REMOTE_ADDR' => '2001:db8::20']);
         $server = 'https://madhive.example.test';
 
-        foreach (['/', '/piloto', '/discovery'] as $path) {
-            $this->get($server.$path)->assertOk()->assertViewIs('workspace');
-        }
+        $this->get($server.'/')->assertOk()->assertViewIs('workspace');
         $this->getJson($server.'/api/projects')->assertOk();
-        $this->getJson($server.'/api/projects/madhive/briefing')->assertOk();
-        $this->getJson($server.'/api/workspace')->assertOk()->assertJsonPath('transport', $transport);
-        $this->getJson($server.'/api/discovery/workspace')->assertOk()->assertJsonPath('transport', 'codex');
     }
 }

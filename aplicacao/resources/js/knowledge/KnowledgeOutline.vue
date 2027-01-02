@@ -13,7 +13,7 @@ const emit = defineEmits<{ select: [entry: Entry] }>()
 const query = ref('')
 const input = ref<HTMLInputElement>()
 const items = ref<HTMLElement>()
-const all = ref(!props.catalog.roots.length)
+const all = ref(false)
 const expanded = ref(new Set([props.selected.key]))
 const focused = ref(props.selected.key)
 const tree = computed(() => !all.value && !query.value.trim())
@@ -41,7 +41,7 @@ function view() {
 
 async function reveal(entry: Entry, previous?: ReturnType<typeof view>) {
   query.value = previous?.query ?? ''
-  all.value = previous?.all ?? !entry.dimension
+  all.value = previous?.all ?? false
   for (const ancestor of entry.parents) expanded.value.add(ancestor.key)
   if (!entry.definition) expanded.value.add(entry.key)
   focused.value = entry.key
@@ -50,7 +50,7 @@ async function reveal(entry: Entry, previous?: ReturnType<typeof view>) {
 }
 function goBack() {
   if (query.value) query.value = ''
-  else if (all.value && props.catalog.roots.length) switchView(false)
+  else if (all.value) switchView(false)
   else return false
   return true
 }
@@ -61,7 +61,7 @@ function switchView(list: boolean) {
   all.value = list
   const selected = props.selected
   if (list) focused.value = props.catalog.positions.get(selected.definition?.card.id ?? '')?.[0]?.key ?? selected.key
-  else if (selected.dimension) void reveal(selected)
+  else void reveal(selected)
   nextTick(() => row(focused.value)?.scrollIntoView({ block: 'nearest' }))
 }
 
@@ -73,7 +73,7 @@ function toggle(entry: Entry) {
 function choose(entry: Entry) {
   focused.value = entry.key
   if (!entry.definition) expanded.value.add(entry.key)
-  if (!props.compact && query.value.trim() && !all.value && entry.dimension) void reveal(entry)
+  if (!props.compact && query.value.trim() && !all.value) void reveal(entry)
   emit('select', entry)
 }
 
@@ -140,13 +140,12 @@ function current(entry: Entry) {
           :size="16" class="symbol" aria-hidden="true" />
         <span class="name">
           <span>{{ entry.title }}</span>
-          <small v-if="!tree">{{ entry.definition?.card.id ?? (entry.group ? 'Grupo' : 'Dimensão') }}</small>
+          <small v-if="!tree">{{ entry.definition?.card.id ?? (entry.parents.length ? 'Grupo' : 'Dimensão') }}</small>
         </span>
         <span v-if="!tree && entry.definition && (catalog.positions.get(entry.definition.card.id)?.length ?? 0) > 1"
           class="repeats">{{ catalog.positions.get(entry.definition.card.id)?.length }} locais</span>
       </button>
     </div>
-    <slot />
   </aside>
 </template>
 

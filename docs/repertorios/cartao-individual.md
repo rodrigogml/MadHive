@@ -1,6 +1,6 @@
 # Cartão individual e formato da resposta
 
-Cada cartão descreve um conhecimento que o projeto deve registrar. O especialista formula as perguntas necessárias. Uma resposta pode reunir vários dados. A referência do cartão em várias posições da navegação continua identificando **uma resposta por projeto e ID** no novo modelo.
+Cada cartão descreve um conhecimento que o projeto deve registrar. O especialista formula as perguntas necessárias. Uma resposta pode reunir vários dados. A referência do cartão em várias posições da navegação continua identificando **uma resposta por projeto e ID**.
 
 ## Arquivo e identidade
 
@@ -8,10 +8,10 @@ O [contrato do cartão](../../definitions/schemas/card.schema.json) exige um obj
 
 O ID começa com uma letra minúscula de a a z. Aceita letras minúsculas e dígitos separados em segmentos por ponto ou hífen. O primeiro segmento antes de um ponto não pode ser um nome de dispositivo reservado no Windows (`con`, `prn`, `aux`, `nul`, `com1` a `com9`, `lpt1` a `lpt9`). O limite de 250 caracteres deixa cinco para `.json` em um componente de caminho de 255 caracteres.
 
-Os cinco campos são obrigatórios. `id` identifica o conhecimento, `title` dá seu nome e `intent` descreve o que se busca conhecer. `sufficiency` delimita o conteúdo aceitável por meio de `sufficient` e `insufficient`. `answer` descreve o formato do valor. O contrato rejeita campos extras, inclusive `question`, `probes`, `choices` e `recommendation`.
+Os cinco campos são obrigatórios. `id` identifica o conhecimento, `title` dá seu nome e `intent` descreve o que se busca conhecer. `sufficiency` delimita o conteúdo aceitável por meio de `sufficient` e `insufficient`. `answer` descreve o formato do valor. O contrato rejeita campos extras.
 
 > [!IMPORTANT]
-> Ao migrar um cartão individual, uma dimensão de navegação, uma enumeração compartilhada ou um arquivo de resposta do projeto, remova `version` da raiz e preserve o ID. Os quatro schemas rejeitam esse atributo. O MadHive calcula a [revisão do catálogo](navegador-corporativo.md#arquivos-e-revisões) a partir do conteúdo.
+> Os schemas dos cartões, dimensões, enumerações compartilhadas e respostas do projeto rejeitam o atributo `version`. O MadHive calcula a [revisão do catálogo](navegador-corporativo.md#arquivos-e-revisões) a partir do conteúdo.
 
 ## Redação dos critérios
 
@@ -158,9 +158,3 @@ Cada eixo tem pelo menos um valor. Em `cells[canal][dispositivo][plataforma]`, o
 > A matriz é densa. Cada nível deve ter exatamente o tamanho do eixo correspondente. Uma célula pendente ocupa sua posição com `null`. Omissões, valores padrão e coordenadas esparsas não fazem parte do formato. Alterar a ordem dos valores de um eixo exige reordenar as células correspondentes.
 
 O [gerador de schema](../../aplicacao/app/Knowledge/Service/CardAnswerSchema.php) recebe a definição já resolvida e o valor JSON decodificado com objetos preservados. Ele calcula os tamanhos e os títulos exigidos a partir de `dimensions[].values`. Gere novamente o schema ao alterar os valores dos eixos ou a definição e valide a resposta inteira. Uma resposta com pendências pode ser estruturalmente válida e ainda insuficiente.
-
-## Transição
-
-O primeiro cartão individual mantém o ID `vision.project-purpose`. Para os leitores existentes, o MadHive monta em memória um módulo com esse mesmo ID. A versão textual `"0.1"` pertence somente a esse módulo de compatibilidade e continua vinculada ao índice antigo. A entrada legada da Flora recebe o objetivo no campo obrigatório `question`. Cartões individuais aceitam recomendações textuais da Hexa e ficam fora da publicação de perguntas fixas.
-
-A [navegação atual](navegador-corporativo.md#navegação-atual) resolve os cartões individuais por ID e mostra a obrigatoriedade de cada caminho. A entrevista da Flora e a persistência das respostas continuam usando os vínculos anteriores até a migração dessas camadas.
