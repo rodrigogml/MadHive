@@ -13,6 +13,8 @@ import { readGitComparison } from '../git/gitComparison'
 import { createGitWorkspace, gitKey } from '../git/gitWorkspace'
 import { gitQuery, type GitComparison } from '../git/gitApi'
 import MadEditor from '../documents/MadEditor.vue'
+import { createDatabaseWorkspace, databaseKey } from '../databases/databaseWorkspace'
+import DatabaseWindow from '../databases/DatabaseWindow.vue'
 import IconographyBrowser from '../iconography/IconographyBrowser.vue'
 import ProjectsSettings from './ProjectsSettings.vue'
 import CodexSettings from '../codex/CodexSettings.vue'
@@ -33,15 +35,28 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ retry: []; selectProject: []; catalog: [projects: Project[], moved?: string] }>()
 
-type WindowId = SystemId | 'mad-editor'
+type WindowId = SystemId | 'mad-editor' | 'databases'
 type WindowInfo = { title: string; context: string; icon: Component; category: WindowCategory | 'document' }
 const editor = useDocumentWindows()
 const confirmation = ref<InstanceType<typeof PendingEdits>>()
 const protect: ProtectEdits = (action, scope) => confirmation.value!.protect(action, scope)
 provide(protectEditsKey, protect)
 const EditorIcon = iconFor('mad-editor')
+const projectKey = computed(() => (props.currentProject ?? '') + ':' + props.projectRevision)
+const databases = createDatabaseWorkspace(() => props.currentProject, () => projectKey.value, () => {
+  tools.value?.dismissPreview()
+  open('databases')
+}, () => {
+  if (props.layout === 'phone') openTool('databases')
+  else tools.value?.activateTool('databases')
+})
+provide(databaseKey, databases)
 const windows = computed<Record<string, WindowInfo>>(() => ({
   ...systemWindows,
+  databases: {
+    title: 'Bancos de dados', icon: iconFor('database-explorer'), category: 'document',
+    context: databases.title.value,
+  },
   'mad-editor': {
     title: 'MadEditor', icon: EditorIcon, category: 'document',
     context: [projectName.value, editor.selected.value?.title].filter(Boolean).join(' · '),
@@ -55,7 +70,6 @@ const mobileTool = ref<ToolId>()
 const visibleWindow = computed(() => mobileTool.value ? undefined : active.value)
 const category = computed(() => active.value ? windows.value[active.value].category : undefined)
 const projectName = computed(() => props.projects?.find(project => project.id === props.currentProject)?.name)
-const projectKey = computed(() => (props.currentProject ?? '') + ':' + props.projectRevision)
 const dirty = ref<Partial<Record<WindowId, boolean>>>({})
 const busy = ref<Partial<Record<WindowId, boolean>>>({})
 const tasks = computed(() => opened.value.map(id => {
@@ -216,6 +230,7 @@ async function close(id: WindowId) {
   delete busy.value[id]
   opened.value = opened.value.filter(item => item !== id)
   if (id === 'mad-editor') editor.suspend()
+  if (id === 'databases') databases.clearTabs()
   previous = previous.filter(item => item !== id)
   if (active.value !== id) return
   const other = opened.value.at(-1)
@@ -226,6 +241,7 @@ async function close(id: WindowId) {
 // Uma mudança de raiz invalida inclusive as leituras minimizadas e seus vínculos no histórico.
 watch([() => props.currentProject, () => props.projectRevision], (_, [previousProject]) => {
   editor.clear()
+  if (opened.value.includes('databases')) close('databases')
   if (previousProject && opened.value.includes('mad-editor')) close('mad-editor')
 })
 watch(() => props.layout, layout => {
@@ -245,7 +261,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
         <span class="window-symbol icon-frame" aria-hidden="true">
           <component :is="windows[id].icon" :size="24" />
         </span>
-        <div class="title-block" :class="{ 'document-title': id === 'mad-editor' }">
+        <div class="title-block" :class="{ 'document-title': id === 'mad-editor' || id === 'databases' }">
           <span :title="windows[id].context">{{ windows[id].context }}</span>
           <h1 :id="'title-' + id" tabindex="-1" :title="windows[id].title">{{ windows[id].title }}</h1>
         </div>
@@ -257,6 +273,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
       </header>
       <MadEditor v-if="id === 'mad-editor'" :session="editor" :active="visibleWindow === id"
         :project-id="currentProject" @open-document="openDocument" @browse="browseFiles" @select-project="emit('selectProject')" />
+      <DatabaseWindow v-else-if="id === 'databases'" />
       <KnowledgeBrowser v-else-if="id === 'knowledge'" ref="knowledge" :active="visibleWindow === id" @open-chat="openReviewChat" />
       <IconographyBrowser v-else-if="id === 'iconography'" ref="iconography" :active="visibleWindow === id" />
       <template v-else-if="id === 'projects'">
@@ -292,7 +309,7 @@ defineExpose({ open, goBack, toolBack, toolHandlesBack, active, category, hasDra
   <PendingEdits ref="confirmation" :session="editor" />
   <DocumentDestination v-if="currentProject" ref="destination" :key="projectKey" :project-id="currentProject" :project-name="projectName" />
   <WorkspaceTools ref="tools" :phone="layout === 'phone'" :mobile-tool="mobileTool" :project-id="currentProject"
-    :project-name="projectName" :project-revision="projectRevision" @open="openTool"
+    :project-name="projectName" :project-revision="projectRevision" @open="openTool" @dismiss-mobile="dismissTools"
     :dirty-paths="editor.dirtyPaths.value" :open-comparison="openComparison" @compare-documents="showComparison"
     :editor-dirty="editorDirty" :editor-active="visibleWindow === 'mad-editor'" @open-editor="open('mad-editor')"
     @new-document="newFileAt" @document-changes="applyDocumentChanges(editor.documents, $event)"

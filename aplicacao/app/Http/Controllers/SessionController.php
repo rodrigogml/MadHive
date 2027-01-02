@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\DatabaseExplorer\Service\DatabaseSessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -63,8 +64,10 @@ final class SessionController
         return response()->noContent();
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, DatabaseSessions $connections): RedirectResponse
     {
+        // A indisponibilidade do cache não pode impedir a invalidação da sessão.
+        rescue($connections->clear(...));
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

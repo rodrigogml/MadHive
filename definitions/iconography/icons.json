@@ -650,6 +650,16 @@
     "examples": ["Aba Git do painel de ferramentas", "Git na lista de ferramentas do celular"]
   },
   {
+    "id": "database-explorer",
+    "title": "Bancos de dados",
+    "scope": "madhive",
+    "category": "Área de trabalho",
+    "symbol": "Database",
+    "use": "Navegar entre conexões, esquemas e objetos dos bancos cadastrados na conta.",
+    "avoid": "Representar o arquivo de um banco local ou indicar que a conexão está ativa.",
+    "examples": ["Painel de bancos de dados", "Janela de tabelas e views"]
+  },
+  {
     "id": "file-selection-mode",
     "title": "Seleção múltipla",
     "scope": "madhive",

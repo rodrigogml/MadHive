@@ -5,6 +5,7 @@ import { iconFor } from '../iconography/symbols'
 import IconWithChanges, { changesHint } from '../iconography/IconWithChanges.vue'
 import ProjectFiles from './ProjectFiles.vue'
 import GitPanel from '../git/GitPanel.vue'
+import DatabasePanel from '../databases/DatabasePanel.vue'
 import type { FileHistory } from '../git/gitWorkspace'
 import type { GitComparison } from '../git/gitApi'
 import type { DocumentChanges } from '../documents/documentChanges'
@@ -31,6 +32,7 @@ const emit = defineEmits<{
   documentChanges: [changes: DocumentChanges]
   openEditor: []
   openChat: []
+  dismissMobile: []
 }>()
 
 const ToolsIcon = iconFor('workspace-tools')
@@ -48,6 +50,11 @@ const railFocused = ref(false)
 const files = ref<InstanceType<typeof ProjectFiles>>()
 const git = ref<InstanceType<typeof GitPanel>>()
 const gitCount = ref<number>()
+const databaseActive = computed(() => props.phone ? props.mobileTool === 'databases' : expanded.value && tool.value === 'databases')
+const databaseTarget = computed(() => {
+  if (!props.phone) return '#tool-section-databases'
+  return databaseActive.value ? '#window-tool-databases .file-surface' : '#inactive-databases'
+})
 const gitActive = computed(() => props.phone ? props.mobileTool === 'git' : expanded.value && tool.value === 'git')
 const gitTarget = computed(() => {
   if (!props.phone) return '#tool-section-git'
@@ -163,19 +170,23 @@ function dismissOutside(event: Event) {
 }
 function dismissOnBlur() {
   // O diálogo central recebe o foco. Cancelar deve devolver o usuário à mesma lista.
-  if (!document.querySelector('#document-destination[open], dialog[open] #edits-title')) dismissPreview()
+  if (!document.querySelector('#document-destination[open], dialog[open] #edits-title, .db-dialog[open]')) dismissPreview()
 }
 function onFocusOut(event: FocusEvent) {
   if (rail.value?.contains(event.relatedTarget as Node | null)) return
   railFocused.value = false
-  // Um comando do Git pode substituir a própria linha. O clique externo continua tratado por dismissOutside.
-  if (gitActive.value && !event.relatedTarget) return
+  // Ao atualizar a árvore, a própria linha pode ser substituída. O clique externo continua tratado por dismissOutside.
+  if ((gitActive.value || databaseActive.value) && !event.relatedTarget) return
   dismissOnBlur()
 }
 function handleBack() {
   if (!handlesBack.value) return false
   if (filesActive.value) files.value?.goBack()
   if (gitActive.value) git.value?.goBack()
+  if (databaseActive.value) {
+    if (props.phone) emit('dismissMobile')
+    else if (!dismissPreview(true)) return false
+  }
   return true
 }
 function measureViewport() {
@@ -297,6 +308,11 @@ defineExpose({ handleBack, handlesBack, activateTool, fileCreated, dismissPrevie
     <GitPanel ref="git" :key="projectKey" :active="gitActive" :project-id="projectId" :project-name="projectName"
       :open-comparison="openComparison" :dirty-paths="dirtyPaths" @count="gitCount = $event" @open-document="openDocument"
       @open-conflict="emit('compareDocuments', $event)" />
+  </Teleport>
+  <div id="inactive-databases" hidden></div>
+  <Teleport defer :to="databaseTarget">
+    <DatabasePanel :key="projectKey" :active="databaseActive" :phone="phone"
+      :project-id="projectId" :project-name="projectName" />
   </Teleport>
 </template>
 

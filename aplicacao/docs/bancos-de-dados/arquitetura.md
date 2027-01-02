@@ -2,6 +2,9 @@
 
 [Plano de entrega](index.md) · [Interface](interface.md) · [Pesquisa e versões candidatas](pesquisa.md)
 
+> [!NOTE]
+> Para o comportamento disponível na fase 1, consulte [Múltiplas conexões MySQL](conexoes.md). O cadastro fica no menu do painel. A relação entre perfil e projeto é de muitos para muitos e organiza a lista pessoal. As configurações por vínculo, a atribuição de operações distintas e as seções sobre console, diagramas e agentes abaixo descrevem o desenho de evolução.
+
 O cliente roda no navegador e o processo PHP do MadHive abre a conexão no ambiente do servidor. Portanto, `127.0.0.1` designa a máquina ou contêiner desse processo, inclusive quando o usuário está no celular. O cadastro deve explicar esse detalhe e mostrar o destino efetivo. A conexão de aplicação do Laravel e as conexões que o usuário explora têm ciclos de vida e permissões diferentes.
 
 ## Cadastro em duas etapas

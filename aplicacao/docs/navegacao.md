@@ -62,7 +62,7 @@ Para ajustar o tema e as escalas da interface, use **[Aparência](aparencia.md)*
 
 ## Painel de ferramentas
 
-No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat**, **MadEditor**, o divisor, **Arquivos do projeto** e [**Git**](git/index.md). As setas para cima e para baixo alternam as ferramentas do painel. O caderno do [MadEditor](documentos/mad-editor.md) abre uma janela central e mantém a ferramenta fixada.
+No desktop e no tablet, abaixo de **Fixar painel**, ficam **Chat**, **MadEditor**, o divisor, **Arquivos do projeto**, [**Git**](git/index.md) e [**Bancos de dados**](bancos-de-dados/conexoes.md). As setas para cima e para baixo alternam as ferramentas do painel. O caderno do [MadEditor](documentos/mad-editor.md) abre uma janela central e mantém a ferramenta fixada.
 
 - Ao escolher uma aba, o painel se abre sobre as janelas. Clique fora, mova o foco para outro controle ou pressione Esc para recolhê-lo.
 - Use o primeiro ícone para manter o painel aberto e reservar sua largura no layout. Ao desafixar, o painel volta a sobrepor as janelas e se recolhe quando perde o foco.

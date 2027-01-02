@@ -1,19 +1,19 @@
-# Bancos de dados no MadHive · proposta de implementação
+# Bancos de dados no MadHive · implementação e próximos passos
 
 [Pesquisa e motores](pesquisa.md) · [Painel, janela e exemplos visuais](interface.md) · [Conexões, adaptadores e diagrama](arquitetura.md)
 
 > [!NOTE]
-> **Estudo para aprovação, 2 de janeiro de 2027.** A ferramenta ainda não está disponível na aplicação. O primeiro marco proposto é inspecionar uma base MySQL com uma conta de leitura, abrir uma tabela e conferir os dados que explicam uma decisão. O piloto requer uma instância MySQL acessível ao servidor do MadHive e pode operar sem contas de provedores ou agentes.
+> **Fase 1 implementada.** Consulte o [guia de conexões e leitura](conexoes.md). É possível cadastrar vários perfis MySQL, manter servidores diferentes conectados e abrir tabelas homônimas em abas independentes. As fases 2 a 7 são propostas de evolução. O estudo visual original inclui simulações dessas próximas etapas.
 
 ## Para que serve em uma IDE orientada por IA
 
 A pessoa responsável pelo projeto precisa conferir o que existe, entender a informação usada pelos agentes e avaliar o impacto de uma mudança. Por exemplo, antes de aceitar uma proposta para tornar obrigatório o cliente de um pedido, ela deve conseguir ver a restrição atual, se o campo aceita nulos, quais tabelas o referenciam e, se autorizada, conferir os registros afetados. A estrutura, os dados observados e a proposta de alteração têm origens e permissões distintas.
 
-Recomendo **Bancos de dados** na barra direita, logo abaixo de Git. O painel localiza conexões e objetos. Uma única janela na área de trabalho recebe as tabelas, as consultas e os diagramas em abas. O MadEditor continua responsável por arquivos e diferenças textuais. [Ver a proposta de distribuição](interface.md).
+**Bancos de dados** fica na barra direita, logo abaixo de Git. O painel localiza conexões e objetos. Uma única janela na área de trabalho recebe as tabelas e views em abas. Consultas e diagramas usarão essa janela. O MadEditor continua responsável por arquivos e diferenças textuais. [Ver a proposta de distribuição](interface.md).
 
 Quatro decisões mantêm o piloto pequeno e preservam o caminho de evolução.
 
-1. Cadastrar uma conexão na conta do usuário e permitir vinculá-la a um projeto. A pessoa também pode inspecionar uma conexão pessoal sem projeto ativo. O vínculo não compartilha a senha com o projeto, outra pessoa ou um agente.
+1. Cadastrar conexões independentes na conta do usuário e permitir vinculá-las a vários projetos. A pessoa também pode inspecionar conexões pessoais sem projeto ativo. O vínculo não compartilha a senha com o projeto, outra pessoa ou um agente.
 2. Começar por **MySQL Community 9.7.x** em uma instância descartável, alinhada à família do [ambiente documentado](../../../docs/mysql-local.md). Homologar também 8.4 LTS antes de declarar suporte. O [levantamento](pesquisa.md#quais-motores-priorizar) explica a sequência dos demais motores.
 3. Entregar a inspeção visual e as relações cedo. A primeira grade usa consultas geradas pela aplicação. O console para escrever SQL vem depois que limites e cancelamento puderem ser verificados.
 4. Usar um modelo de esquema independente da tela desde a primeira entrega. O mesmo componente poderá receber um esquema observado ou um modelo de planejamento. A autorização para consultar dados permanece separada.
@@ -35,7 +35,7 @@ Os números abaixo indicam dependências e ordem de entrega. Cada fase termina c
 
 | Fase | Entrega visível | Condição para começar |
 | --- | --- | --- |
-| 1 | Conexão MySQL, árvore, estrutura e primeira grade de leitura | Banco descartável e contas de teste |
+| 1 | Múltiplas conexões MySQL, árvore, estrutura e grade de leitura | Dois servidores descartáveis e contas de teste |
 | 2 | Relações navegáveis, inspeção avançada e diagrama por engenharia reversa | Catálogo normalizado e identidades estáveis de 1 |
 | 3 | Console SQL de leitura, planos, histórico e exportação limitada | Proteções e limites de 1. Pode começar em paralelo com 2 |
 | 4 | Outros motores, por adaptador, e compatibilidade declarada por recurso | Contratos de 1 a 3 exercitados com MySQL |
@@ -43,13 +43,13 @@ Os números abaixo indicam dependências e ordem de entrega. Cada fase termina c
 | 6 | Modelagem, comparação de esquemas e migrações revisáveis | Modelo e diagrama de 2, dialetos de 4 e revisão de mudanças de 5 |
 | 7 | Operação avançada e uso controlado por agentes | Cada comando depende do suporte e das permissões já validados |
 
-### Fase 1 · Validar a experiência com MySQL
+### Fase 1 · Múltiplas conexões MySQL e leitura
 
 **01. Preparar o laboratório.** Criar uma base de demonstração `loja` com `clientes`, `pedidos`, `itens_pedido`, `produtos` e uma view. Incluir uma tabela vazia, uma sem chave, uma chave composta, valores nulos, decimais e texto Unicode. Separar um segundo esquema com uma tabela homônima. Testar com uma conta de leitura restrita e outra sem acesso ao segundo esquema. Manter as credenciais fora dos exemplos e do Git.
 
 **02. Criar a fronteira de acesso.** Resolver a identidade da conta, a autorização de destino e o perfil no servidor. Implementar somente o adaptador MySQL, com operações de teste, inspeção e página de dados. Disponibilizar os [contratos de leitura](arquitetura.md) para testes com respostas simuladas. Nenhuma API recebe um comando SQL livre nesta fase.
 
-**03. Cadastrar e testar.** Criar, alterar, testar, desvincular e remover um perfil pessoal. Mostrar nome, ambiente, tipo, host, porta, banco opcional, usuário, senha solicitada ao conectar ou referência protegida e opções TLS. Validar o destino antes da tentativa. Informar motor, versão, estado da conexão e quais recursos foram verificados. Não exigir a escolha prévia de um banco para descobrir os que a conta enxerga.
+**03. Cadastrar e testar.** Criar, duplicar sem senha, alterar, testar, conectar, vincular, desvincular, desconectar e remover perfis pessoais independentes. Aceitar vários servidores e ambientes simultaneamente, inclusive no mesmo projeto. Mostrar nome, ambiente, motor, host, porta, banco opcional, usuário, senha solicitada ao conectar ou credencial protegida e opções TLS. Validar o destino antes da tentativa. Informar motor, versão e acesso ao catálogo. Permitir listar esquemas sem banco inicial.
 
 **04. Integrar a navegação.** Registrar o ícone na barra direita, abrir a árvore por demanda, atualizar apenas o ramo necessário e buscar por nome com escopo explícito. Exibir conexão, esquemas visíveis, tabelas, views, colunas, índices e chaves. Distinguir ausência de objetos, metadados indisponíveis e falta de acesso. Ocultar os esquemas internos por padrão.
 
@@ -57,7 +57,7 @@ Os números abaixo indicam dependências e ordem de entrega. Cada fase termina c
 
 **06. Validar o conjunto.** Ensaiar servidor indisponível, credencial inválida, certificado recusado, troca rápida de conexão, retorno tardio, perda de acesso e fechamento da sessão. Conferir ausência de segredos em respostas e registros. Testar desktop, painel estreito, celular, teclado, toque e ambos os temas.
 
-**Aceite.** Cadastrar uma conexão sem projeto, vinculá-la ao projeto de demonstração e abrir duas tabelas. O mesmo objeto reativa a aba. Dois homônimos em esquemas diferentes permanecem distintos. Usuário sem permissão não acessa o segundo esquema pela API. Nenhum dado é buscado ao abrir a estrutura. Uma tabela com um milhão de registros entrega uma página limitada sem carregar a tabela inteira ou iniciar `COUNT(*)`. O banco do próprio MadHive permanece fora do teste.
+**Aceite.** Cadastrar duas conexões sem projeto, vinculá-las ao mesmo projeto e abrir `loja.pedidos` em desenvolvimento e homologação. Conferir valores diferentes para a mesma chave. O mesmo objeto reativa a aba. Dois homônimos em esquemas ou servidores diferentes permanecem distintos. Desconectar um servidor mantém o outro e suas abas. Usuário sem permissão não acessa o segundo esquema pela API. Nenhum dado é buscado ao abrir a estrutura. Uma tabela com um milhão de registros entrega uma página limitada sem carregar a tabela inteira ou iniciar `COUNT(*)`. O banco do próprio MadHive permanece fora do teste.
 
 ### Fase 2 · Entender o modelo e percorrer os dados
 

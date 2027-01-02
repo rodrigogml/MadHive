@@ -9,6 +9,7 @@ import { documentTests } from './documents.mjs'
 import { madEditorTests } from './madEditor.mjs'
 import { editorChangesTests } from './editorChanges.mjs'
 import { gitTests } from './git.mjs'
+import { databaseTests } from './databases.mjs'
 import { gitCommitTests } from './gitCommit.mjs'
 import { gitRefsTests } from './gitRefs.mjs'
 import { gitIndexTests } from './gitIndex.mjs'
@@ -1369,7 +1370,7 @@ for (const viewport of [768, 1440]) {
     const railWidth = (await tools.boundingBox()).width
 
     assert.deepEqual(await tools.getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.ariaLabel)),
-      ['Chat', 'Arquivos do projeto', 'Git'])
+      ['Chat', 'Arquivos do projeto', 'Git', 'Bancos de dados'])
     const divider = tools.locator('.tool-divider')
     const line = await divider.boundingBox()
     const first = await chat.boundingBox()
@@ -1578,6 +1579,7 @@ documentTests({ workspace, openFileTool, systemBack, assertFileIcon })
 madEditorTests({ workspace, openFileTool, systemBack, openWindow, click })
 editorChangesTests({ workspace, openFileTool, click })
 gitTests({ workspace, openFileTool, click })
+databaseTests({ workspace, click })
 gitCommitTests({ workspace, click })
 gitRefsTests({ workspace, click })
 gitIndexTests({ workspace, click })
@@ -2395,7 +2397,7 @@ test('o seletor de ferramentas abre Arquivos do projeto na área inteira da jane
   const box = await sheet.boundingBox()
   assert.equal(box.width, 390)
   assert.equal(box.y + box.height, 844)
-  assert.deepEqual(await sheet.locator('.choice').allTextContents(), ['Arquivos do projeto', 'Git'])
+  assert.deepEqual(await sheet.locator('.choice').allTextContents(), ['Arquivos do projeto', 'Git', 'Bancos de dados'])
   await click(page, 'Arquivos do projeto')
   await sheet.waitFor({ state: 'hidden' })
   await files.getByText('Selecione um projeto para navegar pelos arquivos.').waitFor()

@@ -4,6 +4,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ChatProposalController;
 use App\Http\Controllers\CodexAuthController;
 use App\Http\Controllers\CodexController;
+use App\Http\Controllers\DatabaseExplorerController;
 use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDirectoryController;
@@ -23,6 +24,18 @@ Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth'
 Route::middleware(['auth', WorkspaceContext::class])->group(function () {
     Route::view('/', 'workspace')->name('home');
     Route::get('api/session', [SessionController::class, 'check']);
+    Route::controller(DatabaseExplorerController::class)->prefix('api/databases')->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'save');
+        Route::put('{profile}', 'save')->whereUuid('profile');
+        Route::delete('{profile}', 'destroy')->whereUuid('profile');
+        Route::post('test', 'test')->middleware('throttle:30,1,db-connect');
+        Route::post('{profile}/connect', 'connect')->whereUuid('profile')->middleware('throttle:30,1,db-connect');
+        Route::post('{profile}/disconnect', 'disconnect')->whereUuid('profile');
+        Route::post('{profile}/link', 'link')->whereUuid('profile')->defaults('action', 'link');
+        Route::post('{profile}/unlink', 'link')->whereUuid('profile')->defaults('action', 'unlink');
+        Route::post('{profile}/{action}', 'read')->whereUuid('profile')->whereIn('action', ['schemas', 'objects', 'structure', 'rows']);
+    });
     Route::get('api/knowledge/navigation', [KnowledgeController::class, 'navigation']);
     Route::controller(ProjectController::class)->prefix('api/projects')->group(function () {
         Route::get('/', 'index');
