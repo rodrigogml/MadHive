@@ -1,7 +1,7 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version` e `title`, o conteúdo de `answer`, a origem única e sua precedência. Os estados ainda estão em discussão. A gravação dos arquivos ainda será implementada.
+> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version`, `title` e `status`, o conteúdo de `answer`, a origem única e sua precedência. A gravação dos arquivos ainda será implementada.
 
 ## Diretório das respostas
 
@@ -32,11 +32,12 @@ O trecho abaixo mostra a resposta de **Função ou propósito do projeto** em `m
   "id": "vision.project-purpose",
   "version": 1,
   "title": "Função ou propósito do projeto",
+  "status": "complete",
   "answer": "Calculadora financeira destinada a profissionais bancários para agilizar as simulações de financiamento e a comparação de propostas."
 }
 ```
 
-Se o cliente disser apenas “Quero uma calculadora financeira”, o texto já cabe em `answer`. A resposta continua parcial até esclarecer a necessidade e o público-alvo.
+Se o cliente disser apenas “Quero uma calculadora financeira”, o texto já cabe em `answer`. Enquanto aguarda avaliação, a resposta é um rascunho (`draft`). Se a avaliação identificar que ainda faltam a necessidade e o público-alvo, a resposta passa a `incomplete`.
 
 ## Modelo escolhido na criação do projeto
 
@@ -44,13 +45,14 @@ Antes da primeira chamada da Flora, o MadHive oferecerá modelos de aplicação,
 
 **O cartão já está preenchido.** A liberação de um caminho na fase correspondente determina quando avaliar a resposta. A simples presença do valor não libera dependências nem torna seu ramo aplicável. A escolha do modelo tampouco substitui a apresentação inicial do cliente sobre a finalidade do produto.
 
-Registre a origem separadamente do conteúdo de `answer` e do estado da resposta. O exemplo abaixo mostra um trecho da resposta de um modelo web.
+Registre a origem separadamente do conteúdo de `answer` e do estado da resposta. No exemplo abaixo, a Flora já verificou que a resposta do modelo web é suficiente e compatível com o projeto.
 
 ```json
 {
   "id": "access.default-policy",
   "version": 1,
   "title": "Política padrão de autorização",
+  "status": "complete",
   "origin": "template",
   "answer": [
     {
@@ -91,6 +93,7 @@ Por exemplo, o modelo permite a leitura de artigos pelos membros e nega as demai
   "id": "access.default-policy",
   "version": 1,
   "title": "Política padrão de autorização",
+  "status": "complete",
   "origin": "explicit",
   "answer": [
     { "scope": "Leitura de artigos de treinamento pelos membros", "policy": "allow" },
@@ -124,12 +127,16 @@ Por exemplo, na abertura o cliente diz “A segurança vem primeiro. Talvez eu o
 
 Cada ocorrência na [navegação](../repertorios/navegador-corporativo.md) tem sua própria aplicabilidade e seus pré-requisitos. Basta um caminho aplicável com as dependências satisfeitas para iniciar a investigação dirigida. Um rascunho, por si só, não confirma condições nem satisfaz dependências.
 
-| Estado proposto | Significado para a resposta compartilhada |
+O campo obrigatório `status` descreve o estado da resposta compartilhada e admite somente três valores.
+
+| Estado | Significado para a resposta compartilhada |
 | --- | --- |
 | `draft` | Há informações antecipadas aguardando avaliação de suficiência. |
 | `incomplete` | A avaliação identificou lacunas ou contradições. |
 | `complete` | A resposta atende ao formato e aos critérios de suficiência do cartão. |
-| `ignored` | A investigação de um assunto aplicável foi dispensada quando permitido. |
+
+> [!NOTE]
+> `ignored` fica fora de `status`. Seu eventual uso será discutido ao definir como registrar a navegação já realizada.
 
 No exemplo, depois de esclarecer propósito, atores e escopo, a Flora pode aproveitar a prioridade explícita por segurança. A venda futura a outras empresas pode motivar uma sugestão sobre escalabilidade. Só inclua essa nova prioridade se o cliente autorizar. Quando o conteúdo já é suficiente, a resposta pode passar diretamente de `draft` para `complete`, sem repetir perguntas.
 
