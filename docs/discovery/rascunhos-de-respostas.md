@@ -1,7 +1,7 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version`, `title` e `status`, o conteúdo de `answer`, a origem única e sua precedência. A gravação dos arquivos ainda será implementada.
+> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version`, `title`, `status` e `origin`, o conteúdo de `answer` e a precedência das origens. A gravação dos arquivos ainda será implementada.
 
 ## Diretório das respostas
 
@@ -33,11 +33,12 @@ O trecho abaixo mostra a resposta de **Função ou propósito do projeto** em `m
   "version": 1,
   "title": "Função ou propósito do projeto",
   "status": "complete",
+  "origin": "explicit",
   "answer": "Calculadora financeira destinada a profissionais bancários para agilizar as simulações de financiamento e a comparação de propostas."
 }
 ```
 
-Se o cliente disser apenas “Quero uma calculadora financeira”, o texto já cabe em `answer`. Enquanto aguarda avaliação, a resposta é um rascunho (`draft`). Se a avaliação identificar que ainda faltam a necessidade e o público-alvo, a resposta passa a `incomplete`.
+Se o cliente disser apenas “Quero uma calculadora financeira”, o texto já cabe em `answer`. Enquanto aguarda avaliação, a resposta é um rascunho (`draft`). Se a avaliação identificar que ainda faltam a necessidade e o público-alvo, a resposta passa a `incomplete`. A origem permanece `explicit` nos dois estados porque o próprio cliente forneceu a informação.
 
 ## Modelo escolhido na criação do projeto
 
@@ -77,7 +78,9 @@ Uma coleção [consultada pela Flora durante a entrevista](../repertorios/fatos-
 
 ## Origem única da resposta
 
-Cada cartão tem um único conteúdo vigente e um único `origin`. A precedência é **`explicit` > `inferred` > `template`**. Ela vale para a resposta inteira, inclusive listas, tabelas e matrizes. Consolide os dados aproveitados em um só valor de `answer`. A origem nunca fica em linhas, células ou campos individuais. Eventuais revisões anteriores pertencem ao histórico.
+O campo `origin` é obrigatório em todos os estados (`draft`, `incomplete` e `complete`) e admite exatamente um valor por resposta entre `template`, `inferred` e `explicit`. Uma mudança de estado, por si só, preserva a origem.
+
+A precedência é **`explicit` > `inferred` > `template`**. Ela vale para a resposta inteira, inclusive listas, tabelas e matrizes. Consolide os dados aproveitados em um só valor de `answer`. A origem nunca fica em linhas, células ou campos individuais. Eventuais revisões anteriores pertencem ao histórico.
 
 | Situação | Origem da resposta inteira |
 | --- | --- |
