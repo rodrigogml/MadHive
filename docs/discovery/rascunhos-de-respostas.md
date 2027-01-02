@@ -1,7 +1,7 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version`, `title`, `status` e `origin`, o conteúdo de `answer` e a precedência das origens. A gravação dos arquivos ainda será implementada.
+> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version`, `title`, `status` e `origin`, o conteúdo de `answer`, as observações opcionais em `notes` e a precedência das origens. A gravação dos arquivos ainda será implementada.
 
 ## Diretório das respostas
 
@@ -39,6 +39,26 @@ O trecho abaixo mostra a resposta de **Função ou propósito do projeto** em `m
 ```
 
 Se o cliente disser apenas “Quero uma calculadora financeira”, o texto já cabe em `answer`. Enquanto aguarda avaliação, a resposta é um rascunho (`draft`). Se a avaliação identificar que ainda faltam a necessidade e o público-alvo, a resposta passa a `incomplete`. A origem permanece `explicit` nos dois estados porque o próprio cliente forneceu a informação.
+
+## Observações do especialista
+
+`notes` é um campo opcional de texto livre com suporte ao [Markdown simplificado dos cartões](../repertorios/cartao-individual.md#formatação-na-ficha). Use-o para registrar dúvidas, ressalvas, ambiguidades, fundamentos de inferências ou o alcance e a justificativa de uma decisão delegada pelo cliente.
+
+No exemplo da calculadora, a observação indica o que ainda precisa ser esclarecido. A origem `explicit` continua descrevendo o conteúdo de `answer`, mesmo quando o especialista redige a observação.
+
+```json
+{
+  "id": "vision.project-purpose",
+  "version": 1,
+  "title": "Função ou propósito do projeto",
+  "status": "incomplete",
+  "origin": "explicit",
+  "answer": "Calculadora financeira.",
+  "notes": "O cliente ainda não esclareceu o **público-alvo** nem quais dificuldades pretende resolver."
+}
+```
+
+Ao revisar a resposta, retire as observações que perderam a pertinência. Uma justificativa ainda relevante pode permanecer mesmo após a conclusão. Omita `notes` quando não houver observações. As versões anteriores ficam a cargo do histórico de revisões.
 
 ## Modelo escolhido na criação do projeto
 
