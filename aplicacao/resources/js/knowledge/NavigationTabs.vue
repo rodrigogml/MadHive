@@ -15,14 +15,14 @@ const files = computed(() => {
   const original = definition?.sourceCard
   const cardFiles = original ? [{
     id: 'knowledge-source-card', title: 'Arquivo do cartão',
-    path: `definitions/cards/${original.id}.json`, version: original.version, content: original,
+    path: `definitions/cards/${original.id}.json`, content: original,
   }] : []
   const source = sourceOf(props.entry)
   if (!source || !dimension) return cardFiles
   return [...cardFiles, {
     id: 'knowledge-source-tree',
     title: definition ? 'Referência na árvore' : group ? 'Trecho do grupo' : 'Arquivo da dimensão',
-    path: `definitions/navigation/${dimension.id}.json`, version: dimension.version,
+    path: `definitions/navigation/${dimension.id}.json`,
     content: definition ? { card: source } : source,
   }]
 })
@@ -100,7 +100,7 @@ function move(event: KeyboardEvent) {
     <template v-else>
       <details v-for="file in files" :id="file.id" :key="file.id">
         <summary>
-          <span>{{ file.title }}<code>{{ file.path }} · v{{ file.version }}</code></span>
+          <span>{{ file.title }}<code>{{ file.path }}</code></span>
           <ChevronDown :size="17" aria-hidden="true" />
         </summary>
         <pre v-if="active === 'source'">{{ JSON.stringify(file.content, null, 2) }}</pre>

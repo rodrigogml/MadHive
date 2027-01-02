@@ -82,24 +82,18 @@ final class IndividualCardTest extends TestCase
         self::assertTrue($this->validator->validate($this->card, $this->schema)->isValid());
     }
 
-    public function test_versao_obrigatoria_e_inteira_independente_do_modulo_anterior(): void
+    public function test_cartao_individual_rejeita_versao_e_preserva_o_contrato_do_modulo_legado(): void
     {
-        unset($this->card->version);
-        self::assertFalse($this->validator->validate($this->card, $this->schema)->isValid());
-        foreach ([null, false, '0.1', '1', 0, -1, 1.5] as $invalid) {
-            $this->card->version = $invalid;
-            self::assertFalse($this->validator->validate($this->card, $this->schema)->isValid());
-        }
-
-        $this->card->version = 12;
+        self::assertTrue($this->validator->validate($this->card, $this->schema)->isValid());
         $files = new DefinitionFiles(self::ROOT);
         $module = $files->parse('cards/vision.project-purpose.json', 'module', json_encode($this->card, JSON_THROW_ON_ERROR));
-        self::assertSame(12, $module['cards'][0]['version']);
+        self::assertArrayNotHasKey('version', $module['cards'][0]);
         self::assertSame('0.1', $module['version']);
 
-        $this->card->version = 1.0;
+        $this->card->version = 1;
+        self::assertFalse($this->validator->validate($this->card, $this->schema)->isValid());
         $this->expectException(UnexpectedValueException::class);
-        $files->parse('cards/vision.project-purpose.json', 'card', json_encode($this->card, JSON_PRESERVE_ZERO_FRACTION));
+        $files->parse('cards/vision.project-purpose.json', 'card', json_encode($this->card, JSON_THROW_ON_ERROR));
     }
 
     public function test_exemplos_opcionais_aceitam_respostas_livres_estruturadas_ou_parciais(): void

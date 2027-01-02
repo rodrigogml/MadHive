@@ -1,7 +1,6 @@
 {
   "id": "vision.value-proposition",
   "title": "Proposta de valor do produto",
-  "version": 1,
   "intent": "Identificar o que torna o produto útil ou desejável para quem o utiliza, adota ou se beneficia dele.",
   "sufficiency": {
     "sufficient": "A resposta deve identificar **quem se beneficia** e **qual resultado ou experiência torna o produto útil ou desejável** para esse público.\n\nO benefício pode envolver redução de esforço, economia de tempo ou recursos, diminuição de erros, autonomia, acesso a informações, conveniência, aprendizado, entretenimento, experimentação ou qualquer outro resultado relevante para a finalidade do produto.\n\nUm benefício central é suficiente. Quando públicos distintos esperarem benefícios diferentes e relevantes para a concepção do produto, a resposta deve associar cada benefício ao respectivo público.\n\nUma única frase pode esclarecer integralmente a proposta de valor.\n\nA resposta dispensa métricas quantitativas, estimativas de retorno financeiro, vantagens competitivas, comparações com produtos concorrentes ou justificativas comerciais.",

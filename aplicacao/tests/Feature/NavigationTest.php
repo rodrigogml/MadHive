@@ -43,7 +43,7 @@ final class NavigationTest extends TestCase
 
         $card = array_column($data['cards'], null, 'id')[$id];
         self::assertSame('Proposta de valor do produto', $card['title']);
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         $validator = new Validator;
         foreach ([null, '', " \t\n", true, 1, [], (object) []] as $invalid) {
@@ -183,10 +183,10 @@ final class NavigationTest extends TestCase
         $dimension = array_column($data['dimensions'], null, 'id')['constraints'];
         $id = 'constraints.operating-cost';
         $link = array_column(array_column($dimension['children'], 'card'), null, 'id')[$id];
-        self::assertSame(1, $dimension['version']);
+        self::assertArrayNotHasKey('version', $dimension);
         self::assertSame(['requiredWhen' => true], $link['conditions']);
         $card = array_column($data['cards'], null, 'id')[$id];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         $validator = new Validator;
         $examples = $card['sufficiency']['examples'];
@@ -217,7 +217,7 @@ final class NavigationTest extends TestCase
     public function test_dependencies_belong_to_each_card_reference_and_are_independent_of_textual_links(): void
     {
         $root = [
-            'id' => 'root', 'title' => 'Raiz', 'version' => 1,
+            'id' => 'root', 'title' => 'Raiz',
             'children' => [
                 ['card' => ['id' => 'source']],
                 ['card' => ['id' => 'target', 'instructions' => ['Considere {{card:source}}.']]],
@@ -238,20 +238,20 @@ final class NavigationTest extends TestCase
         $leaf = ['card' => ['id' => 'vision.project-purpose']];
         $group = ['group' => ['id' => 'inside', 'title' => 'Grupo', 'children' => [$leaf]]];
         $disk->put('navigation/root.json', json_encode([
-            'id' => 'root', 'version' => 7, 'title' => 'Raiz', 'stage' => 'briefing',
+            'id' => 'root', 'title' => 'Raiz', 'stage' => 'briefing',
             'children' => [$leaf, $group, ['card' => ['id' => 'missing']]],
         ]));
         $catalog = (new NavigationCatalog($disk->path('')))->read();
         self::assertCount(1, $catalog['cards']);
-        self::assertSame(7, $catalog['dimensions'][0]['version']);
-        self::assertIsInt($catalog['cards'][0]['version']);
+        self::assertArrayNotHasKey('version', $catalog['dimensions'][0]);
+        self::assertArrayNotHasKey('version', $catalog['cards'][0]);
         self::assertCount(1, $catalog['warnings']);
         self::assertStringContainsString('cards/missing.json', $catalog['warnings'][0]);
         $review = new CardReview(new KnowledgeCatalog($disk->path('')));
         $snapshot = $review->resolve('vision.project-purpose', $catalog['cards'][0]['reviewRevision']);
         $paths = json_decode($snapshot['resources'][1]['content'], true)['paths'];
         self::assertCount(2, $paths);
-        self::assertSame(7, $paths[1][0]['version']);
+        self::assertArrayNotHasKey('version', $paths[1][0]);
         self::assertSame('inside', $paths[1][1]['id']);
     }
 
@@ -266,7 +266,7 @@ final class NavigationTest extends TestCase
         ];
         $disk->put('cards/vision.project-purpose.json', json_encode($card));
         $disk->put('navigation/vision-purpose.json', json_encode([
-            'id' => 'vision-purpose', 'title' => 'Visão e Propósito', 'version' => 1, 'stage' => 'briefing',
+            'id' => 'vision-purpose', 'title' => 'Visão e Propósito', 'stage' => 'briefing',
             'children' => [['card' => ['id' => $card->id]]],
         ]));
         $catalog = new NavigationCatalog($disk->path(''));
@@ -295,7 +295,7 @@ final class NavigationTest extends TestCase
             'preferredWhen' => false,
         ];
         $root = [
-            'id' => 'root', 'title' => 'Raiz', 'version' => 2, 'stage' => 'briefing', 'conditions' => $rootConditions,
+            'id' => 'root', 'title' => 'Raiz', 'stage' => 'briefing', 'conditions' => $rootConditions,
             'children' => [
                 ['group' => ['id' => 'purpose', 'title' => 'Propósito', 'children' => [
                     ['card' => ['id' => 'vision.project-purpose']],
@@ -331,7 +331,7 @@ final class NavigationTest extends TestCase
             $disk->put("cards/$cardId.json", file_get_contents(base_path("../definitions/cards/$cardId.json")));
         }
         $root = [
-            'id' => 'root', 'title' => 'Raiz', 'version' => 1, 'stage' => 'briefing',
+            'id' => 'root', 'title' => 'Raiz', 'stage' => 'briefing',
             'instructions' => ['Use o público definido em {{card:vision.project-purpose}}.', 'Preserve as denominações.'],
             'children' => [
                 ['group' => ['id' => 'purpose', 'title' => 'Propósito', 'children' => [
@@ -371,12 +371,7 @@ final class NavigationTest extends TestCase
     }
 
     #[TestWith(['version', null])]
-    #[TestWith(['version', '0.1'])]
-    #[TestWith(['version', '1'])]
-    #[TestWith(['version', 1.0])]
-    #[TestWith(['version', 1.5])]
-    #[TestWith(['version', 0])]
-    #[TestWith(['version', -1])]
+    #[TestWith(['version', 1])]
     #[TestWith(['children.0.group.version', 1])]
     #[TestWith(['children.0.group.children.0.card.version', 1])]
     #[TestWith(['stage', null])]
@@ -419,18 +414,14 @@ final class NavigationTest extends TestCase
     public function test_invalid_navigation_is_rejected(string $path, mixed $value): void
     {
         $root = [
-            'id' => 'root', 'title' => 'Raiz', 'version' => 1,
+            'id' => 'root', 'title' => 'Raiz',
             'children' => [['group' => [
                 'id' => 'inside', 'title' => 'Grupo', 'children' => [['card' => ['id' => 'test']]],
             ]]],
         ];
-        if ($path === 'version' && $value === null) {
-            unset($root[$path]);
-        } else {
-            data_set($root, $path, $value);
-        }
+        data_set($root, $path, $value);
         $files = new DefinitionFiles(base_path('../definitions'));
         $this->expectException(UnexpectedValueException::class);
-        $files->parse('navigation/root.json', 'navigation', json_encode($root, JSON_PRESERVE_ZERO_FRACTION));
+        $files->parse('navigation/root.json', 'navigation', json_encode($root, JSON_THROW_ON_ERROR));
     }
 }

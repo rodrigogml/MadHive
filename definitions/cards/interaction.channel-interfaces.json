@@ -1,7 +1,6 @@
 {
   "id": "interaction.channel-interfaces",
   "title": "Interfaces e diferenciação funcional",
-  "version": 1,
   "intent": "Identificar as diferentes interfaces disponibilizadas pelo produto em cada canal de interação, esclarecendo suas finalidades, abrangências funcionais, semelhanças e diferenças, inclusive quando múltiplas interfaces compartilham o mesmo canal.",
   "sufficiency": {
     "sufficient": "A resposta deve identificar **todas as interfaces** de cada canal de interação previsto para o produto. Cada interface deve ter um nome, mesmo quando for a única do canal. A combinação de canal e nome deve identificar uma única interface.\n\nA descrição de cada interface deve esclarecer sua finalidade e sua **abrangência funcional**. Deve indicar, conforme o caso, se a interface oferece todas as funcionalidades do produto, compartilha capacidades com outras interfaces, oferece um subconjunto dessas capacidades ou possui finalidade própria.\n\nA resposta deve esclarecer diferenças funcionais relevantes decorrentes do dispositivo, da plataforma, do público atendido ou do contexto de utilização. Uma declaração simples de abrangência completa ou de equivalência a uma interface claramente identificada basta quando expressar toda a definição pretendida.\n\nA identificação individual de todas as funcionalidades, telas, menus, permissões e operações pode ficar para o detalhamento posterior.",

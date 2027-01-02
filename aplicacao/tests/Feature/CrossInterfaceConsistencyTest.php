@@ -41,7 +41,7 @@ final class CrossInterfaceConsistencyTest extends TestCase
     public function test_examples_preserve_distinct_interfaces_and_distinguish_equivalence_from_forced_parity(): void
     {
         $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         $channel = $card['sourceAnswer']['items']['properties']['interfaces']['items']['properties']['channel'];
         self::assertSame('interaction.channels', $channel['openEnum']);
         $schema = CardAnswerSchema::forValue($card['answer'], null);

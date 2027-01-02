@@ -5,7 +5,7 @@ type Condition = { fact: string } | { answer: string; in: Choice['value'][] } | 
   | { all: Condition[] } | { any: Condition[] } | { not: Condition }
 type Leaf = { card: string; scope?: 'product'; when?: Condition }
 type Group = { group: string; title: string; surface?: string; when?: Condition; children: (Group | Leaf)[] }
-type Dimension = { id: string; title: string; version: string | number; facts: Record<string, string>; children: (Group | Leaf)[] }
+type Dimension = { id: string; title: string; version?: string; facts: Record<string, string>; children: (Group | Leaf)[] }
 export type EvaluationExample = { answer: unknown; evaluation: 'sufficient' | 'insufficient'; reason: string }
 export type AnswerFormat = Record<string, unknown> & Enumeration & {
   type?: string
@@ -18,7 +18,6 @@ export type AnswerFormat = Record<string, unknown> & Enumeration & {
 }
 type Card = {
   id: string
-  version?: number
   reviewRevision?: string
   title: string
   intent: string
@@ -30,7 +29,7 @@ type Card = {
   sufficiency: { sufficient: string; insufficient: string; examples?: EvaluationExample[] }
   recommendation?: string
 }
-type Module = { id: string; title: string; version: string; cards: Card[]; sourceFile?: string }
+type Module = { id: string; title: string; version?: string; cards: Card[]; sourceFile?: string }
 const priorities = { high: 'Alta', normal: 'Normal', low: 'Baixa' }
 const coverage = { required: 'Obrigatória', optional: 'Opcional' }
 const sources = {
@@ -60,7 +59,7 @@ type Repertoire = {
   suggestions?: Record<string, unknown>
 }
 export type Knowledge = {
-  version: string
+  version?: string
   dimensions: Dimension[]
   modules: Module[]
   repertoires: Repertoire[]

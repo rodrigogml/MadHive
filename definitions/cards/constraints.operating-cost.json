@@ -1,7 +1,6 @@
 {
   "id": "constraints.operating-cost",
   "title": "Custos de operação e distribuição",
-  "version": 1,
   "intent": "Identificar as limitações financeiras e condições de contratação, aquisição, utilização e manutenção dos recursos necessários ao funcionamento, disponibilização, distribuição e evolução operacional do produto.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se há restrições financeiras** para operar ou distribuir o produto. A confirmação de que não há restrições é suficiente por si só.\n\nQuando houver restrições, a resposta deve identificar, para cada uma delas, o recurso, serviço, funcionalidade ou conjunto abrangido, a condição a respeitar e as exceções admitidas, quando existirem.\n\nUm limite monetário deve indicar o valor, a moeda e, quando pertinente, a periodicidade ou unidade de consumo. Uma condição como **dispensar assinaturas recorrentes** ou **utilizar apenas serviços gratuitos** também pode definir um limite suficiente.",

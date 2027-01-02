@@ -8,12 +8,10 @@ O [contrato do cartão](../../definitions/schemas/card.schema.json) exige um obj
 
 O ID começa com uma letra minúscula de a a z. Aceita letras minúsculas e dígitos separados em segmentos por ponto ou hífen. O primeiro segmento antes de um ponto não pode ser um nome de dispositivo reservado no Windows (`con`, `prn`, `aux`, `nul`, `com1` a `com9`, `lpt1` a `lpt9`). O limite de 250 caracteres deixa cinco para `.json` em um componente de caminho de 255 caracteres.
 
-Os seis campos são obrigatórios. `id` identifica o conhecimento, `title` dá seu nome, `version` identifica a versão do cartão e `intent` descreve o que se busca conhecer. `sufficiency.sufficient` e `sufficiency.insufficient` delimitam o conteúdo aceitável. `answer` descreve o formato do valor. O contrato rejeita campos extras, inclusive `question`, `probes`, `choices` e `recommendation`.
-
-O cartão e a [dimensão de navegação](navegador-corporativo.md#navegação-atual) têm versões independentes. Em ambos os arquivos, grave `version` como inteiro positivo a partir de `1`, sem aspas nem ponto decimal. A interface acrescenta o prefixo `v` ao exibir o número. O ID permanece estável entre versões.
+Os cinco campos são obrigatórios. `id` identifica o conhecimento, `title` dá seu nome e `intent` descreve o que se busca conhecer. `sufficiency` delimita o conteúdo aceitável por meio de `sufficient` e `insufficient`. `answer` descreve o formato do valor. O contrato rejeita campos extras, inclusive `question`, `probes`, `choices` e `recommendation`.
 
 > [!IMPORTANT]
-> Até nova orientação, mantenha todos os cartões individuais, dimensões de navegação e enumerações compartilhadas em **v1**, inclusive nas revisões. A base está em elaboração e ainda não houve publicação.
+> Ao migrar um cartão individual, uma dimensão de navegação, uma enumeração compartilhada ou um arquivo de resposta do projeto, remova `version` da raiz e preserve o ID. Os quatro schemas rejeitam esse atributo. O MadHive calcula a [revisão do catálogo](navegador-corporativo.md#arquivos-e-revisões) a partir do conteúdo.
 
 ## Redação dos critérios
 
@@ -94,13 +92,12 @@ Em [Cobertura das interfaces](../../definitions/cards/interaction.channel-covera
 
 ### Enumeração extensível
 
-Use `openEnum` em textos, inclusive dentro de objetos, listas, alternativas, eixos e células. Para opções específicas do cartão, declare o mapa de códigos e títulos diretamente no campo. Para reutilizar o vocabulário, informe o ID de um arquivo em `definitions/enumerations/<id>.json`. O [schema de enumeração](../../definitions/schemas/enumeration.schema.json) exige identidade, título, versão inteira positiva e um mapa de valores. Exemplo de arquivo compartilhado para dois modos de terminal.
+Use `openEnum` em textos, inclusive dentro de objetos, listas, alternativas, eixos e células. Para opções específicas do cartão, declare o mapa de códigos e títulos diretamente no campo. Para reutilizar o vocabulário, informe o ID de um arquivo em `definitions/enumerations/<id>.json`. O [schema de enumeração](../../definitions/schemas/enumeration.schema.json) exige identidade, título e um mapa de valores. O arquivo a seguir define dois modos de terminal.
 
 ```json
 {
   "id": "terminal.modes",
   "title": "Modos de terminal",
-  "version": 1,
   "values": { "cli": "Linha de comando", "tui": "Interface textual interativa" }
 }
 ```

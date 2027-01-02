@@ -1,6 +1,5 @@
 {
   "id": "interaction.adaptive-interaction",
-  "version": 1,
   "title": "Interação adaptativa por interface",
   "intent": "Estabelecer como cada interface deve apresentar informações e permitir a realização das atividades nos contextos de uso previstos, com ou sem entrada do usuário, definindo as adaptações necessárias e o que deve ser preservado quando o contexto mudar.",
   "sufficiency": {

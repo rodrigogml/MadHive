@@ -145,7 +145,7 @@ final class NavigationStageTest extends TestCase
         foreach (['a', 'b', 'c'] as $id) {
             $disk->put("cards/$id.json", json_encode(['id' => $id] + $source, JSON_THROW_ON_ERROR));
         }
-        $root = ['id' => 'root', 'title' => 'Raiz', 'version' => 1, 'children' => $children];
+        $root = ['id' => 'root', 'title' => 'Raiz', 'children' => $children];
         if ($stage !== null) {
             $root['stage'] = $stage;
         }

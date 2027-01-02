@@ -1,7 +1,6 @@
 {
   "id": "operation.growth",
   "title": "Crescimento previsto de uso e operação",
-  "version": 1,
   "intent": "Identificar como a escala de uso e de operação do produto poderá mudar ao longo do tempo, quais atividades e volumes serão afetados e em que condições essa evolução é esperada, mesmo que as funcionalidades permaneçam as mesmas.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se há perspectiva de mudança relevante na escala de uso ou de operação do produto**. A confirmação de que se espera manter a escala atual ou inicial é suficiente quando abranger os aspectos relevantes e não houver dúvida concreta pendente.\n\nPara cada cenário, a resposta deve identificar **o que poderá mudar e qual evolução se prevê**. A situação de referência deve estar clara quando necessária para interpretar a mudança. Uma previsão qualitativa é suficiente quando delimitar a alteração esperada, como passar de uma escola piloto para toda a rede municipal.\n\nAs estimativas numéricas devem ter significado claro, com unidade e período de medição quando pertinentes. A resposta deve distinguir, conforme o caso, cadastros de acessos simultâneos, ritmo de entrada de volume acumulado e movimento habitual de pico.\n\nA resposta deve preservar os horizontes, as condições, os riscos conhecidos e o grau de incerteza que afetem a interpretação dos cenários. A ausência de data ou quantidade exata é aceitável quando a evolução pretendida estiver clara. Uma previsão de uso futuro deve permanecer distinta da capacidade exigida para a próxima entrega.",

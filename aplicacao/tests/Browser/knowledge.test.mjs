@@ -84,7 +84,7 @@ async function workspace(t, { width = 1440, height = 900, failProjects = false, 
 
 async function matrixExample(t, width, height) {
   const card = JSON.parse(await readFile('../docs/repertorios/exemplos/calculadora.matriz.json', 'utf8'))
-  const root = { id: 'interaction', title: 'Interfaces e Canais', version: 1, children: [{ card: { id: card.id } }] }
+  const root = { id: 'interaction', title: 'Interfaces e Canais', children: [{ card: { id: card.id } }] }
   const tree = { dimensions: [root], cards: [card], warnings: [] }
   const { page, frame } = await workspace(t, { current: true, tree, width, height })
   await item(frame, card.title).click()
@@ -395,7 +395,7 @@ test('matriz com quatro eixos preserva o zero e mantém o JSON de exemplos irreg
   const answer = { type: 'matrix', dimensions, cells: [[[[0]], [[1]]], [[[2]], [[3]]]] }
   card.sufficiency.examples[0].answer = answer
   card.sufficiency.examples[1].answer = { ...answer, cells: [[]] }
-  const root = { id: 'test', title: 'Teste', version: 1, children: [{ card: { id: card.id } }] }
+  const root = { id: 'test', title: 'Teste', children: [{ card: { id: card.id } }] }
   const { frame } = await workspace(t, { current: true, tree: { dimensions: [root], cards: [card], warnings: [] } })
   await item(frame, card.title).click()
   const examples = await selectCardTab(frame, 'Exemplos de avaliação')
@@ -1196,7 +1196,7 @@ test('a fase acompanha a posição do cartão sem acrescentar os valores herdado
   const subgroup = { id: 'modules', title: 'Módulos', children: [inherited] }
   const group = { id: 'product', title: 'Produto', stage: 'specification',
     children: [{ card: { id: card.id, stage: 'planning' } }, { group: subgroup }] }
-  const root = { id: 'root', title: 'Raiz', version: 1, stage: 'briefing', children: [inherited, { group }] }
+  const root = { id: 'root', title: 'Raiz', stage: 'briefing', children: [inherited, { group }] }
   const tree = { dimensions: [root], cards: [card], warnings: [] }
   const { frame } = await workspace(t, { current: true, tree })
   const article = frame.locator('article')
@@ -1227,7 +1227,7 @@ test('dependências pertencem à posição do cartão, preservam IDs sem destino
   const direct = { card: { id: card.id, instructions: ['Considere {{card:users.primary-actors}}.'] } }
   const nested = { card: { id: card.id, dependsOn: [actor.id, 'missing.card'] } }
   const group = { id: 'group', title: 'Grupo', children: [nested] }
-  const root = { id: 'root', title: 'Raiz', version: 1, children: [direct, { card: { id: actor.id } }, { group }] }
+  const root = { id: 'root', title: 'Raiz', children: [direct, { card: { id: actor.id } }, { group }] }
   const tree = { dimensions: [root], cards: [card, actor], warnings: [] }
   const { frame } = await workspace(t, { current: true, tree, width: 320, height: 740 })
   await item(frame, card.title).click()
@@ -1512,8 +1512,8 @@ test('instruções se acumulam em ordem apenas no caminho selecionado, sem exigi
   const card = navigation.cards.find(card => card.id === 'users.primary-actors')
   const leaf = { card: { id: card.id, instructions: ['Registre o papel.', 'Relacione as atividades.'] } }
   const group = { id: 'operators', title: 'Operadores', instructions: ['Considere {{group:other}}.'], children: [leaf] }
-  const root = { id: 'root', title: 'Raiz', version: 1, instructions: ['Use os nomes do projeto.'], children: [leaf, { group }] }
-  const other = { id: 'other', title: 'Operação', version: 1, children: [] }
+  const root = { id: 'root', title: 'Raiz', instructions: ['Use os nomes do projeto.'], children: [leaf, { group }] }
+  const other = { id: 'other', title: 'Operação', children: [] }
   const tree = { dimensions: [root, other], cards: [card], warnings: [] }
   const { frame } = await workspace(t, { current: true, tree })
   await item(frame, card.title).click()
@@ -1558,7 +1558,7 @@ test('dimensão e grupos aninhados abrem em Cartões e mostram a própria estrut
   const card = navigation.cards.find(card => card.id === 'users.primary-actors')
   const roles = { id: 'roles', title: 'Papéis', children: [{ card: { id: card.id } }] }
   const people = { id: 'people', title: 'Pessoas', children: [{ group: roles }] }
-  const root = { id: 'users', title: 'Usuários', version: 7, children: [{ group: people }] }
+  const root = { id: 'users', title: 'Usuários', children: [{ group: people }] }
   const tree = { dimensions: [root], cards: [card], warnings: [] }
   const { frame } = await workspace(t, { current: true, tree })
   for (const [branch, child] of [[root, people], [people, roles], [roles, card]]) {
@@ -1570,8 +1570,8 @@ test('dimensão e grupos aninhados abrem em Cartões e mostram a própria estrut
     const source = await selectCardTab(frame, 'Origem')
     assert.equal(await source.locator('details').count(), 1)
     assert.equal(await source.locator('details').evaluate(el => el.open), false)
-    const path = 'definitions/navigation/users.json · v7'
-    assert.ok((await source.locator('summary').textContent()).includes(path))
+    const path = 'definitions/navigation/users.json'
+    assert.equal(await source.locator('summary code').textContent(), path)
     assert.deepEqual(await expandSource(source, path), branch)
     await selectCardTab(frame, 'Cartões')
     await link.click()
@@ -1580,24 +1580,26 @@ test('dimensão e grupos aninhados abrem em Cartões e mostram a própria estrut
   assert.equal(await cardTab(frame, 'Cartão').getAttribute('aria-selected'), 'true')
 })
 
-test('a ficha distingue a versão do cartão da versão da dimensão', async t => {
-  const tree = structuredClone(navigation)
-  const root = tree.dimensions.find(root => root.id === 'vision-purpose')
-  const card = tree.cards.find(card => card.id === 'vision.project-purpose')
-  root.version = 7
-  card.version = 12
-  const { frame } = await workspace(t, { current: true, tree })
+test('a ficha exibe identificadores, fases e caminhos de origem sem versões', async t => {
+  const root = navigation.dimensions.find(root => root.id === 'vision-purpose')
+  const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
+  const { frame } = await workspace(t, { current: true })
   await item(frame, root.title).click()
-  const meta = frame.locator('article .meta')
-  await meta.getByText('v7', { exact: true }).waitFor()
+  await sheet(frame, root.title).waitFor()
+  const metadata = frame.locator('article .meta > *')
+  assert.deepEqual(await metadata.allTextContents(), [root.id, 'Fase padrão · Briefing'])
+  assert.equal(Object.hasOwn(root, 'version'), false)
   await item(frame, card.title).click()
-  await meta.getByText('v12', { exact: true }).waitFor()
+  await sheet(frame, card.title).waitFor()
+  assert.deepEqual(await metadata.allTextContents(), [card.id, 'Fase · Briefing'])
   const source = await selectCardTab(frame, 'Origem')
   assert.deepEqual(await source.locator('summary code').allTextContents(), [
-    'definitions/cards/vision.project-purpose.json · v12', 'definitions/navigation/vision-purpose.json · v7',
+    'definitions/cards/vision.project-purpose.json', 'definitions/navigation/vision-purpose.json',
   ])
   assert.deepEqual(await expandSource(source, 'Referência na árvore'), root.children.find(node => node.card?.id === card.id))
-  assert.equal((await expandSource(source, 'Arquivo do cartão')).version, 12)
+  const original = await expandSource(source, 'Arquivo do cartão')
+  assert.equal(Object.hasOwn(original, 'version'), false)
+  assert.deepEqual(original, JSON.parse(await readFile('../definitions/cards/vision.project-purpose.json', 'utf8')))
 })
 
 test('Origem exibe só a referência do caminho selecionado, sem pais ou irmãos do cartão', async t => {
@@ -1607,7 +1609,7 @@ test('Origem exibe só a referência do caminho selecionado, sem pais ou irmãos
   const nested = { card: { id: card.id, conditions: { preferredWhen: true }, instructions: ['Descreva o módulo.'] } }
   const group = { id: 'modules', title: 'Módulos', instructions: ['Considere o conjunto de módulos.'],
     children: [nested, { card: { id: sibling.id } }] }
-  const root = { id: 'root', title: 'Raiz', version: 1, conditions: { applicableWhen: true }, children: [direct, { group }] }
+  const root = { id: 'root', title: 'Raiz', conditions: { applicableWhen: true }, children: [direct, { group }] }
   const tree = { dimensions: [root], cards: [card, sibling], warnings: [] }
   const { frame } = await workspace(t, { current: true, tree })
   await item(frame, card.title).click()
@@ -1624,7 +1626,7 @@ test('a busca reúne posições do mesmo cartão e cada caminho conserva a obrig
   const card = navigation.cards.find(card => card.id === 'vision.project-purpose')
   const leaf = { card: { id: card.id } }
   const group = { id: 'nested', title: 'Grupo', conditions: { requiredWhen: true }, children: [leaf] }
-  const tree = { dimensions: [{ id: 'root', title: 'Raiz', version: 1, children: [leaf, { group }] }],
+  const tree = { dimensions: [{ id: 'root', title: 'Raiz', children: [leaf, { group }] }],
     cards: [card], warnings: [] }
   const { frame } = await workspace(t, { current: true, tree })
   await item(frame, card.title).click()

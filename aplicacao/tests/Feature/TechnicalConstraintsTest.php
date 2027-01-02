@@ -29,7 +29,7 @@ final class TechnicalConstraintsTest extends TestCase
     public function test_examples_have_valid_shapes_and_sufficient_answers_agree_with_the_decision(): void
     {
         $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         $validator = new Validator;
         $examples = $card['sufficiency']['examples'];

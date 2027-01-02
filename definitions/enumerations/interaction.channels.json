@@ -1,7 +1,6 @@
 {
   "id": "interaction.channels",
   "title": "Canais de interação",
-  "version": 1,
   "values": {
     "desktop": "Aplicação desktop",
     "web": "Interface web",

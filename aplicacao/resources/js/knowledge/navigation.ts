@@ -29,9 +29,8 @@ type Conditions = Partial<Record<keyof typeof conditionTitles, boolean | string[
 type Item = { id: string; stage?: keyof typeof stageTitles; conditions?: Conditions; instructions?: string[] }
 type Reference = Item & { dependsOn?: string[] }
 type Group = Item & { title: string; children: ({ card: Reference } | { group: Group })[] }
-type Root = Group & { version: number }
-type Card = Knowledge['modules'][number]['cards'][number] & { version: number; answer: Record<string, unknown> }
-type Navigation = { dimensions: Root[]; cards: Card[]; warnings: string[] }
+type Card = Knowledge['modules'][number]['cards'][number] & { answer: Record<string, unknown> }
+type Navigation = { dimensions: Group[]; cards: Card[]; warnings: string[] }
 
 // A estrutura original permanece disponível na ficha. Só a projeção visual usa o índice comum.
 const sources = new WeakMap<object, Reference | Group>()
@@ -114,7 +113,7 @@ export function buildNavigation(data: Navigation) {
     })
   }
   const dimensions = data.dimensions.map(root => {
-    const dimension = { id: root.id, title: root.title, version: root.version, children: children(root), facts: {} }
+    const dimension = { id: root.id, title: root.title, children: children(root), facts: {} }
     sources.set(dimension, root)
     return dimension
   })
@@ -126,8 +125,8 @@ export function buildNavigation(data: Navigation) {
   const rank = (id: string) => opening.includes(id) ? opening.indexOf(id) : opening.length
   dimensions.sort((a, b) => rank(a.id) - rank(b.id))
   const catalog = buildCatalog({
-    dimensions, warnings: data.warnings, templates: [], repertoires: [], version: '',
-    modules: data.cards.map(card => ({ id: card.id, title: card.title, version: '', cards: [card] })),
+    dimensions, warnings: data.warnings, templates: [], repertoires: [],
+    modules: data.cards.map(card => ({ id: card.id, title: card.title, cards: [card] })),
   })
   for (const definition of catalog.definitions.values()) definition.plainIntent = plainText(definition.card.intent)
   return catalog

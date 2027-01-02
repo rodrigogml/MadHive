@@ -37,7 +37,7 @@ final class DefinitionFiles
     }
 
     /**
-     * @param  array  $origin  Recebe a definição original e as versões das enumerações externas, se houver.
+     * @param  array  $origin  Recebe a definição original e os IDs das enumerações externas, se houver.
      *
      * @throws UnexpectedValueException Se o arquivo não corresponder ao contrato esperado.
      */
@@ -66,7 +66,7 @@ final class DefinitionFiles
             return ['id' => $name, 'title' => $document->title, 'context' => $document->context, 'answers' => (array) $document->answers];
         }
 
-        // O índice antigo fixa a versão do módulo virtual. A versão inteira do cartão é independente.
+        // O índice antigo ainda exige a versão do módulo virtual.
         if ($kind === 'module' && ! property_exists($document, 'kind')) {
             $card = $this->parse($file, 'card', $raw);
 
@@ -85,10 +85,8 @@ final class DefinitionFiles
         if (! is_object($this->schemas[$schema])) {
             throw new UnexpectedValueException("$path · Schema inválido.");
         }
-        // JSON Schema aceita 1.0 como inteiro. Os arquivos atuais exigem a escrita sem ponto.
         $validHeader = in_array($kind, ['card', 'navigation', 'enumeration'], true)
-            ? is_int($document->version ?? null)
-            : ($document->kind ?? null) === $kind;
+            || ($document->kind ?? null) === $kind;
         try {
             if (! $validHeader || ! $this->validator->validate($document, $this->schemas[$schema])->isValid()) {
                 throw new UnexpectedValueException("$file · A estrutura não corresponde ao contrato em $path.");
@@ -111,15 +109,15 @@ final class DefinitionFiles
                     throw new UnexpectedValueException("$file · Cada eixo da matriz deve ter um identificador distinto.");
                 }
             }
-            $versions = [];
+            $enumIds = [];
             $original = $definition['answer'];
             try {
-                $definition['answer'] = $this->resolveEnumerations($original, $versions);
+                $definition['answer'] = $this->resolveEnumerations($original, $enumIds);
             } catch (UnexpectedValueException $error) {
                 throw new UnexpectedValueException("$file · ".$error->getMessage(), previous: $error);
             }
-            if ($versions) {
-                $origin = ['sourceAnswer' => $original, 'enumerations' => $versions];
+            if ($enumIds) {
+                $origin = ['sourceAnswer' => $original, 'enumerations' => array_keys($enumIds)];
             }
             // Preserve o tipo JSON da resposta, inclusive objetos vazios que virariam listas.
             foreach ($document->sufficiency->examples ?? [] as $index => $example) {
@@ -131,7 +129,7 @@ final class DefinitionFiles
     }
 
     /** Percorre apenas posições de schema. Nomes de propriedades, valores e exemplos são dados. */
-    private function resolveEnumerations(array $schema, array &$versions): array
+    private function resolveEnumerations(array $schema, array &$enumIds): array
     {
         foreach (['enum', 'openEnum'] as $kind) {
             $id = $schema[$kind] ?? null;
@@ -140,17 +138,17 @@ final class DefinitionFiles
             }
             // O schema do cartão já restringiu o identificador antes do acesso ao arquivo.
             $enum = $this->enumerations[$id] ??= $this->read("enumerations/$id.json", 'enumeration');
-            $versions[$id] = $enum['version'];
+            $enumIds[$id] = true;
             $schema[$kind] = $enum['values'];
         }
         foreach (['items', 'cell'] as $key) {
             if (isset($schema[$key])) {
-                $schema[$key] = $this->resolveEnumerations($schema[$key], $versions);
+                $schema[$key] = $this->resolveEnumerations($schema[$key], $enumIds);
             }
         }
         foreach (['dimensions', 'properties', 'oneOf'] as $key) {
             foreach ($schema[$key] ?? [] as $name => $child) {
-                $schema[$key][$name] = $this->resolveEnumerations($child, $versions);
+                $schema[$key][$name] = $this->resolveEnumerations($child, $enumIds);
             }
         }
 

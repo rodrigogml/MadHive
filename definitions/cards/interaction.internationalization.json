@@ -1,7 +1,6 @@
 {
   "id": "interaction.internationalization",
   "title": "Internacionalização do produto",
-  "version": 1,
   "intent": "Identificar quais idiomas e variantes regionais o produto deve oferecer na próxima entrega, como a direção da escrita e os formatos locais se aplicam a cada contexto e que preparação para outros idiomas já é necessária.",
   "sufficiency": {
     "sufficient": "A resposta deve definir, para cada contexto relevante, **os idiomas da próxima entrega, a direção de escrita, os formatos regionais e a preparação necessária para outras línguas**. Uma única definição é suficiente quando a mesma cobertura se aplica a todo o produto.\n\nA resposta deve tornar claras as diferenças entre interfaces, públicos e conteúdos. Quando houver mais de um idioma, deve esclarecer se são alternativas ou se aparecem juntos quando essa diferença afetar o uso. Deve preservar as variantes regionais relevantes. Um único idioma é uma resposta válida, inclusive quando houver preparação para futuras traduções.\n\nQuando houver texto, a resposta deve esclarecer se a escrita da direita para a esquerda se aplica à disposição da interface, ao conteúdo ou a ambos. Quando houver diferenças regionais, deve indicar qual referência orienta a apresentação de datas, horários, números, moedas ou unidades relevantes. Uma referência regional comum é suficiente quando não houver exceções.\n\nA resposta deve distinguir uma tradução oferecida agora, uma capacidade que precisa estar disponível agora para uso posterior e uma previsão futura sem compromisso na próxima entrega.",

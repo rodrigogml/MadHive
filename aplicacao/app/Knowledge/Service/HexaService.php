@@ -91,7 +91,7 @@ class HexaService
         if (count($review) !== 3 || ! is_string($review['focus'] ?? null)
             || ! is_string($review['revision'] ?? null) || ! preg_match('/^[0-9a-f]{64}$/D', $review['revision'])
             || ! is_array($review['resources'] ?? null) || ! array_is_list($review['resources'])) {
-            throw new InputValidationError('A revisão precisa identificar o cartão, a versão e as evidências.');
+            throw new InputValidationError('Informe o cartão, o identificador da revisão e as evidências.');
         }
         $kinds = [];
         foreach ($review['resources'] as $resource) {

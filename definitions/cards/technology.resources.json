@@ -1,7 +1,6 @@
 {
   "id": "technology.resources",
   "title": "Recursos tecnológicos do sistema",
-  "version": 1,
   "intent": "Identificar os recursos tecnológicos que o cliente já utiliza ou prefere para o sistema e esclarecer a finalidade de cada um. A definição abrange linguagens e frameworks, tecnologias de interface, ambientes de execução e servidores de aplicação, bancos de dados, armazenamento, hospedagem, infraestrutura, serviços e equipamentos.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **quais recursos o cliente indica para o produto e para que serve cada um**, ou confirmar que o cliente não indica nenhum recurso específico para uso no sistema.\n\nO cliente pode proibir ou condicionar o uso de uma tecnologia mesmo sem indicar recursos para o produto. A exclusão de uma tecnologia, por si só, não implica preferência por uma alternativa.\n\nCada indicação deve identificar seu uso com precisão suficiente para distinguir as partes do sistema quando isso fizer diferença. Por exemplo, *Java com WildFly nos serviços de pedidos*, *Vaadin no painel administrativo* e *TypeScript no portal do cliente* delimitam três usos distintos. Versões, ambientes e alternativas devem ser preservados quando fizerem parte da indicação.\n\nUma única definição pode bastar. “Quero hospedar a aplicação na VPS da empresa e deixo o restante com vocês” é uma resposta completa. O cliente pode indicar um tipo de recurso sem definir fornecedor, linguagem ou versão.",

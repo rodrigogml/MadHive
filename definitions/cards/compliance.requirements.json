@@ -1,7 +1,6 @@
 {
   "id": "compliance.requirements",
   "title": "Exigências de conformidade do produto",
-  "version": 1,
   "intent": "Identificar quais exigências legais, regulatórias, contratuais ou institucionais o cliente conhece, de onde vêm, a que partes do produto se aplicam e como condicionam seu uso, sua oferta ou sua aceitação.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se o cliente conhece exigências específicas que o produto precisa atender**. A confirmação de que o cliente desconhece exigências específicas para o escopo considerado é suficiente quando não houver nenhuma questão concreta em aberto. Essa confirmação descreve o conhecimento do cliente no Briefing.\n\nPara cada exigência conhecida, a resposta deve identificar **a origem, a parte do produto afetada e o que precisa ser atendido**. A origem pode ser descrita em linguagem comum. O nome oficial, o número da norma e a cláusula exata podem ficar em aberto quando a fonte e seu efeito já estiverem claros.\n\nQuando a exigência variar por localidade, unidade, público, canal, parceiro ou operação, a resposta deve delimitar onde ela se aplica. Deve distinguir uma condição obrigatória de uma preferência e preservar como previsão futura as exigências associadas somente a uma possível evolução do produto.",

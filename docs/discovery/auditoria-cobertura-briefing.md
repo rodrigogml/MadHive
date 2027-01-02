@@ -142,7 +142,7 @@ A etapa 4 de `SKILL.md`, linhas 134–157, estabelece cinco regras. O exemplo ab
 
 | Parte da entrega | Fonte e critério de aceite proposto |
 | --- | --- |
-| Cabeçalho do template, linhas 1–5 | Nome do projeto ou da iniciativa, data, estado de rascunho e versão do documento vêm do projeto e da revisão. A versão v1 da definição de um cartão não determina a do Briefing. |
+| Cabeçalho do template, linhas 1–5 | Nome do projeto ou da iniciativa, data, estado de rascunho e versão do documento vêm do projeto e da revisão do Briefing. |
 | Seções 1 a 9 | Usar o mapa por cartão acima, resolver diferenças de vocabulário e manter o mesmo identificador de interface. Reunir o que está disperso sem perder público, exceções, condições ou grau de certeza. Não publicar dependências da base corporativa no documento autônomo do projeto. |
 | Itens a definir, linhas 96–104 | Consolidar item, dimensão e impacto alto, médio ou baixo, indicando por que a decisão importa. Uma dúvida comum a vários cartões deve ser contada uma vez. Preservar a incerteza se faltar base para graduar o impacto. Uma escolha delegada ao Planejamento por decisão explícita está resolvida para o Briefing. |
 | Resumo anterior à gravação, `SKILL.md` 159–184 | Exibir projeto, síntese em uma ou duas frases, número de papéis distintos do 2, número de capacidades essenciais do 8, contexto tecnológico, restrições críticas e total de pendências. Um papel em três canais conta uma vez. Um grupo funcional delimitado não deve ser multiplicado pela quantidade de operações citadas. |

@@ -1,7 +1,7 @@
 # Arquivos de resposta dos cartões no Discovery
 
 > [!NOTE]
-> O [JSON Schema da resposta](../../definitions/schemas/card-response.schema.json) formaliza os sete campos atuais e as [regras de preenchimento por estado](#investigar-e-consolidar). A inclusão dos [metadados de revisão de coerência](registro-de-navegacao.md#revisão-de-coerência) no contrato e a gravação dos arquivos no projeto ainda serão implementadas.
+> O [JSON Schema da resposta](../../definitions/schemas/card-response.schema.json) formaliza os seis campos atuais e as [regras de preenchimento por estado](#investigar-e-consolidar). A inclusão dos [metadados de revisão de coerência](registro-de-navegacao.md#revisão-de-coerência) no contrato e a gravação dos arquivos no projeto ainda serão implementadas.
 
 ## Diretório das respostas
 
@@ -13,22 +13,20 @@ As [definições corporativas](../repertorios/cartao-individual.md) permanecem e
 
 Cada resposta ocupa um arquivo `mh-docs/cards/<id>.json`. O nome usa o ID exato do cartão seguido de `.json`. O campo obrigatório `id` contém esse mesmo identificador para que a resposta continue identificável quando lida separadamente do arquivo.
 
-O campo obrigatório `version` registra a versão da definição corporativa usada no preenchimento. Use um inteiro positivo a partir de `1`. O histórico de edições da resposta é independente dessa versão.
-
 O campo obrigatório `title` preserva o título exato da definição usada no preenchimento. Copie-o do cartão para que o assunto da resposta seja compreensível sem consultar a base corporativa. O objetivo (`intent`), os critérios de suficiência e as instruções de preenchimento permanecem na base corporativa.
 
-Publicar uma nova versão do cartão não invalida a resposta nem altera automaticamente os valores de `version` e `title`. O especialista avalia se mudanças no formato ou nos critérios de suficiência exigem revisão. A fase, a posição na árvore e a versão não alteram o nome do arquivo.
+Uma alteração na definição corporativa preserva a resposta e o título registrados no projeto. O especialista avalia se mudanças no formato ou nos critérios de suficiência exigem revisão. Com o mesmo ID, o arquivo mantém seu nome mesmo se o cartão mudar de fase ou de posição na árvore.
 
 ## Conteúdo da resposta
 
-Na definição corporativa, `answer` descreve o formato esperado. No arquivo do projeto, `answer` contém diretamente o valor preenchido, sem copiar o schema. O valor pode ser texto, número, booleano, objeto, lista ou matriz multidimensional, conforme a versão do cartão utilizada.
+Na definição corporativa, `answer` descreve o formato esperado. No arquivo do projeto, `answer` contém diretamente o valor preenchido, sem copiar o schema. O valor pode ser texto, número, booleano, objeto, lista ou matriz multidimensional, conforme a definição do cartão.
 
 Uma resposta parcial pode preservar os dados conhecidos mesmo quando ainda faltam elementos exigidos pelo formato. `false` e `0` podem ser respostas válidas. Se ainda não houver resposta, omita `answer` em vez de usar `null` ou texto em branco. Essa regra vale para o campo em si. Uma matriz pode ter células pendentes.
 
 ### Validação do arquivo
 
-1. Valide a estrutura comum com `card-response.schema.json`. O schema exige `id`, `version`, `title`, `status` e `origin` mesmo no rascunho que só contém observações.
-2. Na leitura do arquivo, confira se o nome corresponde ao ID e se a versão está escrita como inteiro. Confira o título com a definição da versão indicada. Uma versão posterior do catálogo não substitui essa referência.
+1. Valide a estrutura comum com `card-response.schema.json`. O schema exige `id`, `title`, `status` e `origin` mesmo no rascunho que só contém observações.
+2. Na leitura do arquivo, confira se o nome corresponde ao ID. No preenchimento, confira o título com a definição utilizada.
 3. Para concluir, valide também `answer` com o [formato específico do cartão](../repertorios/cartao-individual.md#contrato-de-answer) usando `CardAnswerSchema::forValue`. Cabe ao especialista avaliar se o conteúdo satisfaz os critérios do cartão.
 
 O trecho abaixo mostra a resposta de **Função ou propósito do projeto** em `mh-docs/cards/vision.project-purpose.json`.
@@ -36,7 +34,6 @@ O trecho abaixo mostra a resposta de **Função ou propósito do projeto** em `m
 ```json
 {
   "id": "vision.project-purpose",
-  "version": 1,
   "title": "Função ou propósito do projeto",
   "status": "complete",
   "origin": "explicit",
@@ -55,7 +52,6 @@ Por exemplo, se o cliente precisa consultar a equipe de infraestrutura antes de 
 ```json
 {
   "id": "constraints.technical",
-  "version": 1,
   "title": "Restrições técnicas",
   "status": "draft",
   "origin": "explicit",
@@ -68,7 +64,6 @@ No exemplo da calculadora, a observação indica o que ainda precisa ser esclare
 ```json
 {
   "id": "vision.project-purpose",
-  "version": 1,
   "title": "Função ou propósito do projeto",
   "status": "incomplete",
   "origin": "explicit",
@@ -90,7 +85,6 @@ Registre a origem separadamente do conteúdo de `answer` e do estado da resposta
 ```json
 {
   "id": "access.default-policy",
-  "version": 1,
   "title": "Política padrão de autorização",
   "status": "complete",
   "origin": "template",
@@ -133,7 +127,6 @@ Por exemplo, o modelo permite a leitura de artigos pelos membros e nega as demai
 ```json
 {
   "id": "access.default-policy",
-  "version": 1,
   "title": "Política padrão de autorização",
   "status": "complete",
   "origin": "explicit",
@@ -155,7 +148,6 @@ Por exemplo, na abertura o cliente diz “A segurança vem primeiro. Talvez eu o
 ```json
 {
   "id": "scope.decision-priorities",
-  "version": 1,
   "title": "Prioridades em caso de conflito",
   "status": "draft",
   "origin": "explicit",

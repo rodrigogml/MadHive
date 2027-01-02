@@ -35,8 +35,6 @@ const format = computed(() => {
   <div class="meta">
     {{ card ? 'Cartão' : entry.group ? 'Grupo' : 'Dimensão' }}
     <code>{{ sourceOf(entry)?.id }}</code>
-    <span v-if="card">v{{ card.version }}</span>
-    <span v-else-if="!entry.parents.length">v{{ entry.dimension?.version }}</span>
     <span v-if="stage" class="stage-title">{{ card ? 'Fase' : 'Fase padrão' }} · {{ stage }}</span>
   </div>
   <div class="heading"><h2>{{ entry.title }}</h2><slot name="actions" /></div>

@@ -1,7 +1,6 @@
 {
   "id": "interaction.devices",
   "title": "Dispositivos",
-  "version": 1,
   "values": {
     "computer": "Computador",
     "smartphone": "Smartphone",

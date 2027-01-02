@@ -1,7 +1,6 @@
 {
   "id": "data.categories",
   "title": "Dados e informações do sistema",
-  "version": 1,
   "intent": "Identificar as principais categorias de dados e informações que o produto recebe, consulta, produz, transforma, apresenta, conserva ou compartilha, esclarecendo o conteúdo e a finalidade de cada conjunto, inclusive quando seu uso é temporário.",
   "sufficiency": {
     "sufficient": "A resposta deve identificar **quais informações** sustentam as principais funcionalidades do produto e **para que servem**. Cada categoria deve ter um nome que permita reconhecê-la, uma descrição representativa do conteúdo e uma finalidade concreta.\n\nA resposta deve contemplar tanto as informações recebidas ou consultadas quanto os resultados relevantes que o produto gera, apresenta ou compartilha. Deve esclarecer de quem ou de que tratam os dados e quem os fornece ou recebe quando essa distinção alterar o entendimento do uso.\n\nUma única categoria pode bastar. Um conjunto pode reunir vários usos relacionados, desde que fique claro qual informação atende a cada finalidade. O uso temporário e a ausência de histórico são compatíveis com uma resposta completa.\n\nAs informações associadas exclusivamente a possibilidades futuras devem preservar essa condição. Basta caracterizá-las até onde a necessidade já estiver definida.",

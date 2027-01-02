@@ -1,7 +1,6 @@
 {
   "id": "scope.decision-priorities",
   "title": "Prioridades em caso de conflito",
-  "version": 1,
   "intent": "Identificar os aspectos considerados mais importantes para o sucesso do produto, estabelecendo sua precedência diante de objetivos concorrentes, as concessões aceitáveis e os limites que devem ser preservados nas decisões de desenvolvimento.",
   "sufficiency": {
     "sufficient": "A resposta deve identificar **de uma a cinco prioridades** do produto que orientem decisões quando dois ou mais objetivos não puderem ser plenamente atendidos ao mesmo tempo.\n\nUma única prioridade é suficiente quando expressar adequadamente a preferência do cliente. Quando houver várias, a ordem dos itens deve indicar a precedência entre elas, da maior para a menor importância. A descrição deve esclarecer em quais circunstâncias essa ordem muda, quando houver exceções.\n\nA resposta deve contemplar, quando existentes, as concessões aceitáveis, as características ou garantias que devem ser preservadas e as exceções relevantes à ordem geral de prioridades.\n\nNão é necessário classificar todos os aspectos do produto nem estabelecer uma ordem entre aspectos cuja importância relativa seja indiferente para a decisão.",

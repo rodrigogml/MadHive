@@ -1,7 +1,6 @@
 {
   "id": "constraints.technical",
   "title": "Restrições técnicas",
-  "version": 1,
   "intent": "Identificar as exigências, proibições e condições técnicas que o produto deve respeitar de forma duradoura, delimitando seu alcance e as exceções admitidas para orientar a especificação e o planejamento.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se existem restrições técnicas obrigatórias** para o produto. A ausência confirmada de restrições é suficiente por si só.\n\nQuando houver restrições, a resposta deve identificar, para cada uma, a parte do produto afetada, a natureza da regra e o limite a respeitar. A redação deve permitir verificar se uma solução proposta cumpre a regra.\n\nA resposta deve explicitar as condições de aplicação quando a regra depender do ambiente, canal ou forma de uso. Deve preservar o motivo conhecido da restrição.\n\nPara cada exceção conhecida, a resposta deve esclarecer **quando ela se aplica, o que permite e quais limites permanecem válidos**. Deve incluir a justificativa quando ela for necessária para interpretar a exceção.",

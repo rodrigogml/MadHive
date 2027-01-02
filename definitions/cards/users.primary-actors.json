@@ -1,7 +1,6 @@
 {
   "id": "users.primary-actors",
   "title": "Atores principais",
-  "version": 1,
   "intent": "Identificar os principais papéis desempenhados pelas pessoas ou sistemas que interagem com o produto e compreender quais atividades cada um realiza ou pretende realizar por meio dele.",
   "sufficiency": {
     "sufficient": "A resposta deve identificar os principais atores que interagem diretamente com o produto e associar a cada um deles seu papel e suas atividades.\n\n**Papel** — A resposta deve indicar quem interage com o produto e em que função. Um papel pode representar uma pessoa, uma categoria de usuários, um profissional, um departamento, uma organização ou um sistema externo.\n\n**Atividades** — A resposta deve descrever as principais ações que cada ator realiza ou pretende realizar por meio do produto. As ações devem esclarecer a finalidade da interação de cada papel.\n\nUma pessoa pode desempenhar vários papéis, e várias pessoas podem compartilhar um papel. Um único papel basta para uso pessoal ou quando todos realizam as mesmas atividades principais. Não é preciso detalhar funcionalidades, fluxos operacionais, permissões, autenticação ou regras de negócio.",

@@ -27,7 +27,7 @@ final class OpenEnumAnswerTest extends TestCase
         $this->cardSchema = json_decode(file_get_contents(self::ROOT.'/schemas/card.schema.json'), flags: JSON_THROW_ON_ERROR);
         $this->card = json_decode(file_get_contents(self::ROOT.'/cards/vision.project-purpose.json'), flags: JSON_THROW_ON_ERROR);
         $this->enumeration = (object) [
-            'id' => 'interaction.channels', 'title' => 'Canais', 'version' => 1,
+            'id' => 'interaction.channels', 'title' => 'Canais',
             'values' => (object) ['cli' => 'Linha de comando', 'web' => 'Web', 'terminal-v2' => 'Terminal'],
         ];
         $this->card->answer = (object) ['type' => 'string', 'openEnum' => $this->enumeration->values];
@@ -65,15 +65,15 @@ final class OpenEnumAnswerTest extends TestCase
         }
     }
 
-    public function test_enumeracao_externa_exige_versao_titulo_e_objeto_fechado(): void
+    public function test_enumeracao_externa_exige_identificacao_e_valores_e_rejeita_versao(): void
     {
         $schema = json_decode(file_get_contents(self::ROOT.'/schemas/enumeration.schema.json'), flags: JSON_THROW_ON_ERROR);
-        foreach (['version', 'id', 'title', 'values'] as $field) {
+        foreach (['id', 'title', 'values'] as $field) {
             $partial = clone $this->enumeration;
             unset($partial->$field);
             self::assertFalse($this->validator->validate($partial, $schema)->isValid());
         }
-        foreach ([['version' => '1'], ['version' => 0], ['version' => 1.5], ['title' => ' '], ['extra' => true]] as $change) {
+        foreach ([['version' => 1], ['version' => null], ['title' => ' '], ['extra' => true]] as $change) {
             $invalid = (object) ($change + (array) $this->enumeration);
             self::assertFalse($this->validator->validate($invalid, $schema)->isValid());
         }

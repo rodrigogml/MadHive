@@ -1,7 +1,6 @@
 {
   "id": "interaction.channel-connectivity",
   "title": "Conectividade das interfaces",
-  "version": 1,
   "intent": "Estabelecer os requisitos de conectividade de cada combinação de interface, dispositivo e plataforma, identificando sua dependência de conexão e a necessidade de funcionamento durante períodos de indisponibilidade dessa conexão.",
   "sufficiency": {
     "sufficient": "A resposta deve estabelecer a modalidade de conectividade necessária para cada combinação de **interface, dispositivo e plataforma** pertencente à próxima entrega. Deve identificar cada interface pelo canal e pelo nome e distinguir requisitos diferentes no mesmo ambiente. Uma indefinição restrita a uma entrega futura não impede a conclusão.\n\n**Online** — O funcionamento depende da disponibilidade contínua de conexão, inclusive quando o acesso se limita à rede local.\n\n**Offline** — O funcionamento deve ser possível de forma independente de conexão.\n\n**Intermitente** — A interface deve manter determinadas capacidades durante períodos de desconexão até o restabelecimento da conexão.\n\n**Não aplicável** — A combinação foi descartada ou o conceito de conectividade não se aplica.\n\nUma definição comum a todas as combinações previstas é suficiente quando não houver exceções. As funcionalidades disponíveis durante a desconexão, as estratégias de sincronização, o armazenamento local e a resolução de conflitos poderão ser detalhados posteriormente.",

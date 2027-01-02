@@ -40,7 +40,7 @@ final class ProductSecurityGuaranteesTest extends TestCase
     public function test_examples_distinguish_protection_from_permissions_auditing_and_unexamined_absence(): void
     {
         $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         $validator = new Validator;
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         $withoutGuarantees = $evaluations = [];

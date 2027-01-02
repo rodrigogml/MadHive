@@ -37,7 +37,7 @@ final class EssentialCapabilitiesTest extends TestCase
     public function test_examples_distinguish_a_complete_task_a_safe_stop_and_an_unauthorized_alternative(): void
     {
         $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         self::assertSame('interaction.channels', $card['sourceAnswer']['items']['properties']['channel']['openEnum']);
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         $validator = new Validator;

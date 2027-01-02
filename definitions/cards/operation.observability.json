@@ -1,7 +1,6 @@
 {
   "id": "operation.observability",
   "title": "Observabilidade e acompanhamento da operação",
-  "version": 1,
   "intent": "Identificar quais situações do funcionamento do produto precisam ser percebidas ou investigadas, por quem, em que momento e para orientar quais decisões.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se há necessidades específicas de acompanhamento da operação**. A dispensa confirmada pelo cliente é suficiente quando não restar uma dúvida concreta sobre consultas, avisos ou investigação de problemas.\n\nPara cada necessidade, a resposta deve identificar **a situação, quem acompanha e o que precisa saber**. Deve esclarecer como e quando a informação precisa estar disponível e qual decisão ou ação ela orienta. Uma consulta por iniciativa própria, um aviso espontâneo ou uma investigação sob demanda podem atender a necessidades diferentes.\n\nQuando fizer diferença, a resposta deve distinguir uma execução que nem começou, uma execução parcial e uma interrupção, além da retomada do funcionamento. O momento pode ser expresso por um marco da atividade, como a abertura da loja. Uma previsão futura pode ter menor detalhamento e deve preservar seu caráter de possibilidade.",

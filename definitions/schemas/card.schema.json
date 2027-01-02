@@ -3,11 +3,10 @@
   "title": "MadHive · Cartão de definição",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "version", "intent", "sufficiency", "answer"],
+  "required": ["id", "title", "intent", "sufficiency", "answer"],
   "properties": {
     "id": { "$ref": "#/$defs/fileId" },
     "title": { "$ref": "#/$defs/text" },
-    "version": { "type": "integer", "minimum": 1 },
     "intent": { "$ref": "#/$defs/text" },
     "sufficiency": {
       "type": "object",

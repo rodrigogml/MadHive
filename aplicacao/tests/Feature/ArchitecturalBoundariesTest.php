@@ -39,7 +39,7 @@ final class ArchitecturalBoundariesTest extends TestCase
     public function test_examples_distinguish_independence_from_consistency_and_allow_confirmed_absence(): void
     {
         $card = array_column((new NavigationCatalog)->read()['cards'], null, 'id')[self::ID];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         $validator = new Validator;
         $evaluations = [];

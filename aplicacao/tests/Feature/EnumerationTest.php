@@ -55,7 +55,7 @@ final class EnumerationTest extends TestCase
         self::assertStringContainsString('{{card:interaction.channel-interfaces}}', $instructions);
 
         $card = array_column($catalog['cards'], null, 'id')[$id];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         self::assertSame('Atores por interface', $card['title']);
         self::assertSame('matrix', $card['answer']['type']);
         self::assertSame(['role', 'interface'], array_column($card['answer']['dimensions'], 'id'));
@@ -89,7 +89,7 @@ final class EnumerationTest extends TestCase
         self::assertTrue($refs[$id]['conditions']['requiredWhen']);
         self::assertStringContainsString('{{card:interaction.channels}}', implode(' ', $refs[$id]['conditions']['applicableWhen']));
         self::assertStringContainsString('{{card:interaction.channel-actors}}', implode(' ', $refs[$id]['instructions']));
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         self::assertSame('Cobertura das interfaces', $card['title']);
         self::assertSame('delivery.coverage', $card['sourceAnswer']['cell']['enum']);
         $answer = $card['answer'];
@@ -147,7 +147,7 @@ final class EnumerationTest extends TestCase
         $cards = array_column($catalog['cards'], null, 'id');
         $card = $cards[$id];
         $answer = $card['answer'];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         self::assertSame('Conectividade das interfaces', $card['title']);
         self::assertSame('matrix', $answer['type']);
         $coverageAxes = $cards['interaction.channel-coverage']['answer']['dimensions'];
@@ -237,7 +237,7 @@ final class EnumerationTest extends TestCase
         self::assertStringContainsString('{{card:users.primary-actors}}', implode(' ', $reference['instructions']));
 
         $card = array_column($catalog['cards'], null, 'id')[$id];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         self::assertSame('interaction.channels', $card['sourceAnswer']['items']['properties']['channel']['openEnum']);
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         self::assertSame('Interfaces do produto', $schema->title);
@@ -341,7 +341,7 @@ final class EnumerationTest extends TestCase
         self::assertTrue($link['conditions']['requiredWhen']);
         self::assertNotEmpty($link['conditions']['applicableWhen']);
         $card = array_column($catalog['cards'], null, 'id')[$id];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         self::assertSame('product.priorities', $card['sourceAnswer']['items']['properties']['priority']['openEnum']);
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         $validator = new Validator;
@@ -391,7 +391,7 @@ final class EnumerationTest extends TestCase
         $shared = $files->parse($path, 'card', json_encode($card), $origin);
         self::assertSame($inline['answer'], $shared['answer']);
         self::assertSame($card['answer'], $origin['sourceAnswer']);
-        self::assertSame([$map['id'] => $map['version']], $origin['enumerations']);
+        self::assertSame([$map['id']], $origin['enumerations']);
     }
 
     public function test_missing_or_mismatched_file_rejects_only_the_dependent_card(): void
@@ -410,7 +410,7 @@ final class EnumerationTest extends TestCase
         self::assertStringContainsString('diverge do nome', $catalog->read()['warnings'][0]);
     }
 
-    public function test_shared_content_and_version_changes_invalidate_the_card_review(): void
+    public function test_changes_to_shared_values_invalidate_the_card_review(): void
     {
         $disk = Storage::fake('enumerations');
         File::copyDirectory(base_path('../definitions'), $disk->path(''));
@@ -425,13 +425,10 @@ final class EnumerationTest extends TestCase
 
         $path = 'enumerations/interaction.channels.json';
         $enum = $disk->json($path);
-        $enum['version']++;
-        $disk->put($path, json_encode($enum));
-        $next = $catalog->review($id)['revision'];
-        self::assertNotSame($revision, $next);
+        self::assertArrayNotHasKey('version', $enum);
         $enum['values']['web'] = 'Web';
         $disk->put($path, json_encode($enum));
-        self::assertNotSame($next, $catalog->review($id)['revision']);
+        self::assertNotSame($revision, $catalog->review($id)['revision']);
         $this->expectException(CardReviewChanged::class);
         $review->resolve($id, $revision);
     }

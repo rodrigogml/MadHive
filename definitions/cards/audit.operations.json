@@ -1,7 +1,6 @@
 {
   "id": "audit.operations",
   "title": "Auditoria e rastreabilidade das operações",
-  "version": 1,
   "intent": "Identificar quais operações do produto precisam ser reconstituídas posteriormente, para que essa conferência será usada e o que deve ser possível comprovar em cada caso.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se existe necessidade de reconstituir operações do produto**. A ausência confirmada dessa necessidade é suficiente.\n\nQuando houver essa necessidade, a resposta deve identificar **a operação, a finalidade da conferência e os fatos que precisam ser comprovados**. Os fatos devem permitir responder à dúvida que motivou a conferência. Conforme o caso, podem incluir o item afetado, o momento, a origem, os responsáveis, a mudança ocorrida ou o resultado.\n\nA resposta deve distinguir etapas que possam ter resultados diferentes quando isso for relevante, como solicitar e efetivar um cancelamento. Quando houver necessidade de atribuir uma ação, deve esclarecer se basta reconhecer um equipamento, uma conta ou um sistema, ou se é preciso identificar uma pessoa.\n\nUma previsão futura pode ter menor detalhamento e deve permanecer identificada como possibilidade.",

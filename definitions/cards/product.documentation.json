@@ -1,7 +1,6 @@
 {
   "id": "product.documentation",
   "title": "Documentação do produto",
-  "version": 1,
   "intent": "Identificar quem precisa de documentação para usar, configurar, operar, integrar ou manter o produto, quais atividades esse material deve apoiar e em que condições precisa estar disponível na próxima entrega.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se há necessidade específica de documentação para a próxima entrega**. A dispensa confirmada é suficiente quando abranger os públicos envolvidos e não houver exigência conhecida ou dúvida concreta pendente.\n\nPara cada necessidade, a resposta deve identificar **quem consultará o material, o que precisa conseguir fazer e que informações precisa encontrar**. A descrição deve incluir as condições que afetem a utilidade do material, como consulta sem internet, idioma, acessibilidade ou formato exigido. Uma descrição objetiva do conteúdo basta quando a forma de apresentação for livre.\n\nA resposta deve distinguir o material necessário para a próxima entrega de uma previsão futura. A documentação técnica destinada ao cliente ou a parceiros deve ter público e finalidade identificados. Os padrões internos de documentação da empresa permanecem válidos em qualquer caso.",

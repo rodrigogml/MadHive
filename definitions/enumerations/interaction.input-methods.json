@@ -1,7 +1,6 @@
 {
   "id": "interaction.input-methods",
   "title": "Métodos de entrada",
-  "version": 1,
   "values": {
     "keyboard": "Teclado",
     "pointer": "Mouse ou touchpad",

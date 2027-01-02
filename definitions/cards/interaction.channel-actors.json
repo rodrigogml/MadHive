@@ -1,7 +1,6 @@
 {
   "id": "interaction.channel-actors",
   "title": "Atores por interface",
-  "version": 1,
   "intent": "Identificar quais interfaces cada pessoa ou sistema externo utilizará diretamente para realizar suas atividades, inclusive quando houver várias interfaces no mesmo canal.",
   "sufficiency": {
     "sufficient": "A resposta deve relacionar todos os papéis às interfaces previstas para o produto. Cada interface deve ser identificada pelo **canal e pelo nome**. Para cada papel, a resposta deve distinguir as interfaces que utilizará **diretamente** daquelas que não utilizará. Um ator pode utilizar várias interfaces e uma mesma interface pode atender a vários atores.\n\nA resposta deve esclarecer também a participação de **sistemas externos** nas integrações. Não é necessário detalhar funcionalidades, permissões, autenticação ou níveis de acesso.",

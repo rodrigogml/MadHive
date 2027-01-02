@@ -1,7 +1,6 @@
 {
   "id": "product.priorities",
   "title": "Prioridades do produto",
-  "version": 1,
   "values": {
     "delivery-speed": "Velocidade de entrega",
     "quality": "Qualidade e robustez",

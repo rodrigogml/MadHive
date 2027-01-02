@@ -219,7 +219,7 @@ final class NavigationDependencyTest extends TestCase
     private function dimension(string $id, array $children): void
     {
         $this->disk->put("navigation/$id.json", json_encode([
-            'id' => $id, 'title' => 'Dimensão', 'version' => 1, 'stage' => 'briefing', 'children' => $children,
+            'id' => $id, 'title' => 'Dimensão', 'stage' => 'briefing', 'children' => $children,
         ], JSON_THROW_ON_ERROR));
     }
 }

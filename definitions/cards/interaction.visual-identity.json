@@ -1,6 +1,5 @@
 {
   "id": "interaction.visual-identity",
-  "version": 1,
   "title": "Identidade visual da marca",
   "intent": "Identificar os elementos de identidade visual que o cliente já possui e deseja disponibilizar para o produto, incluindo logotipos, variações da marca, cores institucionais, manuais e regras de utilização. Esclarecer a disponibilidade dos originais e o interesse em estimar cores a partir dos materiais fornecidos.",
   "sufficiency": {

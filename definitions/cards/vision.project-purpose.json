@@ -1,7 +1,6 @@
 {
   "id": "vision.project-purpose",
   "title": "Função ou propósito do projeto",
-  "version": 1,
   "intent": "Compreender a essência do projeto, sua razão de existir, o problema que procura resolver e a quem se destina.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer os três aspectos a seguir. Uma única frase ou informação pode esclarecer mais de um deles.\n\n**Função ou motivação** — A resposta deve explicar o que o projeto faz, para que serve ou por que surgiu. A categoria do produto pode comunicar seu propósito, sem detalhar funcionalidades, módulos ou operações.\n\n**Problema ou necessidade** — A resposta deve indicar qual dificuldade, necessidade, desejo ou situação motiva a criação do projeto. A motivação pode ser operacional, comercial, pessoal, educacional, experimental, recreativa ou de outra natureza.\n\n**Público-alvo** — A resposta deve identificar quem utilizará o produto ou se beneficiará dele. Basta indicar o público em termos gerais, como uso pessoal, público em geral, funcionários de uma empresa ou determinado segmento profissional. Não é preciso detalhar perfis, permissões ou responsabilidades individuais.",

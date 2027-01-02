@@ -1,7 +1,6 @@
 {
   "id": "technology.integrations",
   "title": "Integrações do sistema",
-  "version": 1,
   "intent": "Identificar os sistemas, serviços, equipamentos e demais recursos externos com os quais o produto deverá interagir, esclarecendo a finalidade de cada integração.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se o produto prevê integrações externas**. A ausência confirmada de integrações é suficiente por si só.\n\nPara cada integração, a resposta deve identificar o participante externo e descrever a interação de modo que se compreenda sua finalidade. Deve esclarecer o que o produto envia, recebe, consulta ou aciona, conforme o caso. Quando houver mais de uma operação relevante com o mesmo participante, a resposta deve contemplar todas elas.\n\nA identificação pelo tipo de sistema, serviço ou equipamento é suficiente quando o fornecedor ainda estiver em aberto. Uma previsão futura deve conservar esse caráter e pode ser descrita apenas até o limite do que já se conhece.",

@@ -3,7 +3,7 @@
 O MadHive organiza o trabalho anterior à implementação em **Briefing → Constituição → Especificação → Planejamento**. O assunto indica onde encontrar um cartão na árvore. A fase indica quando sua resposta precisa ser resolvida. A mesma dimensão pode atender a fases diferentes.
 
 > [!NOTE]
-> O catálogo v1 já reconhece fases, filtra posições e valida dependências. A integração da entrevista da Flora com esse recorte, a persistência das respostas e a progressão automática entre fases ainda dependem do contrato de respostas dos projetos. Os critérios de passagem abaixo orientam essa implementação.
+> O catálogo já reconhece fases, filtra posições e valida dependências. A integração da entrevista da Flora com esse recorte, a persistência das respostas e a progressão automática entre fases ainda dependem do contrato de respostas dos projetos. Os critérios de passagem abaixo orientam essa implementação.
 
 ## Como escolher a fase
 
@@ -60,7 +60,6 @@ Recorte ilustrativo da dimensão Restrições, com instruções e dependências 
 {
   "id": "constraints",
   "title": "Restrições",
-  "version": 1,
   "stage": "briefing",
   "children": [
     { "card": { "id": "constraints.operating-cost", "conditions": { "requiredWhen": true } } },

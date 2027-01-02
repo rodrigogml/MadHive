@@ -1,7 +1,6 @@
 {
   "id": "operation.performance",
   "title": "Desempenho e capacidade de operação",
-  "version": 1,
   "intent": "Identificar as operações em que o tempo de resposta, a fluidez ou a capacidade de processamento afetam o uso do produto, a carga prevista e o resultado esperado em cada situação.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se existem expectativas específicas de desempenho ou capacidade para a próxima entrega**. A dispensa confirmada pelo cliente é suficiente quando nenhuma necessidade relevante de tempo, fluidez ou capacidade permanecer em aberto.\n\nPara cada cenário relevante, a resposta deve identificar **a operação, a carga de referência e o resultado esperado**. A carga pode ser expressa pelo ritmo de trabalho, quantidade de acessos simultâneos, volume de dados, tamanho de um lote ou outra referência adequada à atividade. Deve distinguir funcionamento habitual e picos quando a diferença afetar o resultado.\n\nUma descrição qualitativa é suficiente quando torna claro em que ponto a espera ou a perda de fluidez prejudicaria a atividade. Uma capacidade exigida também pode ser suficiente sem um tempo máximo. Quando houver um prazo, a resposta deve esclarecer a partir de que evento ele conta e qual resultado precisa estar disponível.\n\nA resposta deve distinguir estimativas, preferências e limites exigidos. Uma expansão apenas cogitada deve preservar seu caráter de previsão futura.",

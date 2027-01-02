@@ -1,7 +1,6 @@
 {
   "id": "interaction.platforms",
   "title": "Plataformas",
-  "version": 1,
   "values": {
     "windows": "Windows",
     "linux": "Linux",

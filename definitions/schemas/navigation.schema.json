@@ -2,12 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MadHive · Navegação de uma dimensão",
   "type": "object",
-  "required": ["id", "title", "version", "children"],
+  "required": ["id", "title", "children"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "#/$defs/id" },
     "title": { "$ref": "#/$defs/title" },
-    "version": { "type": "integer", "minimum": 1 },
     "stage": { "$ref": "#/$defs/stage" },
     "conditions": { "$ref": "#/$defs/conditions" },
     "instructions": { "$ref": "#/$defs/instructions" },

@@ -1,7 +1,6 @@
 {
   "id": "data.privacy",
   "title": "Sensibilidade e privacidade dos dados",
-  "version": 1,
   "intent": "Identificar quais informações do produto exigem cuidados de privacidade ou sigilo, quem ou o que pode ser afetado por uma exposição ou uso indevido e quais limites de utilização e divulgação devem ser respeitados.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer, para cada categoria de informação do produto, **o que pode ser utilizado ou divulgado, em que contexto e com quais limites**. Quando não houver cuidados específicos, a resposta deve deixar claro o uso considerado e a ausência confirmada de ressalvas para esse uso.\n\nQuando houver cuidados, a resposta deve identificar a informação ou combinação de informações envolvida, a pessoa, o grupo ou a organização que pode ser afetada e o uso ou a exposição que se deseja evitar. Uma descrição simples basta quando já tornar evidente o motivo do cuidado.\n\nA resposta deve distinguir partes da mesma categoria quando tiverem finalidades, destinatários ou limites diferentes. Deve contemplar também resultados derivados, informações de uso temporário e dados já publicados quando o contexto mudar a expectativa de privacidade ou sigilo.\n\nUma previsão futura pode ter menor detalhamento. A resposta deve preservar seu caráter de possibilidade.",

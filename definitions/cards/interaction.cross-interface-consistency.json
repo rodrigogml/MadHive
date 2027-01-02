@@ -1,6 +1,5 @@
 {
   "id": "interaction.cross-interface-consistency",
-  "version": 1,
   "title": "Consistência de conceitos e regras entre interfaces",
   "intent": "Estabelecer quais termos, informações, estados, operações e regras devem manter significado ou efeito equivalente entre interfaces e quais diferenças são admitidas em cada contexto.",
   "sufficiency": {

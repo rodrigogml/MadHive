@@ -16,7 +16,6 @@ final class CardResponseSchemaTest extends TestCase
 
     private const HEADER = [
         'id' => 'vision.project-purpose',
-        'version' => 1,
         'title' => 'Função ou propósito do projeto',
         'origin' => 'explicit',
     ];
@@ -55,7 +54,7 @@ final class CardResponseSchemaTest extends TestCase
     public function test_rascunho_com_apenas_observacao_exige_identificacao_estado_e_origem_unica(): void
     {
         $draft = self::HEADER + ['status' => 'draft', 'notes' => 'Aguardando confirmação.'];
-        foreach (['id', 'version', 'title', 'status', 'origin'] as $key) {
+        foreach (['id', 'title', 'status', 'origin'] as $key) {
             $partial = $draft;
             unset($partial[$key]);
             self::assertFalse($this->accepts($partial), $key);
@@ -74,7 +73,7 @@ final class CardResponseSchemaTest extends TestCase
         foreach ([
             'id' => ['../id', 'con.test', 'A', str_repeat('x', 251)],
             'title' => [null, " \t"],
-            'version' => [0, -1, 1.5, '1'],
+            'version' => [1, '1', null],
             'status' => ['ignored', 'completed', null],
             'stage' => ['briefing'],
         ] as $field => $invalid) {
@@ -109,7 +108,7 @@ final class CardResponseSchemaTest extends TestCase
             $file = json_decode($json, flags: JSON_THROW_ON_ERROR);
             self::assertTrue($this->validator->validate($file, $this->schema)->isValid(), $json);
             $card = $cards[$file->id];
-            self::assertSame($card['version'], $file->version);
+            self::assertObjectNotHasProperty('version', $file);
             self::assertSame($card['title'], $file->title);
             if ($file->status === 'complete') {
                 $format = CardAnswerSchema::forValue($card['answer'], $file->answer);

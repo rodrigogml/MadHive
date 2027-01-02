@@ -15,7 +15,7 @@ Na ficha de um cartão, **Revisar** permite [preparar uma conversa com a Hexa](.
 
 A janela abre a [dimensão Visão e Propósito](../../definitions/navigation/vision-purpose.json). Dimensões e grupos abrem na aba **Cartões**, que lista os cartões e subgrupos do nível selecionado. Em [Proposta de valor do produto](../../definitions/cards/vision.value-proposition.json), consulte os exemplos de benefícios e use **Dependências diretas** para voltar a **Função ou propósito do projeto**.
 
-Na aba **Origem**, expanda **Arquivo da dimensão** para consultar o JSON completo da dimensão. Ao navegar para um grupo, **Trecho do grupo** mostra só o objeto desse grupo e seus descendentes. O caminho e a versão no cabeçalho pertencem ao arquivo da dimensão.
+Na aba **Origem**, expanda **Arquivo da dimensão** para consultar o JSON completo da dimensão. Ao navegar para um grupo, **Trecho do grupo** mostra só o objeto desse grupo e seus descendentes. O cabeçalho identifica o caminho do arquivo da dimensão.
 
 O navegador mantém **Visão e Propósito** em primeiro lugar. Em [Usuários e Responsáveis](../../definitions/navigation/users.json), **Atores principais** mostra como registrar vários papéis e suas respectivas atividades em uma única resposta. Em seguida, [Interfaces e Canais](../../definitions/navigation/interfaces-channels.json) apresenta **Canais e plataformas de interação**, [Interfaces e diferenciação funcional](../../definitions/cards/interaction.channel-interfaces.json), **Atores por interface**, **Cobertura das interfaces** e [Conectividade das interfaces](../../definitions/cards/interaction.channel-connectivity.json). A ordem visual da árvore não determina a sequência de perguntas da entrevista.
 
@@ -61,7 +61,7 @@ Em [Evolução do modelo de oferta do produto](../../definitions/cards/product.o
 | --- | --- |
 | Cartão | Objetivo, formato resumido, condições, dependências diretas, instruções, posições na árvore e critérios de suficiência. |
 | Exemplos de avaliação | [Respostas de exemplo](cartao-individual.md#exemplos-de-avaliação), classificação e justificativa. |
-| Origem | Caminhos e versões dos arquivos, definição completa do cartão e trecho de navegação selecionado. |
+| Origem | Caminhos dos arquivos, definição completa do cartão e trecho de navegação selecionado. |
 
 Em **Origem**, expanda **Arquivo do cartão** para consultar a definição original, incluindo o formato da resposta em `answer` e os IDs das enumerações compartilhadas. **Referência na árvore** mostra apenas o item `{"card": {...}}` da posição selecionada, com o ID e as condições e instruções declaradas nesse vínculo. Se o cartão aparecer em vários caminhos, cada posição mostra sua própria referência. Os dois blocos começam recolhidos e podem ficar abertos ao mesmo tempo.
 
@@ -73,13 +73,13 @@ Em **Exemplos de avaliação**, listas de objetos aparecem como tabelas. Expanda
 
 O componente `FormattedText` usa o analisador de tokens do Marked e monta apenas os elementos permitidos pela [formatação da ficha](cartao-individual.md#formatação-na-ficha). O Vue recebe texto e elementos explícitos. As referências internas navegam entre fichas. Links externos têm ícone próprio, `target="_blank"` e `rel="noopener noreferrer external"` para preservar a ficha e isolar a página aberta. Em uma PWA instalada, [a plataforma decide](https://web.dev/learn/pwa/windows) se abre outro navegador ou uma janela sobreposta.
 
-### Arquivos e versões
+### Arquivos e revisões
 
-Cada dimensão ocupa um arquivo em `definitions/navigation/<id>.json`. O [schema de navegação](../../definitions/schemas/navigation.schema.json) exige `version` na raiz como inteiro positivo, começando em `1`. Cada item de `children` contém apenas um grupo recursivo ou uma referência de cartão. Os grupos internos e as referências não recebem versão. A ordem do arquivo determina a ordem dos filhos.
+Cada dimensão ocupa um arquivo em `definitions/navigation/<id>.json`. O [schema de navegação](../../definitions/schemas/navigation.schema.json) exige `id`, `title` e `children` na raiz. Cada item de `children` contém apenas um grupo recursivo ou uma referência de cartão. A ordem do arquivo determina a ordem dos filhos.
 
-A ficha mostra a versão do item selecionado. Em **Origem**, cada arquivo aparece com sua própria versão. Até nova orientação, mantenha as [definições em elaboração na v1](cartao-individual.md#arquivo-e-identidade). A revisão enviada ao chat identifica mudanças de conteúdo mesmo quando o número da versão permanece igual.
+A rota autenticada `GET /api/knowledge/navigation` usa `NavigationCatalog` para validar as dimensões e resolver os cartões por ID. Uma referência inválida gera um aviso e preserva o restante do catálogo válido. O adaptador `navigation.ts` compartilha a árvore e a pesquisa com o navegador anterior. A ficha atual é renderizada por `NavigationDetails.vue`.
 
-A rota autenticada `GET /api/knowledge/navigation` usa `NavigationCatalog` para validar as dimensões e resolver os cartões por ID. Uma referência inválida gera um aviso e preserva o restante do catálogo válido. A revisão considera o conteúdo do cartão, seus caminhos e os IDs, versões e valores das enumerações compartilhadas. Se uma dependência mudar, reabra o cartão antes de enviar a revisão. O adaptador `navigation.ts` compartilha a árvore e a pesquisa com o navegador anterior. A ficha atual é renderizada por `NavigationDetails.vue`.
+O MadHive calcula em memória a revisão enviada ao chat a partir do conteúdo do cartão e de todos os seus caminhos na árvore. Os metadados de origem listam uma vez cada ID de enumeração compartilhada. Os valores resolvidos dessas enumerações participam da revisão pelo formato da resposta. Se algum valor mudar, reabra os cartões que o usam antes de enviar uma proposta à Hexa.
 
 ### Identidade de grupos e vínculos
 

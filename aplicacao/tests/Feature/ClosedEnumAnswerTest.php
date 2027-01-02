@@ -88,7 +88,7 @@ final class ClosedEnumAnswerTest extends TestCase
         $origin = [];
         $answer = $this->resolve($source, $origin);
         self::assertSame($source, $origin['sourceAnswer']);
-        self::assertSame(['interaction.channels' => 1], $origin['enumerations']);
+        self::assertSame(['interaction.channels'], $origin['enumerations']);
         self::assertSame($answer['properties']['custom']['openEnum'], $answer['properties']['enum']['items']['oneOf'][0]['enum']);
         $other = (object) ['other' => 'Painel'];
         self::assertTrue($this->accepts($answer, (object) ['enum' => ['web', true], 'custom' => $other]));
@@ -133,7 +133,7 @@ final class ClosedEnumAnswerTest extends TestCase
         $disk->put('cards/users.primary-actors.json', json_encode($card));
         $disk->put('navigation/users.json', file_get_contents(base_path('../definitions/navigation/users.json')));
         $path = 'enumerations/modes.json';
-        $source = ['id' => 'modes', 'version' => 1, 'title' => 'Modos', 'values' => ['web' => 'Web']];
+        $source = ['id' => 'modes', 'title' => 'Modos', 'values' => ['web' => 'Web']];
         $disk->put($path, json_encode($source));
         $catalog = new NavigationCatalog($disk->path(''));
         $loaded = $catalog->read()['cards'][0];

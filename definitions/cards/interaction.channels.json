@@ -1,7 +1,6 @@
 {
   "id": "interaction.channels",
   "title": "Canais e plataformas de interação",
-  "version": 1,
   "intent": "Identificar os canais de interação disponibilizados pelo produto e estabelecer quais combinações de dispositivos e plataformas cada canal deverá suportar, inclusive em integrações entre sistemas e em produtos de operação autônoma.",
   "sufficiency": {
     "sufficient": "A resposta deve identificar os canais pelos quais o produto poderá ser utilizado, acessado, operado, administrado ou integrado a outros sistemas. Deve incluir tanto as interfaces destinadas a pessoas quanto as integrações programáticas, inclusive os canais exclusivos de configuração e monitoramento.\n\nPara cada canal, a resposta deve estabelecer os dispositivos e ambientes de execução pertinentes e distinguir as combinações suportadas das descartadas. Uma única combinação basta quando representar toda a abrangência do produto. Combinações pouco usuais devem esclarecer o ambiente de utilização pretendido.\n\nQuando o dispositivo ou a plataforma puder variar livremente, a resposta deve indicar **“Independente”** nesse eixo. Quando o próprio conceito não se aplicar ao canal, deve indicar **“Não aplicável”**.\n\nSe o produto funcionar sem qualquer canal externo de interação, a resposta deve registrar **“Sem interação externa”** como único canal, com dispositivo e plataforma **“Não aplicável”** e a combinação confirmada.",

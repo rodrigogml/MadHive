@@ -1,7 +1,6 @@
 {
   "id": "operation.diagnostic-guarantees",
   "title": "Garantias de diagnóstico das operações críticas",
-  "version": 1,
   "intent": "Identificar quais fatos o produto deve permitir distinguir e relacionar para diagnosticar falhas, resultados incertos e recuperações em operações críticas, respeitando os limites de uso e exposição das informações.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer se existem garantias específicas de diagnóstico que precisam ser preservadas durante a evolução do produto.\n\nPara cada garantia identificada, a resposta deve estabelecer os seguintes elementos.\n\n- **Abrangência** — a operação ou conjunto de operações afetadas.\n- **Evidências mínimas** — os fatos que precisam ser conhecidos para distinguir as situações relevantes.\n- **Relação entre evidências** — as etapas, tentativas, ocorrências ou resultados que precisam ser associados, quando pertinente.\n- **Justificativa** — a decisão, investigação ou recuperação que depende dessas informações.\n- **Limites e exceções** — as restrições conhecidas sobre as informações que podem ser utilizadas ou expostas.\n\nA definição deve permitir avaliar se uma futura solução possibilita diagnosticar as situações identificadas.\n\nQuando `hasSpecificGuarantees` for verdadeiro, a resposta deve apresentar pelo menos uma garantia. A ausência confirmada de garantias específicas adicionais aos padrões gerais da software house também constitui uma resposta suficiente. Nesse caso, `hasSpecificGuarantees` deve ser falso e a lista deve ser omitida.",

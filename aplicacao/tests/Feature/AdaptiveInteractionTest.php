@@ -46,8 +46,8 @@ final class AdaptiveInteractionTest extends TestCase
         $methods = $files->read('enumerations/interaction.input-methods.json', 'enumeration');
         $origin = [];
         $card = $files->read('cards/'.self::ID.'.json', 'card', $origin);
-        self::assertSame(1, $card['version']);
-        self::assertSame(1, $methods['version']);
+        self::assertArrayNotHasKey('version', $card);
+        self::assertArrayNotHasKey('version', $methods);
         self::assertSame('interaction.input-methods', $origin['sourceAnswer']['items']['properties']['inputs']['items']['openEnum']);
         self::assertSame($methods['values'], $card['answer']['items']['properties']['inputs']['items']['openEnum']);
         self::assertEqualsCanonicalizing([

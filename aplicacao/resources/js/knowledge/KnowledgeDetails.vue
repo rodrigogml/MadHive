@@ -38,7 +38,6 @@ function total(count: number, singular: string, plural: string) {
     <div class="kind">
       <span>{{ card ? 'Cartão' : entry.group ? 'Grupo' : 'Dimensão' }}</span>
       <code v-if="card">{{ card.id }}</code>
-      <code v-if="card?.version">v{{ card.version }}</code>
     </div>
     <div class="heading">
       <h2>{{ entry.title }}</h2>

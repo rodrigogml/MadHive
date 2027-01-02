@@ -63,7 +63,7 @@ O MadHive controla duas datas independentes, em UTC com precisão de milissegund
 
 Somente as respostas dos cartões e os registros de navegação do projeto terão `basisRevision`. O MadHive calculará esse identificador a partir das fontes efetivamente consideradas na avaliação. O campo permite detectar se alguma delas mudou, inclusive durante a análise. O especialista recebe o diagnóstico e o motivo da revisão sem precisar calcular ou reproduzir o identificador.
 
-As definições corporativas ficam sem `basisRevision`. Para conferir se o conteúdo mudou entre a consulta e a proposta de alteração, o MadHive pode comparar em memória as [revisões do catálogo](../repertorios/navegador-corporativo.md#arquivos-e-versões).
+As definições corporativas ficam sem `basisRevision`. Para conferir se o conteúdo mudou entre a consulta e a proposta de alteração, o MadHive pode comparar em memória as [revisões do catálogo](../repertorios/navegador-corporativo.md#arquivos-e-revisões).
 
 O MadHive calcula `outdated` ao verificar a coerência. Esse indicador pode sinalizar uma revisão pendente mesmo quando a resposta continua `complete`. Ele é independente dos estados de preenchimento e das avaliações de navegação.
 

@@ -1,7 +1,6 @@
 {
   "id": "interaction.accessibility",
   "title": "Acessibilidade do produto",
-  "version": 1,
   "intent": "Identificar as barreiras e exigências de acessibilidade conhecidas, em quais tarefas ou conteúdos elas se manifestam e o que as pessoas precisam conseguir perceber, compreender ou realizar.",
   "sufficiency": {
     "sufficient": "A resposta deve esclarecer **se existem necessidades específicas de acessibilidade conhecidas para o produto**. A confirmação de que o cliente desconhece necessidades específicas é suficiente quando não houver barreira ou exigência já identificada nem dúvida concreta pendente. Essa confirmação preserva os padrões gerais de acessibilidade da empresa.\n\nPara cada necessidade, a resposta deve identificar **o contexto de uso, a barreira ou exigência e o resultado esperado**. Deve esclarecer qual tarefa ou conteúdo está em questão e o que a pessoa precisa conseguir perceber, compreender ou realizar. O contexto deve distinguir públicos, ambientes, canais e interfaces quando essas diferenças afetarem o resultado.\n\nA resposta deve contemplar também conteúdos destinados a pessoas fora da aplicação. Quando houver um padrão expressamente exigido, deve preservar a referência conhecida e delimitar sua abrangência. Uma descrição funcional pode ser suficiente sem a escolha de uma solução técnica. Uma previsão futura deve conservar esse caráter.",

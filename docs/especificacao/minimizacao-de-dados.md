@@ -34,7 +34,6 @@ Os dois fragmentos registram o ponto de partida da discussão, com a fase de des
 ```json
 {
   "id": "data.minimization",
-  "version": 1,
   "title": "Limites de coleta e conservação de dados",
   "intent": "Estabelecer quais informações são necessárias para cada finalidade do produto, quais podem ser dispensadas e o que deve permanecer após o uso imediato, por qual motivo, até quando e com qual destino ao final desse período.",
   "sufficiency": {

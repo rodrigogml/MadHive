@@ -30,7 +30,7 @@ final class AccessControlTest extends TestCase
         self::assertStringContainsString('{{card:compliance.requirements}}', $compliance);
 
         $card = array_column($constitution['cards'], null, 'id')[$id];
-        self::assertSame(1, $card['version']);
+        self::assertArrayNotHasKey('version', $card);
         $schema = CardAnswerSchema::forValue($card['answer'], null);
         $validator = new Validator;
         $accepted = [];

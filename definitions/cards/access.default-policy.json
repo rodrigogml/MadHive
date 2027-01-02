@@ -1,6 +1,5 @@
 {
   "id": "access.default-policy",
-  "version": 1,
   "title": "Política padrão de autorização",
   "intent": "Estabelecer se o produto deve permitir ou negar uma solicitação de acesso quando a avaliação das regras de autorização terminar sem encontrar uma regra aplicável, delimitando os contextos em que cada decisão deve prevalecer.",
   "sufficiency": {
