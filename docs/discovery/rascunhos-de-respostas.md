@@ -1,7 +1,7 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version`, `title`, `status` e `origin`, o conteúdo de `answer`, as observações opcionais em `notes` e a precedência das origens. A gravação dos arquivos ainda será implementada.
+> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version`, `title`, `status` e `origin`, as [regras de preenchimento de `answer` e `notes` por estado](#investigar-e-consolidar) e a precedência das origens. A gravação dos arquivos ainda será implementada.
 
 ## Diretório das respostas
 
@@ -42,7 +42,9 @@ Se o cliente disser apenas “Quero uma calculadora financeira”, o texto já c
 
 ## Observações do especialista
 
-`notes` é um campo opcional de texto livre com suporte ao [Markdown simplificado dos cartões](../repertorios/cartao-individual.md#formatação-na-ficha). Use-o para registrar dúvidas, ressalvas, ambiguidades, fundamentos de inferências ou o alcance e a justificativa de uma decisão delegada pelo cliente.
+`notes` é um campo de texto livre com suporte ao [Markdown simplificado dos cartões](../repertorios/cartao-individual.md#formatação-na-ficha). É obrigatório apenas quando o rascunho ainda não tem `answer`. Use-o para registrar dúvidas, ressalvas, ambiguidades, fundamentos de inferências ou o alcance e a justificativa de uma decisão delegada pelo cliente.
+
+Por exemplo, se o cliente precisa consultar a equipe de infraestrutura antes de dizer se existem restrições técnicas, há apenas uma observação sobre o andamento do preenchimento. Registre essa pendência em `notes` com o estado `draft` e omita `answer`.
 
 No exemplo da calculadora, a observação indica o que ainda precisa ser esclarecido. A origem `explicit` continua descrevendo o conteúdo de `answer`, mesmo quando o especialista redige a observação.
 
@@ -150,13 +152,13 @@ Por exemplo, na abertura o cliente diz “A segurança vem primeiro. Talvez eu o
 
 Cada ocorrência na [navegação](../repertorios/navegador-corporativo.md) tem sua própria aplicabilidade e seus pré-requisitos. Basta um caminho aplicável com as dependências satisfeitas para iniciar a investigação dirigida. Um rascunho, por si só, não confirma condições nem satisfaz dependências.
 
-O campo obrigatório `status` descreve o estado da resposta compartilhada e admite somente três valores.
+O campo obrigatório `status` descreve o estado da resposta compartilhada e admite somente três valores. Todo arquivo deve conter pelo menos um dos campos `answer` ou `notes`.
 
-| Estado | Significado para a resposta compartilhada |
-| --- | --- |
-| `draft` | Há informações antecipadas aguardando avaliação de suficiência. |
-| `incomplete` | A avaliação identificou lacunas ou contradições. |
-| `complete` | A resposta atende ao formato e aos critérios de suficiência do cartão. |
+| Estado | Só `answer` | Só `notes` | Ambos | Nenhum | Regra |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Sim | Sim | Sim | Não | Há uma resposta aguardando avaliação ou apenas uma observação sobre o preenchimento. |
+| `incomplete` | Sim | Não | Sim | Não | Já existe uma resposta e a avaliação identificou lacunas ou contradições. |
+| `complete` | Sim | Não | Sim | Não | A resposta atende ao formato e aos critérios de suficiência do cartão. |
 
 > [!NOTE]
 > `ignored` fica fora de `status`. Seu eventual uso será discutido ao definir como registrar a navegação já realizada.
