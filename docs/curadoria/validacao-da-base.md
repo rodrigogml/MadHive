@@ -16,12 +16,16 @@ O relatório em JSON contém `valid`, contagens de `dimensions` e `cards` único
 | Diagnóstico | Interpretação |
 | --- | --- |
 | `definition.invalid` | A navegação está ausente ou falhou a leitura ou validação de uma definição referenciada. |
+| `group.duplicate` | Duas dimensões ou grupos internos usam o mesmo ID. Confira os dois locais indicados, inclusive se um dos grupos estiver vazio. |
+| `link.duplicate` | O mesmo cartão aparece diretamente mais de uma vez no mesmo grupo. Consolide as referências ou separe os contextos em grupos distintos. |
 | `stage.missing` | A posição do cartão precisa declarar uma fase ou herdá-la de um grupo ou dimensão. |
 | `dependency.future` | A posição requer um cartão que só fica disponível em fase posterior. Confira o caminho e as fases indicadas. |
 | `dependency.missing` | O pré-requisito precisa de uma posição na árvore e de um cartão válido. |
 | `dependency.self` | A posição exige a própria resposta como pré-requisito. |
 | `dependency.cycle` | O encadeamento indicado não tem saída estrutural. Corrija ao menos um dos vínculos envolvidos e valide novamente. |
 | `dependency.alternative` | Há uma rota alternativa na base. Confira se ela também é viável no projeto. Esse caso gera aviso. |
+
+Os diagnósticos de [identidade dos vínculos](../repertorios/navegador-corporativo.md#identidade-de-grupos-e-vínculos) indicam o arquivo e a posição de cada ocorrência. Em `navigation/users.json#/children/0/card`, o índice `0` localiza o primeiro filho na edição atual. A chave do vínculo usa os IDs do grupo imediato e do cartão e continua válida se a ordem mudar.
 
 Em `A → B → A`, uma segunda posição de A sem pré-requisitos permite começar por ela. Se um ancestral dessa segunda posição declarar `applicableWhen: false`, a alternativa está excluída. Se todas as posições de B estiverem explicitamente excluídas, B fica dispensado. O [validador](../../aplicacao/app/Knowledge/Service/NavigationDependencies.php) considera as condições textuais em aberto. Referências em frases como `{{card:id}}` permanecem atalhos de consulta. Só os IDs de `dependsOn` participam da análise de ciclos.
 

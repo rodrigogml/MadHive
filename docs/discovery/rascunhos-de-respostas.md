@@ -5,7 +5,7 @@
 
 ## Diretório das respostas
 
-Os arquivos JSON de preenchimento dos cartões ficam em `mh-docs/cards/`, na raiz de cada projeto. Briefing e Constituição compartilham a mesma pasta. Cada cartão tem uma única resposta no projeto, mesmo que apareça em vários pontos da árvore.
+Os arquivos JSON de preenchimento dos cartões ficam em `mh-docs/cards/`, na raiz de cada projeto. Briefing e Constituição compartilham a mesma pasta. Cada cartão tem uma única resposta no projeto, mesmo que tenha [vínculos com vários grupos](../repertorios/navegador-corporativo.md#identidade-de-grupos-e-vínculos).
 
 As [definições corporativas](../repertorios/cartao-individual.md) permanecem em `definitions/cards/` no MadHive.
 

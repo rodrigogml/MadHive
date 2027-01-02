@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Knowledge\Service\NavigationCatalog;
+use App\Knowledge\Service\NavigationIndex;
+use App\Knowledge\ValueObject\NavigationStage;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -42,6 +44,68 @@ final class NavigationDependencyTest extends TestCase
         self::assertSame(0, Artisan::call('knowledge:validate', ['--json' => true]));
         self::assertSame(['valid' => true, 'dimensions' => 2, 'cards' => 4, 'issues' => []],
             json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    public function test_group_ids_are_unique_across_roots_and_nested_groups_even_without_cards(): void
+    {
+        $empty = ['group' => ['id' => 'empty', 'title' => 'Grupo', 'children' => []]];
+        $this->dimension('first', [$empty, ['card' => ['id' => 'a']]]);
+        $this->dimension('second', [
+            ['group' => ['id' => 'first', 'title' => 'Outro título', 'children' => [$empty]]],
+        ]);
+
+        self::assertSame(1, Artisan::call('knowledge:validate', ['--json' => true]));
+        $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertFalse($report['valid']);
+        self::assertSame(['group.duplicate', 'group.duplicate'], array_column($report['issues'], 'code'));
+        self::assertStringContainsString('navigation/first.json', $report['issues'][0]['message']);
+        self::assertStringContainsString('navigation/second.json#/children/0/group', $report['issues'][0]['message']);
+        self::assertStringContainsString('empty', $report['issues'][1]['message']);
+        self::assertCount(1, $this->catalog->read()['cards']);
+    }
+
+    public function test_a_card_cannot_repeat_under_one_parent_even_with_another_stage_or_condition(): void
+    {
+        $this->dimension('root', [
+            ['group' => ['id' => 'desktop', 'title' => 'Desktop', 'children' => [
+                ['card' => ['id' => 'a']],
+                ['card' => ['id' => 'b']],
+                ['card' => ['id' => 'a', 'stage' => 'planning', 'conditions' => ['applicableWhen' => false]]],
+            ]]],
+        ]);
+
+        $report = $this->catalog->validate();
+        self::assertFalse($report['valid']);
+        self::assertSame(['link.duplicate'], array_column($report['issues'], 'code'));
+        $message = $report['issues'][0]['message'];
+        self::assertStringContainsString('desktop/a', $message);
+        self::assertStringContainsString('/children/0/card', $message);
+        self::assertStringContainsString('/children/2/card', $message);
+        self::assertSame([$message], $this->catalog->read(NavigationStage::Briefing)['warnings']);
+    }
+
+    public function test_moving_a_group_preserves_its_link_but_changing_the_direct_parent_creates_another(): void
+    {
+        $card = ['card' => ['id' => 'a']];
+        $branch = ['group' => ['id' => 'interfaces.web', 'title' => 'Web', 'children' => [$card]]];
+        $this->dimension('first', [$card, $branch]);
+        $before = $this->catalog->review('a');
+
+        $this->dimension('first', []);
+        $this->dimension('second', [$branch, $card]);
+        $after = $this->catalog->review('a');
+        $report = $this->catalog->validate();
+        self::assertSame([], $report['issues']);
+        self::assertSame(1, $report['cards']);
+        self::assertNotSame($before['revision'], $after['revision']);
+
+        $links = static function (array $review): array {
+            $paths = json_decode($review['resources'][1]['content'], true, flags: JSON_THROW_ON_ERROR)['paths'];
+
+            return array_map(NavigationIndex::linkId(...), $paths);
+        };
+        self::assertSame(['first/a', 'interfaces.web/a'], $links($before));
+        self::assertSame(['interfaces.web/a', 'second/a'], $links($after));
     }
 
     public function test_a_dependency_needs_a_valid_card_and_a_position_in_the_tree(): void
@@ -112,7 +176,9 @@ final class NavigationDependencyTest extends TestCase
         $this->dimension('root', [
             ['card' => ['id' => 'a', 'dependsOn' => ['b']]],
             ['card' => ['id' => 'b', 'dependsOn' => ['a']]],
-            ['card' => ['id' => 'a', 'dependsOn' => ['c', 'b']]],
+            ['group' => ['id' => 'alternative', 'title' => 'Alternativa', 'children' => [
+                ['card' => ['id' => 'a', 'dependsOn' => ['c', 'b']]],
+            ]]],
             ['card' => ['id' => 'c']],
         ]);
 

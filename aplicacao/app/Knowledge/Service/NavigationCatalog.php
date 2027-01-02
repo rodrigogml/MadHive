@@ -78,9 +78,9 @@ final readonly class NavigationCatalog
     private function inspect(): array
     {
         $files = new DefinitionFiles($this->root);
-        [$dimensions, $paths, $warnings] = $this->index($files);
+        [$dimensions, $index, $warnings] = $this->index($files);
         $cards = [];
-        foreach ($paths as $id => $locations) {
+        foreach ($index->paths as $id => $locations) {
             try {
                 $origin = [];
                 $card = $files->read("cards/$id.json", 'card', $origin);
@@ -96,7 +96,8 @@ final readonly class NavigationCatalog
         }
         $issues = [
             ...array_map(self::invalid(...), $warnings),
-            ...(new NavigationDependencies)->check($paths, $cards),
+            ...$index->issues,
+            ...(new NavigationDependencies)->check($index->paths, $cards),
         ];
 
         return compact('dimensions', 'cards', 'issues');
@@ -106,45 +107,32 @@ final readonly class NavigationCatalog
     public function review(string $id): ?array
     {
         $files = new DefinitionFiles($this->root);
-        [, $paths] = $this->index($files);
+        [, $index] = $this->index($files);
 
-        if (! isset($paths[$id])) {
+        if (! isset($index->paths[$id])) {
             return null;
         }
         $origin = [];
         $card = $files->read("cards/$id.json", 'card', $origin);
 
-        return self::snapshot($card, $paths[$id], $origin);
+        return self::snapshot($card, $index->paths[$id], $origin);
     }
 
     private function index(DefinitionFiles $files): array
     {
-        $dimensions = $paths = $warnings = [];
+        $index = new NavigationIndex;
+        $dimensions = $warnings = [];
         foreach ($files->entries('navigation') as $file) {
             try {
                 $dimension = $files->read("navigation/$file", 'navigation');
-                $this->collect($dimension, [], $paths);
+                $index->addDimension($dimension);
                 $dimensions[] = $dimension;
             } catch (UnexpectedValueException $error) {
                 $warnings[] = $error->getMessage();
             }
         }
 
-        return [$dimensions, $paths, $warnings];
-    }
-
-    private function collect(array $group, array $parents, array &$paths): void
-    {
-        $children = $group['children'];
-        unset($group['children']);
-        $parents[] = $group;
-        foreach ($children as $child) {
-            if (isset($child['group'])) {
-                $this->collect($child['group'], $parents, $paths);
-            } else {
-                $paths[$child['card']['id']][] = [...$parents, $child];
-            }
-        }
+        return [$dimensions, $index, $warnings];
     }
 
     private static function snapshot(array $card, array $paths, array $origin): array

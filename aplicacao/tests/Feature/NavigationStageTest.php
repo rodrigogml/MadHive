@@ -97,7 +97,9 @@ final class NavigationStageTest extends TestCase
         $catalog = $this->catalog([
             ['card' => ['id' => 'a', 'dependsOn' => ['b']]],
             ['card' => ['id' => 'b', 'stage' => 'planning']],
-            ['card' => ['id' => 'b', 'conditions' => ['applicableWhen' => false]]],
+            ['group' => ['id' => 'alternative', 'title' => 'Alternativa', 'children' => [
+                ['card' => ['id' => 'b', 'conditions' => ['applicableWhen' => false]]],
+            ]]],
         ]);
         $report = $catalog->validate();
         self::assertFalse($report['valid']);
@@ -113,7 +115,9 @@ final class NavigationStageTest extends TestCase
         $catalog = $this->catalog([
             ['card' => ['id' => 'a', 'stage' => 'constitution', 'dependsOn' => ['b', 'c']]],
             ['card' => ['id' => 'b', 'stage' => 'planning']],
-            ['card' => ['id' => 'b', 'stage' => 'constitution', 'dependsOn' => ['c']]],
+            ['group' => ['id' => 'alternative', 'title' => 'Alternativa', 'children' => [
+                ['card' => ['id' => 'b', 'stage' => 'constitution', 'dependsOn' => ['c']]],
+            ]]],
             ['card' => ['id' => 'c']],
         ]);
         self::assertSame([], $catalog->validate()['issues']);
@@ -124,7 +128,9 @@ final class NavigationStageTest extends TestCase
         $catalog = $this->catalog([
             ['card' => ['id' => 'a', 'dependsOn' => ['b']]],
             ['card' => ['id' => 'b', 'dependsOn' => ['a']]],
-            ['card' => ['id' => 'a', 'stage' => 'planning']],
+            ['group' => ['id' => 'alternative', 'title' => 'Alternativa', 'children' => [
+                ['card' => ['id' => 'a', 'stage' => 'planning']],
+            ]]],
         ]);
         $report = $catalog->validate();
         self::assertFalse($report['valid']);

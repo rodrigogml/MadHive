@@ -81,6 +81,23 @@ A ficha mostra a versão do item selecionado. Em **Origem**, cada arquivo aparec
 
 A rota autenticada `GET /api/knowledge/navigation` usa `NavigationCatalog` para validar as dimensões e resolver os cartões por ID. Uma referência inválida gera um aviso e preserva o restante do catálogo válido. A revisão considera o conteúdo do cartão, seus caminhos e os IDs, versões e valores das enumerações compartilhadas. Se uma dependência mudar, reabra o cartão antes de enviar a revisão. O adaptador `navigation.ts` compartilha a árvore e a pesquisa com o navegador anterior. A ficha atual é renderizada por `NavigationDetails.vue`.
 
+### Identidade de grupos e vínculos
+
+Cada grupo tem um ID único em toda a árvore corporativa, inclusive entre dimensões e grupos internos. Cada ID de cartão identifica uma única definição e [uma única resposta por projeto](../discovery/rascunhos-de-respostas.md#diretório-das-respostas). Um cartão pode aparecer em vários grupos, uma vez diretamente em cada um, mesmo que as condições ou fases sejam diferentes.
+
+O [índice de navegação](../../aplicacao/app/Knowledge/Service/NavigationIndex.php) calcula a chave de cada vínculo como `<id do grupo imediato>/<id do cartão>`. A dimensão faz o papel de grupo imediato para os cartões da raiz. A barra separa os IDs e a chave existe apenas em memória. Os arquivos de definição e de resposta continuam com seus campos originais.
+
+Por exemplo, se dois grupos fizerem referência ao cartão de identidade visual, os vínculos `interfaces.web/interaction.visual-identity` e `interfaces.desktop/interaction.visual-identity` permitem avaliar cada caminho separadamente. A resposta continua em `mh-docs/cards/interaction.visual-identity.json`.
+
+| Alteração | Efeito no vínculo |
+| --- | --- |
+| Reordenar itens, editar títulos, condições, dependências ou instruções | Preserva a chave. |
+| Mover o grupo inteiro ou inserir outro ancestral acima dele | Preserva as chaves dos cartões do grupo. |
+| Transferir o cartão para outro grupo imediato | Cria outro vínculo e preserva a resposta do cartão. |
+
+> [!IMPORTANT]
+> Uma chave estável identifica a mesma ocorrência ao longo das revisões. Uma mudança de contexto, inclusive nas condições herdadas, pode exigir nova avaliação. O [validador corporativo](../curadoria/validacao-da-base.md) verifica a unicidade antes do filtro por fase.
+
 ### Condições de navegação
 
 A dimensão, cada grupo interno e cada referência de cartão podem declarar `conditions`. Omita o objeto se não houver critérios locais. Para um cartão sempre obrigatório dentro de seu ramo, use `"conditions": { "requiredWhen": true }`.
