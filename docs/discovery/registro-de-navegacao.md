@@ -3,7 +3,7 @@
 O registro preserva as avaliações e decisões que o MadHive não consegue reconstruir a partir da árvore corporativa e das respostas do projeto. Ele cresce à medida que a investigação exige essas decisões. Visitar um elemento, por si só, não gera registro.
 
 > [!NOTE]
-> A composição da revisão das respostas está definida. A composição da revisão dos registros de navegação ainda será discutida. O cálculo, a gravação dos arquivos e a ferramenta de avaliação de preenchimento ainda serão implementados.
+> A composição de `basisRevision` está definida para respostas e registros de navegação. O cálculo, a gravação dos arquivos e a ferramenta de avaliação de preenchimento ainda serão implementados.
 
 ## Onde registrar uma decisão
 
@@ -101,6 +101,23 @@ Ordene as chaves dos objetos, as chaves dos vínculos e os IDs das dependências
 Um rascunho antecipado aguarda a primeira avaliação para receber o hash. Nas verificações seguintes, recalcule o hash com os dados atuais e compare-o com `basisRevision`. Se faltar um pré-requisito necessário, sinalize a espera naquele caminho e preserve a resposta e a revisão aceita. Os demais caminhos liberados continuam disponíveis. Ao liberar um novo vínculo, avalie a resposta para o conjunto de contextos atendidos.
 
 Antes de consolidar, confira se a base usada na análise continua atual. Se divergir, reavalie com os dados vigentes. Ao confirmar a resposta sem alterar o conteúdo, atualize `basisRevision` e `reviewedAt`. Se o conteúdo também mudar, atualize `changedAt`. Uma [resposta explícita](rascunhos-de-respostas.md#origem-única-da-resposta) continua exigindo autorização do usuário para ser alterada.
+
+### Cálculo da revisão de um registro de navegação
+
+O MadHive calcula um único `basisRevision` para o conjunto das decisões de um grupo ou vínculo. A base reúne quatro elementos.
+
+| Elemento | Conteúdo considerado |
+| --- | --- |
+| Posição | ID do grupo ou [chave do vínculo](../repertorios/navegador-corporativo.md#identidade-de-grupos-e-vínculos). |
+| Condições locais | `applicableWhen`, `requiredWhen` e `preferredWhen` da própria posição que afetam a avaliação ou a dispensa. |
+| Resultado herdado | Somente o efeito combinado das avaliações dos grupos superiores sobre a posição, incluindo aplicabilidade, obrigatoriedade, preferência e eventual dispensa. Na raiz, não há contexto herdado. |
+| Fundamentação | ID e valor atual de `answer` de cada cartão em `basedOn`. Quando a decisão se apoia apenas em uma declaração direta, não há respostas a incluir. |
+
+O MadHive resolve o contexto da raiz até a posição. Os textos das condições dos ancestrais, suas justificativas, fontes, datas e hashes ficam fora do resultado herdado. Uma fonte de um ancestral só entra diretamente na fundamentação do descendente se o próprio registro a citar em `basedOn`.
+
+Os resultados locais (`applicable`, `required`, `preferred` e `ignored`) e a justificativa `reason` pertencem à decisão. Exclua-os do cálculo do próprio registro, assim como títulos, datas e ordem visual. Ordene as fontes por ID e aplique a mesma serialização determinística e o mesmo SHA-256 usados nas respostas.
+
+Por exemplo, se a condição textual do grupo Web mudar, reavalie o grupo primeiro. Se o efeito herdado permanecer igual e as demais fontes continuarem válidas, os registros descendentes permanecem válidos. Se o grupo passar a exigir uma definição antes opcional, reveja a dispensa local que se tornou incompatível com a obrigação. A decisão do ramo Desktop continua independente.
 
 ### Propagação das revisões
 
