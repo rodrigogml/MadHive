@@ -1,7 +1,7 @@
 # Arquivos de resposta dos cartões no Discovery
 
 > [!NOTE]
-> O [JSON Schema da resposta](../../definitions/schemas/card-response.schema.json) formaliza os sete campos e as [regras de preenchimento por estado](#investigar-e-consolidar). A gravação dos arquivos no projeto ainda será implementada.
+> O [JSON Schema da resposta](../../definitions/schemas/card-response.schema.json) formaliza os sete campos atuais e as [regras de preenchimento por estado](#investigar-e-consolidar). A inclusão dos [metadados de revisão de coerência](registro-de-navegacao.md#revisão-de-coerência) no contrato e a gravação dos arquivos no projeto ainda serão implementadas.
 
 ## Diretório das respostas
 

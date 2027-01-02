@@ -3,7 +3,7 @@
 O registro preserva as avaliações e decisões que o MadHive não consegue reconstruir a partir da árvore corporativa e das respostas do projeto. Ele cresce à medida que a investigação exige essas decisões. Visitar um elemento, por si só, não gera registro.
 
 > [!NOTE]
-> Estão definidos o critério de persistência, os quatro atributos de avaliação e a fundamentação de cada registro. A detecção de alterações, o formato dos arquivos e a ferramenta de avaliação de preenchimento permanecem em discussão.
+> Estão definidos o critério de persistência, as avaliações, sua fundamentação e o alcance dos metadados de revisão. O cálculo detalhado das revisões, a gravação dos arquivos e a ferramenta de avaliação de preenchimento ainda serão implementados.
 
 ## Onde registrar uma decisão
 
@@ -56,6 +56,16 @@ Por exemplo, a Flora pode avaliar o vínculo `users/users.primary-actors` com ba
 ```
 
 Uma [dependência](../repertorios/navegador-corporativo.md#dependências-diretas) define o conhecimento necessário para iniciar a investigação. Uma referência no texto permite consultar outro cartão. Em `basedOn`, inclua as respostas utilizadas, mesmo que o vínculo não as mencione. Evite copiar automaticamente as dependências e referências. Se uma fonte precisar de revisão, reavalie o conjunto das decisões do registro.
+
+## Revisão de coerência
+
+O MadHive controla duas datas independentes, em UTC com precisão de milissegundos, tanto na Base de Conhecimento quanto nos artefatos do projeto. `changedAt` indica a última alteração efetiva do conteúdo. `reviewedAt` indica a última avaliação de coerência. Uma revisão que confirma o conteúdo existente atualiza apenas `reviewedAt`, evitando propagar uma alteração fictícia aos sucessores.
+
+Somente as respostas dos cartões e os registros de navegação do projeto terão `basisRevision`. O MadHive calculará esse identificador a partir das fontes efetivamente consideradas na avaliação. O campo permite detectar se alguma delas mudou, inclusive durante a análise. O especialista recebe o diagnóstico e o motivo da revisão sem precisar calcular ou reproduzir o identificador.
+
+As definições corporativas ficam sem `basisRevision`. Para conferir se o conteúdo mudou entre a consulta e a proposta de alteração, o MadHive pode comparar em memória as [revisões do catálogo](../repertorios/navegador-corporativo.md#arquivos-e-versões).
+
+O MadHive calcula `outdated` ao verificar a coerência. Esse indicador pode sinalizar uma revisão pendente mesmo quando a resposta continua `complete`. Ele é independente dos estados de preenchimento e das avaliações de navegação.
 
 ## O que calcular em memória
 
