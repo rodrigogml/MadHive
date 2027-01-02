@@ -1,11 +1,17 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> A origem única da resposta e sua precedência estão definidas. Os estados e os exemplos de JSON ilustram o futuro contrato de respostas. A persistência e o formato definitivo ainda serão definidos.
+> O diretório das respostas, a origem única e sua precedência estão definidos. Os estados e os exemplos de JSON ilustram o futuro contrato de respostas. A gravação dos arquivos ainda será implementada.
+
+## Diretório das respostas
+
+Os arquivos JSON de preenchimento dos cartões ficam em `mh-docs/cards/`, na raiz de cada projeto. Briefing e Constituição compartilham a mesma pasta. Cada cartão tem uma única resposta no projeto, mesmo que apareça em vários pontos da árvore.
+
+As [definições corporativas](../repertorios/cartao-individual.md) permanecem em `definitions/cards/` no MadHive. A convenção de nomes dos arquivos de resposta será definida separadamente.
 
 ## Modelo escolhido na criação do projeto
 
-Antes da primeira chamada da Flora, o MadHive oferecerá modelos de aplicação, como ERP, aplicativo móvel e terminal Linux. Ao escolher um modelo, o usuário seleciona um conjunto de respostas iniciais. O MadHive copia os valores para os artefatos em `mh-docs/` do projeto novo, com uma instância por cartão, inclusive quando o cartão aparece em vários ramos. A cópia pertence ao projeto. Uma revisão posterior do modelo não altera as definições do produto.
+Antes da primeira chamada da Flora, o MadHive oferecerá modelos de aplicação, como ERP, aplicativo móvel e terminal Linux. Ao escolher um modelo, o usuário seleciona um conjunto de respostas iniciais. O MadHive copia os valores para o diretório das respostas do projeto novo. A cópia pertence ao projeto. Uma revisão posterior do modelo não altera as definições do produto.
 
 **O cartão já está preenchido.** A liberação de um caminho na fase correspondente determina quando avaliar a resposta. A simples presença do valor não libera dependências nem torna seu ramo aplicável. A escolha do modelo tampouco substitui a apresentação inicial do cliente sobre a finalidade do produto.
 

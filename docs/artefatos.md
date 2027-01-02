@@ -7,6 +7,8 @@
 
 A pasta `docs/` reúne a documentação geral do sistema. Os artefatos padrão do MadHive e os documentos produzidos pelos especialistas ficam exclusivamente em subpastas de `mh-docs/`, na raiz de cada projeto. Os Briefings deste piloto ficam em [mh-docs/discovery/](../mh-docs/discovery/).
 
+O [diretório das respostas](discovery/rascunhos-de-respostas.md#diretório-das-respostas) é `mh-docs/cards/`. Cada projeto reúne ali os arquivos JSON de preenchimento dos cartões.
+
 > [!IMPORTANT]
 > A documentação pertence ao projeto consumidor. Quem receber somente o projeto deve conseguir entender o que foi decidido, por quê e o que ainda está em aberto, sem conhecer o MadHive ou consultar seus recursos internos.
 
