@@ -1,7 +1,7 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> O diretório, o nome dos arquivos, a presença do ID no JSON, a origem única e sua precedência estão definidos. Os estados e os exemplos de JSON ilustram o futuro contrato de respostas. A gravação dos arquivos ainda será implementada.
+> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id` e `version`, a origem única e sua precedência. Os estados e os demais campos dos exemplos ilustram o futuro contrato de respostas. A gravação dos arquivos ainda será implementada.
 
 ## Diretório das respostas
 
@@ -11,9 +11,20 @@ As [definições corporativas](../repertorios/cartao-individual.md) permanecem e
 
 ## Identificação da resposta
 
-Cada resposta ocupa um arquivo `mh-docs/cards/<id>.json`. O nome usa o ID exato do cartão seguido de `.json`. O JSON deve conter esse mesmo ID para que a resposta continue identificável quando lida separadamente do arquivo.
+Cada resposta ocupa um arquivo `mh-docs/cards/<id>.json`. O nome usa o ID exato do cartão seguido de `.json`. O campo obrigatório `id` contém esse mesmo identificador para que a resposta continue identificável quando lida separadamente do arquivo.
 
-Por exemplo, a resposta de **Função ou propósito do projeto** fica em `mh-docs/cards/vision.project-purpose.json` e contém o identificador `vision.project-purpose`. A fase e a posição na árvore não alteram o nome do arquivo.
+O campo obrigatório `version` registra a versão da definição corporativa usada no preenchimento. Use um inteiro positivo a partir de `1`. O histórico de edições da resposta é independente dessa versão.
+
+O trecho abaixo identifica a definição usada em `mh-docs/cards/vision.project-purpose.json`, a resposta de **Função ou propósito do projeto**.
+
+```json
+{
+  "id": "vision.project-purpose",
+  "version": 1
+}
+```
+
+Publicar uma nova versão do cartão não invalida a resposta nem altera automaticamente o valor de `version`. O especialista avalia se mudanças no formato ou nos critérios de suficiência exigem revisão. A fase, a posição na árvore e a versão não alteram o nome do arquivo.
 
 ## Modelo escolhido na criação do projeto
 
@@ -80,7 +91,8 @@ Por exemplo, na abertura o cliente diz “A segurança vem primeiro. Talvez eu o
 
 ```json
 {
-  "card": "scope.decision-priorities",
+  "id": "scope.decision-priorities",
+  "version": 1,
   "status": "draft",
   "origin": "explicit",
   "answer": [
