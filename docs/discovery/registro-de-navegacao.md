@@ -3,7 +3,7 @@
 O registro preserva as avaliações e decisões que o MadHive não consegue reconstruir a partir da árvore corporativa e das respostas do projeto. Ele cresce à medida que a investigação exige essas decisões. Visitar um elemento, por si só, não gera registro.
 
 > [!NOTE]
-> O critério de persistência e os quatro atributos de avaliação estão definidos. A estrutura das justificativas, o formato dos arquivos e a ferramenta de avaliação de preenchimento ainda serão definidos.
+> Estão definidos o critério de persistência, os quatro atributos de avaliação e a fundamentação de cada registro. A detecção de alterações, o formato dos arquivos e a ferramenta de avaliação de preenchimento permanecem em discussão.
 
 ## Onde registrar uma decisão
 
@@ -35,6 +35,27 @@ Quando `applicable` é `false`, o assunto está fora do escopo daquele caminho. 
 
 > [!IMPORTANT]
 > Uma dispensa só é válida quando a investigação é facultativa. Uma obrigação aplicável continua exigindo resolução, inclusive se for herdada de um grupo. A decisão em um caminho preserva os demais vínculos e a resposta compartilhada.
+
+## Fundamentação do registro
+
+Uma única justificativa explica todas as decisões do registro de um grupo ou vínculo. Quando houver respostas que fundamentem essas decisões, reúna seus IDs em uma única lista.
+
+| Atributo | Tipo | Preenchimento |
+| --- | --- | --- |
+| `reason` | Texto com [Markdown simplificado](../repertorios/cartao-individual.md#formatação-na-ficha) | Obrigatório. Explique o motivo das decisões registradas. Para uma avaliação inconclusiva, indique o que falta esclarecer. |
+| `basedOn` | Lista de IDs de cartões | Opcional. Indique as respostas que de fato fundamentaram as decisões. Omita o campo quando a justificativa se apoiar apenas em uma manifestação direta do usuário. |
+
+Por exemplo, a Flora pode avaliar o vínculo `users/users.primary-actors` com base na resposta sobre os canais do produto.
+
+```json
+{
+  "applicable": true,
+  "reason": "A API é o único canal confirmado. Os sistemas externos que a utilizam são atores do produto.",
+  "basedOn": ["interaction.channels"]
+}
+```
+
+Uma [dependência](../repertorios/navegador-corporativo.md#dependências-diretas) define o conhecimento necessário para iniciar a investigação. Uma referência no texto permite consultar outro cartão. Em `basedOn`, inclua as respostas utilizadas, mesmo que o vínculo não as mencione. Evite copiar automaticamente as dependências e referências. Se uma fonte precisar de revisão, reavalie o conjunto das decisões do registro.
 
 ## O que calcular em memória
 
