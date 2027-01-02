@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MadHive · Resposta de um cartão do projeto",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "title", "status", "origin"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 250,
+      "pattern": "^(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\\.|$))[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?![\\s\\S])"
+    },
+    "version": {
+      "description": "Versão da definição do cartão usada no preenchimento.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": { "type": "string", "pattern": "\\S" },
+    "status": { "enum": ["draft", "incomplete", "complete"] },
+    "origin": { "enum": ["template", "inferred", "explicit"] },
+    "answer": {
+      "description": "Valor da resposta. Para concluir, valide também o formato e a suficiência definidos pelo cartão.",
+      "type": ["string", "number", "boolean", "object", "array"],
+      "pattern": "\\S"
+    },
+    "notes": { "type": "string", "pattern": "\\S" }
+  },
+  "anyOf": [
+    { "required": ["answer"] },
+    {
+      "properties": { "status": { "const": "draft" } },
+      "required": ["notes"]
+    }
+  ]
+}

@@ -5,7 +5,7 @@ O objetivo é operar uma [software house com especialistas de IA](analise-inicia
 O MadHive é o software que controla acesso, contexto, chamadas e registros. O [Favo](favo.md), Diretor de Operações, coordenará os encaminhamentos. Os especialistas produzem ou revisam as entregas. O BigHeads fornece os contratos, o executor e o catálogo de origem. O The Last Fool (TLF) orquestrará os processos com várias atividades. A empresa adapta os pacotes em [specialists/](../specialists/) à medida que precisar de cada competência.
 
 > [!IMPORTANT]
-> **Prioridade atual · Etapa 9.** Prosseguir da [auditoria do Briefing](discovery/auditoria-cobertura-briefing.md) para a [análise dos conhecimentos da Constituição](discovery/analise-constituicao.md). Depois, definir as respostas por cartão, a montagem da árvore do projeto e a síntese. Adaptar a Flora a esse modelo, validar a cobertura de Discovery e só então retirar a estrutura anterior. O [treinamento com Abel](curadoria/aula-flora.md) permanece como referência para a evolução posterior dos especialistas.
+> **Prioridade atual · Etapa 9.** A partir do [contrato das respostas por cartão](discovery/rascunhos-de-respostas.md), definir o registro da navegação, a montagem da árvore do projeto e a síntese. Conferir a cobertura com as auditorias do [Briefing](discovery/auditoria-cobertura-briefing.md) e da [Constituição](discovery/auditoria-cobertura-constituicao.md). Adaptar a Flora a esse modelo, validar a cobertura de Discovery e só então retirar a estrutura anterior. O [treinamento com Abel](curadoria/aula-flora.md) permanece como referência para a evolução posterior dos especialistas.
 
 ## Situação atual
 

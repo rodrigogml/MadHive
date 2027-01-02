@@ -1,7 +1,7 @@
-# Rascunhos de respostas no Discovery
+# Arquivos de resposta dos cartões no Discovery
 
 > [!NOTE]
-> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version`, `title`, `status` e `origin`, as [regras de preenchimento de `answer` e `notes` por estado](#investigar-e-consolidar) e a precedência das origens. A gravação dos arquivos ainda será implementada.
+> O [JSON Schema da resposta](../../definitions/schemas/card-response.schema.json) formaliza os sete campos e as [regras de preenchimento por estado](#investigar-e-consolidar). A gravação dos arquivos no projeto ainda será implementada.
 
 ## Diretório das respostas
 
@@ -23,7 +23,13 @@ Publicar uma nova versão do cartão não invalida a resposta nem altera automat
 
 Na definição corporativa, `answer` descreve o formato esperado. No arquivo do projeto, `answer` contém diretamente o valor preenchido, sem copiar o schema. O valor pode ser texto, número, booleano, objeto, lista ou matriz multidimensional, conforme a versão do cartão utilizada.
 
-Para concluir uma resposta, `answer` é obrigatório e deve atender ao formato e aos critérios de suficiência do cartão. Uma resposta parcial pode preservar os dados conhecidos mesmo quando ainda faltam elementos exigidos pelo formato.
+Uma resposta parcial pode preservar os dados conhecidos mesmo quando ainda faltam elementos exigidos pelo formato. `false` e `0` podem ser respostas válidas. Se ainda não houver resposta, omita `answer` em vez de usar `null` ou texto em branco. Essa regra vale para o campo em si. Uma matriz pode ter células pendentes.
+
+### Validação do arquivo
+
+1. Valide a estrutura comum com `card-response.schema.json`. O schema exige `id`, `version`, `title`, `status` e `origin` mesmo no rascunho que só contém observações.
+2. Na leitura do arquivo, confira se o nome corresponde ao ID e se a versão está escrita como inteiro. Confira o título com a definição da versão indicada. Uma versão posterior do catálogo não substitui essa referência.
+3. Para concluir, valide também `answer` com o [formato específico do cartão](../repertorios/cartao-individual.md#contrato-de-answer) usando `CardAnswerSchema::forValue`. Cabe ao especialista avaliar se o conteúdo satisfaz os critérios do cartão.
 
 O trecho abaixo mostra a resposta de **Função ou propósito do projeto** em `mh-docs/cards/vision.project-purpose.json`.
 
@@ -45,6 +51,17 @@ Se o cliente disser apenas “Quero uma calculadora financeira”, o texto já c
 `notes` é um campo de texto livre com suporte ao [Markdown simplificado dos cartões](../repertorios/cartao-individual.md#formatação-na-ficha). É obrigatório apenas quando o rascunho ainda não tem `answer`. Use-o para registrar dúvidas, ressalvas, ambiguidades, fundamentos de inferências ou o alcance e a justificativa de uma decisão delegada pelo cliente.
 
 Por exemplo, se o cliente precisa consultar a equipe de infraestrutura antes de dizer se existem restrições técnicas, há apenas uma observação sobre o andamento do preenchimento. Registre essa pendência em `notes` com o estado `draft` e omita `answer`.
+
+```json
+{
+  "id": "constraints.technical",
+  "version": 1,
+  "title": "Restrições técnicas",
+  "status": "draft",
+  "origin": "explicit",
+  "notes": "O cliente precisa consultar a equipe de infraestrutura antes de confirmar se existem restrições técnicas obrigatórias."
+}
+```
 
 No exemplo da calculadora, a observação indica o que ainda precisa ser esclarecido. A origem `explicit` continua descrevendo o conteúdo de `answer`, mesmo quando o especialista redige a observação.
 
