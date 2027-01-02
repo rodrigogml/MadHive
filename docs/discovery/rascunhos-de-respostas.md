@@ -1,7 +1,7 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id` e `version`, a origem única e sua precedência. Os estados e os demais campos dos exemplos ilustram o futuro contrato de respostas. A gravação dos arquivos ainda será implementada.
+> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version` e `title`, a origem única e sua precedência. Os estados e os demais campos dos exemplos ilustram o futuro contrato de respostas. A gravação dos arquivos ainda será implementada.
 
 ## Diretório das respostas
 
@@ -15,16 +15,19 @@ Cada resposta ocupa um arquivo `mh-docs/cards/<id>.json`. O nome usa o ID exato 
 
 O campo obrigatório `version` registra a versão da definição corporativa usada no preenchimento. Use um inteiro positivo a partir de `1`. O histórico de edições da resposta é independente dessa versão.
 
+O campo obrigatório `title` preserva o título exato da definição usada no preenchimento. Copie-o do cartão para que o assunto da resposta seja compreensível sem consultar a base corporativa. O objetivo (`intent`), os critérios de suficiência e as instruções de preenchimento permanecem na base corporativa.
+
 O trecho abaixo identifica a definição usada em `mh-docs/cards/vision.project-purpose.json`, a resposta de **Função ou propósito do projeto**.
 
 ```json
 {
   "id": "vision.project-purpose",
-  "version": 1
+  "version": 1,
+  "title": "Função ou propósito do projeto"
 }
 ```
 
-Publicar uma nova versão do cartão não invalida a resposta nem altera automaticamente o valor de `version`. O especialista avalia se mudanças no formato ou nos critérios de suficiência exigem revisão. A fase, a posição na árvore e a versão não alteram o nome do arquivo.
+Publicar uma nova versão do cartão não invalida a resposta nem altera automaticamente os valores de `version` e `title`. O especialista avalia se mudanças no formato ou nos critérios de suficiência exigem revisão. A fase, a posição na árvore e a versão não alteram o nome do arquivo.
 
 ## Modelo escolhido na criação do projeto
 
@@ -32,10 +35,13 @@ Antes da primeira chamada da Flora, o MadHive oferecerá modelos de aplicação,
 
 **O cartão já está preenchido.** A liberação de um caminho na fase correspondente determina quando avaliar a resposta. A simples presença do valor não libera dependências nem torna seu ramo aplicável. A escolha do modelo tampouco substitui a apresentação inicial do cliente sobre a finalidade do produto.
 
-Registre a origem separadamente do conteúdo de `answer` e do estado da resposta. Abaixo, um fragmento ilustrativo de uma resposta de um modelo web. Os nomes dos campos ainda serão avaliados no contrato de instâncias.
+Registre a origem separadamente do conteúdo de `answer` e do estado da resposta. O exemplo abaixo mostra um trecho da resposta de um modelo web.
 
 ```json
 {
+  "id": "access.default-policy",
+  "version": 1,
+  "title": "Política padrão de autorização",
   "origin": "template",
   "answer": [
     {
@@ -73,6 +79,9 @@ Por exemplo, o modelo permite a leitura de artigos pelos membros e nega as demai
 
 ```json
 {
+  "id": "access.default-policy",
+  "version": 1,
+  "title": "Política padrão de autorização",
   "origin": "explicit",
   "answer": [
     { "scope": "Leitura de artigos de treinamento pelos membros", "policy": "allow" },
@@ -93,6 +102,7 @@ Por exemplo, na abertura o cliente diz “A segurança vem primeiro. Talvez eu o
 {
   "id": "scope.decision-priorities",
   "version": 1,
+  "title": "Prioridades em caso de conflito",
   "status": "draft",
   "origin": "explicit",
   "answer": [
