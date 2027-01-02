@@ -5,6 +5,14 @@ O registro preserva as avaliações e decisões que o MadHive não consegue reco
 > [!NOTE]
 > A composição de `basisRevision` está definida para respostas e registros de navegação. O cálculo, a gravação dos arquivos e a ferramenta de avaliação de preenchimento ainda serão implementados.
 
+## Arquivo por grupo
+
+O projeto guarda as decisões em `mh-docs/navigation/<id-do-grupo>.json`. A mesma regra vale para dimensões (grupos na raiz) e subgrupos, em qualquer profundidade. Todos os arquivos ficam na mesma pasta. O ID único do grupo permite mover o ramo na árvore sem renomear o arquivo.
+
+Cada arquivo reúne somente a avaliação do próprio grupo e as avaliações dos vínculos dos cartões diretamente associados a ele. Cada subgrupo guarda suas próprias decisões. O MadHive cria o arquivo ao precisar registrar a primeira decisão, mesmo que ela pertença apenas a um vínculo. Grupos resolvidos inteiramente pelas regras da árvore dispensam arquivo.
+
+Por exemplo, a avaliação do vínculo `users/users.primary-actors` fica em `mh-docs/navigation/users.json`. A resposta de **Atores principais** fica em `mh-docs/cards/users.primary-actors.json`. Uma alteração na avaliação desse vínculo pode ser gravada sem reescrever a resposta nem os arquivos dos demais grupos. Essa divisão reduz a concorrência entre edições de grupos distintos.
+
 ## Onde registrar uma decisão
 
 Uma avaliação pertence ao grupo ou ao [vínculo entre o grupo imediato e o cartão](../repertorios/navegador-corporativo.md#identidade-de-grupos-e-vínculos) em que a condição foi interpretada. A [resposta do cartão](rascunhos-de-respostas.md) permanece única no projeto.

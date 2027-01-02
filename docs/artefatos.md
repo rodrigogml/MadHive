@@ -9,6 +9,8 @@ A pasta `docs/` reúne a documentação geral do sistema. Os artefatos padrão d
 
 Cada projeto reúne as respostas em `mh-docs/cards/`. O [identificador do cartão](discovery/rascunhos-de-respostas.md#identificação-da-resposta) aparece no nome do arquivo e dentro do JSON para identificar a resposta mesmo quando ela circula isoladamente.
 
+As decisões de navegação ficam em `mh-docs/navigation/`, com [um arquivo por grupo](discovery/registro-de-navegacao.md#arquivo-por-grupo) que tenha avaliações a registrar.
+
 > [!IMPORTANT]
 > A documentação pertence ao projeto consumidor. Quem receber somente o projeto deve conseguir entender o que foi decidido, por quê e o que ainda está em aberto, sem conhecer o MadHive ou consultar seus recursos internos.
 
