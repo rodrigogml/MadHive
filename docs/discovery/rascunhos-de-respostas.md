@@ -1,7 +1,7 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version` e `title`, a origem única e sua precedência. Os estados e os demais campos dos exemplos ilustram o futuro contrato de respostas. A gravação dos arquivos ainda será implementada.
+> Já estão definidos o diretório, o nome dos arquivos, os campos obrigatórios `id`, `version` e `title`, o conteúdo de `answer`, a origem única e sua precedência. Os estados ainda estão em discussão. A gravação dos arquivos ainda será implementada.
 
 ## Diretório das respostas
 
@@ -17,17 +17,26 @@ O campo obrigatório `version` registra a versão da definição corporativa usa
 
 O campo obrigatório `title` preserva o título exato da definição usada no preenchimento. Copie-o do cartão para que o assunto da resposta seja compreensível sem consultar a base corporativa. O objetivo (`intent`), os critérios de suficiência e as instruções de preenchimento permanecem na base corporativa.
 
-O trecho abaixo identifica a definição usada em `mh-docs/cards/vision.project-purpose.json`, a resposta de **Função ou propósito do projeto**.
+Publicar uma nova versão do cartão não invalida a resposta nem altera automaticamente os valores de `version` e `title`. O especialista avalia se mudanças no formato ou nos critérios de suficiência exigem revisão. A fase, a posição na árvore e a versão não alteram o nome do arquivo.
+
+## Conteúdo da resposta
+
+Na definição corporativa, `answer` descreve o formato esperado. No arquivo do projeto, `answer` contém diretamente o valor preenchido, sem copiar o schema. O valor pode ser texto, número, booleano, objeto, lista ou matriz multidimensional, conforme a versão do cartão utilizada.
+
+Para concluir uma resposta, `answer` é obrigatório e deve atender ao formato e aos critérios de suficiência do cartão. Uma resposta parcial pode preservar os dados conhecidos mesmo quando ainda faltam elementos exigidos pelo formato.
+
+O trecho abaixo mostra a resposta de **Função ou propósito do projeto** em `mh-docs/cards/vision.project-purpose.json`.
 
 ```json
 {
   "id": "vision.project-purpose",
   "version": 1,
-  "title": "Função ou propósito do projeto"
+  "title": "Função ou propósito do projeto",
+  "answer": "Calculadora financeira destinada a profissionais bancários para agilizar as simulações de financiamento e a comparação de propostas."
 }
 ```
 
-Publicar uma nova versão do cartão não invalida a resposta nem altera automaticamente os valores de `version` e `title`. O especialista avalia se mudanças no formato ou nos critérios de suficiência exigem revisão. A fase, a posição na árvore e a versão não alteram o nome do arquivo.
+Se o cliente disser apenas “Quero uma calculadora financeira”, o texto já cabe em `answer`. A resposta continua parcial até esclarecer a necessidade e o público-alvo.
 
 ## Modelo escolhido na criação do projeto
 
