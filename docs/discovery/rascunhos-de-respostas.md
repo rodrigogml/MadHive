@@ -178,7 +178,7 @@ O campo obrigatório `status` descreve o estado da resposta compartilhada e admi
 | `complete` | Sim | Não | Sim | Não | A resposta atende ao formato e aos critérios de suficiência do cartão. |
 
 > [!NOTE]
-> `ignored` fica fora de `status`. Seu eventual uso será discutido ao definir como registrar a navegação já realizada.
+> A [dispensa de investigação](registro-de-navegacao.md#avaliações-e-dispensa-de-investigação) fica em `ignored` no registro de navegação do grupo ou vínculo. Os três estados da resposta compartilhada permanecem independentes dessa decisão.
 
 No exemplo, depois de esclarecer propósito, atores e escopo, a Flora pode aproveitar a prioridade explícita por segurança. A venda futura a outras empresas pode motivar uma sugestão sobre escalabilidade. Só inclua essa nova prioridade se o cliente autorizar. Quando o conteúdo já é suficiente, a resposta pode passar diretamente de `draft` para `complete`, sem repetir perguntas.
 
