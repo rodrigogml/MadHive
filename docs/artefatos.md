@@ -7,12 +7,12 @@
 
 A pasta `docs/` reúne a documentação geral do sistema. Os artefatos padrão do MadHive e os documentos produzidos pelos especialistas ficam exclusivamente em subpastas de `mh-docs/`, na raiz de cada projeto. Os Briefings deste piloto ficam em [mh-docs/discovery/](../mh-docs/discovery/).
 
-O [diretório das respostas](discovery/rascunhos-de-respostas.md#diretório-das-respostas) é `mh-docs/cards/`. Cada projeto reúne ali os arquivos JSON de preenchimento dos cartões.
+Cada projeto reúne as respostas em `mh-docs/cards/`. O [identificador do cartão](discovery/rascunhos-de-respostas.md#identificação-da-resposta) aparece no nome do arquivo e dentro do JSON para identificar a resposta mesmo quando ela circula isoladamente.
 
 > [!IMPORTANT]
 > A documentação pertence ao projeto consumidor. Quem receber somente o projeto deve conseguir entender o que foi decidido, por quê e o que ainda está em aberto, sem conhecer o MadHive ou consultar seus recursos internos.
 
-O MadHive pode consultar os documentos do projeto e relacioná-los a seus cartões. Essa relação fica do lado da produção. Tanto no texto quanto nos dados estruturados do produto, registrar as definições por extenso, com o contexto, os motivos conhecidos e as pendências. Usar referências entre documentos do próprio projeto quando úteis. Deixar de fora IDs de cartões, templates, repertórios, instruções de especialistas e caminhos internos da empresa.
+O MadHive usa o ID do cartão para localizar a definição corporativa durante a produção. Na síntese do Briefing, da Constituição e dos demais documentos do produto, registrar as definições por extenso, com o contexto, os motivos conhecidos e as pendências. Usar referências entre documentos do próprio projeto quando úteis. Manter os IDs dos cartões fora dessas sínteses, assim como os templates, repertórios, instruções de especialistas e caminhos internos da empresa.
 
 O [ensaio interno da entrevista](repertorios/exemplos/calculadora.entrevista.json) mostra como as respostas foram interpretadas. O [trecho de documentação da calculadora](repertorios/exemplos/calculadora.briefing.md) pode ser lido isoladamente. Se a sugestão original mudar ou desaparecer, as escolhas da calculadora continuam documentadas.
 

@@ -1,13 +1,19 @@
 # Rascunhos de respostas no Discovery
 
 > [!NOTE]
-> O diretório das respostas, a origem única e sua precedência estão definidos. Os estados e os exemplos de JSON ilustram o futuro contrato de respostas. A gravação dos arquivos ainda será implementada.
+> O diretório, o nome dos arquivos, a presença do ID no JSON, a origem única e sua precedência estão definidos. Os estados e os exemplos de JSON ilustram o futuro contrato de respostas. A gravação dos arquivos ainda será implementada.
 
 ## Diretório das respostas
 
 Os arquivos JSON de preenchimento dos cartões ficam em `mh-docs/cards/`, na raiz de cada projeto. Briefing e Constituição compartilham a mesma pasta. Cada cartão tem uma única resposta no projeto, mesmo que apareça em vários pontos da árvore.
 
-As [definições corporativas](../repertorios/cartao-individual.md) permanecem em `definitions/cards/` no MadHive. A convenção de nomes dos arquivos de resposta será definida separadamente.
+As [definições corporativas](../repertorios/cartao-individual.md) permanecem em `definitions/cards/` no MadHive.
+
+## Identificação da resposta
+
+Cada resposta ocupa um arquivo `mh-docs/cards/<id>.json`. O nome usa o ID exato do cartão seguido de `.json`. O JSON deve conter esse mesmo ID para que a resposta continue identificável quando lida separadamente do arquivo.
+
+Por exemplo, a resposta de **Função ou propósito do projeto** fica em `mh-docs/cards/vision.project-purpose.json` e contém o identificador `vision.project-purpose`. A fase e a posição na árvore não alteram o nome do arquivo.
 
 ## Modelo escolhido na criação do projeto
 
