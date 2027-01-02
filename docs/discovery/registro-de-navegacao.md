@@ -57,6 +57,22 @@ Por exemplo, a Flora pode avaliar o vínculo `users/users.primary-actors` com ba
 
 Uma [dependência](../repertorios/navegador-corporativo.md#dependências-diretas) define o conhecimento necessário para iniciar a investigação. Uma referência no texto permite consultar outro cartão. Em `basedOn`, inclua as respostas utilizadas, mesmo que o vínculo não as mencione. Evite copiar automaticamente as dependências e referências. Se uma fonte mudar de conteúdo, reavalie o conjunto das decisões do registro.
 
+## Preenchimento, coerência e cobertura
+
+Cada cartão tem uma única resposta no projeto. O MadHive deverá avaliar separadamente três questões.
+
+| Aspecto | O que verificar | Onde acompanhar |
+| --- | --- | --- |
+| Preenchimento | A resposta atende ao formato e aos critérios de suficiência no escopo avaliado? | Campo `status` da [resposta](rascunhos-de-respostas.md#investigar-e-consolidar). |
+| Coerência | As fontes consideradas na última avaliação continuam válidas? | Comparação com o `basisRevision` da resposta e cálculo de `outdated`. |
+| Cobertura | Quais vínculos da fase já foram atendidos e quais ainda exigem investigação ou revisão? | Mapa de preenchimento calculado por vínculo. |
+
+Uma resposta `complete` pode estar `outdated`. Uma revisão pendente preserva o estado de preenchimento até que o especialista avalie se há lacunas.
+
+Considere o [exemplo de identidade visual em Web e Desktop](../repertorios/navegador-corporativo.md#identidade-de-grupos-e-vínculos). Com Web liberado, a resposta pode estar `complete` e coerente para o escopo avaliado. Se Desktop também for obrigatório e ainda aguardar um pré-requisito, a pendência de cobertura nesse vínculo impede a conclusão da fase. A investigação pode prosseguir por Web.
+
+Quando Desktop for liberado, o especialista deverá conferir se a mesma resposta atende aos dois contextos. Se o conteúdo já for suficiente, basta confirmar a revisão sem repetir a pergunta ao cliente. Se houver uma lacuna, a complementação pertence à mesma resposta. A dispensa ou a exclusão de um caminho preserva as obrigações dos demais.
+
 ## Revisão de coerência
 
 O MadHive controla duas datas independentes, em UTC com precisão de milissegundos, tanto na Base de Conhecimento quanto nos artefatos do projeto. `changedAt` indica a última alteração efetiva do conteúdo. `reviewedAt` indica a última avaliação de coerência. Uma revisão que confirma o conteúdo existente atualiza apenas `reviewedAt`, evitando propagar uma alteração fictícia aos sucessores.
@@ -64,8 +80,6 @@ O MadHive controla duas datas independentes, em UTC com precisão de milissegund
 Somente as respostas dos cartões e os registros de navegação do projeto terão `basisRevision`. O MadHive calculará esse identificador a partir das fontes efetivamente consideradas na avaliação. O campo permite detectar se alguma delas mudou, inclusive durante a análise. O especialista recebe o diagnóstico e o motivo da revisão sem precisar calcular ou reproduzir o identificador.
 
 As definições corporativas ficam sem `basisRevision`. Para conferir se o conteúdo mudou entre a consulta e a proposta de alteração, o MadHive pode comparar em memória as [revisões do catálogo](../repertorios/navegador-corporativo.md#arquivos-e-revisões).
-
-O MadHive calcula `outdated` ao verificar a coerência. Esse indicador pode sinalizar uma revisão pendente mesmo quando a resposta continua `complete`. Ele é independente dos estados de preenchimento e das avaliações de navegação.
 
 ### Propagação das revisões
 
