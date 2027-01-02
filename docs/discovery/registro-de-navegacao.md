@@ -3,7 +3,7 @@
 O registro preserva as avaliações e decisões que o MadHive não consegue reconstruir a partir da árvore corporativa e das respostas do projeto. Ele cresce à medida que a investigação exige essas decisões. Visitar um elemento, por si só, não gera registro.
 
 > [!NOTE]
-> A composição de `basisRevision` está definida para respostas e registros de navegação. O cálculo, a gravação dos arquivos e a ferramenta de avaliação de preenchimento ainda serão implementados.
+> A estrutura dos arquivos de navegação e a composição de `basisRevision` estão definidas. A implementação futura incluirá o cálculo das revisões, a gravação e a exclusão dos arquivos, além da ferramenta de avaliação de preenchimento.
 
 ## Arquivo por grupo
 
@@ -12,6 +12,24 @@ O projeto guarda as decisões em `mh-docs/navigation/<id-do-grupo>.json`. A mesm
 Cada arquivo reúne somente a avaliação do próprio grupo e as avaliações dos vínculos dos cartões diretamente associados a ele. Cada subgrupo guarda suas próprias decisões. O MadHive cria o arquivo ao precisar registrar a primeira decisão, mesmo que ela pertença apenas a um vínculo. Grupos resolvidos inteiramente pelas regras da árvore dispensam arquivo.
 
 Por exemplo, a avaliação do vínculo `users/users.primary-actors` fica em `mh-docs/navigation/users.json`. A resposta de **Atores principais** fica em `mh-docs/cards/users.primary-actors.json`. Uma alteração na avaliação desse vínculo pode ser gravada sem reescrever a resposta nem os arquivos dos demais grupos. Essa divisão reduz a concorrência entre edições de grupos distintos.
+
+### Estrutura do arquivo
+
+A raiz admite somente os três campos abaixo. É obrigatório preencher `id` e pelo menos um entre `group` e `cards`.
+
+| Campo | Conteúdo |
+| --- | --- |
+| `id` | ID do grupo, idêntico ao nome do arquivo sem a extensão `.json`. |
+| `group` | Avaliação do próprio grupo. Omita o campo quando só houver avaliações de vínculos. |
+| `cards` | Objeto indexado pelo ID de cada cartão diretamente vinculado ao grupo. Cada valor contém a avaliação daquele vínculo. Omita o campo quando não houver vínculos avaliados. |
+
+`group` e cada valor de `cards` seguem o mesmo contrato de avaliação. Cada um tem sua própria justificativa, suas fontes quando houver e seus próprios `changedAt`, `reviewedAt` e `basisRevision`. Títulos, hierarquia, fases e condições são consultados na árvore corporativa.
+
+### Remoção de avaliações
+
+Ao remover a última avaliação de vínculo, o MadHive omite `cards` e conserva `group` se houver uma avaliação do grupo. Ao remover a avaliação do grupo, conserva os vínculos ainda registrados. **Quando a última avaliação do arquivo for removida, o MadHive exclui automaticamente o arquivo.** A operação preserva as respostas dos cartões e os arquivos dos outros grupos, inclusive os dos subgrupos.
+
+Uma avaliação com resultado `false` ou `null` continua registrada. Por exemplo, `applicable: false` documenta por que o ramo ficou fora do escopo e pode exigir reavaliação se uma fonte mudar.
 
 ## Onde registrar uma decisão
 
@@ -53,13 +71,21 @@ Uma única justificativa explica todas as decisões do registro de um grupo ou v
 | `reason` | Texto com [Markdown simplificado](../repertorios/cartao-individual.md#formatação-na-ficha) | Obrigatório. Explique o motivo das decisões registradas. Para uma avaliação inconclusiva, indique o que falta esclarecer. |
 | `basedOn` | Lista de IDs de cartões | Opcional. Indique as respostas que de fato fundamentaram as decisões. Omita o campo quando a justificativa se apoiar apenas em uma manifestação direta do usuário. |
 
-Por exemplo, a Flora pode avaliar o vínculo `users/users.primary-actors` com base na resposta sobre os canais do produto.
+No exemplo de `mh-docs/navigation/users.json`, a Flora avaliou apenas o vínculo `users/users.primary-actors` com base na resposta sobre os canais do produto. O grupo dispensa avaliação própria. As datas e o hash são ilustrativos.
 
 ```json
 {
-  "applicable": true,
-  "reason": "A API é o único canal confirmado. Os sistemas externos que a utilizam são atores do produto.",
-  "basedOn": ["interaction.channels"]
+  "id": "users",
+  "cards": {
+    "users.primary-actors": {
+      "applicable": true,
+      "reason": "A API é o único canal confirmado. Os sistemas externos que a utilizam são atores do produto.",
+      "basedOn": ["interaction.channels"],
+      "changedAt": "2027-01-02T15:30:00.000Z",
+      "reviewedAt": "2027-01-02T15:30:00.000Z",
+      "basisRevision": "a85c7fa612407eb33508ec95de44285f5a749aa1b08b104130245b223cd657aa"
+    }
+  }
 }
 ```
 
