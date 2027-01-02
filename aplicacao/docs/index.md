@@ -41,6 +41,8 @@ Para trabalhar em paralelo, consulte [repositórios e submódulos](git/repositor
 
 Para acompanhar uma mudança, [investigue o histórico e a autoria](git/investigacao.md), [fixe uma revisão entre commits](git/index.md#revisar-um-intervalo) ou [separe trechos em prateleiras](git/prateleiras.md). Consulte [Operações e recuperação](git/recuperacao.md) para recuperar uma referência, corrigir a sequência de commits ou localizar uma regressão.
 
+A [proposta de Bancos de dados](bancos-de-dados/index.md) reúne o estudo de interfaces, o piloto planejado com MySQL e as fases para consulta, diagramas e modelagem.
+
 ### Aparência
 
 Após entrar, use o botão de sol e lua na barra superior. Escolha **Sistema**, **Claro** ou **Escuro** e ajuste separadamente a fonte, o espaçamento e o tamanho dos ícones e controles. **Restaurar padrão** volta a acompanhar o sistema operacional e repõe as três escalas no nível intermediário.
