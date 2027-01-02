@@ -2,6 +2,9 @@
 
 [Guia da ferramenta](index.md) · [Pesquisa e inspeção de 24 ferramentas](pesquisa.md)
 
+> [!NOTE]
+> **Ciclo da ferramenta Git encerrado.** As fases 1 a 5 cobrem o escopo aprovado para o trabalho local e remoto. A revisão colaborativa e a automação da antiga fase 6 ficam para um planejamento futuro de integrações externas da IDE.
+
 **Decisão aprovada para a primeira fase** — Uma única ferramenta **Git** logo abaixo de **Arquivos do projeto** acompanha o projeto ativo. Funciona com um repositório exclusivamente local no servidor e com remotos de qualquer provedor. Contas dos serviços de hospedagem serão necessárias apenas para os recursos específicos de cada plataforma.
 
 > [!IMPORTANT]
@@ -37,7 +40,6 @@ A sequência depende dos riscos de cada operação. Cada fase entrega um fluxo v
 | 3 | Configurar remotos, publicar, integrar e resolver conflitos | Visual Studio, GitKraken, GitToolBox, Tower |
 | 4 | Investigar a história, revisar intervalos e recuperar trabalho | GitLens, Git History, Git History Diff, Git Tree Compare, Fork, Git Extensions |
 | 5 | Coordenar repositórios, tarefas paralelas e projetos grandes | Git Machete, GitButler, Tower, GitKraken |
-| 6 | Trabalhar com revisões, tarefas, automação e assistência dos provedores | GitHub Pull Requests, GitLab for VS Code, Atlassian, EGit |
 
 ### 1 · Inspeção local e histórico
 
@@ -117,14 +119,18 @@ O aceite cobre a montagem reversível de duas tarefas no mesmo arquivo, rebase c
 
 **Aceite** — Trabalhar em duas tarefas independentes, localizar a raiz de cada mudança e impedir a mistura dos commits. Atualizar uma pilha, retirar uma branch sem excluí-la, simular falha em um submódulo e testar um arquivo LFS indisponível. O painel continua utilizável durante a consulta de grandes históricos.
 
-### 6 · Revisão colaborativa e automação opcional
+## Integrações futuras da IDE
+
+A integração com um serviço externo começa na **conta do usuário**. Depois de conectar a conta, o usuário escolhe em qual projeto do MadHive deseja usá-la e vincula o recurso correspondente, por exemplo, um repositório do GitHub. Cadastrar um remoto Git por HTTPS ou SSH continua independente desse vínculo.
+
+As possibilidades abaixo preservam a pesquisa da antiga fase 6 para avaliação futura. O escopo e a organização dessas ferramentas na IDE continuam em aberto.
 
 - Adaptadores independentes para GitHub, GitLab, Bitbucket e instalações próprias. Incluir Gerrit, fluxos de revisão empilhada como Graphite e modelos de links para outros provedores de revisão. Expor recursos segundo capacidades e permissões negociadas. Manter o fluxo Git puro mesmo quando nenhuma API estiver disponível.
 - Fila de PRs e MRs por responsabilidade, origem e destino explícitos, publicação de pilhas, rascunho, revisores, etiquetas, tarefas e vínculos com issues e Jira. Abrir a branch de revisão em área isolada. Revisar por arquivo e linha, sugerir alterações, responder, resolver conversas, aprovar, pedir mudanças ou integrar conforme as regras da origem.
 - Acompanhar verificações, builds e pipelines por estágio, tarefa e log. Relacionar falhas ao commit e ao arquivo. Permitir disparar, repetir ou cancelar somente ações autorizadas no provedor. Abrir a revisão ou copiar link permanente para uma linha, arquivo ou commit.
 - Assistência opcional para mensagem, resumo de mudanças, análise de riscos, sugestões e resolução de conflitos. Identificar origem e escopo, mostrar o que sairia do ambiente e solicitar autorização antes de compartilhar conteúdo. Revisar o resultado como qualquer alteração. Separar geração, aplicação, commit e publicação.
 
-**Aceite** — Abrir uma revisão de teste, comentar, acompanhar falha e recuperação do pipeline e conferir o destino antes da integração. Validar permissões insuficientes, provedor indisponível e troca de conta. Desligar provedores e assistência sem perder histórico local, comparação ou commit.
+**Cenários para avaliação futura** — Abrir uma revisão de teste, comentar, acompanhar falha e recuperação do pipeline e conferir o destino antes da integração. Validar permissões insuficientes, provedor indisponível e troca de conta. Desligar provedores e assistência sem perder histórico local, comparação ou commit.
 
 ## Integração e proteção do trabalho
 
