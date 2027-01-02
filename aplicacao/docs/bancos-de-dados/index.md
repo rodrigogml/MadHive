@@ -3,13 +3,13 @@
 [Pesquisa e motores](pesquisa.md) · [Painel, janela e exemplos visuais](interface.md) · [Conexões, adaptadores e diagrama](arquitetura.md)
 
 > [!NOTE]
-> **Fase 1 implementada.** Consulte o [guia de conexões e leitura](conexoes.md). É possível cadastrar vários perfis MySQL, manter servidores diferentes conectados e abrir tabelas homônimas em abas independentes. As fases 2 a 7 são propostas de evolução. O estudo visual original inclui simulações dessas próximas etapas.
+> **Fases 1 e 2 implementadas.** Consulte [conexões e leitura](conexoes.md) e [catálogo, relações e diagramas](relacoes.md). É possível manter vários servidores MySQL conectados, percorrer registros vinculados, guardar vistas e comparar a estrutura com uma nova leitura. As fases 3 a 7 são propostas de evolução. O estudo visual original inclui simulações dessas próximas etapas.
 
 ## Para que serve em uma IDE orientada por IA
 
 A pessoa responsável pelo projeto precisa conferir o que existe, entender a informação usada pelos agentes e avaliar o impacto de uma mudança. Por exemplo, antes de aceitar uma proposta para tornar obrigatório o cliente de um pedido, ela deve conseguir ver a restrição atual, se o campo aceita nulos, quais tabelas o referenciam e, se autorizada, conferir os registros afetados. A estrutura, os dados observados e a proposta de alteração têm origens e permissões distintas.
 
-**Bancos de dados** fica na barra direita, logo abaixo de Git. O painel localiza conexões e objetos. Uma única janela na área de trabalho recebe as tabelas e views em abas. Consultas e diagramas usarão essa janela. O MadEditor continua responsável por arquivos e diferenças textuais. [Ver a proposta de distribuição](interface.md).
+**Bancos de dados** fica na barra direita, logo abaixo de Git. O painel localiza conexões e objetos. Uma única janela na área de trabalho recebe as tabelas e views em abas. A mesma janela já recebe diagramas e rotinas e, na fase 3, receberá consultas. O MadEditor continua responsável por arquivos e diferenças textuais. [Ver a proposta de distribuição](interface.md).
 
 Quatro decisões mantêm o piloto pequeno e preservam o caminho de evolução.
 

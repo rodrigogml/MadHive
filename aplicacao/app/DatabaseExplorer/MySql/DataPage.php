@@ -27,10 +27,13 @@ final readonly class DataPage
         $requested = $limit;
         $limit = min($order->pageSize($limit), intdiv(self::PAGE_CELLS, count($columns)));
         $parameters = [];
-        $conditions = array_filter([
-            $this->filter($columns, $options['filter'] ?? null, $parameters),
-            $order->continuation($parameters),
-        ]);
+        $conditions = [];
+        foreach ($options['filters'] ?? (isset($options['filter']) ? [$options['filter']] : []) as $filter) {
+            $conditions[] = $this->filter($columns, $filter, $parameters);
+        }
+        if (($next = $order->continuation($parameters)) !== null) {
+            $conditions[] = $next;
+        }
         $source = Catalog::quote($options['schema']).'.'.Catalog::quote($options['object']);
         $where = $conditions ? ' WHERE '.implode(' AND ', $conditions) : '';
         $statement = $this->db->prepare('SELECT '.implode(', ', $projections)." FROM $source".$where.$order->window($limit));
@@ -103,11 +106,8 @@ final readonly class DataPage
         ];
     }
 
-    private function filter(array $columns, ?array $filter, array &$parameters): ?string
+    private function filter(array $columns, array $filter, array &$parameters): string
     {
-        if ($filter === null) {
-            return null;
-        }
         $column = array_find($columns, fn ($c) => $c['name'] === $filter['column']);
         $op = $filter['operator'];
         if (! $column || ($column['binary'] && ! in_array($op, ['null', 'notNull'], true))) {

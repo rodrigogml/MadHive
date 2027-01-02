@@ -45,10 +45,15 @@ final class DatabaseProfiles
 
     private function describe(DatabaseProfile $profile, ?bool $connected = null): array
     {
+        $connected ??= $this->sessions->ticket($profile) !== null;
+        $metadata = $profile->metadataPermissions();
+
         return $profile->only(['id', 'revision', 'name', 'environment', 'engine', 'host', 'port', 'user', 'database', 'tls']) + [
             'projectIds' => $profile->projects->pluck('id')->all(),
             'hasPassword' => (bool) $profile->credential_exists,
-            'connected' => $connected ?? $this->sessions->ticket($profile) !== null,
+            'connected' => $connected,
+            'metadata' => $metadata,
+            'favorites' => $connected && $metadata['store'] ? ($profile->favorites ?? []) : [],
         ];
     }
 
@@ -83,6 +88,14 @@ final class DatabaseProfiles
             }
             if ($existing) {
                 $this->sessions->update($existing, null);
+                if (! $existing->sameCatalog($draft)) {
+                    $views = DB::table('database_diagrams')->where('profile_id', $id);
+                    if (empty($input['resetMetadata']) && ($existing->favorites || $views->exists())) {
+                        throw ValidationException::withMessages(['resetMetadata' => 'Confirme a exclusão das vistas e favoritos ou duplique a conexão para preservá-los.']);
+                    }
+                    $existing->favorites = null;
+                    $views->delete();
+                }
                 $existing->fill($input);
                 $existing->revision++;
             }

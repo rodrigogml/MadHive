@@ -41,7 +41,7 @@ Para trabalhar em paralelo, consulte [repositórios e submódulos](git/repositor
 
 Para acompanhar uma mudança, [investigue o histórico e a autoria](git/investigacao.md), [fixe uma revisão entre commits](git/index.md#revisar-um-intervalo) ou [separe trechos em prateleiras](git/prateleiras.md). Consulte [Operações e recuperação](git/recuperacao.md) para recuperar uma referência, corrigir a sequência de commits ou localizar uma regressão.
 
-Em [Bancos de dados](bancos-de-dados/conexoes.md), cadastre várias conexões MySQL pessoais, vincule-as opcionalmente a projetos e confira estruturas e dados de servidores diferentes em abas da mesma janela. O [plano de evolução](bancos-de-dados/index.md) separa a leitura disponível hoje dos futuros diagramas, console e modelagem.
+Em [Bancos de dados](bancos-de-dados/conexoes.md), cadastre várias conexões MySQL pessoais, vincule-as opcionalmente a projetos e confira estruturas e dados de servidores diferentes em abas da mesma janela. A [navegação por relações](bancos-de-dados/relacoes.md) permite percorrer registros, gerar diagramas e comparar retratos da estrutura. O [plano de evolução](bancos-de-dados/index.md) descreve os próximos passos do console e da modelagem.
 
 ### Aparência
 

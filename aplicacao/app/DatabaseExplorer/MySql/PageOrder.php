@@ -21,7 +21,7 @@ final readonly class PageOrder
 
     private array $columns;
 
-    private string $direction;
+    private array $directions;
 
     private string $scope;
 
@@ -34,20 +34,30 @@ final readonly class PageOrder
     public function __construct(array $table, array $options)
     {
         $columns = $table['columns'];
-        $order = [];
+        $spec = $options['orders'] ?? [];
         if (isset($options['sort']) && $options['sort'] !== '') {
-            $position = array_search($options['sort'], array_column($columns, 'name'), true);
-            if ($position === false || $columns[$position]['binary']) {
-                throw ValidationException::withMessages(['sort' => 'Escolha uma coluna de ordenação disponível.']);
+            $spec = [['sort' => $options['sort'], 'dir' => $options['dir'] ?? 'asc']];
+        }
+        $directions = [];
+        $names = array_column($columns, 'name');
+        foreach ($spec as $sort) {
+            $position = array_search($sort['sort'], $names, true);
+            if ($position === false || $columns[$position]['binary'] || isset($directions[$position])) {
+                throw ValidationException::withMessages(['sort' => 'Escolha colunas distintas e disponíveis para ordenação.']);
             }
-            $order[] = $position;
+            $directions[$position] = $sort['dir'] === 'desc' ? 'DESC' : 'ASC';
         }
 
         $key = $this->uniqueKey($table);
-        $this->positions = array_values(array_unique(array_merge($order, $key)));
+        // Acrescenta a chave como desempate, preservando a direção explícita de cada componente.
+        $fallback = $spec === [] ? ($options['dir'] ?? 'asc') : $spec[array_key_last($spec)]['dir'];
+        foreach ($key as $position) {
+            $directions[$position] ??= $fallback === 'desc' ? 'DESC' : 'ASC';
+        }
+        $this->positions = array_keys($directions);
+        $this->directions = array_values($directions);
         $this->columns = array_map(fn ($i) => Catalog::quote($columns[$i]['name']), $this->positions);
-        $this->direction = ($options['dir'] ?? 'asc') === 'desc' ? 'DESC' : 'ASC';
-        $this->stable = $key !== [] && ! array_any($order, fn ($i) => ! $this->comparable($columns[$i]));
+        $this->stable = $key !== [] && $this->fitsCursor($columns);
         $cursor = $options['cursor'] ?? null;
         unset($options['cursor']);
         $this->scope = hash('sha256', json_encode(['mysql:rows', $options, $columns, $this->positions, $this->stable], JSON_THROW_ON_ERROR));
@@ -92,16 +102,31 @@ final readonly class PageOrder
         return (bool) preg_match('/^(?:tinyint|smallint|mediumint|int|bigint|decimal|date|datetime|time|timestamp|year)\b/i', $column['type']);
     }
 
+    /** Reserva margem para cifra e codificação do cursor de 64 KiB, mesmo com escapes JSON em várias colunas. */
+    private function fitsCursor(array $columns): bool
+    {
+        $bytes = 0;
+        foreach ($this->positions as $i) {
+            $column = $columns[$i];
+            if (! $this->comparable($column)) {
+                return false;
+            }
+            $bytes += preg_match('/^(?:var)?char\((\d+)\)/i', $column['type'], $match) ? 6 * (int) $match[1] : 80;
+        }
+
+        return $bytes <= 32768;
+    }
+
     /** Preserva a ordenação de NULL do MySQL nos dois sentidos, inclusive em caso de empate. */
     public function continuation(array &$parameters): ?string
     {
         if ($this->after === null) {
             return null;
         }
-        $descending = $this->direction === 'DESC';
         $parts = [];
         $prefix = [];
         foreach ($this->columns as $i => $column) {
+            $descending = $this->directions[$i] === 'DESC';
             $value = $this->after[$i];
             if ($value !== null || ! $descending) {
                 $next = match (true) {
@@ -123,7 +148,7 @@ final readonly class PageOrder
 
     public function window(int $limit): string
     {
-        $order = array_map(fn ($column) => $column.' '.$this->direction, $this->columns);
+        $order = array_map(fn ($column, $dir) => "$column $dir", $this->columns, $this->directions);
         $sort = $order ? ' ORDER BY '.implode(', ', $order) : '';
 
         return $sort.' LIMIT '.($limit + 1).' OFFSET '.$this->offset;
@@ -144,7 +169,8 @@ final readonly class PageOrder
         $last = $rows[array_key_last($rows)];
         $after = $this->stable ? array_map(fn ($i) => $last[$i], $this->positions) : null;
 
-        return Crypt::encryptString(json_encode(['scope' => $this->scope, 'offset' => $offset, 'after' => $after], JSON_THROW_ON_ERROR));
+        return Crypt::encryptString(json_encode(['scope' => $this->scope, 'offset' => $offset, 'after' => $after],
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
     private function decode(string $cursor): array

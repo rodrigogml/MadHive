@@ -1,12 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
+import type { DbObject } from './databaseApi'
+import { useDatabaseWorkspace } from './databaseWorkspace'
 import type { DbStructure } from './objectTypes'
 
-const props = defineProps<{ structure: DbStructure }>()
+const DatabaseExtras = defineAsyncComponent(() => import('./DatabaseExtras.vue'))
+const props = defineProps<{ structure: DbStructure; target: DbObject }>()
+const { open } = useDatabaseWorkspace()
+const expanded = ref(false)
 const primary = computed(() => new Set(props.structure.indexes.find(index => index.primary)?.columns))
 const foreign = computed(() => new Set(props.structure.foreignKeys.flatMap(key => key.columns)))
 const hasAttributes = computed(() => props.structure.columns.some(column => column.extra))
 const hasComments = computed(() => props.structure.columns.some(column => column.comment))
+const hasCollation = computed(() => props.structure.columns.some(column => column.collation))
+const hasGenerated = computed(() => props.structure.columns.some(column => column.generation))
+const groups = computed(() => [
+  { title: 'Chaves estrangeiras', direction: '→', keys: props.structure.foreignKeys },
+  { title: 'Referenciada por', direction: '←', keys: props.structure.referencedBy ?? [] },
+])
+
+function fields(index: DbStructure['indexes'][number]) {
+  if (!index.parts?.length) return index.columns.join(', ')
+  return index.parts.map(part => {
+    const source = part.name ?? part.expression ?? 'Indisponível'
+    return source + (part.prefix ? '(' + part.prefix + ')' : '') + (part.dir ? ' ' + part.dir.toUpperCase() : '')
+  }).join(', ')
+}
 </script>
 
 <template>
@@ -17,11 +36,13 @@ const hasComments = computed(() => props.structure.columns.some(column => column
       <span v-if="structure.engine">{{ structure.engine }}</span>
       <span v-if="structure.comment">{{ structure.comment }}</span>
     </header>
+    <p v-for="warning in structure.warnings" :key="warning" role="status">{{ warning }}</p>
     <table v-if="structure.columns.length" aria-label="Colunas">
       <thead>
         <tr>
           <th scope="col">Campo</th><th scope="col">Tipo</th><th scope="col">Aceita nulo</th><th scope="col">Padrão</th>
           <th v-if="hasAttributes" scope="col">Atributos</th><th v-if="hasComments" scope="col">Comentário</th>
+          <th v-if="hasGenerated" scope="col">Expressão gerada</th><th v-if="hasCollation" scope="col">Collation</th>
         </tr>
       </thead>
       <tbody>
@@ -39,6 +60,8 @@ const hasComments = computed(() => props.structure.columns.some(column => column
           </td>
           <td v-if="hasAttributes" data-label="Atributos">{{ field.extra || '—' }}</td>
           <td v-if="hasComments" data-label="Comentário">{{ field.comment || '—' }}</td>
+          <td v-if="hasGenerated" data-label="Expressão gerada"><code>{{ field.generation || '—' }}</code></td>
+          <td v-if="hasCollation" data-label="Collation">{{ field.collation || '—' }}</td>
         </tr>
       </tbody>
     </table>
@@ -49,24 +72,33 @@ const hasComments = computed(() => props.structure.columns.some(column => column
         <p v-for="index in structure.indexes" :key="index.name">
           <strong>{{ index.name }}</strong>
           <span>{{ index.primary ? 'Chave primária' : index.unique ? 'Único' : 'Índice' }} · {{ index.type }}</span>
-          <code>{{ index.columns.join(', ') }}</code>
+          <span v-if="index.visible === false">Invisível</span>
+          <span v-if="index.visible === null">Visibilidade indisponível</span>
+          <code>{{ fields(index) }}</code>
         </p>
         <p v-if="!structure.indexes.length">Nenhum índice visível.</p>
       </details>
-      <details open>
-        <summary>Chaves estrangeiras ({{ structure.foreignKeys.length }})</summary>
-        <p v-for="key in structure.foreignKeys" :key="key.name">
+      <details v-for="group in groups" :key="group.title" open>
+        <summary>{{ group.title }} ({{ group.keys.length }})</summary>
+        <p v-for="key in group.keys" :key="JSON.stringify([key.schema, key.table, key.name])">
           <strong>{{ key.name }}</strong>
-          <code>({{ key.columns.join(', ') }}) → {{ key.schema }}.{{ key.table }} ({{ key.references.join(', ') }})</code>
+          <code>({{ key.columns.join(', ') }}) {{ group.direction }}
+            <button type="button" :aria-label="'Abrir estrutura de ' + key.schema + '.' + key.table + ' por ' + key.name"
+              @click="open({ ...target, schema: key.schema, object: key.table, type: 'table' })">{{ key.schema }}.{{ key.table }}</button>
+            ({{ key.references.join(', ') }})</code>
           <span>ON UPDATE {{ key.onUpdate }} · ON DELETE {{ key.onDelete }}</span>
         </p>
-        <p v-if="!structure.foreignKeys.length">Nenhuma chave estrangeira visível.</p>
+        <p v-if="!group.keys.length">Nenhuma chave visível neste sentido.</p>
       </details>
     </template>
     <details>
       <summary>Definição SQL</summary>
       <pre v-if="structure.ddl">{{ structure.ddl }}</pre>
       <p v-else>Definição indisponível para esta conta.</p>
+    </details>
+    <details @toggle="expanded = ($event.target as HTMLDetailsElement).open">
+      <summary>{{ structure.type === 'view' ? 'Propriedades e dependências da view' : 'Propriedades, restrições, gatilhos e partições' }}</summary>
+      <DatabaseExtras v-if="expanded" :target="target" />
     </details>
   </div>
 </template>
@@ -79,6 +111,8 @@ const hasComments = computed(() => props.structure.columns.some(column => column
 header, p { display: flex; gap: var(--space-2) var(--space-4); flex-wrap: wrap; align-items: baseline }
 header, p, summary, pre { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line) }
 span { color: var(--sub) }
+button { font: inherit; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-align: left }
+button:hover { background: var(--hover) }
 table { width: 100%; border-spacing: 0; text-align: left }
 th, td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top }
 th { font-weight: 550 }
@@ -97,5 +131,5 @@ summary:hover { background: var(--hover) }
   td::before { content: attr(data-label); color: var(--sub) }
   tr { border-bottom: 1px solid var(--line) }
 }
-@media (pointer: coarse) { summary { min-height: 44px } }
+@media (pointer: coarse) { summary, button { min-height: 44px } }
 </style>

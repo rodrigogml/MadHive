@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
-import { ChevronDown, ChevronRight, Database, Eye, RefreshCw, Search, Table2, X } from '@lucide/vue'
+import { ChevronDown, ChevronRight, Database, Eye, RefreshCw, Search, Table2, X, Star, History, Braces, Workflow } from '@lucide/vue'
 import { readCatalog, readObject, type DbEntry, type DbObject, type Page, type Profile } from './databaseApi'
 import { useDatabaseWorkspace } from './databaseWorkspace'
 import type { DbStructure } from './objectTypes'
@@ -8,12 +8,34 @@ import EditorCommandBar from '../documents/EditorCommandBar.vue'
 import ContentLoading from '../workspace/ContentLoading.vue'
 
 const props = defineProps<{ profile: Profile; phone: boolean; schema?: string }>()
-const { open, scope, selection, checkAccess } = useDatabaseWorkspace()
+const { open, openDiagram, openCatalog, scope, selection, checkAccess, recent, favorite, sameObject } = useDatabaseWorkspace()
 const connection = { id: props.profile.id, revision: props.profile.revision, projectId: scope(props.profile) }
+const column = ref('')
+const kind = ref('')
+const shortcuts = ref<'favorites' | 'recent'>()
+const favorites = computed(() => (props.profile.favorites ?? []).filter(t => t.schema === props.schema))
+const history = computed(() => recent.value.filter(t => t.id === connection.id && t.schema === props.schema))
+const saved = (item: DbEntry) => favorites.value.some(t => sameObject(t, target(item)))
+const marking = ref(false)
+const markError = ref('')
+const controller = new AbortController()
+async function mark(item: DbEntry) {
+  marking.value = true
+  markError.value = ''
+  try {
+    await favorite(target(item), !saved(item), controller.signal)
+  } catch (reason) {
+    if (controller.signal.aborted) return
+    markError.value = (reason as Error).message
+    checkAccess(connection, reason)
+  } finally {
+    marking.value = false
+  }
+}
 const schemas = ref<string[]>([])
 const objects = ref<DbEntry[]>([])
 const expanded = ref(new Set<string>())
-let submitted = ''
+let submitted: { search?: string; column?: string; type?: string } = {}
 const loading = ref(false)
 const error = ref('')
 const next = ref<number | null>(null)
@@ -31,13 +53,13 @@ async function list(offset = 0) {
   loading.value = true
   error.value = ''
   if (!offset) {
-    submitted = search.value.trim()
+    submitted = { search: search.value.trim() || undefined, column: column.value.trim() || undefined, type: kind.value || undefined }
     objects.value = []
     schemas.value = []
     next.value = null
     closeDetails()
   }
-  const input = { offset, search: submitted || undefined }
+  const input = { offset, ...submitted }
   try {
     if (props.schema === undefined) {
       const page = await readCatalog<Page<string>>(connection, 'schemas', { ...input, internal: internal.value }, signal)
@@ -63,6 +85,7 @@ function toggleSearch() {
   searching.value = !searching.value
   if (!searching.value) {
     search.value = ''
+    column.value = kind.value = ''
     internal.value = false
     void list()
   }
@@ -114,6 +137,7 @@ onMounted(() => {
   void list()
 })
 onBeforeUnmount(() => {
+  controller.abort()
   query?.abort()
   description?.abort()
 })
@@ -123,15 +147,41 @@ onBeforeUnmount(() => {
   <div class="branch" :class="{ nested: schema !== undefined }">
     <EditorCommandBar class="branch-tools">
       <span>{{ title }}</span>
+      <template v-if="schema !== undefined">
+        <button v-if="profile.metadata?.store" class="icon" aria-label="Favoritos" :class="{ active: shortcuts === 'favorites' }"
+          :aria-expanded="shortcuts === 'favorites'" @click="shortcuts = shortcuts === 'favorites' ? undefined : 'favorites'"><Star :size="14" /></button>
+        <button class="icon" aria-label="Recentes" :class="{ active: shortcuts === 'recent' }"
+          :aria-expanded="shortcuts === 'recent'" @click="shortcuts = shortcuts === 'recent' ? undefined : 'recent'"><History :size="14" /></button>
+        <button class="icon" aria-label="Rotinas e eventos" @click="openCatalog({ ...connection, schema })"><Braces :size="15" /></button>
+        <button class="icon" aria-label="Diagrama do esquema" @click="openDiagram({ ...connection, schema })"><Workflow :size="15" /></button>
+      </template>
       <button class="icon" :class="{ active: searching }" :aria-label="'Pesquisar ' + title.toLowerCase()" :aria-expanded="searching" @click="toggleSearch">
         <component :is="searching ? X : Search" :size="14" />
       </button>
       <button class="icon" :aria-label="'Atualizar ' + title.toLowerCase()" @click="list()"><RefreshCw :size="14" /></button>
     </EditorCommandBar>
+    <div v-if="shortcuts && schema !== undefined" class="shortcuts">
+      <strong>{{ shortcuts === 'favorites' ? 'Favoritos' : 'Recentes' }}</strong>
+      <div v-for="t in shortcuts === 'favorites' ? favorites : history" :key="t.object" class="leaf">
+        <button class="node" @click="open({ ...connection, ...t })">
+          <component :is="t.type === 'table' ? Table2 : Eye" :size="14" /><bdi>{{ t.object }}</bdi>
+        </button>
+        <button v-if="shortcuts === 'favorites'" class="icon" :aria-label="'Remover dos favoritos ' + t.object"
+          :disabled="marking" @click="mark({ name: t.object, type: t.type })"><X :size="14" /></button>
+      </div>
+      <p v-if="!(shortcuts === 'favorites' ? favorites : history).length">Nenhum neste esquema.</p>
+    </div>
+    <p v-if="markError" role="alert">{{ markError }}</p>
     <form v-if="searching" @submit.prevent="list()">
       <div class="find">
         <input v-model="search" type="search" :aria-label="'Nome em ' + title" placeholder="Nome…" maxlength="128" />
         <button class="icon" aria-label="Buscar por nome"><Search :size="14" /></button>
+      </div>
+      <div v-if="schema !== undefined" class="find">
+        <input v-model="column" type="search" aria-label="Coluna no esquema" placeholder="Coluna…" maxlength="128" />
+        <select v-model="kind" aria-label="Tipo de objeto" @change="list()">
+          <option value="">Todos</option><option value="table">Tabelas</option><option value="view">Views</option>
+        </select>
       </div>
       <label v-if="schema === undefined"><input v-model="internal" type="checkbox" @change="list()" /> Incluir internos</label>
     </form>
@@ -152,6 +202,10 @@ onBeforeUnmount(() => {
           <component :is="entry.type === 'table' ? Table2 : Eye" :size="15" /><bdi>{{ entry.name }}</bdi>
           <small v-if="entry.type === 'view'">view</small>
         </button>
+        <button v-if="profile.metadata?.store" class="icon star" :aria-pressed="saved(entry)"
+          :aria-label="(saved(entry) ? 'Desfavoritar ' : 'Favoritar ') + entry.name" :disabled="marking" @click="mark(entry)">
+          <Star :size="14" :fill="saved(entry) ? 'currentColor' : 'none'" />
+        </button>
       </div>
       <div v-if="inspecting === entry.name" class="detail">
         <div v-if="detailError" role="alert">{{ detailError }} <button @click="inspect(entry)">Tentar novamente</button></div>
@@ -171,7 +225,7 @@ onBeforeUnmount(() => {
     </template>
     <ContentLoading v-if="loading" label="Carregando…" />
     <div v-else-if="error" role="alert">{{ error }} <button @click="list(next ?? 0)">Tentar novamente</button></div>
-    <p v-else-if="empty">{{ search ? 'Nenhum resultado.' : 'Nenhum objeto visível.' }}</p>
+    <p v-else-if="empty">{{ search || column || kind ? 'Nenhum resultado.' : 'Nenhum objeto visível.' }}</p>
     <button v-else-if="next !== null" class="inspect" @click="list(next)">Carregar mais</button>
   </div>
 </template>
@@ -188,6 +242,12 @@ onBeforeUnmount(() => {
 .leaf { border-radius: var(--radius-sm) }
 .leaf.picked { background: var(--wash); color: var(--accent) }
 .node:hover { background: var(--hover) }
+.shortcuts { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-1-5) }
+.shortcuts strong { font-size: var(--font-size-2xs); color: var(--sub) }
+.star { color: var(--muted); opacity: .55 }
+.star[aria-pressed=true], .leaf:hover .star, .star:focus-visible { color: var(--accent); opacity: 1 }
+.find { margin-bottom: var(--space-1) }
+.find select { max-width: 46%; color: var(--text); background: var(--field); border: 1px solid var(--edge); padding: var(--space-1); border-radius: var(--radius-sm) }
 .find input { background: var(--field); padding: var(--space-1-5); border-radius: var(--radius-sm); border: 1px solid var(--edge); min-width: 0; flex: 1 }
 label { margin-block: var(--space-1-5) }
 label input { width: auto; min-height: auto; accent-color: var(--primary) }

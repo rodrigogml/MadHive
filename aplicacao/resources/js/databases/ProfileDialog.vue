@@ -28,6 +28,10 @@ const savePassword = ref(!!original?.hasPassword && editing)
 const stored = computed(() => !!original?.hasPassword && (editing || connecting)
   && fields.host === original.host && fields.port === original.port && fields.user === original.user && fields.tls === original.tls)
 const remote = computed(() => !['localhost', '127.0.0.1'].includes(fields.host.toLowerCase()))
+const resetMetadata = ref(false)
+const changesCatalog = computed(() => editing && original && (
+  (fields.host.trim().toLowerCase() === 'localhost' ? '127.0.0.1' : fields.host.trim()) !== original.host
+  || original.port !== fields.port || original.user !== fields.user))
 const error = ref('')
 const version = ref('')
 const busy = ref(false)
@@ -36,6 +40,7 @@ watch([fields, password, savePassword], () => { version.value = ''; error.value 
 watch(() => [fields.host, fields.port, fields.user, fields.tls], () => {
   password.value = ''
   if (!stored.value) savePassword.value = false
+  resetMetadata.value = false
 })
 
 onMounted(() => dialog.value?.showModal())
@@ -65,6 +70,7 @@ async function submit(test = false) {
         ...fields, tls: remote.value || fields.tls, database: fields.database || null, savePassword: savePassword.value,
         password: (test || savePassword.value) && password.value ? password.value : undefined,
         revision: editing ? original!.revision : undefined,
+        resetMetadata: changesCatalog.value && resetMetadata.value,
       }
       if (test) {
         const result = await databaseRequest<{ version: string }>('/test', 'POST',
@@ -97,7 +103,7 @@ async function submit(test = false) {
         <div v-if="deleting || connecting" class="summary">
           <strong>{{ fields.name }} · {{ environments[fields.environment] }}</strong>
           <span>MySQL · {{ fields.user }}@{{ fields.host }}:{{ fields.port }}</span>
-          <span v-if="deleting">O perfil e seus vínculos serão removidos da sua conta. As abas desta conexão serão fechadas. Os bancos no servidor permanecerão intactos.</span>
+          <span v-if="deleting">O perfil, vínculos, favoritos e vistas salvas serão removidos da sua conta. As abas desta conexão serão fechadas. Os bancos no servidor permanecerão intactos.</span>
           <span v-else-if="stored">Será usada a senha protegida deste perfil.</span>
         </div>
         <template v-else>
@@ -121,6 +127,10 @@ async function submit(test = false) {
         <template v-if="!deleting && !connecting">
           <label class="check"><input v-model="savePassword" type="checkbox" /> Guardar senha protegida na minha conta</label>
           <small v-if="!savePassword">A senha informada serve para testar. Ao conectar, ela será solicitada novamente.</small>
+          <label v-if="changesCatalog" class="check">
+            <input v-model="resetMetadata" type="checkbox" />
+            Excluir favoritos e vistas do destino anterior, se houver. Para preservá-los, duplique o perfil.
+          </label>
           <small v-if="editing && original?.connected">Salvar encerra esta conexão e fecha as abas dela.</small>
         </template>
       </fieldset>

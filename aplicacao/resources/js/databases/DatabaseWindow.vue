@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
-import { Eye, ListTree, LockKeyhole, Table2, X } from '@lucide/vue'
+import { defineAsyncComponent, nextTick, ref, watch } from 'vue'
+import { Eye, ListTree, LockKeyhole, Table2, X, Workflow, Braces } from '@lucide/vue'
 import { useDatabaseWorkspace } from './databaseWorkspace'
 import { environments } from './databaseApi'
 import DatabaseObject from './DatabaseObject.vue'
+
+const DatabaseDiagram = defineAsyncComponent(() => import('./DatabaseDiagram.vue'))
+const DatabaseExtras = defineAsyncComponent(() => import('./DatabaseExtras.vue'))
 
 const { tabs, active, current, showPanel, closeTab, expired } = useDatabaseWorkspace()
 const strip = ref<HTMLElement>()
@@ -53,7 +56,7 @@ function move(event: KeyboardEvent, index: number) {
             :aria-selected="tab.key === current" :tabindex="tab.key === current ? 0 : -1"
             :title="[tab.profile.name, environments[tab.profile.environment], tab.profile.user + '@' + tab.profile.host + ':' + tab.profile.port, tab.target.schema, tab.target.object].join(' · ')"
             @click="current = tab.key" @keydown="move($event, i)" @keydown.delete.prevent="close(tab.key)">
-            <component :is="tab.target.type === 'view' ? Eye : Table2" :size="16" />
+            <component :is="({ view: Eye, table: Table2, diagram: Workflow, extras: Braces })[tab.target.type]" :size="16" />
             <span><bdi>{{ tab.target.object }}</bdi><small>{{ tab.profile.name }} · {{ tab.target.schema }}</small>
               <small v-if="tabs.some(other => other.profile.id !== tab.profile.id && other.profile.name === tab.profile.name)">
                 {{ tab.profile.user }}@{{ tab.profile.host }}:{{ tab.profile.port }}
@@ -74,12 +77,17 @@ function move(event: KeyboardEvent, index: number) {
     </div>
     <div v-for="(tab, i) in tabs" :key="tab.key" v-show="tab.key === current" class="db-page"
       role="tabpanel" :id="'db-page-' + i" :aria-labelledby="'db-tab-' + i">
-      <DatabaseObject :target="tab.target" />
+      <DatabaseDiagram v-if="tab.target.type === 'diagram'" :target="tab.target" :permissions="tab.profile.metadata" />
+      <div v-else-if="tab.target.type === 'extras'" class="extras">
+        <DatabaseExtras :target="{ id: tab.target.id, revision: tab.target.revision, projectId: tab.target.projectId, schema: tab.target.schema }" />
+      </div>
+      <DatabaseObject v-else-if="tab.target.type === 'view' || tab.target.type === 'table'" :target="tab.target" />
     </div>
   </template>
 </template>
 
 <style scoped>
+.extras { overflow: auto; padding: var(--space-3) }
 .db-empty { margin: auto; padding: var(--space-5); color: var(--muted); text-align: center }
 .db-empty p { margin-bottom: var(--space-3) }
 .db-page { min-height: 0; min-width: 0; display: flex; flex: 1; flex-direction: column; overflow: hidden }

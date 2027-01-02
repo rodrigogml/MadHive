@@ -81,6 +81,8 @@ const region = (page, name) => page.getByRole('region', { name, exact: true })
 const window = page => page.locator('#window-databases')
 const panel = page => page.locator('#tool-tab-databases').click()
 
+export { mock, profiles, panel, button, region, window as dbWindow, structure, column }
+
 export function databaseTests({ workspace, click }) {
   test('Bancos de dados mantém duas conexões, abas homônimas e páginas independentes', async t => {
     const page = await workspace(t, 1440, 880)

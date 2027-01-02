@@ -34,7 +34,9 @@ Route::middleware(['auth', WorkspaceContext::class])->group(function () {
         Route::post('{profile}/disconnect', 'disconnect')->whereUuid('profile');
         Route::post('{profile}/link', 'link')->whereUuid('profile')->defaults('action', 'link');
         Route::post('{profile}/unlink', 'link')->whereUuid('profile')->defaults('action', 'unlink');
-        Route::post('{profile}/{action}', 'read')->whereUuid('profile')->whereIn('action', ['schemas', 'objects', 'structure', 'rows']);
+        Route::post('{profile}/{action}', 'read')->whereUuid('profile')->whereIn('action', ['schemas', 'objects', 'structure', 'rows', 'diagram', 'extras']);
+        Route::post('{profile}/{operation}', 'metadata')->whereUuid('profile')
+            ->whereIn('operation', ['favorite', 'views', 'snapshot', 'restore', 'forget', 'export']);
     });
     Route::get('api/knowledge/navigation', [KnowledgeController::class, 'navigation']);
     Route::controller(ProjectController::class)->prefix('api/projects')->group(function () {

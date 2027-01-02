@@ -10,6 +10,9 @@ import { madEditorTests } from './madEditor.mjs'
 import { editorChangesTests } from './editorChanges.mjs'
 import { gitTests } from './git.mjs'
 import { databaseTests } from './databases.mjs'
+import { databaseDiagramTests } from './databaseDiagram.mjs'
+import { databaseRelationTests } from './databaseRelations.mjs'
+import { databaseViewTests } from './databaseViews.mjs'
 import { gitCommitTests } from './gitCommit.mjs'
 import { gitRefsTests } from './gitRefs.mjs'
 import { gitIndexTests } from './gitIndex.mjs'
@@ -1580,6 +1583,9 @@ madEditorTests({ workspace, openFileTool, systemBack, openWindow, click })
 editorChangesTests({ workspace, openFileTool, click })
 gitTests({ workspace, openFileTool, click })
 databaseTests({ workspace, click })
+databaseRelationTests({ workspace, click })
+databaseDiagramTests({ workspace, click })
+databaseViewTests({ workspace, click })
 gitCommitTests({ workspace, click })
 gitRefsTests({ workspace, click })
 gitIndexTests({ workspace, click })

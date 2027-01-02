@@ -56,6 +56,138 @@ final class MySqlReaderTest extends TestCase
         return $this->reader->read($this->db, 'rows', $options + ['schema' => 'loja', 'object' => $object]);
     }
 
+    private function extras(?string $object = null): array
+    {
+        $options = $object === null ? [] : compact('object');
+        $metadata = $this->reader->read($this->db, 'extras', $options + ['schema' => 'loja']);
+        foreach ($metadata['sections'] as $section) {
+            foreach ($section['rows'] as $row) {
+                self::assertCount(count($section['columns']), $row);
+            }
+        }
+
+        return array_column($metadata['sections'], null, 'title');
+    }
+
+    public function test_busca_coluna_em_todo_o_esquema_e_restringe_por_tipo_de_objeto(): void
+    {
+        $objects = fn (array $options) => $this->reader->read($this->db, 'objects', ['schema' => 'loja'] + $options)['items'];
+        self::assertSame([['name' => 'pedidos', 'type' => 'table']], $objects(['type' => 'table', 'column' => 'CLIENTE_ID']));
+        self::assertSame([['name' => 'pedidos_pagos', 'type' => 'view']], $objects(['type' => 'view', 'column' => 'TOTAL']));
+        self::assertSame([], $objects(['column' => '%']));
+        self::assertSame([], $objects(['search' => 'arqu', 'column' => 'total']));
+    }
+
+    public function test_consulta_expressoes_particoes_dependencias_e_avisa_sobre_recursos_ausentes(): void
+    {
+        $inventory = $this->reader->read($this->db, 'structure', ['schema' => 'loja', 'object' => 'estoque']);
+        $columns = array_column($inventory['columns'], null, 'name');
+        $indexes = array_column($inventory['indexes'], null, 'name');
+        self::assertNotNull($columns['descricao']['collation']);
+        self::assertStringContainsString('unidades', $columns['dobro']['generation']);
+        self::assertSame(8, $indexes['idx_descricao']['parts'][0]['prefix']);
+        self::assertSame('desc', $indexes['idx_descricao']['parts'][1]['dir']);
+        self::assertTrue($indexes['idx_descricao']['visible']);
+        self::assertFalse($indexes['idx_descricao']['simple']);
+        $version = (string) $this->db->getAttribute(PDO::ATTR_SERVER_VERSION);
+        if (version_compare($version, '8.0.13', '>=')) {
+            self::assertStringContainsString('unidades', $indexes['idx_expressao']['parts'][0]['expression']);
+        }
+
+        $sections = $this->extras('estoque');
+        self::assertSame('InnoDB', $sections['Mecanismo']['rows'][0][0]);
+        self::assertArrayHasKey('Gatilhos', $sections);
+        if (version_compare($version, '8.0.16', '>=')) {
+            self::assertSame('chk_unidades', $sections['Restrições CHECK']['rows'][0][0]);
+            self::assertSame('YES', $sections['Restrições CHECK']['rows'][0][1]);
+        } else {
+            self::assertTrue($sections['Restrições CHECK']['partial']);
+        }
+        self::assertCount(2, $this->extras('historico')['Partições']['rows']);
+        $view = $this->extras('pedidos_pagos');
+        self::assertSame('INVOKER', $view['Propriedades da view']['rows'][0][2]);
+        if (version_compare($version, '8.0.13', '>=')) {
+            self::assertSame([['loja', 'pedidos']], $view['Dependências da view']['rows']);
+            self::assertSame([['loja', 'pedidos_pagos']], $this->extras('pedidos')['Views dependentes']['rows']);
+        } else {
+            self::assertTrue($view['Dependências da view']['partial']);
+        }
+        self::assertSame(['Rotinas', 'Eventos'], array_keys($this->extras()));
+    }
+
+    public function test_diagrama_em_lotes_com_chaves_compostas_autorreferencia_e_relacao_entre_bases(): void
+    {
+        $read = fn (array $options) => $this->reader->read($this->db, 'diagram', $options + ['schema' => 'loja']);
+        $slice = $read(['objects' => ['itens_pedido', 'entregas', 'estoque']]);
+        self::assertNotEmpty($slice['version']);
+        self::assertSame([], $slice['warnings']);
+        self::assertNull($slice['nextOffset']);
+        self::assertSame(['entregas', 'estoque', 'itens_pedido'], array_column($slice['items'], 'name'));
+        [$deliveries, $inventory, $items] = $slice['items'];
+        self::assertCount(1, $deliveries['foreignKeys']);
+        self::assertCount(1, $items['referencedBy']);
+        self::assertSame(['pedido_id', 'produto_id'], $items['referencedBy'][0]['columns']);
+        self::assertSame(['pedido', 'produto'], $items['referencedBy'][0]['references']);
+        self::assertSame('entregas', $items['referencedBy'][0]['table']);
+        self::assertSame('estoque', $inventory['referencedBy'][0]['table']);
+        self::assertSame('loja_extra', $inventory['foreignKeys'][1]['schema']);
+        self::assertArrayNotHasKey('ddl', $items);
+        self::assertArrayNotHasKey('rows', $items);
+        $other = $read(['schema' => 'loja_extra', 'objects' => ['pedidos']]);
+        self::assertSame('estoque', $other['items'][0]['referencedBy'][0]['table']);
+        self::assertNotEmpty($read(['objects' => ['inexistente']])['warnings']);
+
+        $all = [];
+        $offset = 0;
+        do {
+            $page = $read(['offset' => $offset, 'limit' => 3]);
+            array_push($all, ...array_column($page['items'], 'name'));
+            $offset = $page['nextOffset'];
+            self::assertLessThan(100, count($all));
+        } while ($offset !== null);
+        $objects = $this->reader->read($this->db, 'objects', ['schema' => 'loja']);
+        self::assertSame(array_column($objects['items'], 'name'), $all);
+    }
+
+    public function test_destino_invisivel_nao_vaza_por_referencia_nem_ddl(): void
+    {
+        $limited = $this->connect('RESTRICTED');
+        $structure = $this->reader->read($limited, 'structure', ['schema' => 'loja', 'object' => 'estoque']);
+        self::assertSame(['fk_anterior'], array_column($structure['foreignKeys'], 'name'));
+        self::assertNotEmpty($structure['warnings']);
+        self::assertNull($structure['ddl']);
+        self::assertStringNotContainsString('loja_extra', json_encode($structure, JSON_THROW_ON_ERROR));
+        $diagram = $this->reader->read($limited, 'diagram', ['schema' => 'loja', 'objects' => ['estoque']]);
+        self::assertNotEmpty($diagram['warnings']);
+        self::assertStringNotContainsString('loja_extra', json_encode($diagram, JSON_THROW_ON_ERROR));
+    }
+
+    public function test_filtra_todos_os_pares_e_pagina_ordenacao_mista_com_nulos_e_empates(): void
+    {
+        $items = $this->rows('itens_pedido', [
+            'filters' => [
+                ['column' => 'pedido_id', 'operator' => 'eq', 'value' => '1048'],
+                ['column' => 'produto_id', 'operator' => 'eq', 'value' => '2'],
+            ],
+        ]);
+        self::assertSame([['1048', '2', '1']], $items['rows']);
+        $orders = [['sort' => 'cliente_id', 'dir' => 'asc'], ['sort' => 'total', 'dir' => 'desc']];
+        $filters = [
+            ['column' => 'id', 'operator' => 'gt', 'value' => '1042'],
+            ['column' => 'id', 'operator' => 'lt', 'value' => '1049'],
+        ];
+        $cursor = null;
+        $ids = [];
+        do {
+            $page = $this->rows('pedidos', compact('cursor', 'orders', 'filters') + ['limit' => 1]);
+            self::assertTrue($page['stable']);
+            $ids[] = $page['rows'][0][0];
+            $cursor = $page['nextCursor'];
+            self::assertLessThanOrEqual(6, count($ids));
+        } while ($cursor);
+        self::assertSame(['1043', '1048', '1045', '1047', '1046', '1044'], $ids);
+    }
+
     public function test_esquemas_e_objetos_sao_paginados_e_pesquisaveis_sem_curingas(): void
     {
         $first = $this->reader->read($this->db, 'schemas', ['search' => 'LOJA', 'limit' => 1]);

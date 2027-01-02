@@ -51,6 +51,23 @@ final class DatabaseExplorerApiTest extends AuthenticatedWorkspaceTestCase
         $this->postJson("$path/rows", $data)->assertConflict();
     }
 
+    public function test_retrato_de_vizinhos_com_chave_composta_nao_le_registros(): void
+    {
+        $form = $this->form();
+        config(['database_explorer.store' => ['127.0.0.1:'.$form['port']]]);
+        $path = '/api/databases/'.$this->postJson('/api/databases', $form)->assertCreated()->json('profile.id');
+        $this->postJson("$path/connect", ['revision' => 1])->assertOk();
+        $target = ['schema' => 'loja', 'revision' => 1];
+        $this->postJson("$path/diagram", $target + ['objects' => ['entregas']])->assertOk()
+            ->assertJsonCount(1, 'items.0.foreignKeys')->assertJsonPath('items.0.foreignKeys.0.columns', ['pedido', 'produto']);
+        $view = $this->postJson("$path/snapshot", $target + [
+            'scope' => 'neighbors', 'name' => 'Expedição', 'layout' => ['fields' => 'keys'],
+            'selection' => [['schema' => 'loja', 'name' => 'entregas'], ['schema' => 'loja', 'name' => 'itens_pedido']],
+        ])->assertOk()->assertJsonMissingPath('snapshot.items.0.rows')->assertJsonCount(2, 'snapshot.items');
+        $this->postJson("$path/restore", $target + ['id' => $view->json('id')])->assertOk()
+            ->assertJsonPath('current.items', $view->json('snapshot.items'))->assertJsonPath('layout.fields', 'keys');
+    }
+
     public function test_recusa_certificado_de_laboratorio_sem_identidade_do_ip(): void
     {
         $form = $this->form();

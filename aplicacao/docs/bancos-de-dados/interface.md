@@ -3,7 +3,7 @@
 [Plano por fases](index.md) · [Inspeção das ferramentas](pesquisa.md) · [Contratos e modelo de esquema](arquitetura.md)
 
 > [!NOTE]
-> Consulte as [capturas da fase 1 com duas conexões simultâneas](conexoes.md). As imagens abaixo pertencem ao estudo original. Elas combinam as fases 1 a 3 para avaliar a distribuição do espaço. A simulação apresenta uma aba de tabela por vez, uma consulta fixa e o resumo de uma conexão.
+> Consulte as capturas de [conexões simultâneas](conexoes.md) e de [navegação e diagramas](relacoes.md). As imagens abaixo pertencem ao estudo original. Elas combinam as fases 1 a 3 para avaliar a distribuição do espaço. A simulação apresenta uma aba de tabela por vez, uma consulta fixa e o resumo de uma conexão.
 
 ## Onde cada ação acontece
 

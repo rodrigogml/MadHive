@@ -47,6 +47,7 @@ function connected(profile: Profile, version: string) {
   expanded.add(profile.id)
   menu.value = ''
   change(profile.id, profile)
+  void load()
 }
 function saved(profile: Profile) {
   versions.delete(profile.id)
@@ -75,7 +76,7 @@ async function act(profile: Profile, action: 'disconnect' | 'link' | 'unlink') {
     if (action === 'disconnect') {
       expanded.delete(id)
       versions.delete(id)
-      change(id, { ...profile, connected: false })
+      change(id, { ...profile, connected: false, favorites: [] })
     } else {
       change(id, result.profile)
       notice.value = action === 'link' ? 'Conexão vinculada a ' + props.projectName + '.' : 'Conexão desvinculada. O perfil pessoal foi mantido.'

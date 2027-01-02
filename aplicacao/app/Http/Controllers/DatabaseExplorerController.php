@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\DatabaseExplorer\Entity\DatabaseProfile;
 use App\DatabaseExplorer\Service\DatabaseConnection;
+use App\DatabaseExplorer\Service\DatabaseMetadata;
 use App\DatabaseExplorer\Service\DatabaseProfiles;
 use App\DatabaseExplorer\Service\DatabaseSessions;
 use Illuminate\Http\JsonResponse;
@@ -101,6 +102,21 @@ final class DatabaseExplorerController
         return response()->json($result, options: JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
+    /** A permissão de explorar uma conexão não implica poder guardar ou exportar seu catálogo. */
+    public function metadata(Request $request, string $profile, string $operation, DatabaseMetadata $metadata): JsonResponse
+    {
+        $context = $this->context($request);
+        $target = $this->profiles->authorized($profile, $context['revision'], $context['projectId'] ?? null);
+        $ticket = $this->sessions->ticket($target);
+        $result = $metadata->handle($target, $operation, $request->json()->all(), $this->sessions->password($ticket),
+            function () use ($profile, $context, $target, $ticket) {
+                $this->profiles->authorized($profile, $context['revision'], $context['projectId'] ?? null);
+                abort_unless($ticket === $this->sessions->ticket($target), 409, 'A conexão mudou durante a consulta.');
+            });
+
+        return response()->json($result, options: JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
     private function context(Request $request, bool $projectRequired = false): array
     {
         return validator($request->json()->all(), [
@@ -130,6 +146,7 @@ final class DatabaseExplorerController
             'tls' => ['required', 'boolean:strict'],
             'password' => self::PASSWORD,
             'savePassword' => ['required', 'boolean:strict'],
+            'resetMetadata' => ['sometimes', 'boolean:strict'],
             'sql' => ['missing'],
         ], [
             'name.*' => 'Informe um nome para a conexão com até 120 caracteres.',

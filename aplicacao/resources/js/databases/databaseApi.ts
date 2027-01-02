@@ -11,9 +11,12 @@ export type ProfileFields = {
 }
 export type Profile = ProfileFields & {
   id: string; revision: number; hasPassword: boolean; projectIds: string[]; connected: boolean
+  metadata?: { store: boolean; export: boolean }; favorites?: Favorite[]
 }
+export type Favorite = Pick<DbObject, 'schema' | 'type' | 'object'>
 export type DbConnection = Pick<Profile, 'id' | 'revision'> & { projectId: string | null }
-export type DbObject = DbConnection & { schema: string; object: string; type: 'table' | 'view' }
+export type DbSchema = DbConnection & { schema: string }
+export type DbObject = DbSchema & { object: string; type: 'table' | 'view' }
 export type Page<T> = { items: T[]; nextOffset: number | null }
 export type DbEntry = { name: string; type: DbObject['type'] }
 
@@ -45,13 +48,13 @@ export async function databaseRequest<T>(path: string, method: 'GET' | 'POST' | 
   return response.status === 204 ? undefined as T : response.json()
 }
 
-export function readCatalog<T>(target: DbConnection, action: 'schemas' | 'objects' | 'structure' | 'rows',
+export function readCatalog<T>(target: DbConnection, action: 'schemas' | 'objects' | 'diagram' | 'structure' | 'rows' | 'extras',
   data: Record<string, unknown>, signal?: AbortSignal) {
   return databaseRequest<T>(profilePath(target.id) + '/' + action, 'POST',
     { ...data, revision: target.revision, projectId: target.projectId }, signal)
 }
 
-export function readObject<T>(target: DbObject, action: 'structure' | 'rows',
+export function readObject<T>(target: DbObject, action: 'structure' | 'rows' | 'extras',
   data: Record<string, unknown> = {}, signal?: AbortSignal): Promise<T> {
   return readCatalog<T>(target, action, { ...data, schema: target.schema, object: target.object }, signal)
 }

@@ -19,11 +19,22 @@ final class DatabaseProfile extends Model
 
     protected $attributes = ['revision' => 1];
 
-    protected $hidden = ['credential', 'user_id'];
+    protected $hidden = ['credential', 'user_id', 'favorites'];
 
     protected function casts(): array
     {
-        return ['tls' => 'boolean', 'port' => 'integer', 'revision' => 'integer'];
+        return ['favorites' => 'encrypted:array', 'tls' => 'boolean', 'port' => 'integer', 'revision' => 'integer'];
+    }
+
+    /** O administrador pode autorizar leitura, retenção e exportação em conjuntos diferentes de servidores. */
+    public function metadataPermissions(): array
+    {
+        $target = $this->host.':'.$this->port;
+
+        return [
+            'store' => in_array($target, config('database_explorer.store'), true),
+            'export' => in_array($target, config('database_explorer.export'), true),
+        ];
     }
 
     public function projects(): BelongsToMany
@@ -39,7 +50,12 @@ final class DatabaseProfile extends Model
     /** Não reutiliza a senha salva após mudar a conta, o servidor ou a proteção do transporte. */
     public function sameDestination(self $other): bool
     {
-        $fields = ['engine', 'host', 'port', 'user', 'tls'];
+        return $this->tls === $other->tls && $this->sameCatalog($other);
+    }
+
+    public function sameCatalog(self $other): bool
+    {
+        $fields = ['engine', 'host', 'port', 'user'];
 
         return $this->only($fields) === $other->only($fields);
     }

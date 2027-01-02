@@ -1,6 +1,6 @@
 # Bancos de dados · múltiplas conexões MySQL
 
-A fase 1 permite manter **vários servidores e usuários conectados ao mesmo tempo**. A lista pertence à conta do MadHive e funciona mesmo sem projeto aberto. A ferramenta é de leitura. As capturas mostram a interface implementada com dados de demonstração.
+A ferramenta permite manter **vários servidores e usuários conectados ao mesmo tempo**. A lista pertence à conta do MadHive e funciona mesmo sem projeto aberto. A leitura inclui [filtros combinados, relações e diagramas](relacoes.md). As capturas mostram a interface implementada com dados de demonstração.
 
 ## Cadastrar desenvolvimento e homologação
 
@@ -42,9 +42,9 @@ A página começa com 100 registros. O leitor limita cada resposta a 500 linhas,
 | --- | --- |
 | Recolher o painel, minimizar ou alternar abas | Preserva a navegação na sessão atual |
 | Trocar o projeto | Limpa a janela e a árvore do contexto anterior. Os perfis pessoais continuam cadastrados |
-| Editar um perfil ou alterar o vínculo com o projeto atual | Invalida as abas daquele contexto. Salvar o cadastro incrementa a revisão e exige reconexão |
+| Editar um perfil ou alterar o vínculo com o projeto atual | Invalida as abas daquele contexto. Salvar o cadastro incrementa a revisão e exige reconexão. Mudar host, porta ou usuário exige confirmar a remoção de eventuais vistas e favoritos |
 | Desconectar | Fecha somente as abas do perfil escolhido. Os outros servidores continuam disponíveis |
-| Excluir conexão | Remove perfil, vínculos e eventual senha guardada. Os bancos do servidor permanecem intactos |
+| Excluir conexão | Remove perfil, vínculos, favoritos, vistas e eventual senha guardada. Os bancos do servidor permanecem intactos |
 | Sair do MadHive ou expirar a autorização | Encerra o acesso temporário. Ao receber a recusa de uma leitura desatualizada, a janela descarta os dados do perfil afetado |
 
 ## Configurar a instalação

@@ -54,6 +54,26 @@ INSERT INTO loja.arquivo VALUES (1,0,NULL,NULL,'maçã'),(2,0,'',X'',NULL),(1844
 INSERT INTO loja.sem_chave VALUES ('ação'),('ação'),('ação');
 INSERT INTO loja_extra.pedidos VALUES (8);
 
+-- O usuário restrito pode ler a tabela filha, mas não o destino em loja_extra.
+CREATE TABLE loja.estoque (
+    id INT PRIMARY KEY,
+    anterior INT,
+    origem INT,
+    descricao VARCHAR(40) NOT NULL,
+    unidades INT NOT NULL,
+    dobro INT GENERATED ALWAYS AS (unidades * 2) STORED,
+    INDEX idx_descricao (descricao(8), unidades DESC),
+    CONSTRAINT fk_anterior FOREIGN KEY (anterior) REFERENCES loja.estoque(id),
+    CONSTRAINT fk_origem FOREIGN KEY (origem) REFERENCES loja_extra.pedidos(id)
+    /*!80013 , INDEX idx_expressao ((unidades + 1)) */
+    /*!80016 , CONSTRAINT chk_unidades CHECK (unidades >= 0) */
+);
+INSERT INTO loja.estoque (id, anterior, origem, descricao, unidades)
+VALUES (1, NULL, 8, 'Primeiro', 3), (2, 1, 8, 'Segundo', 2);
+
+CREATE TABLE loja.historico (id INT PRIMARY KEY)
+PARTITION BY HASH(id) PARTITIONS 2;
+
 CREATE TABLE loja.movimentos (id INT PRIMARY KEY);
 INSERT INTO loja.movimentos
 WITH digito (n) AS (

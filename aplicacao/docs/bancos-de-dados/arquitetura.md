@@ -3,7 +3,7 @@
 [Plano de entrega](index.md) · [Interface](interface.md) · [Pesquisa e versões candidatas](pesquisa.md)
 
 > [!NOTE]
-> Para o comportamento disponível na fase 1, consulte [Múltiplas conexões MySQL](conexoes.md). O cadastro fica no menu do painel. A relação entre perfil e projeto é de muitos para muitos e organiza a lista pessoal. As configurações por vínculo, a atribuição de operações distintas e as seções sobre console, diagramas e agentes abaixo descrevem o desenho de evolução.
+> Para o comportamento disponível nas fases 1 e 2, consulte [Múltiplas conexões MySQL](conexoes.md) e [Relações e diagramas](relacoes.md). O cadastro fica no menu do painel. A relação entre perfil e projeto é de muitos para muitos e organiza a lista pessoal. As configurações por vínculo, a atribuição de operações distintas e as seções sobre console e agentes abaixo descrevem o desenho de evolução.
 
 O cliente roda no navegador e o processo PHP do MadHive abre a conexão no ambiente do servidor. Portanto, `127.0.0.1` designa a máquina ou contêiner desse processo, inclusive quando o usuário está no celular. O cadastro deve explicar esse detalhe e mostrar o destino efetivo. A conexão de aplicação do Laravel e as conexões que o usuário explora têm ciclos de vida e permissões diferentes.
 
@@ -100,7 +100,11 @@ A unidade compartilhada entre inspeção e planejamento deve ser uma **estrutura
 | [Vue Flow](https://vueflow.dev/) com [ELK Layered](https://eclipse.dev/elk/reference/algorithms/org-eclipse-elk-layered.html) | Candidato para cartões Vue, interação com campos e ligações por portas. O ELK oferece disposição em camadas e traçado ortogonal. | Medir peso, acessibilidade, desempenho em celular, ciclos, auto-relações, múltiplas arestas e conservação de posições manuais. Carregar sob demanda. |
 | SVG próprio com lista HTML | Controle preciso, saída estática e alternativa para visualização simples | A equipe assume seleção, foco, gesto de zoom, roteamento e colisões. Usar como alternativa se o ensaio com bibliotecas não atender. |
 
-**Recomendação.** Na fase 2, testar Vue Flow e ELK com 10, 100 e 1.000 tabelas, em recortes progressivos. Comparar tempo até a primeira interação, memória, deslocamento e legibilidade das FKs compostas. Usar Mermaid para exportação. Manter o modelo e a seleção independentes da biblioteca. Nenhuma dependência precisa ser instalada no piloto.
+**Decisão da fase 2.** O [componente Vue](../../resources/js/databases/diagram/RelationDiagram.vue) combina cartões HTML, linhas SVG, minimapa e lista textual. O [modelo](../../resources/js/databases/diagram/model.ts) mantém a identidade por esquema e nome. A disposição calcula as posições do recorte e monta cartões próximos à área visível. A [exportação Mermaid](../../resources/js/databases/diagram/mermaid.ts) usa o mesmo cálculo de relações e cardinalidades. A aba é carregada sob demanda, sem dependências novas.
+
+Em Chromium local, o componente foi comparado a Vue Flow e ELK Layered com uma cadeia simulada de 10, 100 e 1.000 tabelas de até cinco campos. Em cinco execuções por tamanho, a mediana até o segundo quadro foi de 32, 33 e 32 ms para o componente adotado e de 30, 63 e 1.401 ms para a alternativa com disposição automática. A 100% em 910 × 525 px, o componente manteve nove cartões montados. A medição isolou a interface, sem rede ou consultas. A comparação orienta esta decisão local. Grafos densos podem apresentar sobreposição de linhas e exigir reorganização ou seleção menor.
+
+No laboratório MySQL 9.7.2, a API carregou o entorno de uma tabela central com duas vizinhas em duas requisições. O teste da cadeia completa reuniu 1.000 tabelas e 999 FKs em dez lotes. Após uma mudança externa na base descartável, a reabertura da vista preservou o alfinete e separou a nova coluna do retrato salvo. Os [limites e permissões](relacoes.md#operação-e-limites) protegem o tamanho da captura. A comparação não produz comandos de alteração.
 
 ## Identidade, segurança e agentes
 
