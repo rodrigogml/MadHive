@@ -3,7 +3,7 @@
 O registro preserva as avaliações e decisões que o MadHive não consegue reconstruir a partir da árvore corporativa e das respostas do projeto. Ele cresce à medida que a investigação exige essas decisões. Visitar um elemento, por si só, não gera registro.
 
 > [!NOTE]
-> Estão definidos o critério de persistência, as avaliações, sua fundamentação e o alcance dos metadados de revisão. O cálculo detalhado das revisões, a gravação dos arquivos e a ferramenta de avaliação de preenchimento ainda serão implementados.
+> A composição da revisão das respostas está definida. A composição da revisão dos registros de navegação ainda será discutida. O cálculo, a gravação dos arquivos e a ferramenta de avaliação de preenchimento ainda serão implementados.
 
 ## Onde registrar uma decisão
 
@@ -77,9 +77,30 @@ Quando Desktop for liberado, o especialista deverá conferir se a mesma resposta
 
 O MadHive controla duas datas independentes, em UTC com precisão de milissegundos, tanto na Base de Conhecimento quanto nos artefatos do projeto. `changedAt` indica a última alteração efetiva do conteúdo. `reviewedAt` indica a última avaliação de coerência. Uma revisão que confirma o conteúdo existente atualiza apenas `reviewedAt`, evitando propagar uma alteração fictícia aos sucessores.
 
-Somente as respostas dos cartões e os registros de navegação do projeto terão `basisRevision`. O MadHive calculará esse identificador a partir das fontes efetivamente consideradas na avaliação. O campo permite detectar se alguma delas mudou, inclusive durante a análise. O especialista recebe o diagnóstico e o motivo da revisão sem precisar calcular ou reproduzir o identificador.
+Somente as respostas dos cartões e os registros de navegação do projeto terão `basisRevision`. O MadHive calculará um único hash por resposta ou registro. A divergência indica necessidade de revalidação. Por si só, ela não demonstra que a definição está errada.
+
+> [!IMPORTANT]
+> O histórico pertence ao Git. Para revalidar, o MadHive apresenta ao especialista a definição, a resposta e as fontes vigentes. Esse fluxo deve funcionar mesmo sem acesso ao Git. Dispensa cópias anteriores, identificação da alteração e comparação entre versões. O especialista verifica a coerência atual e apresenta ao usuário as lacunas ou incompatibilidades que exigirem sua decisão, com o impacto e as alternativas.
 
 As definições corporativas ficam sem `basisRevision`. Para conferir se o conteúdo mudou entre a consulta e a proposta de alteração, o MadHive pode comparar em memória as [revisões do catálogo](../repertorios/navegador-corporativo.md#arquivos-e-revisões).
+
+### Cálculo da revisão de uma resposta
+
+O MadHive monta em memória uma única estrutura para os caminhos considerados na avaliação da resposta compartilhada.
+
+| Bloco temporário | Conteúdo |
+| --- | --- |
+| `definition` | `id`, `intent`, `sufficiency` com os exemplos e o formato de `answer` com as enumerações resolvidas. O título fica de fora. |
+| `bindings` | Para cada [vínculo](../repertorios/navegador-corporativo.md#identidade-de-grupos-e-vínculos) aplicável, liberado e considerado, sua chave, as instruções efetivas da raiz até a posição e os IDs dos pré-requisitos diretos efetivos. |
+| `dependencies` | Para cada pré-requisito, somente o ID e o valor atual de `answer`. Uma resposta compartilhada entra uma vez, preservando em `bindings` a associação com cada vínculo. |
+
+As condições determinam a navegação. O estado dos pré-requisitos determina a liberação de cada posição. Uma confirmação que apenas muda a origem de `inferred` para `explicit`, mantendo o mesmo valor, dispensa nova revisão dos sucessores. Títulos, observações, datas e hashes dos pré-requisitos também ficam fora do cálculo.
+
+Ordene as chaves dos objetos, as chaves dos vínculos e os IDs das dependências. Preserve os tipos, os textos e a ordem das instruções, listas e matrizes. Serialize o JSON de forma determinística, sem espaços de apresentação. Calcule o SHA-256 sobre o conjunto e grave somente o resultado em `basisRevision`. Descarte a estrutura temporária.
+
+Um rascunho antecipado aguarda a primeira avaliação para receber o hash. Nas verificações seguintes, recalcule o hash com os dados atuais e compare-o com `basisRevision`. Se faltar um pré-requisito necessário, sinalize a espera naquele caminho e preserve a resposta e a revisão aceita. Os demais caminhos liberados continuam disponíveis. Ao liberar um novo vínculo, avalie a resposta para o conjunto de contextos atendidos.
+
+Antes de consolidar, confira se a base usada na análise continua atual. Se divergir, reavalie com os dados vigentes. Ao confirmar a resposta sem alterar o conteúdo, atualize `basisRevision` e `reviewedAt`. Se o conteúdo também mudar, atualize `changedAt`. Uma [resposta explícita](rascunhos-de-respostas.md#origem-única-da-resposta) continua exigindo autorização do usuário para ser alterada.
 
 ### Propagação das revisões
 

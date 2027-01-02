@@ -19,7 +19,7 @@ Referência consultada em `skillSapientAIDevelopment`, revisão `a0fe9c4fde09a72
 | --- | --- |
 | Contexto, `SKILL.md` §1 | Ler arquivos e localizar lacunas são operações. Para cada definição encontrada, identificar o cartão correspondente. Por exemplo, o uso pretendido de uma tecnologia pertence ao [12](../../definitions/cards/technology.resources.json) e uma obrigação de preservá-la pertence ao [11](../../definitions/cards/constraints.technical.json). |
 | Coleta e derivação, §§2.1–2.2 | O primeiro conhecimento a extrair são os princípios do produto, tanto os declarados quanto os derivados do contexto. Conferir se cada princípio tem lugar em um cartão e se sua resposta permite preencher a Constituição. A [autonomia de preenchimento](roteiro-flora.md#autonomia-de-preenchimento-nas-duas-fases) orienta a futura atuação da Flora. |
-| Datas e versões, §2.3 | Adoção, revisão e histórico pertencem ao artefato. A Constituição tem numeração própria. |
+| Datas e versões, §2.3 | A referência trata adoção, revisão e numeração da Constituição. No MadHive, o artefato reúne as definições vigentes e o Git mantém o histórico. |
 | Princípios fundamentais, §3 e `templates/constitution.md` linhas 3–23 | O modelo apresenta os princípios coletados na etapa 2. Cada regra deve ser compreensível e verificável, com alcance, grau de obrigatoriedade e justificativa. A referência sugere de três a cinco princípios e permite ajustar essa quantidade. |
 | Seções opcionais, §3 e modelo linhas 25–31 | Examinar arquitetura e qualidade conforme o produto. Os exemplos ao fim da skill abrangem arquitetura, qualidade, experiência e acessibilidade, segurança e conformidade, e processo. Separar as exigências do produto dos padrões internos da software house. |
 | Governança e rodapé, modelo linhas 33–37 | Examinar os limites e exceções das regras. Reservar a gestão da revisão e os metadados para o processo de manutenção do documento. |
@@ -165,7 +165,7 @@ Se o campo estiver ausente, siga a regra com a força e o alcance definidos. Evi
 - **Mudança proposta.** Permitir a troca do favorecido sem nova aprovação contraria a garantia do exemplo do cartão 34. Preserve a decisão vigente, exponha a divergência e o impacto, recomende uma alternativa e aguarde a decisão do usuário antes de alterar uma [resposta explícita](rascunhos-de-respostas.md#origem-única-da-resposta). A síntese deve apontar os artefatos afetados.
 - **Funcionalidade do produto.** Se o software permitir que um gerente solicite, aprove e acompanhe dispensas, o [escopo funcional](../../definitions/cards/scope.functional-scope.json) identifica essa capacidade. A Especificação detalha as operações, os acessos e as evidências necessárias.
 
-O futuro fluxo de revisão deve tratar aprovação de emendas, histórico, versão do artefato, datas e análise de impacto (`SKILL.md`, §§2.3, 4 e 5). A atualização do documento não exige transformar esses metadados em perguntas ao cliente.
+O futuro fluxo de revisão deve tratar aprovação de emendas, datas e análise de impacto (`SKILL.md`, §§2.3, 4 e 5). A atualização do documento não exige transformar esses metadados em perguntas ao cliente.
 
 ## Resultado da auditoria
 

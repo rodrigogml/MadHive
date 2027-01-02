@@ -147,14 +147,14 @@ A etapa 4 de `SKILL.md`, linhas 134–157, estabelece cinco regras. O exemplo ab
 | Itens a definir, linhas 96–104 | Consolidar item, dimensão e impacto alto, médio ou baixo, indicando por que a decisão importa. Uma dúvida comum a vários cartões deve ser contada uma vez. Preservar a incerteza se faltar base para graduar o impacto. Uma escolha delegada ao Planejamento por decisão explícita está resolvida para o Briefing. |
 | Resumo anterior à gravação, `SKILL.md` 159–184 | Exibir projeto, síntese em uma ou duas frases, número de papéis distintos do 2, número de capacidades essenciais do 8, contexto tecnológico, restrições críticas e total de pendências. Um papel em três canais conta uma vez. Um grupo funcional delimitado não deve ser multiplicado pela quantidade de operações citadas. |
 | Revisão e confirmação | Aceitar correções, rever apenas as decisões afetadas e reapresentar o resumo. Se houver pedido de aprofundamento, retomar a entrevista. Uma proposta gerada não equivale à aprovação do cliente. Encerrar a conversa ou aceitar um registro parcial não conclui uma fase com obrigações abertas. |
-| Histórico e destino, `SKILL.md` 27–52 e 185–212 | A referência usa `docs/briefing/YYYYMMDD-briefing.md`. No MadHive, manter os artefatos em `mh-docs/` do projeto, preservando revisões anteriores. Tratar substituição ou mesclagem como decisão explícita. O caminho interno definitivo e o contrato das instâncias ficam para a etapa de artefatos. |
+| Histórico e destino, `SKILL.md` 27–52 e 185–212 | A referência usa `docs/briefing/YYYYMMDD-briefing.md`. No MadHive, manter o conteúdo vigente em `mh-docs/` do projeto e o histórico no Git. Tratar substituição ou mesclagem como decisão explícita. |
 | Retorno ao usuário | Informar o caminho real salvo, a cobertura por dimensão e a quantidade de pendências. O Sapient usa `N/8`. Discriminar dimensões cobertas, parciais, pendentes de avaliação e inaplicáveis. Fechar com base nas [obrigações da fase](../repertorios/fases-da-navegacao.md). Recomendar Constituição quando o Briefing estiver completo. |
 
 ### O que já funciona e o que falta demonstrar
 
 O filtro `?stage=briefing` e a validação da árvore permitem selecionar as definições. A [Flora](../../specialists/sdd/mh-flora-sdd-discovery-briefing/specialist.md) deve distinguir decisões sustentadas e lacunas.
 
-Na revisão, silêncio sobre uma decisão existente preserva seu valor. Na criação, uma obrigação que ainda não foi investigada precisa aparecer na conferência de cobertura. Ainda falta demonstrar o percurso da navegação às respostas por cartão, à síntese autônoma, à aprovação e ao histórico.
+Na revisão, silêncio sobre uma decisão existente preserva seu valor. Na criação, uma obrigação que ainda não foi investigada precisa aparecer na conferência de cobertura. Ainda falta demonstrar o percurso da navegação às respostas por cartão, à síntese autônoma e à aprovação.
 
 ## Ordem sugerida de revisão
 

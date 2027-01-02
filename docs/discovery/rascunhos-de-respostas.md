@@ -72,7 +72,7 @@ No exemplo da calculadora, a observação indica o que ainda precisa ser esclare
 }
 ```
 
-Ao revisar a resposta, retire as observações que perderam a pertinência. Uma justificativa ainda relevante pode permanecer mesmo após a conclusão. Omita `notes` quando não houver observações. As versões anteriores ficam a cargo do histórico de revisões.
+Ao revisar a resposta, retire as observações que perderam a pertinência. Uma justificativa ainda relevante pode permanecer mesmo após a conclusão. Omita `notes` quando não houver observações. A [revalidação](registro-de-navegacao.md#cálculo-da-revisão-de-uma-resposta) considera apenas o conteúdo vigente. O histórico fica no Git.
 
 ## Modelo escolhido na criação do projeto
 
@@ -113,7 +113,7 @@ A Flora poderá usar coleções de exemplos para sugerir respostas durante a ent
 
 O campo `origin` é obrigatório em todos os estados (`draft`, `incomplete` e `complete`) e admite exatamente um valor por resposta entre `template`, `inferred` e `explicit`. Uma mudança de estado, por si só, preserva a origem.
 
-A precedência é **`explicit` > `inferred` > `template`**. Ela vale para a resposta inteira, inclusive listas, tabelas e matrizes. Consolide os dados aproveitados em um só valor de `answer`. A origem nunca fica em linhas, células ou campos individuais. Eventuais revisões anteriores pertencem ao histórico.
+A precedência é **`explicit` > `inferred` > `template`**. Ela vale para a resposta inteira, inclusive listas, tabelas e matrizes. Consolide os dados aproveitados em um só valor de `answer`. A origem nunca fica em linhas, células ou campos individuais.
 
 | Situação | Origem da resposta inteira |
 | --- | --- |
